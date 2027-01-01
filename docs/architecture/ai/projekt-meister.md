@@ -11,10 +11,8 @@ Nach dem [neuen Umsetzungsplan](#umsetzungsplan-für-maestro) sind
 **0 von 10 Modulen vollständig abgenommen.** Für Hand, Wirtschaft und
 Wertung liegen Teilnachweise vor. Alle drei bleiben im Arbeitsumfang.
 
-**Nächster Schritt nach einem Umsetzungsauftrag.** Zuerst für alle zehn
-Module erfassen, wo Angebote entstehen, eingeschränkt und verwendet werden.
-Dann [Hand und Agenden](#aufgaben-der-zehn-planmodule) als erstes Modul
-vollständig bearbeiten. Die [gemeinsame Abnahme](#gemeinsame-abnahme-aller-zehn-module)
+**Die [Bestandsaufnahme aller zehn Module](#bestandsaufnahme-der-zehn-module) liegt vor.**
+Als Erstes [Hand und Agenden](#aufgaben-der-zehn-planmodule) vollständig bearbeiten. Die [gemeinsame Abnahme](#gemeinsame-abnahme-aller-zehn-module)
 geht jeder weiteren Optimierung von Bewertung, Suche und Ausführung voraus.
 
 **Die bisherige Schlussprüfung bleibt pausiert.** Nach [Paar 53](#unterbrechungen-der-schlussprüfung)
@@ -836,6 +834,69 @@ und Gegenproben bleiben nutzbar. Die Arbeitsfolge oben gilt ab jetzt.
 Die [parallelen Fachfragen](#parallele-fachfragen-der-corp-bots) behalten
 ihre eigenen Aufträge. Dieser Plan erteilt keine Freigabe zur Umsetzung,
 Integration oder Simulation.
+
+### Bestandsaufnahme der zehn Module
+
+**Ausgangsstand `bb7241f8a2`.** Die [Registrierung](../../../packages/ai/src/runtime/plan-first-live-runtime.ts)
+ruft vier Kernmodule, fünf taktische Module und den Zugabschluss auf.
+Die [Zuständigkeiten](../../../packages/ai/src/plans/corp-turn-planning-coverage.ts)
+beschreiben mögliche Aktionsfamilien. Ob und für welchen Zweck eine
+Aktion tatsächlich zur Wahl steht, ergibt sich erst aus den folgenden
+Schritten. Die Zuordnung folgt den [Einstiege im Prüfablauf](../../runbooks/corp-plan-module-review.md#module-und-leitfragen).
+
+1. Im [Corp-Kontext](../../../packages/ai/src/runtime/plan-first/corp.ts)
+   entstehen aus Sicht, aktuellen Angeboten, Vorgeschichte und Plänen
+   die Fachauskünfte. Schon hier können Zwecke entfallen. Die Handinventur
+   sieht die Ansprüche vor der Ziehzulassung und danach die verbleibenden
+   Ansprüche samt Ausschlussgründen.
+2. Der [Scheduler](../../../packages/ai/src/plans/plan-scheduler.ts)
+   bildet Vorschläge, gleicht bestehende Pläne ab und prüft ausführbare
+   Schritte. Der [Zugplaner](../../../packages/ai/src/plans/corp-turn-planner-shadow.ts)
+   ergänzt spezialisierte Routen, fasst gleiche Bindungen zusammen
+   und bestimmt je Aktion das ausführende Modul. Der Empfänger eines
+   Unterstützungsauftrags kann ein anderer sein.
+3. Oldboys Wahl dient im freien Fenster als Ausgangspunkt. Für Maestro
+   kommen unter anderem separate Prüfungen von Einbauorten, ICE,
+   Nachzug und Einkommen hinzu. Die [Angebote](../../../packages/ai/src/plans/corp-strategic-offers.ts)
+   gehen über die [Strategieauswahl](../../../packages/ai/src/plans/corp-strategy-choice.ts)
+   an den [Vergleich](../../../packages/ai/src/simulation/corp-plan-competition.ts).
+   Die Ausführung bindet den aktuellen Schritt mit seiner konkreten
+   Variante. [`corp.maestro_action`](../../../packages/ai/src/plans/maestro-action-module.ts)
+   vertritt genau den gebundenen Befehl, ohne Fachurteil. Pflichtfenster
+   und gebundene Auswahlen haben eigene Wege.
+
+| Modul | Wo eine Möglichkeit entsteht oder ausscheidet | Was die Vorschau und die Ausführung davon brauchen |
+| --- | --- | --- |
+| Hand und Agenden | `agendaSearchSignals`, `buildCorpHandManagementSignals`, Archivfunktionen, Reaktionen und Auswahlbindungen. Vor dem Scheduler wirken Suchpräferenzen, Platzbedarf, Pflichtziehreserve und konkurrierende Verwendungen. `independentCorpDraw` erfasst gesondert den Grundnachzug. | Vor der Wahl auch den entgangenen Einsatz einer Karte und den bedingten Nutzen eines Treffers kennen. Nach Beobachtung neu planen. Abwurf, Rückführung und begrenzte Konversion an konkrete Karten und den Auftrag binden. |
+| Wirtschaft | `buildCorpEconomySignals` verbindet freie Quellen mit Zahlungsaufträgen. `economySignalCanPropose` und die Bindung an konkrete Quellen begrenzen die Angebote. `independentEconomyInstall` prüft weitere Einbauten. | Geldweg und geförderten Plan im selben Budget verfolgen. Empfänger, Reserve und tatsächliche Zahlung je Zeitpunkt trennen. Die Aktivierung einer Kampagne bleibt eine spätere Wahl. |
+| Wertung | `discoverCorpDirectScoreProjects` und `reconcileCorpScoreProjects` behandeln Kopien, Ort, Frist und bestehende Bindungen. `contestedScoreFrame` öffnet einzelne Vergleiche erneut. | Die Wertung liefert die Frist auch für eine gehaltene Agenda. Bei Einbau, Fortschritt, Zahlung und Belohnung den tatsächlichen Empfänger einschließlich seiner Unterstützung verfolgen. |
+| Verteidigung | `buildCorpDefenseProtectionSignals` und `corpDefensePlanningPortfolio` ordnen Einbauvarianten, feste Aufträge und Reserven. Die separate Prüfung einzelner ICE kann weitere Routen erschließen. | Zentrale, Wertungsort und andere Empfänger teilen Mittel. Vorschau mit tatsächlicher Aktivierung, Verzicht und Zugriff am betreffenden Fort abgleichen. |
+| Wertungsfort | `buildCorpScoringRemoteDiscovery` berücksichtigt Belegung, Nutzung durch die Wertung und verfügbare Unterstützung. Der Plan kann ohne ausführbaren eigenen Schritt fortbestehen. | `remoteResourceGaps` reicht den Bedarf weiter. Die Verteidigung baut das ICE. Bei Ortswechsel, tatsächlichem Bau und Belegung den Bedarf des ursprünglichen Plans prüfen. |
+| Fallen und Bluff | `buildCorpAmbushPlanSignals` berücksichtigt reservierte Orte und Mittel. `corpSpecialDevelopmentAdmission` prüft Auftrag, Zweck, Duplikat und Finanzierbarkeit. | Einbau über den gebundenen Schritt, Entwicklung und Aktivierung getrennt verfolgen. Ohne Zugriff bleiben Kosten und belegter Ort, die Wirkung bleibt bedingt. |
+| Bestrafung planen | `punishSignals` liefert die Kampagne. Bei Suchbedarf oder konkreter Folge hält der Hauptplan das Ziel. `punishRootResourceGaps` nennt den fehlenden Beitrag. | Die Hand kann eine Komponente suchen, die Wirtschaft eine Lücke finanzieren. Wirkung nur unter der jeweiligen Runner-Antwort und mit tatsächlichem Zahlungsweg ausweisen. |
+| Bestrafung ausführen | `punishSequenceModule` verlangt eine vollständige Quote, Ausführungszeitpunkt, aktuellen Einstieg und den Bedarf des übergeordneten Plans. | `punishMaterialization` bindet die gewählte Variante. Quelle, Ziel und Zahlung nach jedem Schritt erneut prüfen. Eine verlorene Bindung geht an die Kampagne zurück. |
+| Virusdruck | `buildCorpVirusPressureSignals` berechnet die Wirkung. Nur als nützlich eingestufte Bereinigungen mit Markern kommen in die Auswahl. Eine Zahlung kann Unterstützung erfordern. | Vor der freien Wahl die zwingende Rettung bis zur Pflichtziehung abgrenzen. Freiwillige Bereinigung mit Aufschub und rechtzeitiger Wertung vergleichen. |
+| Zugabschluss | `admissibleCompletionCandidates` prüft das aktuelle Zugende und noch offene freiwillige Aktionen. `restrictedWindowCompletionCandidates` verlangt für den Verzicht die ausdrücklichen Ablehnungen der zuständigen Module. | Ende und Verzicht nur im aktuellen Fenster ausführen. Die Hand entscheidet über den anschließenden Pflichtabwurf. Eine rein mechanische Einzeloption kann bereits die Fensterauflösung übernehmen. |
+
+**Aufrufnachweis am Ausgangsstand.** In neun gezielt ausgewählten Fällen
+aus sieben Dateien erschienen alle zehn Module mit mindestens einem
+Vorschlag. Die Beobachtung im Speicher erfasste nach `discover`,
+`materialize` und dem Abgleich der ausführenden Module jeweils das
+Vorkommen, keine Häufigkeiten. Acht Fachmodule stellten in dieser
+Auswahl selbst einen ausführbaren Schritt. Beim Wertungsfort erschien
+der Bedarf. Bei der Bestrafung war die Kampagne der Empfänger und die
+Folge der Ausführer. Die Wirtschaft lieferte auch Schritte für die
+Wertung. Der direkte Ausführer erschien zusätzlich. Alle neun Fälle
+bestanden. Das belegt die Aufrufwege, lässt die vollständige Abnahme
+der einzelnen Module aber offen.
+
+Die Fälle prüfen [verdeckte Zwillinge](../../../packages/ai/src/simulation/meister-stock.native.test.ts),
+[letzten Credit und Pflichtziehen](../../../packages/ai/src/simulation/meister-bound-agenda.native.test.ts),
+[gebundene Bestrafung](../../../packages/ai/src/simulation/corp-punish-alternatives.native.test.ts),
+[drei Fallenorte](../../../packages/ai/src/simulation/corp-ambush-alternatives.native.test.ts),
+[Zahlung und Zugende](../../../packages/ai/src/corp/virus-pressure/virus-rescue.native.test.ts),
+[lokale Rettung](../../../packages/ai/src/corp/virus-pressure/local-purge-draw-horizon.native.test.ts)
+und [Fortunterstützung](../../../packages/ai/src/evaluation/decision-checkpoints/match-9f8cecdd78b35d0e-remote-support-d78.test.ts).
 
 ### Umstellung aller zehn Planmodule
 
