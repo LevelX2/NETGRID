@@ -6,11 +6,7 @@ import type {
   VisibleTraceState,
 } from "@netgrid/shared";
 import { traceCorpBaseStrength } from "../trace/trace-rules-profile";
-import { traceAutoSuccessSource } from "../trace/trace-auto-success";
-import {
-  definitionFor,
-  runnerInstalledCardIds,
-} from "../state/card-server-lookup";
+import { visibleTraceAutoSuccessSource } from "./visible-trace-auto-success-source";
 import { visibleRunnerMaximumPreRevealTraceStrength } from "./visible-runner-trace-support-quote";
 import { projectCapturedTraceStartBoosts } from "../trace/trace-start-boost";
 
@@ -40,13 +36,7 @@ export function visibleTraceStartBoostQuote(
   if (!action || !source)
     throw Error("trace_boost_current_quote_binding_missing");
   const maximum = visibleRunnerMaximumPreRevealTraceStrength(state);
-  const automatic = traceAutoSuccessSource({
-    runnerInstalledCardIds: () =>
-      runnerInstalledCardIds(state).filter(
-        (id) => state.cardInstances[id]?.faceup === true,
-      ),
-    definitionFor: (id) => definitionFor(state, id),
-  });
+  const automatic = visibleTraceAutoSuccessSource(state);
   const baseBefore = traceCorpBaseStrength(trace);
   return {
     stateVersion: state.stateVersion,

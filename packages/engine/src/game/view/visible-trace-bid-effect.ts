@@ -4,11 +4,7 @@ import type {
   LegalAction,
   VisibleTraceState,
 } from "@netgrid/shared";
-import {
-  definitionFor,
-  runnerInstalledCardIds,
-} from "../state/card-server-lookup";
-import { traceAutoSuccessSource } from "../trace/trace-auto-success";
+import { visibleTraceAutoSuccessSource } from "./visible-trace-auto-success-source";
 import { visibleRunnerMaximumTraceStrength } from "./visible-trace-ice-rez-quote";
 import {
   traceCorpBaseStrength,
@@ -90,13 +86,7 @@ export function visibleTraceBidEffect(
   // Success is automatic, but the bounded credit loss still depends on the
   // Runner's remaining cash. Do not certify this as a fixed effect amount.
   if (trace.successEffect.type === "add_tags_and_lose_credits") {
-    const automatic = traceAutoSuccessSource({
-      runnerInstalledCardIds: () =>
-        runnerInstalledCardIds(state).filter(
-          (id) => state.cardInstances[id]?.faceup === true,
-        ),
-      definitionFor: (id) => definitionFor(state, id),
-    });
+    const automatic = visibleTraceAutoSuccessSource(state);
     return automatic ? "automatic_success_bounded_credit_loss" : undefined;
   }
   switch (trace.successEffect.type) {
@@ -115,13 +105,7 @@ export function visibleTraceBidEffect(
     default:
       return undefined;
   }
-  const automaticSuccess = traceAutoSuccessSource({
-    runnerInstalledCardIds: () =>
-      runnerInstalledCardIds(state).filter(
-        (id) => state.cardInstances[id]?.faceup === true,
-      ),
-    definitionFor: (id) => definitionFor(state, id),
-  });
+  const automaticSuccess = visibleTraceAutoSuccessSource(state);
   if (automaticSuccess) return "automatic_success_fixed_effect";
   const maximum = visibleRunnerMaximumTraceStrength(state);
   if (
