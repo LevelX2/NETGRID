@@ -255,7 +255,8 @@ it("can execute each priced alternative on the private Engine stream", () => {
     "meister-synthetic-second",
     "meister-variation-a",
     "meister-variation-b",
-    "meister-variation-c",
+    // Native witness for the less likely HQ-stop branch at the 3:1 ratio.
+    "meister-variation-q",
   ]) {
     const state = lastClick(9, seed);
     const { variation } = compare(state);

@@ -23,6 +23,7 @@ import {
   type SessionInfo,
 } from "../../app/session-recovery";
 import de from "../../messages/de.json";
+import deMaintenance from "../../messages/maintenance/de.json";
 import { matchLifecycle } from "./match-lifecycle";
 import { applyMatchMessage } from "./match-messages";
 import { matchRecovery } from "./match-recovery";
@@ -75,9 +76,10 @@ function viewBinding(value: ApiLobbyPayload | ApiSidePayload) {
     } } : {}) };
 }
 
+const messages = { ...de, Maintenance: { ...de.Maintenance, ...deMaintenance } };
 const noticeT = createTranslator<Messages, "Notices">({
   locale: "de",
-  messages: de,
+  messages,
   namespace: "Notices",
 });
 

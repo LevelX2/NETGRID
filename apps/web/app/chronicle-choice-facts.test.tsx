@@ -8,6 +8,7 @@ import { spectatorEvent } from "../../server/src/spectator-view";
 import { presentation } from "../test-utils/chronicle-run-start";
 import { formatChronicleEvent } from "../features/chronicle/chronicle";
 import { testCardTitle } from "../../../tests/fixtures/card-title";
+import { temporaryProgramInstall } from "../../../packages/engine/src/test-fixtures/temporary-program-install";
 import corpus from "./__fixtures__/chronicle-localization-corpus.json";
 import { archivesRevealFromLatestEvent } from "../features/actions/access-review-derivation";
 
@@ -33,15 +34,19 @@ it.each([
   }
 });
 
-it.each(["public", "hidden"] as const)("keeps the public %s temporary-install origin (synthetic)", reveal => {
-  const event = synthetic(116, { searchReveal: reveal, shuffled: reveal === "public" });
-  const expected = reveal === "public"
+it.each(["stack", "heap"] as const)("keeps the public %s temporary-install origin (native)", origin => {
+  const { installed } = temporaryProgramInstall(origin);
+  const expected = origin === "stack"
     ? ["aus dem Stack", "from the Stack", "depuis la Pile"]
     : ["aus der Ablage", "from the Heap", "depuis le Tas"];
   for (const side of sides) for (const [i, locale] of locales.entries()) {
+    const event = side === "observer"
+      ? spectatorEvent(projectEngineEventToPublicEvent(installed.eventLog.at(-1)!))
+      : getPlayerView(installed, side).publicEvents.at(-1)!;
     const view = presentation(listPublicCardViews(), locale, side), item = view.show(event);
-    expect(item.title).toContain(expected[i]);
-    expect(item.description).toContain(view.translate("details.returnsAtTurnEnd"));
+    expect(item.diagnostic).toBeUndefined();
+    expect(item.resultLines?.find(row => row.key === "temporary:installed")?.text).toContain(expected[i]);
+    expect(item.resultLines?.find(row => row.key === "temporary:laterReturn")?.text).toBe(view.translate("details.returnsAtTurnEnd"));
   }
 });
 
@@ -120,7 +125,6 @@ it("keeps native post-bid Link totals and the next open choice beside its paymen
 
 it.each([
   ["reason", () => synthetic(126, { installBlockedReason: "invented" }), "chronicle_program_install_blocked_reason_invalid"],
-  ["temporary origin", () => synthetic(116, { searchReveal: "invented" }), "chronicle_temporary_program_origin_missing"],
   ["Purge location", () => synthetic(369, { installedIceServerLabels: "" }), "chronicle_security_purge_install_locations_invalid"],
   ["Link progress", () => {
     const event = synthetic(355);
@@ -130,6 +134,14 @@ it.each([
 ] as const)("rejects an unbound %s fact instead of inventing it (synthetic)", (_name, input, error) => {
   const view = presentation(listPublicCardViews(), "de", "runner");
   expect(() => view.show(input())).toThrow(error);
+});
+
+it("rejects an unbound temporary origin fact instead of inventing it (synthetic)", () => {
+  const event = synthetic(116, { searchReveal: "invented" });
+  const view = presentation(listPublicCardViews(), "de", "runner");
+  const item = view.show(event);
+  expect(item.diagnostic).toBe("temporary-program-install-invalid");
+  expect(item.resultLines?.some(row => row.key === "temporary:installed")).not.toBe(true);
 });
 
 it("keeps two equal Purge ICE definitions paired with different public forts (synthetic)", () => {

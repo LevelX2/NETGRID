@@ -1,5 +1,7 @@
 import { beforeAll, expect, it } from "vitest";
 import { hashState } from "@netgrid/engine";
+import { classicFormatProfile, createDeckSnapshot } from "@netgrid/decks";
+import { RUNTIME_CARDS } from "../ai-hints";
 import { releaseAiMatchRuntime } from "../runtime/match-runtime-memory";
 import {
   explainCorpDecisions,
@@ -19,7 +21,25 @@ import { diagnose, passRunnerAndDraw } from "./meister-money-clicks.test-support
 
 // Two copies of KI-Sicherheitsdirektoren. The last click can put either
 // one in a new fort or follow the existing recommendation to protect HQ.
-const corp = deck("standard_corp_trq10_a3_2");
+const historical = deck("standard_corp_trq10_a3_2");
+const profile = classicFormatProfile("unlimited");
+// Controlled counterpart: Systematic Layoffs now correctly accelerates the
+// agendas held in HQ. The intended earlier-install tie requires no such
+// operation. Substitute the adjacent, inactive-on-turn-one recovery card,
+// keeping the deck size and all other card quantities fixed.
+const corp = createDeckSnapshot(
+  {
+    ...historical,
+    deckId: historical.sourceDeckId + "-no-score-acceleration",
+    cards: historical.cards.map((entry) =>
+      entry.cardId === 516 ? { ...entry, cardId: 515 } : entry,
+    ),
+    createdAt: "2026-12-13",
+    updatedAt: "2026-12-13",
+  },
+  { profile, cardsById: RUNTIME_CARDS, requireAiSupported: true },
+  { rulesBaselineId: profile.rulesBaselineIds[0]! },
+);
 const config = {
   matchId: "meister-count-c45ec4e3-014",
   seed: "be3236504cda103b38e1768f0a4412099318f497c3354f9577eb66467e90d2d4",

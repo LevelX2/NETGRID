@@ -833,7 +833,18 @@ it("keeps the public result identical whether damage discards the returned progr
     const result = choose(selecting, "imp");
     expect(result.runner.heap.includes("joan")).toBe(discarded);
     expect(result.runner.grip.includes("joan")).toBe(!discarded);
-    return Array.from(repaymentViews(initial, result), v => v.end.publicPayload);
+    return Array.from(repaymentViews(initial, result), ({side,end}) => {
+      // The authorized Runner view may include its actual damage-loss receipt.
+      // Corp and spectators must still get no such private information.
+      const {runnerDamageLosses, ...publicPayload} = end.publicPayload;
+      if (side === "runner") {
+        expect(runnerDamageLosses).toHaveLength(2);
+        expect(runnerDamageLosses?.includes(250)).toBe(discarded);
+      } else {
+        expect(runnerDamageLosses).toBeUndefined();
+      }
+      return publicPayload;
+    });
   }
   expect(outcome("chronicle-trace-joan-0", true)).toEqual(outcome("chronicle-trace-joan-3", false));
 });

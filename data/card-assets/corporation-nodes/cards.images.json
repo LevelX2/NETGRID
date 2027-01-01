@@ -1003,7 +1003,7 @@
         "de": "Informationswäsche",
         "fr": "Blanchiment d’informations"
       },
-      "printedSpecSHA256": "c3206905ce6cb8e45fd74fcf7ef45affbb1bcbff3b4c1ceb0a0f44c8f8bd409e",
+      "printedSpecSHA256": "0c4fccef6963fc206ee4b3735d2ee4bcdfbc6a5fded867aee78703a268f1d598",
       "rulesTextSHA256": "9aec9d57f409078f6838ec90daab3d1fb26523c52e511b34049129b58c2cbcef",
       "subtypes": ["transactions"],
       "frame": {

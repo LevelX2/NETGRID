@@ -431,7 +431,8 @@ describe("Maintenance Window ability chronicle", () => {
           { key: "direct:installPayment", text: ctx.translate("details.installCost", { total: 5 }), cardDefinitionIds: [] },
           { key: "direct:installed", text: ctx.translate("resultList.directHeapInstalled", { program: ctx.cardPresentationsById[223]!.title }), cardDefinitionIds: [223] },
         ]);
-        expect(item.actionUse).toMatchObject({ clicks: 1, start: 1, end: 1 });
+        const ordinal = (f.state.turnActionsSpent ?? 0) + 1;
+        expect(item.actionUse).toMatchObject({ clicks: 1, start: ordinal, end: ordinal });
         expect(item.diagnostic).toBeUndefined();
       }
   });

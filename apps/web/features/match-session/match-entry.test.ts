@@ -490,7 +490,7 @@ describe("match entry request ownership", () => {
       expect(io.postJson).not.toHaveBeenCalled();
       expect(io.savePreferences).not.toHaveBeenCalled();
       expect(ui.sessionState.getSnapshot().session).toBeNull();
-      expect(ui.setNotice).toHaveBeenLastCalledWith(
+      expect(ui.setNotice.mock.lastCall?.[0]).toBe(
         status === "failed"
           ? de.Notices.preferencesLoadFailed
           : de.Notices.preferencesStillLoading,
@@ -1090,7 +1090,7 @@ describe("explicit S4 peer confirmation", () => {
       readyId: "fresh-ready",
       csrfToken: "csrf-a",
     });
-    expect(ui.setNotice).toHaveBeenLastCalledWith(
+    expect(ui.setNotice.mock.lastCall?.[0]).toBe(
       de.Notices.resumeAwaitingPeer,
     );
     expect(ui.sessionState.getSnapshot().session).toBeNull();

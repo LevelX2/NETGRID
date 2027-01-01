@@ -232,17 +232,21 @@ it.each(['de','en','fr'] as const)('temporary program: N1 actual guest/host depa
    ]:[u.t('effect.subroutineProgramTrashed',{source:u.card(445),subroutine,card:u.card(departure==='guest'?591:213)})];
    u.structured(departed,[]);u.panel(departed,side,[],departureHeads,[],[],departedRs);
    if(departure==='microtech'){
-    // Existing general Microtech narration does not name the held program on
-    // recovery. Do not invent a temporary-program result on that action; the
-    // actual storage, recovery, reinstall and no-return states are asserted.
+    // Native Microtech recovery now owns a typed grip-return receipt, not
+    // a temporary-program result. The reinstall and no-return states stay asserted.
     const recovered=project(f.recovered!,f.runEnded,side),recoveredRs=project(recoveredReplay!,f.runEnded,side);
     expect(recovered).toEqual(recoveredRs);expect(recovered.map(e=>e.type)).toEqual(['activated_card_ability']);
     expect(recovered.every(e=>e.publicPayload.temporaryProgramInstallPhase===undefined)).toBe(true);
-    u.structured(recovered,[]);u.panel(recovered,side,[],[u.t('event.abilityUsed',{subject,card:u.t('card.unknown')})],[1],[],recoveredRs);
+    const recoveryRows=[
+     row('gripReturn:paid',u.t('resultList.paid',{amount:0})),
+     row('gripReturn:moved',u.t('resultList.runnerGripReturned',{card:u.card(213),zone:'hosted_on_source'}),[213]),
+    ];
+    const recoveryHead=u.t('resultList.activated',{source:u.card(343)}),ordinal=(f.runEnded.turnActionsSpent??0)+1;
+    u.structured(recovered,[{title:recoveryHead,rows:recoveryRows,ordinal}]);u.panel(recovered,side,recoveryRows,[recoveryHead],[ordinal],[],recoveredRs);
     const reinstalled=project(f.reinstalled!,f.recovered!,side),reinstalledRs=project(reinstalledReplay!,f.recovered!,side);
     expect(reinstalled).toEqual(reinstalledRs);expect(reinstalled.map(e=>e.type)).toEqual(['install_card']);
     expect(reinstalled.every(e=>e.publicPayload.temporaryProgramInstallPhase===undefined)).toBe(true);
-    u.structured(reinstalled,[]);u.panel(reinstalled,side,[],[u.t('event.cardInstalled',{subject,card:u.card(213)})+' '+u.t('details.installCost',{total:2})],[1],[],reinstalledRs);
+    u.structured(reinstalled,[]);u.panel(reinstalled,side,[],[u.t('event.cardInstalled',{subject,card:u.card(213)})+' '+u.t('details.installCost',{total:2})],[(f.recovered!.turnActionsSpent??0)+1],[],reinstalledRs);
    }
   }
   for(const side of sides){
