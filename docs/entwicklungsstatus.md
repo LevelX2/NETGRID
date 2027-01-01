@@ -10,8 +10,9 @@ parts of the application.
 ### Picasso
 
 [Picasso](architecture/card-images/projekt-picasso.md) replaces illustrations
-that are hard to recognize during play. The latest artwork is in use.
-Review the remaining original images for clarity and fit with the cards.
+that are hard to recognize during play. Round 10 is published in both v12 packages.
+The next review covers 745 original illustrations. Each round ends with
+a [storage and cleanup check](architecture/card-images/projekt-picasso.md#nach-jeder-runde-aufräumen).
 
 ### Enemy
 

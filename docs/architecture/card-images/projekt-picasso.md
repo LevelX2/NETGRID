@@ -7,10 +7,10 @@ und zur Bedeutung der Karte passen. Die technischen Anleitungen bündelt die
 
 ## Aktueller Stand
 
-Die [aktive Auswahl](../../../data/card-assets/delivery-selection.json) verbindet
-Spielbilder v11 mit Produktionsbildern v10. Die Textkorrektur für Pavit Bharat
-in v11 ändert kein Motiv. Gegenüber v1 haben 201 von 976 Karten eine andere Illustration.
-Für die nächste Auswahl bleiben 775 bisher unveränderte Motive.
+Die [aktive Auswahl](../../../data/card-assets/delivery-selection.json) verwendet
+Spielbilder und Produktionsquellen aus v12. Die Textkorrekturen für Pavit
+Bharat und MW-R22 bleiben erhalten. Gegenüber v1 haben 231 von 976 Karten
+eine andere Illustration. Für die nächste Auswahl bleiben 745 unveränderte Motive.
 
 | Runde | Paketstand | Ergebnis                                                                       |
 | ----- | ---------- | ------------------------------------------------------------------------------ |
@@ -23,8 +23,9 @@ Für die nächste Auswahl bleiben 775 bisher unveränderte Motive.
 | 7     | v8         | 20 Illustrationen. Alle Kartentexte und Spielwerte bleiben gleich.             |
 | 8     | v9         | 30 Illustrationen. Nuri Fenn trägt auf Deutsch den Untertyp „Kontakt“.         |
 | 9     | v10        | 30 Illustrationen. Vier französische Drucke mit größerer Regelschrift.         |
+| 10    | v12        | 30 Illustrationen. Größere Regelschrift bei der französischen EBM-Lizenz.      |
 
-Die 202 Änderungen betreffen 201 Karten. „In dieser Reihenfolge“ (MW-R31)
+Die 232 Änderungen betreffen 231 Karten. „In dieser Reihenfolge“ (MW-R31)
 wurde zweimal überarbeitet. Bei v3 bis v10 erfolgte die Rücksicherung aus
 dem synchronisierten Ordner. Die
 [Veröffentlichungsdaten](../../runbooks/card-asset-publication.md#veröffentlichter-bestand)
@@ -106,6 +107,8 @@ Pressemeldung kann die sichtbare Schnittkante einer Fotomontage mehr erzählen.
    GitHub-Attestierung prüfen. Nur auf ausdrücklichen Auftrag eine
    Rücksicherung oder einen vollständigen Erstbezug durchführen.
    Die lokale Integration nach `main` braucht eine eigene Freigabe.
+6. **Aufräumen.** Nach der Abnahme die [Abschlussprüfung](#nach-jeder-runde-aufräumen)
+   durchführen und den freigegebenen Speicherplatz melden.
 
 ## Was nach einer Runde bleibt
 
@@ -115,13 +118,61 @@ Ergebniszeile ergänzen. Die veröffentlichten Prüfsummen im
 festhalten. Die Nachweise für die Wiederherstellung
 [privat aufbewahren](../../decisions/documentation-structure.md#private-dokumentation).
 Die Bilder, benötigte Vorgängerarchive und privaten Sicherungen bleiben erhalten.
+Eine spätere Wiederherstellungsprüfung verwendet die gesicherten Pakete
+und die unabhängig dokumentierten Prüfsummen.
 
-Zum Abschluss die Verweise und Nutzer der Arbeitsdateien prüfen. Mit
-expliziter Freigabe für den konkreten Umfang nach dem
-[Cleanup-Runbook](../../runbooks/netgrid-cleanup.md) entbehrliche Entwürfe,
-Vergleichsgalerien, Testkopien, lokale Plan- und Indexkopien, Prüfprotokolle
-und leere Rundenordner entfernen. Den Arbeits-Worktree erst nach vollständiger
-Integration und Abschluss der laufenden Arbeiten bereinigen.
-Bei einer offenen Störung hier festhalten, welche Datei wofür und bis
-wann gebraucht wird. Eine neue Wiederherstellungsprüfung verwendet die
-gesicherten Pakete und die unabhängig dokumentierten Prüfsummen.
+## Nach jeder Runde aufräumen
+
+Die Bereinigung gehört zum Abschluss jeder Bildrunde. Schon beim Anlegen
+der Arbeitsdateien die Ausgabeorte der Runde festhalten. Dazu zählen auch
+Galerien und Prüfkopien außerhalb des Worktrees. Für die nächste Sichtung
+reichen die aktive Paketauswahl und der Vergleich der Illustrationsprüfsummen
+mit v1. Alte Sichtungsordner werden dafür nicht benötigt.
+
+1. **Übernahme belegen.** Auf lokalem `main` die Integration des Bildcommits,
+   die ausgewählten Indizes und die tatsächlich aktive Arbeitsbereichsauswahl
+   prüfen. Alle angenommenen Originale und Drucke in DE, EN und FR anhand von
+   `printingId` und SHA-256 mit der freigegebenen Produktion abgleichen.
+   Die Veröffentlichung, die Attestierungen und die synchronisierte private
+   Sicherung müssen wie im [Veröffentlichungsablauf](../../runbooks/card-asset-publication.md#abschluss-einer-bildrunde)
+   dokumentiert sein. Ein vorhandener Branch oder ein fehlender Worktree
+   belegt keine Übernahme.
+2. **Bestand abgrenzen.** Nur eigene Ausgaben der Runde erfassen. Größe,
+   freien Speicher je Laufwerk, laufende Zugriffe, Verweise und Verknüpfungen
+   prüfen. Auch nach mehrfachen Kopien in Hauptcheckout, Worktree und
+   Chatablage suchen. Typische Fundorte sind `output/picasso-runde-…`,
+   `output/card-asset-draft/`, die zugehörigen Unterordner in
+   `generated_images/` und `visualizations/` sowie separate Prüfverzeichnisse.
+   Die Ortsangaben dienen der Suche und sind keine pauschalen Löschziele.
+   Bei einer offenen Störung die benötigten Originale, Zuordnungen,
+   Freigaben und Produktionsdateien erhalten und
+   hier festhalten, wofür und bis wann sie gebraucht werden.
+3. **Löschumfang bestätigen lassen.** Die konkreten Ziele zusammen mit
+   dem Veröffentlichungsplan nennen, damit die Bereinigung gleich für
+   den erfolgreichen Abschluss freigegeben werden kann. Eine bereits
+   erteilte, passende Freigabe nutzen. Eine Bildfreigabe allein erlaubt
+   keine Löschung. Die Schutzregeln im [Cleanup-Runbook](../../runbooks/netgrid-cleanup.md)
+   gelten auch für Dateien außerhalb des Repositories.
+4. **Entbehrliche Kopien entfernen.** Zuerst eigene Abruf- und
+   Aktualisierungsproben mit ihren separaten Downloads, entpackten
+   Speichern, Textkopien und Auswahlen entfernen. Danach verworfene
+   Varianten, nachweislich doppelte Originale, Kontaktbögen, Screenshots,
+   Vergleichsgalerien, Renderzwischenstände, Entwurfsarchive,
+   Uploadkopien, lokale Plan- und Indexkopien, temporäre Skripte und
+   Prüfprotokolle bereinigen. Die aktive Auswahl, den gemeinsamen
+   Paketspeicher, alle benötigten Vorgängerarchive, private Sicherungen
+   und dauerhafte Nachweise erhalten. Unter `output/card-asset-selection/`
+   die Spiel- und Produktionsordner getrennt mit `output/card-asset-workspace.json`
+   abgleichen. Nur ungenutzte Vorgängerauswahlen entfernen, deren Dateien
+   vollständig mit dem jeweiligen Index übereinstimmen. Andere Worktrees,
+   laufende Prozesse und Verknüpfungen berücksichtigen.
+   Bei einem weitergenutzten Worktree nur entbehrliche Rundendaten
+   entfernen. Einen freigegebenen
+   Arbeits-Worktree erst nach vollständiger Integration entfernen und
+   [pnpm-Reste prüfen](../../runbooks/netgrid-cleanup.md#pnpm-reste-nach-der-worktree-entfernung).
+5. **Ergebnis prüfen und melden.** Das Fehlen der Löschziele, den
+   Git-Status und den Zugriff auf die aktiven Bilder kontrollieren.
+   Den Unterschied beim freien Speicher messen. Verknüpfte Dateien
+   können sich denselben Speicher teilen. Verbliebene Dateien mit Grund
+   nennen und blockierte, freigegebene Reste nach dem Cleanup-Runbook
+   zur Nachprüfung übergeben.
