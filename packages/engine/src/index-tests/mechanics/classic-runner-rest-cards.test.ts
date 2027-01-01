@@ -429,6 +429,31 @@ describe("Classic Runner Rest Card Implementation Smokes", () => {
     expectValid(state);
   });
 
+  it("names Corruption as the cause when its tag can be avoided", () => {
+    let state = toRunnerClassic09Game("classic-09-corruption-avoid");
+    const agendaId = scoreRunnerAgendaForTest(state, 588);
+    state.runnerTurnFlags = {
+      ...state.runnerTurnFlags!,
+      stolenAgendaIdsThisTurn: [agendaId],
+    };
+    const corruptionId = moveRunnerCardCopyToGrip(state, CORRUPTION);
+    installRunnerHardwareForTest(state, VINTAGE_CAMARO);
+    state.runner.credits = 9;
+
+    state = apply(
+      state,
+      "runner",
+      (action) =>
+        action.type === "play_event" && action.payload?.cardId === corruptionId,
+    );
+
+    expect(state.pendingChoice?.source).toBe("v120.event_modification.avoid");
+    expect(state.eventLog.at(-1)?.publicPayload).toMatchObject({
+      imminentEventType: "add_tag",
+      eventModificationCauseDefinitionId: CORRUPTION,
+    });
+  });
+
   it("offers Do the Drine choices that cannot flatline the Runner", () => {
     let state = toRunnerClassic09Game("classic-09-do-the-drine");
     emptyRunnerGripForTest(state);

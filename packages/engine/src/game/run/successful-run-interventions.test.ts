@@ -7,7 +7,6 @@ import type {
   GameState,
   LegalAction,
   PlayerAction,
-  ServerId,
   CounterType,
 } from "@netgrid/shared";
 import { afterEach, describe, expect, it } from "vitest";
@@ -182,12 +181,16 @@ function makeHost(
       hq: ["hq_ice"],
       rd: [],
       archives: [],
+      scoreArea: [],
       servers,
     },
     runner: {
       credits: 5,
       tags: 0,
+      grip: [],
+      stack: [],
       heap: [],
+      scoreArea: [],
       rig: {
         programs: ["false_echo", "netspace", "i_spy", "armageddon"],
         hardware: ["bodyweight"],

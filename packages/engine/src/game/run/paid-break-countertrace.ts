@@ -24,10 +24,7 @@ import type { CurrentTrace } from "../trace/trace-state";
 import { selectedChoiceIds } from "../choices/choice-validation";
 import { definitionFor } from "../state/card-server-lookup";
 import { currentEffectiveIceStrength } from "../state/current-effective-ice-strength";
-import {
-  moveCorpCardToArchivesFaceup,
-  removeFromAllZones,
-} from "../state/zone-mutation";
+import { moveCorpCardToArchivesFaceup } from "../state/zone-mutation";
 import { addCorpActionDebt } from "../turn/turn-basic-execution";
 import { isCurrentTemporaryIceEncounter } from "../../mechanics/temporary-ice-encounter";
 import { trashTemporaryEncounterIce } from "./successful-run-followups";
@@ -483,10 +480,7 @@ export function finishPaidBreakerCountertraceEncounter(
   let trashed = false;
   if (temporary) {
     trashed = trashTemporaryEncounterIce(
-      {
-        state,
-        zones: { removeFromAllZones: (id) => removeFromAllZones(state, id) },
-      },
+      { state },
       iceId,
       action,
     );

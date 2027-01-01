@@ -29,7 +29,8 @@ export function moveProgramReserveToHeap(
     (id) => id !== card.instanceId,
   );
   delete card.programReserve;
-  state.runner.heap.unshift(card.instanceId);
+  // The end of the pile is the top of the heap.
+  state.runner.heap.push(card.instanceId);
   card.faceup = true;
   card.rezzed = false;
   card.zone = { side: "runner", zone: "heap" };

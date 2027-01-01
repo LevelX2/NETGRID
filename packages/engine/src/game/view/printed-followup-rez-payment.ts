@@ -1,3 +1,4 @@
+import { moveCard } from "../state/move-card";
 import {
   corpIceRezPaymentBalance,
   type CardInstanceId,
@@ -17,7 +18,7 @@ import {
   ensureRunnerTurnFlags,
   spendCardCounter,
 } from "../state/turn-flags-counters";
-import { hostedCardsOn, removeFromAllZones } from "../state/zone-mutation";
+import { hostedCardsOn } from "../state/zone-mutation";
 
 type Reason = Extract<
   CorpPrintedModeFollowupQuote,
@@ -121,14 +122,12 @@ export function projectPrintedFollowupRezPayment(
       ) {
         // Same zone primitive as the actual installed-card trash owner. The
         // closed source profile above excludes hosted cards and leave effects.
-        removeFromAllZones(projected, payment.sourceCardInstanceId);
-        projected.corp.archives.push(payment.sourceCardInstanceId);
-        projected.cardInstances[payment.sourceCardInstanceId] = {
-          ...projected.cardInstances[payment.sourceCardInstanceId]!,
-          faceup: true,
-          rezzed: true,
-          zone: { side: "corp", zone: "archives" },
-        };
+        moveCard(
+          projected,
+          payment.sourceCardInstanceId,
+          { side: "corp", zone: "archives" },
+          { faceup: true, rezzed: true },
+        );
       }
     }
     spendCredits(projected, "corp", balance.regularCredits);

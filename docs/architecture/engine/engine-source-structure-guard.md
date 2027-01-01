@@ -1,7 +1,7 @@
 # Engine Source Structure Guard
 
 Status: current  
-Stand: 2026-12-30
+Stand: 2027-01-01
 
 ## Zweck
 
@@ -42,6 +42,17 @@ als Nutzer, weil sie darüber die zusammengesetzte Engine erreichen. Funktionen,
 die nur ihre eigene Gruppe aufruft, gehören nicht in diese Datei.
 
 Innerhalb von `game/engine-runtime-internal/` darf das stabile `deps`-Objekt nicht per Object-Destructuring als Momentaufnahme eingefroren werden. Factories müssen spätere Vervollständigung der Komposition weiterhin über das gemeinsame Dependency-Objekt sehen.
+
+### Ablage in Heap und Archives
+
+Regelcode legt Karten nicht selbst per `push`, `unshift` oder `splice` in
+`runner.heap` oder `corp.archives`. Zuständig sind `moveCard` und die
+Funktionen in `game/state/zone-mutation.ts`. Dort steht, ob die Karte offen
+liegt, und dort werden Marken und Hosting gelöst. Handkarten der Corp werden
+verdeckt abgeworfen (`discardHandCard`). Die oberste Karte des Heaps steht am
+Ende der Liste. Die wenigen weiteren zugelassenen Dateien führt
+`discardPileOwners` im Guard. `src/test-fixtures/` ist ausgenommen, weil
+Testaufbauten Zustände direkt herstellen.
 
 ### Ability-Verträge
 

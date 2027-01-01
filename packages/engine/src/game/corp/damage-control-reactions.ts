@@ -1,5 +1,4 @@
 import { trashTemporaryEncounterIce } from "../run/successful-run-followups";
-import { removeFromAllZones } from "../state/zone-mutation";
 import { engineCardByDefinitionId } from "@netgrid/cards/engine";
 import type {
   CardInstanceId,
@@ -324,9 +323,6 @@ export function resolveDamageControlReaction(
         !trashTemporaryEncounterIce(
           {
             state,
-            zones: {
-              removeFromAllZones: (id) => removeFromAllZones(state, id),
-            },
           },
           entry.iceId,
           resumed,

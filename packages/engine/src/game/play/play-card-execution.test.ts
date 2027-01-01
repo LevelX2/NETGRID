@@ -108,7 +108,6 @@ function legalAction(
 }
 
 type HostOverrides = {
-  zones?: Partial<PlayCardExecutionHost["zones"]>;
   payment?: Partial<PlayCardExecutionHost["payment"]>;
   events?: Partial<PlayCardExecutionHost["events"]>;
   operations?: Partial<PlayCardExecutionHost["operations"]>;
@@ -139,18 +138,11 @@ function hostFor(
         throw Error("Unexpected program swap");
       },
     },
-    zones: {
-      removeFromAllZones: (cardId) => {
-        calls.push(`remove:${cardId}`);
-        targetState.runner.grip = targetState.runner.grip.filter(
-          (id) => id !== cardId,
-        );
-        targetState.corp.hq = targetState.corp.hq.filter((id) => id !== cardId);
-      },
-    },
     payment: {
       spendClick: (side) => calls.push(`click:${side}`),
       spendCredits: (side, amount) => calls.push(`credits:${side}:${amount}`),
+      spendRunnerEventCredits: (amount) =>
+        calls.push(`credits:runner:${amount}`),
     },
     events: {
       runnerEventResolver: () => ({
@@ -182,7 +174,6 @@ function hostFor(
   return {
     state: targetState,
     programSwap: host.programSwap,
-    zones: { ...host.zones, ...overrides.zones },
     payment: { ...host.payment, ...overrides.payment },
     events: { ...host.events, ...overrides.events },
     operations: { ...host.operations, ...overrides.operations },
@@ -234,7 +225,6 @@ describe("play-card-execution", () => {
     expect(calls).toEqual([
       "click:runner",
       "credits:runner:2",
-      `remove:${EVENT_ID}`,
       "runnerResolver:play_event",
     ]);
   });
@@ -268,7 +258,6 @@ describe("play-card-execution", () => {
     expect(calls).toEqual([
       "click:runner",
       "credits:runner:2",
-      `remove:${EVENT_ID}`,
       `onPlay:${RUNNER_EVENT_DEFINITION_ID}:${EVENT_ID}`,
     ]);
   });
@@ -316,7 +305,6 @@ describe("play-card-execution", () => {
     expect(calls).toEqual([
       "click:corp",
       "credits:corp:3",
-      `remove:${OPERATION_ID}`,
       `operationResolver:${CORP_OPERATION_DEFINITION_ID}:play_operation`,
     ]);
   });
@@ -363,7 +351,6 @@ describe("play-card-execution", () => {
     expect(calls).toEqual([
       "click:corp",
       "credits:corp:3",
-      `remove:${OPERATION_ID}`,
       `operationResolver:${CORP_OPERATION_DEFINITION_ID}:play_operation`,
     ]);
     expect(targetState.corp.hq).not.toContain(OPERATION_ID);
