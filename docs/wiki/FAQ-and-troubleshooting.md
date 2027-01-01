@@ -87,3 +87,17 @@ Review your message before confirming. It will be **public on GitHub**. Leave ou
 If the bug icon is missing, contact the host. Include the browser you used and the exact error message. Check any screenshots for private information before sharing them.
 
 [Contents](Home.md)
+
+## Where can I find an earlier message?
+
+Open **Messages** using the information symbol beside the connection or
+sign-in status. The history is stored only for the current sign-in in this
+browser tab. It survives a reload in that tab and is cleared for a new
+sign-in. Closing a message does not resolve its problem. Match connection
+and action errors are separate; a successful matching recovery marks the
+corresponding problem as resolved. The game chronicle and chat are separate.
+
+If the connection drops, you can collapse the warning or open **Messages**
+to review it. Neither action starts a connection attempt. Choose **Reconnect**
+to try again. Once the connection returns, the history shows how long the
+interruption lasted. Reloading the game normally does not count as an outage.

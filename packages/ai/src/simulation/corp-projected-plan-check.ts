@@ -226,8 +226,8 @@ export function projectedPlanReview(
         contestedDiscount !== undefined &&
         compareWithHold &&
         provider === "score" &&
-        current.playerView.own.clicks === 2 &&
-        !path.length &&
+        ((current.playerView.own.clicks === 2 && !path.length) ||
+          (developAgenda && path.length > 0)) &&
         view.own.clicks === 1
       ) {
         const binding = contestedScoreCandidates(
@@ -267,6 +267,7 @@ export function projectedPlanReview(
             const a = exact(input.legalActions, step);
             if (
               a.type === "gain_credit" ||
+              (developAgenda && end.known && end.activation === "payout") ||
               (a.type === "install_card" && a.payload?.placement === "ice") ||
               (a.type === "play_operation" &&
                 input.playerView.own.gripOrHq.some(

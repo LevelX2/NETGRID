@@ -108,12 +108,15 @@ export function cardRowLines(row: HTMLElement) {
 
 // Fort columns form one line, left-aligned on overflow. Measure the forts
 // themselves, since scrollWidth also includes protruding marker tooltips.
-export function fortColumnsOverflow(row: Element) {
+export function fortScrollDistance(row: Element) {
   const last = row.lastElementChild;
-  return (
-    last !== null &&
-    last.getBoundingClientRect().right > row.getBoundingClientRect().right + 1
-  );
+  if (!last) return 0;
+  const distance = last.getBoundingClientRect().right - row.getBoundingClientRect().right;
+  return distance > 1 ? distance : 0;
+}
+
+export function fortColumnsOverflow(row: Element) {
+  return fortScrollDistance(row) > 0;
 }
 
 // Same condition as the two-fort columns in fort-columns.css. Phones scroll

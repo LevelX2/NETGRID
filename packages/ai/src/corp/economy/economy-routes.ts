@@ -264,11 +264,11 @@ export function economyCandidates(
           const option = options.get(candidate.actionId);
           if (
             !option ||
-            signal.threshold.currentCredits !== own.credits ||
+            signal.threshold.currentCredits !== corpGeneralCredits(own) ||
             option.creditsAfterFunding < signal.threshold.operationCreditCost ||
             (option.payout?.conversion.clickCost ?? 1) >= own.clicks ||
             option.creditsAfterFunding !==
-              own.credits +
+              corpGeneralCredits(own) +
                 exactCreditDelta(candidate, undefined, own.corpCreditGainDebt)
           )
             return false;

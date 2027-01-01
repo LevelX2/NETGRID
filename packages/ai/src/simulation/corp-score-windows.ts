@@ -5,17 +5,16 @@ import {
   heldRdDefense,
   assessCorpAgendaWindowRisk,
   type AgendaRezLedger,
+  type CorpAgendaWindowRisk,
   type AgendaRiskNotes,
 } from "../corp/defense/corp-agenda-window-risk";
 import { singleRdCombination } from "../corp/defense/rd-point-window";
 import { forecastScoreRez } from "../corp/defense/score-rez-outlook";
 import { visibleInstalledRoot } from "../runtime/visible-server-cards";
-import { agendaTerms, restrictedRezSource } from "./corp-draw-runner-window";
-import {
-  scoreSchedule,
-  scoringTurns,
-  type ScoreSchedule,
-} from "./corp-score-schedule";
+import { agendaTerms, scoreBudget } from "../corp/score/score-alternatives";
+import { scoreSchedule, type ScoreSchedule } from "./corp-score-schedule";
+
+export type NextScoreReserve = { server: string; credits: number };
 
 // Requote only a completed Engine endpoint. This routine has no access to
 // actual subsequent actions, hidden cards or even the identities of draws.
@@ -30,23 +29,9 @@ export function forecastScoreWindows(
 ): ScoreSchedule[] | null {
   if (!window?.complete) return null;
   const view = window.projectedView;
-  if (
-    view.activeSide !== "runner" ||
-    view.timingPoint !== "runner_action.main" ||
-    view.stateVersion <= input.playerView.stateVersion ||
-    view.own.corpEndTurnCreditObligation?.creditsDue ||
-    restrictedRezSource(view)
-  )
-    return null;
-  const turns = view.own.corpFutureFlexibleClicks;
-  const draws = scoringTurns(view);
-  if (!turns || draws === undefined) return null;
-  const current: AiDecisionInput = {
-    ...input,
-    playerView: { ...view, legalActions: [], publicEvents: [] },
-    legalActions: [],
-    eventTail: [],
-  };
+  const budget = scoreBudget(input, view);
+  if (budget.status === "open") return null;
+  const { current } = budget;
   const ledger: AgendaRezLedger = new WeakMap();
   const notes: AgendaRiskNotes | undefined = reviewOffense
     ? new WeakMap()
@@ -55,7 +40,37 @@ export function forecastScoreWindows(
   const risk = assessCorpAgendaWindowRisk(current, 0, eligible, notes, ledger);
   if (risk.knowledge !== "known" || risk.jointRezCredits !== jointRez)
     return null;
-  const free = view.own.credits - risk.jointRezCredits;
+  return scoresForDefense(input, window, budget, risk, ledger, {
+    only,
+    observe,
+    notes,
+  });
+}
+
+// Reuse the owner's exact receipt within this endpoint. In particular,
+// the saving-turn calculation may use only the ICE actually budgeted.
+export function scoresForDefense(
+  input: AiDecisionInput,
+  window: Extract<ReturnType<CorpTurnForecast["wait"]>, { complete: true }>,
+  budget: Extract<ReturnType<typeof scoreBudget>, { status: "known" }>,
+  risk: Extract<CorpAgendaWindowRisk, { knowledge: "known" }>,
+  ledger: AgendaRezLedger,
+  {
+    only,
+    observe,
+    notes,
+    deadlines,
+  }: {
+    only?: string | undefined;
+    observe?: ((agenda: string, schedule: ScoreSchedule) => void) | undefined;
+    notes?: AgendaRiskNotes | undefined;
+    deadlines?: WeakMap<ScoreSchedule, NextScoreReserve> | undefined;
+  },
+): ScoreSchedule[] | null {
+  const { current, turns, draws, gainDebt } = budget;
+  const { projectedView: view } = window;
+  const jointRez = risk.jointRezCredits;
+  const free = view.own.credits - jointRez;
   const forecasts: ScoreSchedule[] = [];
   let savings: ReturnType<typeof assessAccessAfterSaving>;
   for (const site of view.servers) {
@@ -74,7 +89,7 @@ export function forecastScoreWindows(
         free,
         turns,
         draws,
-        view.own.corpCreditGainDebt ?? 0,
+        gainDebt,
       );
       const first = risk.servers.find(
         (s) => s.serverId === site.id,
@@ -114,7 +129,12 @@ export function forecastScoreWindows(
           ).length,
         };
       }
-      if (reviewOffense && plan.kind !== "none") {
+      if (deadlines && plan.kind === "next") {
+        const reserve = nextScoreReserve(current, card, site.id, terms);
+        if (typeof reserve === "number" && reserve <= free)
+          deadlines.set(schedule, { server: site.id, credits: reserve });
+      }
+      if (notes && plan.kind !== "none") {
         const last = plan.turns.at(-1)!;
         const hq = view.own.gripOrHq;
         const reward =
@@ -224,20 +244,9 @@ function nextScoreDefense(
   free: number,
 ) {
   const unknown = (reason: string) => ({ status: "unknown" as const, reason });
-  if (terms.afterScore) return unknown("post_score_reserve");
-  const quote = card.scoreContinuationQuote;
-  const view = current.playerView;
-  if (
-    !quote?.complete ||
-    quote.agendaCardId !== card.instanceId ||
-    quote.serverId !== site ||
-    quote.expiresAtStateVersion !== view.stateVersion ||
-    quote.remainingAdvancementCounters !== terms.advance ||
-    quote.scoreTimingBlockedThisTurn
-  )
-    return unknown("next_score_quote");
-  const reserved = quote.creditsRequiredBeforeNextCorpTurn;
-  if (reserved <= free || reserved > view.own.credits) return;
+  const reserved = nextScoreReserve(current, card, site, terms);
+  if (typeof reserved !== "number") return unknown(reserved);
+  if (reserved <= free || reserved > current.playerView.own.credits) return;
   const risk = assessCorpAgendaWindowRisk(current, reserved);
   if (risk.knowledge !== "known") return unknown(risk.reason);
   const at = (id: string) =>
@@ -256,4 +265,25 @@ function nextScoreDefense(
     exposure: risk.conditionalPointExposure,
     terminal: risk.terminalAccessPossible,
   };
+}
+
+function nextScoreReserve(
+  current: AiDecisionInput,
+  card: VisibleCard,
+  site: string,
+  terms: { advance: number; afterScore: number },
+) {
+  if (terms.afterScore) return "post_score_reserve";
+  const quote = card.scoreContinuationQuote;
+  const view = current.playerView;
+  if (
+    !quote?.complete ||
+    quote.agendaCardId !== card.instanceId ||
+    quote.serverId !== site ||
+    quote.expiresAtStateVersion !== view.stateVersion ||
+    quote.remainingAdvancementCounters !== terms.advance ||
+    quote.scoreTimingBlockedThisTurn
+  )
+    return "next_score_quote";
+  return quote.creditsRequiredBeforeNextCorpTurn;
 }

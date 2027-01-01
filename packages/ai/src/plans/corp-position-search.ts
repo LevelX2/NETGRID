@@ -1,3 +1,8 @@
+import {
+  prepareAmbushReview,
+  preparesAmbush,
+} from "../corp/ambush/ambush-outlook";
+import { remoteCapacity } from "../corp/scoring-remote/scoring-remote-sites";
 import type {
   CorpTurnForecast,
   CorpTurnOption,
@@ -26,6 +31,7 @@ import {
 
 import { hasCorpActionRiskProjection, readCorpActionRiskProjection } from "../corp/defense/corp-action-risk-projection";
 import { protectedSaleTargets } from "../corp/defense/corp-ice-liquidation";
+import { economyBalance, operationFundingTargets } from "../corp/economy/economy-alternatives";
 import { creditUse } from "./corp-credit-use";
 import { isRemoteServerId } from "@netgrid/shared";
 import { actionCapacityProjectionForLegalAction } from "../actions/action-capacity-projection";
@@ -48,8 +54,11 @@ type Move = Pick<
   "type" | "clicks" | "credits" | "activation"
 > & {
   cashAfter: number;
+  restrictedAfter?: number;
+  forfeitAfter?: number;
   clicksAfter: number;
   inactiveRoot?: true;
+  ambushSetup?: true;
   financed: boolean;
 };
 type ReviewStep = Pick<CorpTurnOption, "matches"> & { openingScore?: true; acceleration?: true };
@@ -325,6 +334,10 @@ export function positionOutlooks(
     delete observation.waitWindow;
   }
   const opening = earlyDefense && c.position.turnSerial <= 4;
+  const reviewAmbush =
+    fairComparison && collection === "competition"
+      ? prepareAmbushReview(input, s.domain.ambushes)
+      : undefined;
   const wait = forecast.wait();
   const before = positionBoard(
     input,
@@ -339,6 +352,8 @@ export function positionOutlooks(
       : undefined,
     collection === "competition",
     fairComparison ? forecast.compareDefense : undefined,
+    fairComparison && collection === "competition",
+    reviewAmbush,
   );
   forecast.windows?.set(before, wait);
   const heads = entries.map((e) => {
@@ -347,6 +362,24 @@ export function positionOutlooks(
     return a;
   });
   const offers = entries.map((e) => e.option);
+  // A preparation can take several clicks. Only the projected Engine
+  // command and its fresh owner check can confirm the payment.
+  const targets =
+    fairComparison && collection === "competition" && planCheck
+      ? operationFundingTargets(input)
+      : undefined;
+  const freeOperations = entries.flatMap(({ binding, option }, i) => {
+    const effect = option.economyEffect;
+    return binding.need === null &&
+      binding.plan === binding.root &&
+      effect?.kind === "receipt" &&
+      effect.source === "operation" &&
+      effect.timing === "immediate" &&
+      !effect.cardsDrawn &&
+      effect.net > 0
+      ? [{ source: heads[i]!.source, gain: effect.net }]
+      : [];
+  });
   // A plan that spends two cards can make holding in HQ look worse
   // than it is. Under pressure, sample the intact hand and a single
   // payout as well as the ordinary operation chains. Pick only a unique
@@ -357,17 +390,7 @@ export function positionOutlooks(
     before.agendas === 0 &&
     !!before.attack?.hq &&
     entries.some((entry) => entry.recipient?.development);
-  const receipts = compareHolding
-    ? entries.flatMap(({ binding, option }, i) =>
-        binding.need === null &&
-        option.role === "economy" &&
-        option.provider === "economy" &&
-        option.funding?.kind === "income" &&
-        heads[i]!.type === "play_operation"
-          ? [{ source: heads[i]!.source, gain: option.funding.gain }]
-          : [],
-      )
-    : [];
+  const receipts = compareHolding ? freeOperations : [];
   const bestGain = Math.max(...receipts.map((r) => r.gain));
   const leaders = receipts.filter((r) => r.gain === bestGain);
   const singlePayout = leaders.length === 1 ? leaders[0]!.source : undefined;
@@ -394,21 +417,11 @@ export function positionOutlooks(
   // An ordinary payment and a central installation compete for different
   // jobs. Keep both orders inside the existing search, with a new owner
   // check after each step. No score, state or permission travels with it.
-  const independentIncome = new Map<string, number>();
-  if (fairComparison && collection === "competition" && planCheck) {
-    for (const [i, { binding, option }] of entries.entries()) {
-      const action = heads[i]!;
-      if (
-        action.type === "play_operation" &&
-        option.provider === "economy" &&
-        option.role === "economy" &&
-        binding.need === null &&
-        option.funding?.kind === "income" &&
-        option.funding.gain > 0
-      )
-        independentIncome.set(action.source, option.funding.gain);
-    }
-  }
+  const independentIncome = new Map(
+    targets
+      ? freeOperations.map(({ source, gain }) => [source, gain] as const)
+      : [],
+  );
   const currentIncomeSources = new Map(
     (transferComparison ? s.offers : []).flatMap(({ head }) => {
       const order = s.funding.get(head.candidateId);
@@ -464,7 +477,9 @@ export function positionOutlooks(
   // existing leaf merely because its parent was visited earlier.
   const pendingProjects = reviewProject ? new Map<number, Node>() : undefined;
   const laterProjects: Node[] = [];
-  const holdEnds = new Map<number, HoldAlternative[]>();
+  // Siblings share the exact same prefix object. Two payments under
+  // one root can lead to different hands and different defense bills.
+  const holdEnds = new WeakMap<Move[], HoldAlternative[]>();
   const queues: Node[][] = entries.map((e, root) => [
     {
       root,
@@ -517,8 +532,8 @@ export function positionOutlooks(
     const q: CorpTurnStep = n.move.project();
     // The ordinary queue runs first. Reuse its exact native endings
     // instead of spending more transitions outside the shared budget.
-    if (!n.installReview && n.path.length === 1)
-      holdEnds.get(n.root)?.push({ step: n.path[0]!, end: q });
+    if (!n.installReview && n.path.length)
+      holdEnds.get(n.steps)?.push({ step: n.path.at(-1)!, end: q });
     let comparison:
       | { incomeComparison: InstallComparison }
       | { fortComparison: InstallComparison }
@@ -527,7 +542,7 @@ export function positionOutlooks(
       n.installReview && q.known
         ? n.installReview(
             q,
-            holdEnds.get(n.root)!,
+            holdEnds.get(n.steps)!,
             observation
               ? (record) => {
                   comparison =
@@ -580,15 +595,41 @@ export function positionOutlooks(
           card.rezzed === false,
         ),
       );
-    const steps = [
+    let agendaWindow: AgendaWindowObservation | undefined;
+    const after = positionBoard(
+      input,
+      view,
+      q.runnerWindow,
+      opening,
+      goalPressure,
+      observation
+        ? (w) => {
+            agendaWindow = w;
+          }
+        : undefined,
+      collection === "competition",
+      fairComparison ? forecast.compareDefense : undefined,
+      fairComparison && collection === "competition",
+      reviewAmbush,
+    );
+    const balance = economyBalance(view.own);
+    const steps: Move[] = [
       ...n.steps,
       {
         type: n.move.type,
         ...(inactiveRoot ? { inactiveRoot: true as const } : {}),
+        // Keep the first setup step even if a later agenda displaces it.
+        ...(preparesAmbush(after) && !n.steps.some((s) => s.ambushSetup)
+          ? { ambushSetup: true }
+          : {}),
         ...(q.activation ? { activation: q.activation } : {}),
         clicks: n.move.clicks,
         credits: n.move.credits,
         cashAfter: view.own.credits,
+        ...(balance.installRezOnly
+          ? { restrictedAfter: balance.installRezOnly }
+          : {}),
+        ...(balance.forfeit ? { forfeitAfter: balance.forfeit } : {}),
         clicksAfter: view.own.clicks,
         financed: n.financed,
       },
@@ -623,21 +664,6 @@ export function positionOutlooks(
         reason: project.move ? "already_ranked" : "not_projected",
       });
     }
-    let agendaWindow: AgendaWindowObservation | undefined;
-    const after = positionBoard(
-      input,
-      view,
-      q.runnerWindow,
-      opening,
-      goalPressure,
-      observation
-        ? (w) => {
-            agendaWindow = w;
-          }
-        : undefined,
-      collection === "competition",
-      fairComparison ? forecast.compareDefense : undefined,
-    );
     // Spend the shared branch on the still exposed central first. Only the
     // projected owner review can admit the move. Its own endpoint prices
     // the joint reserve and access after both installations.
@@ -667,7 +693,7 @@ export function positionOutlooks(
       collection === "competition" &&
       planCheck &&
       head.type === "play_operation" &&
-      steps[0]!.cashAfter > before.cash &&
+      steps[0]!.cashAfter - (steps[0]!.restrictedAfter ?? 0) > before.cash &&
       steps[0]!.clicksAfter >= 2 &&
       after.attack?.terminal &&
       after.attack.rd > 0 &&
@@ -677,7 +703,8 @@ export function positionOutlooks(
         s.clicksAfter > (i ? steps[i - 1]!.clicksAfter : before.clicks));
     const scoreSite = accelerators.size && head.payload?.placement === "ice" &&
       view.servers.find(s => isRemoteServerId(s.id) &&
-        !s.root.length && s.ice.some(c => c.instanceId === head.source));
+        remoteCapacity(view, s) === "vacant" &&
+        s.ice.some(c => c.instanceId === head.source));
     // A protected, still empty site can have a financing question even
     // without an agenda in HQ. Keep the unspent-credit line as a control.
     // This is a question for the existing end evaluator, not a fort bonus.
@@ -689,7 +716,7 @@ export function positionOutlooks(
       view.servers.find(
         (site) =>
           isRemoteServerId(site.id) &&
-          !site.root.length &&
+          remoteCapacity(view, site) === "vacant" &&
           site.ice.some((card) => card.instanceId === head.source),
       );
     const cashPath =
@@ -698,6 +725,29 @@ export function positionOutlooks(
       !entries[n.root]!.binding.need &&
       (emptyFort || head.type === "gain_credit") &&
       steps.slice(1).every((step) => step.type === "gain_credit");
+    // Require a genuine increase of unrestricted cash at every step.
+    // A delegated payment or a preparation has its own beneficiary.
+    const receiptPath =
+      fairComparison &&
+      collection === "competition" &&
+      view.own.clicks === 1 &&
+      !entries[n.root]!.operation &&
+      !entries[n.root]!.recipient &&
+      rootOffer.economyEffect?.kind === "receipt" &&
+      rootOffer.economyEffect.timing === "immediate" &&
+      rootOffer.economyEffect.net > 0 &&
+      steps.every((step, i) => {
+        const prior = steps[i - 1];
+        return (
+          (step.type === "gain_credit" ||
+            step.type === "play_operation" ||
+            step.activation === "payout") &&
+          step.cashAfter - (step.restrictedAfter ?? 0) >
+            (prior
+              ? prior.cashAfter - (prior.restrictedAfter ?? 0)
+              : before.cash)
+        );
+      });
     const options = (noContinuationValue ? [] : continuations)
       .flatMap((move) => {
         const { source, type, server } = move;
@@ -775,9 +825,24 @@ export function positionOutlooks(
           skipped(move, "activation_not_offered");
           return [];
         }
+        const flexible = type === "install_card" || type === "rez_card";
         const financed =
-          move.credits > input.playerView.own.credits &&
-          view.own.credits >= move.credits;
+          move.credits >
+            (flexible ? input.playerView.own.credits : before.cash) &&
+          (flexible ? view.own.credits : balance.general) >= move.credits;
+        const entry = entries[n.root]!;
+        const target = targets?.get(source);
+        const preparedOperation =
+          type === "play_operation" &&
+          financed &&
+          (entry.operation
+            ? entry.operation === source
+            : !targets
+              ? prepared.has(source)
+              : !entry.binding.need &&
+                !entry.recipient &&
+                (prepared.has(source) ||
+                  (target?.cost === move.credits && move.clicks === 1)));
         const fundedTarget =
           type === "install_card" &&
           [...s.funding.values()].find(
@@ -934,10 +999,7 @@ export function positionOutlooks(
             : accelerate ? 0.5
             : directFort || dueAdvance
               ? 1
-              : (type === "play_operation" &&
-                    prepared.has(source) &&
-                    financed) ||
-                  ordinaryIncome
+              : preparedOperation || ordinaryIncome
                 ? 1.5
                 : type === "advance_card" && agenda
                   ? 2
@@ -957,7 +1019,7 @@ export function positionOutlooks(
           ? ("defense" as const)
           : place || accelerate
             ? ("score" as const)
-            : ordinaryIncome || (fortAsset && offered < 0)
+            : preparedOperation || ordinaryIncome || (fortAsset && offered < 0)
               ? ("economy" as const)
               : offered >= 0
                 ? entries[offered]!.option.provider
@@ -983,13 +1045,15 @@ export function positionOutlooks(
         // financing. Its original approval does not carry over.
         const afterFreeIncome =
           collection === "competition" &&
-          !n.path.length &&
-          (head.type === "gain_credit" || head.type === "play_operation") &&
-          offers[n.root]!.role === "economy" &&
-          offers[n.root]!.provider === "economy" &&
+          (fairComparison
+            ? receiptPath
+            : !n.path.length &&
+              (head.type === "gain_credit" || head.type === "play_operation") &&
+              rootOffer.role === "economy" &&
+              rootOffer.provider === "economy") &&
           entries[n.root]!.binding.need === null &&
           entries[n.root]!.binding.root === entries[n.root]!.binding.plan &&
-          view.own.credits > input.playerView.own.credits &&
+          balance.general > before.cash &&
           view.own.clicks === 1 &&
           type === "install_card" &&
           move.clicks === 1 &&
@@ -1037,7 +1101,7 @@ export function positionOutlooks(
             newAgenda
               ? (review) => {
                   installReview = review;
-                  if (!holdEnds.has(n.root)) holdEnds.set(n.root, []);
+                  if (!holdEnds.has(steps)) holdEnds.set(steps, []);
                 }
               : undefined,
           );
@@ -1050,7 +1114,7 @@ export function positionOutlooks(
           if (refusal !== null) {
             b.review.refused.push({
               type,
-              depth: 2,
+              depth: steps.length + 1,
               provider: "score",
               reason: refusal,
             });
@@ -1064,6 +1128,7 @@ export function positionOutlooks(
               move,
               financed,
               path: [
+                ...n.path,
                 { source, server, matches: move.matches, provider: "score" },
               ],
             };
@@ -1179,12 +1244,7 @@ export function positionOutlooks(
           move.type === "play_operation")
       ) {
         const provider =
-          option.provider ??
-          (move.type === "advance_card"
-            ? "score"
-            : move.type === "play_operation" && prepared.has(move.source)
-              ? "economy"
-              : undefined);
+          option.provider ?? (move.type === "advance_card" ? "score" : undefined);
         if (!provider || !b.review)
           throw Error("corp_position:missing_provider");
         inspect ??= planCheck(head.actionId, n.path, view);
@@ -1303,14 +1363,15 @@ export function positionOutlooks(
         : undefined;
     // A closed turn takes precedence over an unresolved prefix. Never
     // use paid income as if it still remained in the treasury.
-    const income = purposeCredits
-      ? traceIncome(c, before, after, steps)
-      : undefined;
+    const income =
+      purposeCredits || (fairComparison && collection === "competition")
+        ? traceIncome(c, before, after, steps)
+        : undefined;
     const contributions = positionDelta(
       c,
       before,
       after,
-      income,
+      purposeCredits ? income : undefined,
       opening,
       goalPressure,
     );
@@ -1357,7 +1418,14 @@ export function positionOutlooks(
       measurableEnd &&
       (stop === "game_over" || (stop === "turn_complete" && after.attack))
     ) {
-      if (fairComparison && !measurableEnd.has(n.root)) {
+      const firstConditional = firstAssessments
+        .get(b)
+        ?.steps.some((s) => s.ambushSetup);
+      if (
+        fairComparison &&
+        (!measurableEnd.has(n.root) ||
+          (firstConditional && !steps.some((s) => s.ambushSetup)))
+      ) {
         const first = {
           ...b,
           ...measurement,
@@ -1372,12 +1440,23 @@ export function positionOutlooks(
       }
       measurableEnd.add(n.root);
     }
+    // A later optional trap must not hide a measured sibling of the same
+    // opening click. Compare like endpoints within each class.
+    const conditional = steps.some((s) => s.ambushSetup);
     const score =
       (stop === "game_over" || (stop === "turn_complete" && after.attack)
         ? 100000
         : stop === "turn_complete"
           ? 20000
           : 0) + positionValue;
+    const measured = stop === "turn_complete" && after.attack;
+    const previouslyMeasured = b.stop === "turn_complete" && b.after.attack;
+    const preferred =
+      measured &&
+      previouslyMeasured &&
+      conditional !== b.steps.some((s) => s.ambushSetup)
+        ? !conditional
+        : score > quality[n.root]!;
     if (observation) {
       const path = steps.map((s) => s.type);
       observation.previews.push({
@@ -1393,7 +1472,7 @@ export function positionOutlooks(
           after,
           ...(agendaWindow ? { agendaWindow } : {}),
         },
-        preferred: score > quality[n.root]!,
+        preferred,
       });
       for (const option of options) {
         if (!branches.includes(option) && !laterInstalls?.includes(option))
@@ -1404,7 +1483,7 @@ export function positionOutlooks(
         else if (stop === "depth_limit") skipped(option.move, stop);
       }
     }
-    if (score > quality[n.root]!) {
+    if (preferred) {
       quality[n.root] = score;
       Object.assign(b, {
         ...measurement,

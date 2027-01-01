@@ -7,42 +7,6 @@ import { pathToFileURL } from "node:url";
 import { backupPublication } from "./lib/card-asset-backup.mjs";
 import { prepareFromArgs } from "./prepare-card-asset-publication.mjs";
 
-export function readCloudQuota() {
-  // Windows PowerShell projects WinRT directly. PowerShell 7 runs the sync checks.
-  const powershell = path.join(
-    process.env.SystemRoot,
-    "System32",
-    "WindowsPowerShell",
-    "v1.0",
-    "powershell.exe",
-  );
-  try {
-    return JSON.parse(
-      execFileSync(
-        powershell,
-        [
-          "-NoProfile",
-          "-NonInteractive",
-          "-File",
-          path.join(import.meta.dirname, "get-card-asset-quota.ps1"),
-        ],
-        {
-          windowsHide: true,
-          timeout: 30000,
-          encoding: "utf8",
-          stdio: ["ignore", "pipe", "pipe"],
-        },
-      ),
-    );
-  } catch (error) {
-    throw Error(
-      "asset_backup_quota_unavailable:" +
-        (error.code ?? error.status ?? "response"),
-      { cause: error },
-    );
-  }
-}
-
 function personalDrive() {
   if (
     process.platform !== "win32" ||
@@ -53,7 +17,7 @@ function personalDrive() {
   const user = process.env.OneDriveConsumer;
   if (realpathSync(user) !== user) throw Error("asset_backup_account_redirect");
   const base = path.join(user, "NETGRID", "Sicherungen", "Bildbestand");
-  const waitForSync = (files) =>
+  const checkPersonalDrive = (files) =>
     execFileSync(
       "pwsh.exe",
       [
@@ -68,8 +32,9 @@ function personalDrive() {
         timeout: 1850000,
       },
     );
-  waitForSync([]);
-  return { user, base, waitForSync, readCloudQuota };
+  // Empty input validates only the account and destination.
+  checkPersonalDrive([]);
+  return { user, base, waitForSync: checkPersonalDrive };
 }
 async function current(root) {
   const inventory = {};

@@ -1811,29 +1811,22 @@ describe("Proteus PRO017 action economy and debt suite", () => {
   });
 
   it("turn-bound extra-action grants expire if unused and consumed grants still compact", () => {
-    let state = aiBoardStateForRoll(1);
-    state = apply(
-      state,
-      "corp",
-      (action) =>
-        action.payload?.actionEconomyAbility === "accept_extra_action_offer",
-    );
+    let state = answerBoardMember(aiBoardStateForRoll(1), true);
+    expect(state.actionEconomy?.grants).toHaveLength(1);
+    state = apply(state, "corp", (a) => a.type === "mandatory_draw");
     expect(state.actionEconomy?.grants).toHaveLength(1);
     state = apply(state, "corp", (action) => action.type === "end_turn");
     state = applyOptionalDiscard(state, "corp");
     expect(state.actionEconomy?.grants ?? []).toHaveLength(0);
     state = apply(state, "runner", (action) => action.type === "end_turn");
     state = applyOptionalDiscard(state, "runner");
+    state = answerBoardMember(state, false);
     state = apply(state, "corp", (action) => action.type === "mandatory_draw");
     expect(state.actionEconomy?.grants ?? []).toHaveLength(0);
 
-    state = aiBoardStateForRoll(2);
-    state = apply(
-      state,
-      "corp",
-      (action) =>
-        action.payload?.actionEconomyAbility === "accept_extra_action_offer",
-    );
+    state = answerBoardMember(aiBoardStateForRoll(2), true);
+    state = apply(state, "corp", (a) => a.type === "mandatory_draw");
+    expect(state.actionEconomy?.grants).toHaveLength(1);
     state.corp.clicks = 1;
     const pool = state.corp.credits;
     state = apply(state, "corp", (action) => action.type === "gain_credit");

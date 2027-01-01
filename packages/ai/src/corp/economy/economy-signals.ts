@@ -1861,11 +1861,9 @@ export function corpImmediateOperationThresholdPreparations(
   candidates: readonly ActionSemanticCandidate[],
   payouts = corpVisibleCardEconomyWithdrawals(input, candidates),
 ): CorpEconomyOperationThresholdSignal[] {
-  const {
-    credits: currentCredits,
-    clicks,
-    corpCreditGainDebt,
-  } = input.playerView.own;
+  const { own } = input.playerView;
+  const { clicks, corpCreditGainDebt } = own;
+  const currentCredits = corpGeneralCredits(own);
   if (clicks < 1) return [];
   const byAction = new Map(
     payouts.map((payout) => [payout.actionIds[0], payout]),

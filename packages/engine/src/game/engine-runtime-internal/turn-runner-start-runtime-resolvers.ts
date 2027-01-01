@@ -127,6 +127,7 @@ export function createTurnRunnerStartRuntimeResolvers(
     expireTurnBoundExtraActionGrants(state);
     requireRunnerTurnRunHistory(state).current = [];
     state.turnSerial = currentTurnSerial(state) + 1;
+    delete state.turnActionsSpent;
     delete state.turnServerRunRestrictions;
     returnCorpTemporaryInstallRezCredits(state, effects);
     fundCorpInstalledRunIncomeBanks(state, effects);

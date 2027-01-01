@@ -96,11 +96,19 @@ Tabwechsel erhalten bleiben muss, liegt oberhalb der nachgeladenen Panels.
   Ob ein gewähltes Deck fehlt oder nicht spielbar ist, leitet das jeweilige
   Deckfeld aus der aktuellen Auswahl ab. Laden und Speichern der Vorbelegungen
   erzeugen dafür keine eigene Meldung; der Matchstart prüft weiterhin am Server.
-- `features/match-session/useMatchNotice.ts` besitzt die gemeinsame Meldungszeile.
-  `confirmNotice` zeigt Erfolgsmeldungen im Deckeditor, beim Kopieren von Links
-  und beim Löschschutz für acht Sekunden mit Schließen-Knopf. Über `setNotice`
-  gesetzte Fehler und Statusmeldungen bleiben bis zur nächsten Meldung stehen,
-  ausgenommen der allgemeine Fehler für ungültige Anfragen auf der Startseite.
+- `features/match-session/useMatchNotice.ts` besitzt den tab- und
+  anmeldegebundenen Meldungsverlauf. `notice-history.ts` erfasst je Ursache
+  Quelle, Gültigkeitsbereich, Art, Zeit, Wiederholungen und gegebenenfalls
+  Match-, Seiten- und Versionsbindung. Gelesen, eingeklappt, geschlossen
+  und fachlich behoben bleiben getrennt. Nur passende fachliche Bestätigung
+  löst ein offenes Problem. Bestätigungen werden nach vier Sekunden ausgeblendet,
+  einmalige Startinformationen stehen nur im Verlauf. Die laufende Anmeldung
+  wird anhand der öffentlichen Konto-/Sitzungskennung gebunden; keine
+  Authentifizierungs-, Seat- oder CSRF-Tokens, keine Rohfehler oder Debugdaten.
+  Die Historie wird in sessionStorage je Tab gesichert, bei neuem Login
+  verworfen; ein neuer Tab übernimmt auch bei einem kopierten Opener-Speicher
+  keine Historie. Unzugänglicher Speicher bleibt ein verständlicher Hinweis;
+  die im Speicher gehaltenen Meldungen bleiben nutzbar.
 - `features/match-session/useMatchPresentation.ts` besitzt Zugriffs- und
   Schadensanzeigen, Ergebnisbestätigungen und deren Reihenfolge. Derselbe
   Zustand liefert die Sperren für automatische Spielaktionen. Er arbeitet
@@ -419,20 +427,22 @@ vom ICE weg. Aus Korp-Sicht stehen Fortname, Kartenanzahl und Einklappknopf
 unter dem Fortinhalt, aus Runner-Sicht darüber. Aus Korp-Sicht verdeckt
 inneres ICE die äußere Karte, damit Rez-Kosten und Nummer sichtbar bleiben.
 Bei Überbreite bleibt der Anfang der Reihe erreichbar. Nur wenn die Reihe
-horizontal scrollbar ist, erscheint „Fort anzeigen“. Der Fortname im
+horizontal scrollbar ist, erscheint darüber eine flache Scrollleiste.
+Die Grifflänge entspricht dem sichtbaren Anteil der Fortreihe. Ziehen,
+Wischen in der Fortreihe und Tastatur halten die Position synchron.
+Der Fortname im
 Run-Fenster führt per Klick oder Tastatur zurück zum aktuellen ICE oder
 zum Root des angegriffenen Forts. Die übrige Kopfzeile des schwebenden
 Fensters bleibt zum Verschieben nutzbar.
 Bei verändertem Ziel oder ICE-Index rückt die aktuelle Position ins Bild.
 
-Im aktiven Spiel ist die Fortüberschrift (`FortHeader`) vor einem Run der
-Run-Knopf des Runners. Das Run-Symbol erscheint nur mit einem Angebot. Ein
-einzelnes `start_run`-Angebot für dieses Fort startet den Run direkt,
-einschließlich eines Bonus-Runs. Auf Geräten mit grobem Zeiger verlangt der
-direkte Start einen zweiten Tipp auf dieselbe Überschrift.
-Das Aktionssymbol erscheint nur für einen angebotenen Klickpreis.
-Bei mehreren Angeboten öffnet die Überschrift die Fortauswahl im
-Aktionsbereich. Ohne Angebot wählt sie das Fort aus. Die Fortzuordnung folgt
+Die Fortüberschrift wählt das Fort aus. Nur der eigene Run-Knopf in
+`FortHeader` kann direkt einen Run starten. Er erscheint bei einem
+verfügbaren Angebot und zeigt das Aktionssymbol nur bei einem Klickpreis.
+Bei einem einzelnen Angebot startet der Knopf den Run einschließlich
+eines möglichen Bonus-Runs. Auf Geräten mit grobem Zeiger bestätigt ein
+zweiter Tipp auf denselben Knopf den Start. Bei mehreren Angeboten öffnet
+der Knopf die Fortauswahl im Aktionsbereich. Die Fortzuordnung folgt
 `serverTargetIdForAction`. Die Fortsetzung einer unterbrochenen Zahlung
 bleibt im Aktionsbereich. Korp, Replay und KI-Beobachtung zeigen kein
 Run-Symbol an den Forts.
@@ -446,6 +456,8 @@ Ist keine Agenda bekannt, steht eine Karte mit sichtbaren Entwicklungsmarkern
 vorn. Die Vorschau zeigt deren Anzahl als Zahl am Markersymbol. Verdeckte
 Karten behalten ihre Rückseite. Die Reihenfolge im Dialog bleibt unverändert.
 Die Vorschau selbst ist aus der Fokusreihenfolge ausgenommen.
+Im Archiv steht die Anzahl der abgelegten Karten in der Überschrift.
+Das Vergrößern-Symbol am Stapel und die Vorschaukarten öffnen die Ablage.
 Im Archiv enthält `server.root` weiterhin die sichtbare Ablage. Die Engine
 projiziert installierte Archivkarten separat in `archivesInstalledRoot`
 mit derselben Sichtfilterung wie in anderen Forts. Das nummerierte Angebot
@@ -596,7 +608,7 @@ Auf Handys im Hochformat zeigt die Spielmatte zwei Forts nebeneinander und
 scrollt zu den übrigen. Die Karten füllen dort die halbe Breite. Sie
 schrumpfen nicht, um alle Forts gleichzeitig unterzubringen.
 
-Für die Größe der Fortspalten und die Anzeige „Fort anzeigen“ zählt die
+Für die Größe der Fortspalten und die Scrollleiste zählt die
 rechte Kante des letzten Forts. Hilfetexte von Markern im letzten Fort
 öffnen sich nach links. Die Firefox-Prüfung in
 `tests/e2e/netgrid-fort-columns.spec.ts` vergleicht die Positionen auch
@@ -631,8 +643,8 @@ zugewiesenen Namen aus `PlayerView.deckMetadata.own.deckName`. Das gilt
 auch nach einer Zufallsauswahl. Bei menschlichen Gegnern und bei
 [ausgeblendetem gegnerischem Deck](options-defaults.md#ki-bei-spielstart) zeigt
 `OpponentPanel` das allgemeine Seitensymbol. Decksymbol und Namenshinweis
-entfallen. Auch die Startmeldung und die Partiedetails nennen dann nur
-das eigene Deck. Die [Deckprojektion](../deck-library/local-file-deck-library-2026-05-07.md#decksymbole)
+entfallen. Die Startmeldung enthält keine Decknamen. Die Partiedetails nennen nur
+das eigene Deck und, falls ausdrücklich sichtbar, das KI-Gegnerdeck. Die [Deckprojektion](../deck-library/local-file-deck-library-2026-05-07.md#decksymbole)
 steuert die Sichtbarkeit bereits in der Serverantwort.
 
 Jede Ansicht zeigt die gegnerische Leiste unter der Kopfzeile und die
@@ -693,6 +705,12 @@ Aktion samt Fokusrahmen zwischen dem Statuskopf und der eigenen Spielerleiste
 sichtbar. Bei Tab und Umschalt+Tab verschiebt sich der Ausschnitt nur so weit,
 wie es die aktuellen Positionen der beiden Leisten erfordern.
 
+In der Aktionsphase sehen beide Seiten „Aktionsphase › Aktion 1“ und
+danach die jeweils nächste Aktionsnummer. Die Engine zählt verbrauchte
+Aktionen je Zug in `turnActionsSpent`. Vor dem ersten Verbrauch fehlt das
+Feld. Zusatzaktionen erhöhen den Vorrat und lassen die Zählung weiterlaufen.
+Mehrere bezahlte Aktionen belegen entsprechend viele Nummern.
+
 In der Aktionsphase zeigen beide Sichten bei null verbleibenden Aktionen
 der Zugseite „Aktionsphase › Vor dem Zugende“. Maßgeblich ist der öffentliche
 Aktionszähler der Zugseite, auch wenn die Gegenseite gerade entscheidet.
@@ -740,11 +758,12 @@ Das schwebende Aktionsfenster ist wie die angedockte Desktop-Spalte
 300 CSS-Pixel breit. Unter 316 CSS-Pixeln Fensterbreite bleiben auf beiden
 Seiten je 8 CSS-Pixel frei.
 
-Beim Loslassen des schwebenden Aktionsfensters bestimmt die nächstgelegene
-Bildschirmecke den Anker. Nur Verschieben ändert die gespeicherten
-prozentualen Randabstände. Die Aktionen wachsen von der gewählten Ecke
-aus nach innen und scrollen bei Platzmangel im Fenster. Größenänderungen
-begrenzen die Darstellung, ohne die gewählte Position zu überschreiben.
+Das schwebende Aktionsfenster behält seine linke untere Ecke bei, auch
+wenn die Zahl der Aktionen wechselt. Beim ersten Anzeigen bestimmt die
+bisherige Platzierung diese Ecke. Nur Verschieben speichert die prozentualen
+Abstände zum linken und unteren Rand. Das Fenster wächst nach oben und
+scrollt bei Platzmangel intern. Größenänderungen begrenzen die Darstellung,
+ohne die gewählte Position zu überschreiben.
 
 Ab 1181 Pixeln Breite nutzt das Spielfeld auch die linke Spalte samt
 Zwischenraum, sobald Aktionsdock und Seitenleiste leer sind. Bei schwebendem
@@ -1292,9 +1311,35 @@ gesperrt. Normale Aktionsablehnungen nach bestätigtem Beitritt beenden die
 Verbindung nicht. Der React-Hook hält nur die aktuelle Verbindung und
 verweist auf diese testbare Transportlogik.
 
-Der aufklappbare Matchstatus ordnet Bezeichnung und Wert als Feld an. Bei
-wenig Platz wechseln ganze Felder in die nächste Zeile. Werte, die für eine
-volle Zeile zu lang sind, dürfen innerhalb ihres Felds umbrechen.
+Der gemeinsame Zugang in der Kopfzeile verbindet Status und Informationssymbol.
+In der Partie öffnet sich ein überlagernder Dialog mit Partie und Meldungen,
+außerhalb des Spielfelds zuerst der Verlauf. Gäste und eine eingeklappte
+Kopfzeile behalten den Zugang. Der Partiereiter zeigt nur aktuelle öffentliche
+und side-sichere Angaben: Status, Modus, Format, Teilnehmer, erlaubte Decknamen
+und vollständige kopierbare Match-ID. Technische Versionen sind eingeklappt.
+Die bisher erlaubte Verlassen-Funktion bleibt mit Hinweis und Sperren erhalten.
+`InformationDialog` verwendet `useModalFocus` und `DialogCloseButton`.
+Im Spiel erscheint der aktuell wichtigste Hinweis vor der Kopfzeile.
+Ohne Meldung entfällt die Fläche. Auch ein zweizeiliger Hinweis ändert
+die Position von Brett und Aktionsfenster nicht. „Meldungen“ und die
+Schalter zum Ein- und Ausklappen bleiben bei unterbrochener Verbindung
+bedienbar. Sie starten keine Wiederverbindung. Die Aktion „Wieder verbinden“
+gehört zum offenen Ausfall der aktuellen Spielseite. Sobald der Server die
+Rückkehr bestätigt, zeigt der Verlauf den Abschluss und die Dauer.
+
+Firefox kann beim Neuladen den WebSocket vor dem Ereignis `pagehide`
+schließen. Nur ein sauberer Abschied mit Code 1001 während eines
+angekündigten, nicht abgebrochenen Seitenwechsels bleibt ohne Fehlereintrag.
+Derselbe Code während der Partie meldet weiterhin den Ausfall.
+Spielentscheidungen, Undo, KI-Fehlerdialoge, Serverankündigungen mit
+Fristen, Chat und Chronik behalten ihre eigenen Anzeigen.
+
+Der Deck-Editor führt Lade-/Schreib- und Sealed-Serverprobleme anhand der
+jeweiligen Operation und des betroffenen Decks bzw. der Vorbereitung; erfolgreiche
+Antworten lösen allein ihren Vorgang auf. Feldvalidierungen bleiben dort, wo sie
+korrigiert werden. Speicher-/Kataloghinweise behalten ihre geprüften Wiederholungswege.
+Die Historie übernimmt deren sichere Texte und bestätigte Behebungen, nicht
+Anmeldegeheimnisse, private Links, Fehlerspeicherobjekte oder KI-Diagnosen.
 
 ## Helle Endstandanzeige und Cyberspace-Hintergrund
 
@@ -1640,13 +1685,13 @@ Die zusätzliche WebSocket-Nachricht `legal_actions` darf die Aktionsliste
 nur bei derselben expliziten `stateVersion` aktualisieren. Dadurch kombiniert
 die Oberfläche keine neuen Klickzahlen mit Aktionen eines früheren Zustands;
 ein autoritativer Undo-PlayerView darf weiterhin eine frühere Version liefern.
-Aktionsfehlermeldungen bleiben bis zur nächsten erfolgreichen
-`action_receipt` derselben Match-/Spielerseite sichtbar. Neuere allgemeine
+Aktionsfehlermeldungen bleiben als offene Vorgänge bis zur nächsten erfolgreichen
+`action_receipt` derselben Match-/Spielerseite mit ausreichender Version erhalten. Schließen ändert nur die Darstellung. Neuere allgemeine
 Hinweise sowie Verbindungs- und KI-Fehler werden dadurch nicht gelöscht.
 Ein Stale-State-Hinweis mit mitgelieferter aktueller Spieleransicht bindet
 seine Auflösung unabhängig von einer Aktionsquittung an Match, Spielerseite
 und StateVersion. Das nächste bestätigte State-Update oder erfolgreiche
-Receipt derselben Bindung ab dieser Version entfernt ihn. Ältere Ansichten,
+Receipt derselben Bindung ab dieser Version markiert ihn im Verlauf als behoben. Ältere Ansichten,
 fremde Bindungen und neuere unabhängige Fehler werden dadurch nicht gelöscht.
 
 Rez-Schaltflächen verwenden einen gemeinsamen Formatter für die Standardaktion
@@ -2106,6 +2151,8 @@ und hält bis dahin die automatische KI-Fortsetzung an.
 - Action-Buttons, Kostenchips, Floating-/Dock-Controls: `features/actions/`.
 - Kartenbild-Overlays und Regelntext-Segmente: `features/cards/`.
 - „Meine Spiele“ zeigt öffentliche und private Lobbys und laufende Kontopartien vor den Ergebnissen, zuletzt aktualisierte zuerst. Vor Spielbeginn zeigen die Einträge den Lobby-Status und „Zur Lobby“. Nach dem Start lautet die Aktion „Partie fortsetzen“. Private Partien tragen eine eigene Kennzeichnung. Nur die öffentliche Übersicht filtert standardmäßig auf Mensch gegen Mensch.
+- Unter „Meine Spiele“ gelten Zeitraum, eigene Seite, Gegnerart, Modus und Ergebnis gemeinsam für die aufklappbare Spielstatistik und die abgeschlossenen Partien. Der Browser merkt sich den Öffnungszustand je Konto. Das Profil enthält keine eigene Statistik oder Ergebnisliste.
+- Der Server aggregiert alle Treffer und lädt über den Verlaufscursor die nächsten 20 Partien mit ihren verfügbaren Ergebnisdetails. Serienpartien erscheinen einzeln. Ein Filterwechsel beginnt auf der ersten Seite. Schnelle Filteränderungen werden 150 ms lang gebündelt. Beim Blättern bleibt die Filterstatistik bis zum Aktualisieren oder zum nächsten Filterwechsel erhalten. SQLite liest für die Ergebnisliste nur die Metadaten der Trefferseite. Erst ein fehlendes Ergebnis einer abgeschlossenen Partie erfordert das Nachladen des Spielstands. Bei Seiten-, Modus- oder Ergebnisfilter entfällt die Serienwertung. Partie-ID, Hash und zulässiger Protokolldownload stehen in den Details. Replays sind direkt erreichbar, solange sie verfügbar sind.
 - Unter „Neues Spiel“ zeigt `features/games/ContinueGames.tsx` nur für die zuletzt aktualisierte eigene Lobby mit freiem Platz (`waitingForJoiner`) einen kompakten Hinweis mit „Zur Lobby“. Ist keine solche Lobby erreichbar, bleibt die Fläche frei. Die verbundene Lobby behält ihre eigene Ansicht.
 - Storage-Key oder LocalStorage-Legacy-Pfad: `lib/storage-keys.ts` oder `lib/local-storage.ts`.
 - Globale Farben, Z-Index und Theme-Tokens: `app/styles/tokens.css`.
@@ -2157,11 +2204,10 @@ Die Strategiehinweise nennen Deck, Bot und Unterstützungsstand. Erläuterungen
 sind aufklappbar, Einschränkungen und Warnungen bleiben sichtbar.
 
 Die Steuerung der Partie liegt unter `apps/web/features/match-session/`.
-Die Startbestätigung für eine neue Partie gegen die KI oder eine Simulation
-steht nach dem Startlogo acht Sekunden unter der Kopfzeile. Der Pfeil für
-die Partiedetails zeigt die Bestätigung auch danach an. Wer die Details
-wieder schließt, beendet die Vorschau sofort. Andere Meldungen haben auf
-dem Spielfeld Vorrang und behalten ihre eigene Anzeigedauer.
+Der Spielbeginn erscheint einmal je Partie im Meldungsverlauf. Beim
+erneuten Öffnen der Partiedetails oder beim Neuladen desselben Tabs
+bleibt es bei diesem Eintrag. Der Informationsdialog
+zeigt den aktuellen Stand.
 
 Die Hauptseite bindet die Eingaben, die aktuelle Sitzung und die sichtbaren
 Meldungen an die folgenden Module.

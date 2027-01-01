@@ -57,6 +57,7 @@ import {
   type MatchStartupReconciliationMetadata,
   type MultiplayerStorage,
   type PublicMatchListCandidate,
+  type ResultSnapshotCandidate,
   type StoredMatch,
 } from "./multiplayer";
 import {
@@ -1521,18 +1522,20 @@ export class SqliteMatchStorage implements MultiplayerStorage {
 
   async listResultSnapshotCandidatesByMatchIds(
     matchIds: readonly string[],
-  ): Promise<StoredMatch[]> {
+  ): Promise<ResultSnapshotCandidate[]> {
     if (matchIds.length === 0) return [];
     const placeholders = matchIds.map(() => "?").join(", ");
     const rows = this.db
       .prepare(
-        `${SELECT_MATCH_STATE}
+        `SELECT m.record_json AS recordJson FROM matches m
          WHERE m.match_id IN (${placeholders})
            AND m.status IN ('finished', 'forfeited', 'cancelled', 'abandoned')
          ORDER BY m.updated_at DESC`,
       )
-      .all(...matchIds) as MatchStateRow[];
-    return rows.map(matchCandidateFromRow);
+      .all(...matchIds) as { recordJson: string }[];
+    // Completed matches already carry the saved result in their metadata.
+    // The service loads a full record only to create a missing snapshot.
+    return rows.map(({ recordJson }) => JSON.parse(recordJson) as StoredMatchMetadata);
   }
 
   async health(): Promise<StorageHealth> {

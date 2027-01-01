@@ -19,7 +19,7 @@ export const cardSpec = {
           "[T]: La Corpo perd [3]. N’utilisez cette capacité qu’immédiatement après un piratage réussi du HQ.\n\n(Les ressources cachées sont installées face cachée et arrivent dans le tas face visible.)",
       },
       de: {
-        title: "Credit-Unterwanderung",
+        title: "Credit-Sabotage",
         rulesText:
           "[T]: Die Korp verliert [3]. Nur unmittelbar nach einem erfolgreichen Run auf HQ nutzbar.\n\n(Verdeckte Ressourcen werden verdeckt installiert und offen in die Ablage gelegt.)",
       },

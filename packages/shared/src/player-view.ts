@@ -53,6 +53,8 @@ export type PlayerView = {
   side: Side;
   stateVersion: number;
   turnSerial?: number;
+  /** Public action slots consumed this turn, omitted until the first is used. */
+  turnActionsSpent?: number;
   traceRulesProfile?: TraceRulesProfile;
   timingPoint: TimingPointId;
   activeSide: Side;

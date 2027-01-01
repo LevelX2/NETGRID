@@ -2,8 +2,10 @@ import {
   planningCardByDefinitionId,
   planningCardFactsByDefinitionId,
 } from "@netgrid/cards/planning";
-import { AI_HINTS_BY_CARD } from "../../ai-hints";
-import { corpImmediateEconomyGainFromHint } from "../../runtime/corp-canonical-credit-facts";
+import {
+  fixedIncomeOpportunity,
+  hasCreditAllocation,
+} from "../economy/economy-alternatives";
 import {
   corpGeneralCredits,
   currentCorpCreditObligation,
@@ -27,45 +29,6 @@ import {
   readCorpHqVisibleDrawProtection,
 } from "../defense/corp-central-defense-facts-adapter";
 import type { CorpHandManagementSignal } from "./hand-management-types";
-/** Printed conditional opportunity only: actual next play is always a new
- * native offer. No unseen identity, ordering, seed or probability is used. */
-export function fixedIncomeOpportunity(id: number) {
-  const card = planningCardByDefinitionId(id),
-    hint = AI_HINTS_BY_CARD.get(id);
-  const cost = planningCardFactsByDefinitionId(id)?.playCost,
-    abilities = card?.engine.abilities;
-  if (
-    card?.side !== "corp" ||
-    card.cardType !== "operation" ||
-    cost?.kind !== "fixed" ||
-    !Number.isSafeInteger(cost.credits) ||
-    cost.credits < 0 ||
-    hint?.quality?.hintReviewed !== true ||
-    hint.quality.needsHumanReview === true ||
-    abilities?.length !== 1
-  )
-    return;
-  const ability = abilities[0];
-  if (
-    ability?.kind !== "on_play" ||
-    ability.costs !== "printed" ||
-    ability.condition !== undefined ||
-    ability.effects.length !== 1
-  )
-    return;
-  const effect = ability.effects[0];
-  if (
-    effect?.kind !== "gain_credits" ||
-    effect.condition !== undefined ||
-    effect.recipient !== "controller" ||
-    effect.visibility !== "public" ||
-    !Number.isSafeInteger(effect.amount) ||
-    effect.amount <= cost.credits ||
-    corpImmediateEconomyGainFromHint(hint) !== effect.amount
-  )
-    return;
-  return { cost: cost.credits, net: effect.amount - cost.credits };
-}
 type DrawContext = Pick<PlanSchedulerContext, "input" | "actionCandidates">;
 function ownStockOpportunity(
   context: DrawContext,
@@ -114,17 +77,7 @@ function ownStockOpportunity(
     ...(stock ? { incomeCopies, agendaCopies } : {}),
     ...(incomeCopies ? { minimumPrintedNet, maximumPrintedCost } : {}),
   };
-  const activeDiversion = input.playerView.servers.some((s) =>
-    s.root.some(
-      (c) =>
-        c.rezzed &&
-        c.known &&
-        c.definitionId &&
-        planningCardByDefinitionId(c.definitionId)?.engine
-          .remainingReplacementLongtail?.kind ===
-          "basic_credit_diversion_to_recurring_credits",
-    ),
-  );
+  const activeDiversion = hasCreditAllocation(input.playerView);
   const reserve =
     Math.max(
       corpFundedCentralProtectionReserve(input),

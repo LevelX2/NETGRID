@@ -477,6 +477,16 @@ describe("AccountMatchStatisticsService participant binding", () => {
         statisticsSince: undefined,
       });
 
+      const wins = { outcome: "win" as const };
+      const firstWins = await sqliteService.matchHistoryForAccount(owner.accountId, wins);
+      const winStats = await sqliteService.statisticsForAccount(owner.accountId, wins);
+      expect(firstWins.entries).toHaveLength(20);
+      expect(firstWins.entries.every(entry => entry.outcome === "win")).toBe(true);
+      expect(firstWins.nextCursor).toBeTruthy();
+      expect(winStats.totals.wins).toBeGreaterThan(20);
+      expect(winStats.totals.losses).toBe(0);
+      expect(winStats.totals).toEqual((await memoryService.statisticsForAccount(owner.accountId, wins)).totals);
+
       const firstSqlitePage = await sqliteService.matchHistoryForAccount(
         owner.accountId,
         { ...query, limit: 7 },

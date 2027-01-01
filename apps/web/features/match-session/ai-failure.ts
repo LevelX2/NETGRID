@@ -26,3 +26,27 @@ export function isCurrentAiFailure(
     payload.playerView.stateVersion === failure.stateVersion
   );
 }
+
+export type AiFailureRetry = {
+  matchId: string;
+  side: import("@netgrid/shared").Side;
+  stateVersion: number;
+  aiSide: import("@netgrid/shared").Side;
+};
+
+/** A retry is only recovered when the accepted side-safe journal has a native
+ * action by the AI from the exact failed position. A send or a human action
+ * in another window is not the acknowledgement. */
+export function confirmedAiRetry(
+  retry: AiFailureRetry,
+  payload: Pick<ApiSidePayload, "matchId" | "side"> & { playerView: Pick<ApiSidePayload["playerView"], "stateVersion" | "publicEvents"> },
+): boolean {
+  return payload.matchId === retry.matchId && payload.side === retry.side &&
+    payload.playerView.stateVersion > retry.stateVersion &&
+    payload.playerView.publicEvents.some((event) =>
+      event.publicPayload.actor === retry.aiSide &&
+      typeof event.publicPayload.actionType === "string" &&
+      event.publicPayload.actionType !== "game_created" &&
+      event.stateVersionBefore === retry.stateVersion &&
+      event.stateVersionAfter > retry.stateVersion);
+}

@@ -81,6 +81,8 @@ export type VisibleCorpAgendaRootPlacement = Readonly<{
   serverId: RemoteServerId;
   stateVersion: number;
   canReceiveAgenda: boolean;
+  /** True only when the agenda consumes installed assets at this fort. */
+  replacesAssets: boolean;
 }>;
 
 /** Corp-private fixed-rez projections for the current fort and state. */

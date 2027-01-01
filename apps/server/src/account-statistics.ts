@@ -499,23 +499,35 @@ export class SqliteAccountStatisticsStorage implements AccountStatisticsStorage 
     now: string,
   ): Promise<AccountStatisticsAggregation> {
     const filter = sqliteGameFilter(accountId, query, now);
-    const totals = aggregateBucket(this.db, filter);
-    const bySide = aggregateBucketsBy<Side>(this.db, filter, "side");
-    const byOpponentKind = aggregateBucketsBy<ApiPlayerIdentityKind>(
-      this.db,
-      filter,
-      "opponent_kind",
-    );
-    const byMode = aggregateBucketsBy<ApiMatchMode>(
-      this.db,
-      filter,
-      "match_mode",
-    );
-    const byMatchFormat = aggregateBucketsBy<ApiMatchFormat>(
-      this.db,
-      filter,
-      "match_format",
-    );
+    // Group once over the filtered ledger. Only the small set of dimension
+    // combinations crosses the SQLite boundary, never the individual games.
+    const rows = this.db.prepare(
+      `SELECT side, opponent_kind, match_mode, match_format, ${SQLITE_STATISTICS_BUCKET_COLUMNS}
+       FROM account_game_results WHERE ${filter.where}
+       GROUP BY side, opponent_kind, match_mode, match_format`,
+    ).all(...filter.params) as Array<SqliteStatisticsBucketRow & {
+      side: Side;
+      opponent_kind: ApiPlayerIdentityKind;
+      match_mode: ApiMatchMode;
+      match_format: ApiMatchFormat;
+    }>;
+    const totals = statisticsBucket();
+    const bySide = { runner: statisticsBucket(), corp: statisticsBucket() };
+    const byOpponentKind = {
+      account: statisticsBucket(), guest: statisticsBucket(), ai: statisticsBucket(),
+    };
+    const byMode: AccountStatisticsAggregation["byMode"] = {};
+    const byMatchFormat: AccountStatisticsAggregation["byMatchFormat"] = {};
+    for (const row of rows) {
+      const bucket = statisticsBucketFromRow(row);
+      const targets = [
+        totals, bySide[row.side], byOpponentKind[row.opponent_kind],
+        (byMode[row.match_mode] ??= statisticsBucket()),
+        (byMatchFormat[row.match_format] ??= statisticsBucket()),
+      ];
+      for (const key of Object.keys(bucket) as (keyof ApiAccountStatisticsBucket)[])
+        for (const target of targets) target[key] += bucket[key];
+    }
     const selfPlayRow = this.db
       .prepare(
         `SELECT COUNT(DISTINCT origin_match_id) AS count FROM account_game_results WHERE ${filter.where} AND exclusion_reason = 'self_play'`,
@@ -524,19 +536,12 @@ export class SqliteAccountStatisticsStorage implements AccountStatisticsStorage 
     return {
       totals,
       selfPlay: Number(selfPlayRow.count),
-      bySide: {
-        runner: bySide.runner ?? statisticsBucket(),
-        corp: bySide.corp ?? statisticsBucket(),
-      },
-      byOpponentKind: {
-        account: byOpponentKind.account ?? statisticsBucket(),
-        guest: byOpponentKind.guest ?? statisticsBucket(),
-        ai: byOpponentKind.ai ?? statisticsBucket(),
-      },
+      bySide,
+      byOpponentKind,
       byMode,
       byMatchFormat,
       series:
-        query.side || query.matchMode
+        query.side || query.matchMode || query.outcome
           ? emptySeriesStatistics()
           : aggregateSeriesStatistics(this.db, accountId, query, now),
     };
@@ -796,6 +801,7 @@ export class AccountMatchStatisticsService {
     const period = query.period ?? "all";
     const generatedAt = this.now();
     const filters = {
+      ...(query.outcome ? { outcome: query.outcome } : {}),
       ...(query.side ? { side: query.side } : {}),
       ...(query.opponentKind ? { opponentKind: query.opponentKind } : {}),
       ...(query.matchMode ? { matchMode: query.matchMode } : {}),
@@ -885,6 +891,7 @@ export class AccountMatchStatisticsService {
 
 export type AccountStatisticsQuery = {
   period?: ApiAccountStatisticsPeriod;
+  outcome?: ApiAccountStatisticsOutcome;
   side?: Side;
   opponentKind?: ApiPlayerIdentityKind;
   matchMode?: ApiMatchMode;
@@ -1196,6 +1203,10 @@ function sqliteGameFilter(
     clauses.push("completed_at >= ?");
     params.push(completedSince);
   }
+  if (query.outcome) {
+    clauses.push("outcome = ?");
+    params.push(query.outcome);
+  }
   if (query.side) {
     clauses.push("side = ?");
     params.push(query.side);
@@ -1209,35 +1220,6 @@ function sqliteGameFilter(
     params.push(query.matchMode);
   }
   return { where: clauses.join(" AND "), params };
-}
-
-function aggregateBucket(
-  db: DatabaseSync,
-  filter: SqliteStatisticsFilter,
-): ApiAccountStatisticsBucket {
-  const row = db
-    .prepare(
-      `SELECT ${SQLITE_STATISTICS_BUCKET_COLUMNS} FROM account_game_results WHERE ${filter.where}`,
-    )
-    .get(...filter.params) as SqliteStatisticsBucketRow;
-  return statisticsBucketFromRow(row);
-}
-
-function aggregateBucketsBy<Key extends string>(
-  db: DatabaseSync,
-  filter: SqliteStatisticsFilter,
-  column: "side" | "opponent_kind" | "match_mode" | "match_format",
-): Partial<Record<Key, ApiAccountStatisticsBucket>> {
-  const rows = db
-    .prepare(
-      `SELECT ${column} AS bucket_key, ${SQLITE_STATISTICS_BUCKET_COLUMNS} FROM account_game_results WHERE ${filter.where} GROUP BY ${column}`,
-    )
-    .all(...filter.params) as Array<
-    SqliteStatisticsBucketRow & { bucket_key: Key }
-  >;
-  return Object.fromEntries(
-    rows.map((row) => [row.bucket_key, statisticsBucketFromRow(row)]),
-  ) as Partial<Record<Key, ApiAccountStatisticsBucket>>;
 }
 
 function statisticsBucketFromRow(
@@ -1341,7 +1323,7 @@ async function aggregateStatisticsInMemory(
     (byMatchFormat[record.matchFormat] ??= statisticsBucket()).abandoned += 1;
   }
   const series =
-    query.side || query.matchMode
+    query.side || query.matchMode || query.outcome
       ? emptySeriesStatistics()
       : seriesStatistics(
           (await storage.listSeriesResultsForAccount(accountId)).filter(
@@ -1458,6 +1440,7 @@ function gameMatchesQuery(
 ): boolean {
   if (!withinPeriod(record.completedAt, query.period ?? "all", now))
     return false;
+  if (query.outcome && record.outcome !== query.outcome) return false;
   if (query.side && record.side !== query.side) return false;
   if (query.opponentKind && record.opponentKind !== query.opponentKind)
     return false;

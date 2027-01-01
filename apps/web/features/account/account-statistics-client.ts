@@ -2,6 +2,7 @@ import type {
   ApiAccountMatchHistory,
   ApiAccountStatistics,
   ApiAccountStatisticsPeriod,
+  ApiAccountStatisticsOutcome,
   ApiMatchMode,
   ApiPlayerIdentityKind,
   Side,
@@ -11,6 +12,7 @@ import { accountRequest, type AccountFetch } from "./account-client";
 export type AccountStatisticsFilters = {
   period: ApiAccountStatisticsPeriod;
   side?: Side;
+  outcome?: ApiAccountStatisticsOutcome;
   opponentKind?: ApiPlayerIdentityKind;
   matchMode?: ApiMatchMode;
 };
@@ -39,8 +41,9 @@ export function loadAccountMatchHistory(
   });
 }
 
-function statisticsParams(filters: AccountStatisticsFilters): URLSearchParams {
+export function statisticsParams(filters: AccountStatisticsFilters): URLSearchParams {
   const params = new URLSearchParams({ period: filters.period });
+  if (filters.outcome) params.set("outcome", filters.outcome);
   if (filters.side) params.set("side", filters.side);
   if (filters.opponentKind) params.set("opponentKind", filters.opponentKind);
   if (filters.matchMode) params.set("matchMode", filters.matchMode);

@@ -24,6 +24,7 @@ import {
 import {
   assessCorpRezOpportunityCost,
   corpCurrentRunAgendaExposure,
+  corpServerProtectionClaims,
   type CorpRezOpportunityAssessment,
 } from "./corp-server-protection-reserve";
 
@@ -611,6 +612,10 @@ function exactStoppingRezForServer(
     (candidate) => candidate.id === serverId,
   );
   if (!server) return undefined;
+  // A post-rez stop alone does not establish that the additional layer
+  // is needed. Retain the owner's positive proof for the unmodified site.
+  if (corpServerProtectionClaims(input).stoppedWithoutRez.includes(serverId))
+    return undefined;
   const routes = server.ice.flatMap((ice) => {
     const quote = readExactCurrentInstalledCorpIceRezQuote({
       input,

@@ -653,3 +653,109 @@
   border: 1px solid currentColor;
   border-radius: 0.35rem;
 }
+
+.personalGamesFilters {
+  scroll-margin-top: 80px;
+}
+
+.personalGamesFilters select {
+  min-width: 0;
+  width: 100%;
+}
+
+.personalStatistics {
+  border: 1px solid var(--line);
+  background: var(--field-bg);
+  border-radius: 8px;
+  min-width: 0;
+}
+
+.personalStatistics summary,
+.personalResultActions summary {
+  cursor: pointer;
+  padding: 10px 12px;
+  color: var(--accent-strong);
+}
+
+.personalStatistics summary span {
+  display: inline-block;
+  margin-inline-start: 12px;
+  font-size: 0.85rem;
+  color: var(--muted);
+}
+
+.personalStatistics .accountStatisticsPanel {
+  border: 0;
+  background: transparent;
+}
+
+.recentGamesPanel > h3 {
+  margin: 4px 0 0;
+}
+
+.recentGamesList > li, .compactResult, .compactResult .recentGamePrimary > div {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+.compactResult {
+  gap: 4px;
+  padding: 10px 12px;
+  --result-color: var(--accent);
+  border-inline-start: 4px solid var(--result-color);
+}
+
+.compactResult[data-outcome="win"] { --result-color: var(--ok); }
+.compactResult[data-outcome="loss"] { --result-color: var(--danger); }
+.compactResult .personalOutcome { color: var(--result-color); }
+
+.personalDecks,
+.personalResultActions,
+.personalGamesPages {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 4px 14px;
+}
+
+.personalDecks, .personalResultActions {
+  font-size: 0.84rem;
+  margin-top: 4px;
+}
+
+.personalDecks .runner, .personalDecks .corp {
+  border-inline-start: 3px solid var(--runner);
+  padding-inline-start: 6px;
+}
+.personalDecks .corp { border-color: var(--corp); }
+
+.personalResultActions > span { color: var(--muted); }
+.personalResultActions > .button { margin-inline-start: auto; }
+.personalResultActions .button, .personalResultActions summary {
+  padding: 5px 9px;
+  min-height: 32px;
+  font-size: inherit;
+}
+
+.personalResultActions details[open] {
+  flex: 1 1 100%;
+  border-top: 1px solid var(--line);
+}
+.personalResultActions details > code {
+  display: block;
+  overflow-wrap: anywhere;
+  margin: 6px 0;
+}
+.personalGamesPages { justify-content: center; }
+
+@media (max-width: 700px) {
+  .compactResult .recentGamePrimary {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 6px;
+  }
+  .compactResult .recentGamePrimary > :first-child { grid-column: 1 / -1; }
+  .compactResult .recentGameScore { padding: 5px; }
+  .compactResult .recentGameScore span { font-size: 18px; }
+  .personalResultActions > .button { margin-inline-start: 0; }
+  .personalStatistics summary span { display: block; margin-top: 4px; }
+}

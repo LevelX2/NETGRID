@@ -1,3 +1,5 @@
+import { directNormalInstallFixture } from "../../test-fixtures/direct-stack-install-fixtures";
+import { buildDirectStackInstallChoiceForHost } from "../hidden-zone/search-choice-activations";
 import { syntheticCardDefinitionId } from "../../test-fixtures/synthetic-card-definition-id";
 import type {
   CardDefinition,
@@ -348,28 +350,19 @@ describe("hidden-zone card implementation runtime deps", () => {
       };
     }
     const legalAction = action();
-    const deps = createHiddenZoneCardImplementationRuntimeDeps(
-      host({ canInstallIds: [installable], definitions }),
-    );
+    const runtime = host({ canInstallIds: [installable], definitions });
+    const deps = createHiddenZoneCardImplementationRuntimeDeps(runtime);
+    expect(deps.searchStackInstallTargetCount(gameState, "program", "free")).toBe(1);
 
-    expect(
-      deps.searchStackInstallTargetCount(gameState, "program", "free"),
-    ).toBe(1);
-
-    const result = deps.startSearchStackInstallChoice(
-      gameState,
-      legalAction,
-      sourceCardId,
-      sourceDefinitionId,
-      "program",
-      "free",
-      true,
+    // Target enumeration supports free installs, direct activation does not.
+    expect(() => deps.startSearchStackInstallChoice(
+      gameState, legalAction, sourceCardId, sourceDefinitionId, "program", "free", true,
+    )).toThrow("direct_stack_install_profile_invalid");
+    expect(gameState.pendingChoice).toBeUndefined();
+    const { options } = buildDirectStackInstallChoiceForHost(
+      runtime.hiddenZone.searchActivationTargetHost(gameState),
+      { sourceCardId, sourceDefinitionId, filter: "program", installCost: "free", shuffleAfterwards: true },
     );
-
-    expect(gameState.pendingChoice?.choiceId).toBe(
-      "p3_38_search_stack_install_11",
-    );
-    const options = gameState.pendingChoice!.options;
     expect(options.find((option) => option.value === blocked)).toMatchObject({
       value: blocked,
       selectable: false,
@@ -378,7 +371,16 @@ describe("hidden-zone card implementation runtime deps", () => {
     expect(allowed).toBeDefined();
     expect(allowed?.selectable).not.toBe(false);
     expect(gameState.runner.stack).toEqual([installable, blocked]);
-    expect(result.publicPayload).toMatchObject({
+  });
+
+  it("opens a paid stack search with the native ability and public search payload", () => {
+    const { s, opened, target } = directNormalInstallFixture(271);
+    expect(opened.pendingChoice?.choiceId).toBe(`p3_38_search_stack_install_${s.stateVersion + 1}`);
+    const option = opened.pendingChoice?.options.find(o => o.value === target);
+    expect(option).toBeDefined();
+    expect(option?.selectable).not.toBe(false);
+    expect(opened.pendingChoice?.directStackInstallOrigin?.installCost).toBe("normal");
+    expect(opened.eventLog.at(-1)?.publicPayload).toMatchObject({
       hiddenZoneAction: "p3_38_search_stack_install",
       searchDestination: "install_program",
     });

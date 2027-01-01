@@ -1,7 +1,7 @@
 "use client";
 
 import { Move, PanelTopClose, Zap } from "lucide-react";
-import { useRef, useState } from "react";
+import { useLayoutEffect, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 import type {
   CSSProperties,
@@ -30,13 +30,38 @@ function anchoredStyle(position: OverlayPositionPreference): CSSProperties {
   };
 }
 
+function bottomLeft(rect: DOMRect): OverlayPositionPreference {
+  return {
+    kind: "custom",
+    anchor: "bottom-left",
+    xPercent: (rect.left / window.innerWidth) * 100,
+    yPercent: ((window.innerHeight - rect.bottom) / window.innerHeight) * 100,
+  };
+}
+
+// Keep the first visible corner across temporary panel unmounts (e.g. runs).
+// Only an explicit drag changes the stored preference.
+export function useFloatingActionAnchor(source: OverlayPositionPreference) {
+  const [initial, setInitial] = useState<{
+    source: OverlayPositionPreference;
+    corner: OverlayPositionPreference;
+  } | null>(null);
+  return {
+    position: initial?.source === source ? initial.corner : source,
+    onInitialPosition: (corner: OverlayPositionPreference) =>
+      setInitial({ source, corner }),
+  };
+}
+
 export function FloatingActionPanelOverlay({
   position,
+  onInitialPosition,
   onPosition,
   onDock,
   children,
 }: {
   position: OverlayPositionPreference;
+  onInitialPosition(position: OverlayPositionPreference): void;
   onPosition(position: OverlayPositionPreference): void;
   onDock(): void;
   children: ReactNode;
@@ -50,6 +75,20 @@ export function FloatingActionPanelOverlay({
     height: number;
   } | null>(null);
   const [drag, setDrag] = useState<CSSProperties | null>(null);
+
+  useLayoutEffect(() => {
+    if (position.kind === "custom" && position.anchor === "bottom-left") return;
+    if (overlayRef.current)
+      onInitialPosition(bottomLeft(overlayRef.current.getBoundingClientRect()));
+  }, [position, onInitialPosition]);
+
+  const bodyRef = useRef<HTMLDivElement>(null);
+  const followEnd = useRef(true);
+  useLayoutEffect(() => {
+    const body = bodyRef.current;
+    if (body && followEnd.current && body.querySelector("[data-preferred-action]:last-child"))
+      body.scrollTop = body.scrollHeight;
+  }, [children, position]);
 
   const startDrag = (event: ReactPointerEvent<HTMLDivElement>) => {
     const overlay = overlayRef.current;
@@ -87,16 +126,7 @@ export function FloatingActionPanelOverlay({
     dragOffsetRef.current = null;
     const rect = overlayRef.current?.getBoundingClientRect();
     if (event.type === "pointerup" && drag && rect) {
-      const rightGap = window.innerWidth - rect.right;
-      const bottomGap = window.innerHeight - rect.bottom;
-      const right = rect.left > rightGap;
-      const bottom = rect.top > bottomGap;
-      onPosition({
-        kind: "custom",
-        anchor: `${bottom ? "bottom" : "top"}-${right ? "right" : "left"}`,
-        xPercent: (Math.min(rect.left, rightGap) / window.innerWidth) * 100,
-        yPercent: (Math.min(rect.top, bottomGap) / window.innerHeight) * 100,
-      });
+      onPosition(bottomLeft(rect));
     }
     setDrag(null);
   };
@@ -137,7 +167,15 @@ export function FloatingActionPanelOverlay({
             </button>
           </div>
         </div>
-        <div className="actionPanelFloatingBody">{children}</div>
+        <div
+          ref={bodyRef}
+          className="actionPanelFloatingBody"
+          onScroll={({ currentTarget: body }) => {
+            followEnd.current = body.scrollHeight - body.scrollTop - body.clientHeight < 1;
+          }}
+        >
+          {children}
+        </div>
       </section>
     </div>
   );

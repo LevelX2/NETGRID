@@ -114,7 +114,13 @@ it("tracks the last Corp action and a click regained by rezzing Remote Facility 
   check(0, "beforeEnd");
   state = act(state, "corp", "rez_card");
   check(1, "actions");
+  for (const viewer of ["corp", "runner"] as const)
+    expect(buildMatchPlayerOffer(getPlayerView(state, viewer)).turnActionsSpent).toBe(3);
   state = act(state, "corp", "gain_credit");
+  expect(getPlayerView(state, "runner").publicEvents.at(-1)?.publicPayload).toMatchObject({
+    turnActionOrdinalStart: 4,
+    turnActionOrdinalEnd: 4,
+  });
   check(0, "beforeEnd");
 });
 

@@ -5,42 +5,46 @@ Regelengine, die zulässige Aktionen zuverlässig ausführt, gemeinsame
 Mechaniken für weitere Karten nutzbar macht und wiederholte Arbeit dort
 vermeidet, wo ein messbarer Vorteil entsteht.
 
-## Gesamtbilanz nach U54
+## Gesamtbilanz nach U62
 
-**01.01.2027 · lokaler Stand `97fcfb8f83`.** Die Erstprüfung und alle
-beauftragten Folgearbeiten bis U54 sind abgenommen. Die
+**01.01.2027 · lokaler Stand `0d1c4fca06`.** Die Erstprüfung und die
+Folgearbeiten bis P35 und U62 sind lokal abgenommen. Alle 36 ursprünglichen
+HIGH-Befunde sind behoben. Auf `main` sind jetzt auch die
+[Planung nach Edgerunner Temps und die Wartungsvorschau](#lokale-abnahme-von-u61-und-u62)
+korrigiert. Der einzige offene Auftrag für Proper Engine in der
 [Dot-Liste](https://chatgpt.com/space/page_ae24123ad2f0819189a1765a1b77790c)
-führt auch die [fünf Folgeaufträge](#verbleibende-optimierungspotenziale)
-als abgenommen. Die folgenden Bestandszahlen beziehen sich auf U54.
-U55 bis U60 und die Analyse P33 sind mit `aeb50c0558` auf lokalem
-`main`. Die [beiden Folgekorrekturen](#lokale-abnahme-von-u61-und-u62)
-und die [Messungen P34 und P35](#gemeinsame-auswertung-von-p34-und-p35)
-sind lokal abgenommen. Die Messungen bestätigen doppelte Arbeit.
-Ein allgemeiner Laufzeitvorteil ist bisher nicht belegt.
+ist [U63](#verbleibende-optimierungspotenziale) zur KI-Struktur.
 
 ### Was ist geprüft?
 
 RGE-01 bis RGE-22 erfassten den damaligen Bestand genau einmal.
-[RGE-23](#auswertung-rge-23) führte die Befunde zusammen. P01 bis P29
-und die fachlichen Gegenproben vertieften ausgewählte Abläufe. U01 bis
-U54 umfassen Korrekturen, Vereinheitlichungen und begründete Entscheidungen,
-bestehendes Verhalten beizubehalten. Beispiel dafür ist
-[U44](#gemeinsame-lokale-abnahme-von-u44-und-u45).
+[RGE-23](#auswertung-rge-23) führte die Befunde zusammen. P01 bis P35
+vertieften ausgewählte Abläufe. U01 bis U62 umfassen Korrekturen,
+Vereinheitlichungen und begründete Entscheidungen wie bei
+[U44](#gemeinsame-lokale-abnahme-von-u44-und-u45), das bestehende Verhalten
+beizubehalten. Die folgende Zählung umfasst nur das Engine-Paket.
+Änderungen an KI und Webclient stehen bei den einzelnen Abnahmen.
 
-| Engine-Bestand | Ausgang `cc7ddd1179` | Unverändert | Geändert | Neu | Nach U54 |
-| --- | ---: | ---: | ---: | ---: | ---: |
-| Produktive TypeScript-Dateien | 980 | 721 | 259 | 32 | 1.012 |
-| Testdateien | 593 | 483 | 110 | 47 | 640 |
-| Testhilfen und Testdaten in TypeScript | 60 | 47 | 13 | 29 | 89 |
-| Sonstige Dateien und Konfiguration | 4 | 3 | 1 | 0 | 4 |
-| **Gesamt** | **1.637** | **1.254** | **383** | **108** | **1.745** |
+| Engine-Bestand | Ausgang `cc7ddd1179` | Nach U54 | Unverändert | Geändert | Neu | Nach U62 |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: |
+| Produktive TypeScript-Dateien | 980 | 1.012 | 708 | 272 | 37 | 1.017 |
+| Testdateien | 593 | 640 | 480 | 113 | 53 | 646 |
+| Testhilfen und Testdaten in TypeScript | 60 | 89 | 47 | 13 | 35 | 95 |
+| Sonstige Dateien und Konfiguration | 4 | 4 | 3 | 1 | 0 | 4 |
+| **Gesamt** | **1.637** | **1.745** | **1.238** | **399** | **125** | **1.762** |
 
+Unverändert, geändert und neu beziehen sich auf den Ausgangsstand.
 Verglichen wurden Pfade und Git-Objekte aus `git ls-tree -r` für
-`packages/engine/src` und `packages/engine/vitest.config.ts`. Die 491 geänderten
-oder neuen Dateien enthalten auch die bereits geprüften Korrekturen.
-Die Erstprüfung gilt für ihre Ausgangsfassung. Eine erneute Vollprüfung
-aller 1.745 Dateien oder aller möglichen Kartenkombinationen ist damit
-nicht belegt.
+`packages/engine/src` und `packages/engine/vitest.config.ts`. Kein
+Ausgangspfad entfiel. Die 524 geänderten oder neuen Dateien enthalten
+auch geprüfte Korrekturen. Die Erstprüfung belegt keine erneute
+Vollprüfung aller 1.762 heutigen Dateien oder aller Kartenkombinationen.
+
+Seit U54 (`97fcfb8f83`) änderten sich 34 Dateien und 17 kamen hinzu.
+Von diesen 51 Pfaden sind 32 produktiv. Nach der jeweils letzten Änderung
+entfallen 30 Pfade auf Proper Engine und 21 auf andere Vorhaben. Von
+diesen 21 sind 15 produktiv. Sie bilden den nächsten abgegrenzten
+[Prüfumfang](#verbleibende-optimierungspotenziale).
 
 ### Welche Verbesserungen sind belegt?
 
@@ -65,11 +69,11 @@ reguläre Hauptaktionen sowie eine zweite Filterung. Für weitere Karten
 zuerst den gemeinsamen Regelschritt bestimmen. Nur Werte parametrisieren,
 deren Bedeutung in allen Aufrufern gleich ist.
 
-| Gleich aufgebaute Produktionsfunktionen | P05 lokal `e8a61d18ee` | U39 `2f4c072f6e` | Nach U54 |
-| --- | ---: | ---: | ---: |
-| Benannte Funktionen mit Körper | 5.072 | 5.069 | 5.100 |
-| Textgleiche Gruppen / Funktionen | 15 / 34 | 6 / 16 | 3 / 6 |
-| Einheitlich formatierte Gruppen / Funktionen | 26 / 68 | 11 / 33 | 4 / 8 |
+| Gleich aufgebaute Produktionsfunktionen | P05 lokal `e8a61d18ee` | U39 `2f4c072f6e` | Nach U54 | Nach U62 |
+| --- | ---: | ---: | ---: | ---: |
+| Benannte Funktionen mit Körper | 5.072 | 5.069 | 5.100 | 5.119 |
+| Textgleiche Gruppen / Funktionen | 15 / 34 | 6 / 16 | 3 / 6 | 3 / 6 |
+| Einheitlich formatierte Gruppen / Funktionen | 26 / 68 | 11 / 33 | 4 / 8 | 4 / 8 |
 
 Erneute Zählung nach [P05](#p05-und-die-umsetzungen-u21-bis-u25) mit
 TypeScript 6.0.3, ab 120 Zeichen in mindestens zwei Dateien. Die
@@ -85,12 +89,20 @@ und vier mit U46 und U47. Die vier verbliebenen Paare bleiben getrennt.
   getrennten Aufrufern für Zugriff und Suche. Bei einer Änderung Sicht,
   Beginn und Fortsetzung gemeinsam prüfen.
 
-Der Vergleich erfasst weder Methoden und Pfeilfunktionen noch fachlich
-gleichwertige, anders formulierte Abläufe. In Tests und Testhilfen ergab
-die getrennte P12-Zählung mit vereinheitlichten Leerzeichen 40 Gruppen
-mit 96 Funktionen gegenüber 47 mit 115 auf `42e8619f39`. Das ist eine
-Kandidatenliste. Gleichlautende Helfer können andere Decks, Karten oder
-lokale Funktionen verwenden.
+**Erweiterte Suche.** Die P05-Reihe zählt benannte Funktionsdeklarationen.
+Eine getrennte Auswertung der Pfeilfunktionen, Funktionsausdrücke und
+Methoden findet nach U54 und U62 jeweils **12 Gruppen mit 39 Vorkommen**.
+Dafür wurden die Funktionskörper mit dem TypeScript-Drucker ohne Kommentare
+formatiert und dieselben Grenzen für Länge und Dateizahl angewandt.
+Ein Treffer kann nur einen kleinen Teil zweier verschiedener Regeln
+betreffen. Anders formulierte, fachlich gleiche Abläufe bleiben unerkannt.
+
+**Testaufbau.** Die getrennte P12-Zählung mit vereinheitlichten Leerzeichen
+ergibt unter 1.401 benannten Funktionen in 741 Test- und Hilfsdateien
+39 Gruppen mit 94 Funktionen. Nach U54 waren es 40 mit 96, auf
+`42e8619f39` noch 47 mit 115. [U56](#gemeinsame-funktionen-aus-u55-und-u56)
+bündelt den Proteus-Aufbau. Vor weiteren Zusammenführungen die benutzten
+Decks, Zonen und lokalen Hilfsfunktionen vergleichen.
 
 **Wiederholte Arbeit.** Die Zähler beziehen sich jeweils auf denselben
 Prüffall vor und nach der Änderung.
@@ -110,6 +122,69 @@ an der jeweiligen Gültigkeitsgrenze. `applyAction` prüft die Aktion im
 aktuellen Zustand erneut.
 
 ### Verbleibende Optimierungspotenziale
+
+**P2 · [RGE-U63](https://chatgpt.com/space/page_78dfa05658048191a06993e894a3676a)
+ist bei Dot aktiv.** Die [Maestro-Prognose](../../../packages/ai/src/runtime/maestro-forecast.ts)
+ruft die [Prüfung](../../../packages/ai/src/runtime/maestro-review.ts)
+auf. Diese importiert den Typ `ForecastQuote` aus der Prognose zurück.
+Der Zyklus liegt im KI-Paket. Den gemeinsamen Typ unabhängig definieren
+und die Zuordnung zur aktuellen Zugfolge erhalten. Zur Abnahme müssen
+`node scripts/check-ai-source-structure.mjs`, Erreichbarkeit, Paketgrenzen
+und die betroffenen Prognose- und Risikofälle bestehen.
+
+**Empfohlene P3-Prüfungen in dieser Reihenfolge.** Noch nicht beauftragt.
+
+1. **Änderungen außerhalb von Proper Engine gegenprüfen.** Die 15
+   produktiven Pfade betreffen Rücknahmen auf die Runner-Hand und aus
+   den Archiven ins HQ (7 + 4, `a7c60574f9` und `9f3026f0db`), Spielende
+   durch Karteneffekte (3, `7db139ee65`) und bedingte Brecherstärke
+   (1, `ce7c126c83`). Die sechs zugehörigen Test- und Hilfsdateien
+   einbeziehen. Vorrang haben verdeckte Informationen in beiden Sichten
+   und im öffentlichen Replay, der tatsächliche Grund des Spielendes
+   sowie übereinstimmende Stärke in Angebot und Ausführung.
+2. **Kartendefinition je Option nur einmal lesen.** In
+   [Hand und Archiven](../../../packages/engine/src/game/hidden-zone/corp-hand-archive.ts),
+   [F&E beim Ziehen](../../../packages/engine/src/game/hidden-zone/corp-rd-reorder-draw.ts)
+   und [F&E nach einem Run](../../../packages/engine/src/game/run/successful-run-rd-reorder.ts)
+   lesen Titel und Definitions-ID dieselbe Karte zweimal. Eine gemeinsame
+   Funktion aus Zustand und Instanz-ID könnte bei *n* Optionen die
+   Aufrufe von `definitionFor` dort von `2 × n` auf `n` senken. Mit leeren
+   Listen und mehreren Kopien Kennungen, Reihenfolge, Metadaten,
+   öffentliches Label `Karte` und Replay vergleichen. Kein Cache über
+   Aktionen hinweg. Der Zeitgewinn ist offen.
+3. **Optionsaufbau und Aktionsbindung vereinheitlichen.** Zehn Stellen
+   in [Anordnung](../../../packages/engine/src/game/hidden-zone/arrange-choice-handlers.ts)
+   und [weiteren verdeckten Auswahlen](../../../packages/engine/src/game/hidden-zone/nonsearch-choice-handlers.ts)
+   erzeugen dieselbe Option mit `card_`-Präfix. Die drei Stellen mit
+   öffentlichem Kartentitel separat prüfen. Bei sechs Aufrufen von
+   `grantSourceBoundActions` in vier Adaptern nur die Bindung von Seite,
+   Instanz, Definition und Menge bündeln. Timing, Bezahlung und Verfall
+   bleiben beim jeweiligen Aufrufer. Beide Vorschläge unabhängig prüfen.
+4. **Wartungsvorschau messen.** Die [Rabattvorschau](../../../packages/engine/src/game/view/maintenance-discount-preparation.ts)
+   ermittelt für jede Zahlungsvariante erneut die Reparaturen im selben
+   Vergleichszustand. Pro Rekursionsstufe einmal ermitteln und je Quelle
+   die günstigste Variante mit unveränderter Reihenfolge bei Gleichstand
+   prüfen. Aufrufzahlen und Laufzeit bei mehreren Zielen und Zahlungen
+   vergleichen. Nach jedem Übergang neu berechnen. Unterbrechungen und
+   Grenzen von drei Reparaturen und 64 Varianten aus U62 erhalten.
+
+**Struktur bei fachlichen Änderungen verbessern.** 114 produktive Dateien
+umfassen mehr als 500 Zeilen, 429 benannte Funktionen mindestens 100.
+Die größten Ansatzpunkte sind die Bindung der Auswahlfunktionen in
+`createPendingChoiceRuntimeHosts` (2.192 Zeilen), der öffentliche
+Ereigniskontext in `applyPublicCardAbilityContext` (1.752) und die
+Runner-Angebote in `buildRunnerMainActions` (1.434). Einzelne Aufgaben
+wie Zielermittlung oder Kostenberechnung trennen, sobald sie unabhängig
+prüfbar sind. Die Länge allein begründet keinen Umbau.
+
+**Zurückgestellt.** P32
+senkte im Versuch zehn Berechtigungsabfragen auf eine.
+[P34 und P35](#gemeinsame-auswertung-von-p34-und-p35) senkten gemeinsam
+303 Lesezugriffe auf 112 im großen Stack und 294 auf 108 im großen Heap.
+Ein stabiler Zeitgewinn für vollständige Entscheidungen bzw. Auflösungen
+blieb aus. Erst bei einem entsprechenden Laufzeitprofil erneut prüfen.
+
+### Nachweise der jüngsten Abnahmen
 
 Die fünf Aufträge nach U54 sind am 01.01.2027 lokal abgenommen. Die 54
 Anlagen stimmen in Bytezahl und SHA-256. Dot prüfte `97fcfb8f83`.
@@ -244,6 +319,11 @@ KI-Erreichbarkeit, Karten-ID-Prüfung und Hint-Verträge bestanden.
 Die KI-Strukturprüfung meldet auf Ausgangsstand und Ergebnis denselben
 Typimportzyklus zwischen `runtime/maestro-forecast.ts` und
 `runtime/maestro-review.ts`. Die beiden Dateien blieben unverändert.
+
+Bei der Übernahme nach `main` in `0d1c4fca06` traf U61 auf weitere
+Änderungen in `corp-turn-planner-shadow.ts`. Die 49 betroffenen Tests
+bestanden auch zusammen. Die KI-Strukturprüfung meldete erneut den
+Typimportzyklus aus [U63](#verbleibende-optimierungspotenziale).
 
 #### P32 · Messung und Ausgangsfall für P33
 
@@ -393,15 +473,6 @@ Die drei unabhängigen Git-Zielbäume und alle neun Ergebnisdateien stimmen.
 Die gezielte Typprüfung dieser Dateien samt Importen, Engine-Struktur
 ohne relative Importzyklen, Choice-Zugriffe und Paketgrenzen bestanden.
 
-**Bei der nächsten fachlichen Änderung** die großen Funktionen
-`createPendingChoiceRuntimeHosts`, `applyPublicCardAbilityContext` und
-`buildRunnerMainActions` auf abtrennbare Entscheidungen prüfen. Einen
-Helfer herauslösen, wenn er eine klar begrenzte Aufgabe wie Zielermittlung
-oder Kostenberechnung selbstständig erfüllt. Einen neuen gemeinsamen
-Kartenschalter mit vielen Sonderparametern vermeiden. Die folgenden
-Einzelabnahmen dokumentieren die jeweiligen Prüfstände. Für die weitere
-Planung gilt diese Bilanz.
-
 ## Auftrag und Stand
 
 Die dateiweise Erstprüfung ist abgeschlossen. Die Engine bleibt die
@@ -419,7 +490,7 @@ Projekt. Der [Optimierungsplan](#optimierungsplan-über-paketgrenzen-hinweg)
 führt dafür eigene Gegenproben. Auch eine fehlerfreie Mechanik kommt für
 eine Vereinfachung infrage.
 
-**Stand vom 01.01.2027.** [RGE-U01](https://chatgpt.com/space/page_d2debf3f78148191a20d76ecb617e92e), der [Pilot RGE-U02](#pilot-rge-u02)
+**Frühere Abnahmen bis RGE-23.** [RGE-U01](https://chatgpt.com/space/page_d2debf3f78148191a20d76ecb617e92e), der [Pilot RGE-U02](#pilot-rge-u02)
 und die 29 bestätigten HIGH-Gruppen bis einschließlich RGE-13 sind auf
 lokalem `main` enthalten. Auf den Pilot und die fünf [Korrekturen aus RGE-13](#auswertung-rge-13)
 in `189b505a2c` folgten RGE-U03, U04 und U06 in `e8c1746aaa`.
@@ -551,7 +622,7 @@ bleiben vom historischen Prüfumfang getrennt.
 
 ### Abnahmen nach U39
 
-**Stand vom 01.01.2027.** Der Optimierungsplan ist mit `51fa0304f2` auf
+**Zwischenstand nach U54.** Der Optimierungsplan ist mit `51fa0304f2` auf
 lokalem `main` integriert. U01 bis U54 sind abgenommen. Die 36 ursprünglichen
 HIGH-Befunde und die drei später bestätigten Fehler aus P17 und P19 sind
 korrigiert. Die [neun Folgeaufträge](#dot-aufträge-nach-u39) wurden als

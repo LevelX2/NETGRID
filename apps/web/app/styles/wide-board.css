@@ -54,9 +54,22 @@
   grid-column: 1 / -1;
   font-size: 11.5px;
 }
-.fortColumns[data-wide] .fortRunIcon {
-  grid-area: 1 / 2;
-  justify-self: end;
+.fortColumns[data-wide] .serverLead:has(.fortRunButton) {
+  min-width: 74px;
+}
+.fortColumns[data-wide] .fortRunButton {
+  position: absolute;
+  top: 4px;
+  right: 3px;
+  width: 30px;
+  min-height: 36px;
+}
+.fortColumns[data-wide] .fortHeader:has(+ .fortRunButton) {
+  align-content: start;
+  grid-template-rows: 36px auto auto;
+}
+.fortColumns[data-wide] .fortPileLane {
+  --pile-card-width: calc(77px * var(--lane-card-scale));
 }
 .fortColumns[data-wide] .fortRunIcon svg {
   width: 20px;
@@ -181,7 +194,7 @@
   padding-inline: 4px;
 }
 .fortColumns[data-wide] .fortPile.hq .fortPileCard + .fortPileCard {
-  margin-inline-start: calc(-62px * var(--lane-card-scale));
+  margin-inline-start: calc(-65px * var(--lane-card-scale));
 }
 .fortColumns[data-wide] .fortPile.rd {
   padding: 0 14px 8px 2px;

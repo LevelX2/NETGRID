@@ -1,3 +1,5 @@
+import { agendaReplacement } from "../corp/scoring-remote/scoring-remote-sites";
+import { readCorpAgendaInstallFacts } from "../corp/defense/agenda-install-risk-projection";
 import { prepareHandAlternatives, type HandAlternative } from "../corp/hand-management/hand-outcomes";
 import { currentCorpCreditObligation } from "./corp-credit-obligation";
 import { currentLegalActionsById } from "../actions/current-legal-action";
@@ -30,6 +32,7 @@ import { midgameWindow } from "./corp-midgame-window";
 import {
   type Frozen,
   type CorpStrategicContext,
+  ambushPriceBoundary,
   describeStrategyLine,
   samePlanObligations,
   isMaterialCentralInstall,
@@ -308,7 +311,15 @@ function reviewActions(
   return input.legalActions.map((action) => {
     const id = action.actionId;
     const slots = slotsByAction.get(id) ?? [];
-    const key = { action: id, slots };
+    const exchange =
+      action.payload?.rootReplacement === "asset_to_agenda"
+        ? agendaReplacement(
+            input,
+            action,
+            readCorpAgendaInstallFacts(input, action).projection,
+          )
+        : undefined;
+    const key = { action: id, slots, ...(exchange ? { exchange } : {}) };
     const closing = source.domain.closingRez;
     const comparison = closing?.reviews.find((review) => review.action === id);
     const draw = drawReview?.draws.find(
@@ -384,6 +395,8 @@ function reviewActions(
       if (value?.rootActivation === "unpriced") return "unpriced_activation";
       if (value?.campaign?.investmentAllocation)
         return "allocation_not_projected";
+      const access = value && ambushPriceBoundary({ ...value, outlook }, true);
+      if (access) return access;
       return outlook.stop === "turn_complete"
         ? "unpriced_effect"
         : outlook.stop;
@@ -445,7 +458,8 @@ export function compareCorpStrategies(
     request.context.position.clicks !== input.playerView.own.clicks
   )
     throw Error("corp_strategy:decision_binding");
-  const reference = describeStrategyLine(s, first);
+  const independent = !!(request.independentActions && request.compete);
+  const reference = describeStrategyLine(s, first, independent);
   const main = reference.option;
   const portfolio = request.scope === "portfolio" || !!request.compete;
   const mid = request.scope === "midgame" || portfolio;
@@ -510,7 +524,6 @@ export function compareCorpStrategies(
     advanceStarts
       ? advanceStarts()
       : [];
-  const independent = !!(request.independentActions && request.compete);
   const searchMethod = request.searchMethod ?? "reference";
   const preStage2 = searchMethod === "pre_stage_2";
   const namedObligation = due.requiredObligationIds.some(
@@ -748,7 +761,9 @@ export function compareCorpStrategies(
     const alternate = additionalLines.find((b) => b.line === line);
     const source = alternate?.source ?? s;
     const item =
-      line === first ? reference : describeStrategyLine(source, line);
+      line === first
+        ? reference
+        : describeStrategyLine(source, line, independent);
     selectedLines.set(item, line);
     const h = source.offers.find((o) => o.head.candidateId === id)!.head;
     if (observation) {

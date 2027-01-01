@@ -10,8 +10,8 @@ parts of the application.
 ### Picasso
 
 [Picasso](architecture/card-images/projekt-picasso.md) replaces illustrations
-that are hard to recognize during play. Round 10 is published in both v12 packages.
-The next review covers 745 original illustrations. Each round ends with
+that are hard to recognize during play. Round 11 is published in both v13 packages.
+The next review covers 715 original illustrations. Each round ends with
 a [storage and cleanup check](architecture/card-images/projekt-picasso.md#nach-jeder-runde-aufräumen).
 
 ### Enemy
@@ -26,11 +26,33 @@ games show both the first signal and the last genuine choice in each case.
 [Meister](architecture/ai/projekt-meister.md) aims to improve Maestro’s play
 at practical response times while preserving Oldboy’s selection rules.
 The [inventory](architecture/ai/projekt-meister.md#bestandsaufnahme-der-zehn-module)
-covers all ten Corp plan modules. [Hand and agenda management](architecture/ai/projekt-meister.md#einzelabnahme-von-hand-und-agenden)
-is the first to pass individual review. Maestro can now assess the hand
-impact of another plan’s action, including a draw that the search plan
-declined to recommend. Both bots account for cards needed to keep a
-funded scoring route. Economy is next. All ten modules still need
+covers all ten Corp plan modules. Six have passed individual review.
+[Hand and agenda management](architecture/ai/projekt-meister.md#einzelabnahme-von-hand-und-agenden)
+assesses the hand impact of other plans’ actions and keeps cards needed
+for a funded scoring route. [Economy](architecture/ai/projekt-meister.md#einzelabnahme-der-wirtschaft)
+distinguishes spendable credits from temporary install and rez funds for
+both bots. Maestro can now follow income from different sources through
+several clicks to a newly affordable operation. The comparison can still
+rate different cash balances equally.
+[Scoring](architecture/ai/projekt-meister.md#einzelabnahme-der-wertung)
+distinguishes safekeeping from a funded score. Maestro now checks the
+deadline for each agenda after paying for defense, including forfeited
+income and conditional payouts. It can reconsider installation on the
+last click after several income actions.
+[Defense](architecture/ai/projekt-meister.md#einzelabnahme-der-verteidigung)
+compares the cost of protecting each server with the scoring deadline,
+even when all activations are affordable. Both bots now release the
+reserve for an extra layer when active ice already stops the Runner.
+[Scoring remote](architecture/ai/projekt-meister.md#einzelabnahme-des-wertungsforts)
+distinguishes a free slot from an installation that displaces an asset.
+Maestro compares the cost of building or reusing a fort even after the
+opening when the deck prepares for a future agenda. It checks the scoring
+deadline using the costs that apply after replacement.
+[Ambush and bluff planning](architecture/ai/projekt-meister.md#einzelabnahme-von-fallen-und-bluff)
+tracks what the Runner has seen, the occupied slot and the credits
+available for a response. Maestro can compare immediate income even
+when it funds a trap. Damage and payment depend on an actual access.
+Punishment planning is next. All ten modules need
 [joint verification](architecture/ai/projekt-meister.md#gemeinsame-abnahme-aller-zehn-module)
 before further optimization.
 The [earlier comparison](architecture/ai/projekt-meister.md#unterbrechungen-der-schlussprüfung)
@@ -38,31 +60,28 @@ remains paused with 51 of 1,280 pairs complete.
 
 ### Proper Engine
 
-The [Proper Engine review](architecture/engine/proper-engine.md#gesamtbilanz-nach-u54)
-covers the original 1,637 files and the follow-up work through U54.
-Local `main` includes the Edgerunner timing and AI changes and the credit
-check fix at `97fcfb8f83`. All 36 initial high-severity findings are
-resolved. Of the 1,745 files at U54, 383 had changed and 108 were new
-since the initial review. Groups of matching production function bodies
-fell from 26 to four using the same formatting rules.
+The [Proper Engine review](architecture/engine/proper-engine.md#gesamtbilanz-nach-u62)
+covered all 1,637 original files. All 36 initial high-severity findings
+are resolved. Local `main` at `0d1c4fca06` includes [U61 and U62](architecture/engine/proper-engine.md#lokale-abnahme-von-u61-und-u62)
+for Corp planning after Edgerunner Temps and the funding preview for
+multiple repairs. Reviews through P35 are complete. Of 1,762 files,
+399 have changed and 125 are new since the initial review.
 
-[All five follow-up assignments](architecture/engine/proper-engine.md#verbleibende-optimierungspotenziale)
-passed local review. Local `main` includes U55 and U56 at `568dfcbd66`.
-P32 found no consistent benefit for full AI decisions.
-Local `main` includes [U57 through U60](architecture/engine/proper-engine.md#lokale-abnahme-von-u57-bis-u60)
-at `aeb50c0558`. [U61 and U62](architecture/engine/proper-engine.md#lokale-abnahme-von-u61-und-u62)
-passed local review for Corp planning after Edgerunner Temps and the
-funding preview for multiple repairs. The
-[temporary installation comparison](architecture/engine/proper-engine.md#gemeinsame-auswertung-von-p34-und-p35)
-confirmed duplicate lookups. P34 and P35 are complete. The current
-implementation stays in place because runtime gains varied across cases.
+Matching groups of named production functions fell from 26 to four.
+A separate scan found 12 groups among arrow functions, function expressions
+and methods. [Next steps](architecture/engine/proper-engine.md#verbleibende-optimierungspotenziale)
+include reviewing 15 production files changed by other projects since U54
+and checking repeated lookups in card options. Dot is working on U63,
+the type import cycle between Maestro forecasting and review in the AI
+package. The AI structure check still reports this cycle.
 
 ### Better Tests
 
-[Better Tests](architecture/better-tests/better-tests.md) aims to catch
-regressions with fewer fragile checks. Reviews continue, with some results
-still dependent on platform or asset checks. Match each remaining review
-to the current files and verify that the tests still detect real faults.
+[Better Tests](architecture/better-tests/better-tests.md) has 499 accepted
+orders. BT-171 now uses controlled native ICE positions; both existing variants,
+replay, counterchecks and the targeted typecheck pass. Two packages remain:
+F07 is ready for Dot's bound R4 preflight and its two native Linux HTTP cases;
+F44 still needs release checks 07/08 on the next suitable Windows release.
 
 ### Deck lab and evidence
 

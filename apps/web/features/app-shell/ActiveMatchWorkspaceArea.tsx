@@ -9,7 +9,7 @@ import type { ComponentProps } from "react";
 
 import { AccountPanel } from "../account/AccountPanel";
 import { PublicGamesPanel } from "../games/PublicGamesPanel";
-import { RecentGamesPanel } from "../recent/RecentGamesPanel";
+import { PersonalGamesPanel } from "../recent/PersonalGamesPanel";
 
 import type { ActiveMatchWorkspace } from "./AppShell";
 
@@ -26,7 +26,7 @@ export function ActiveMatchWorkspaceArea({
   catalogPanelProps: ComponentProps<typeof CatalogPanel>;
   deckEditorPanelProps: ComponentProps<typeof DeckEditorPanel>;
   publicGamesPanelProps: ComponentProps<typeof PublicGamesPanel>;
-  recentGamesPanelProps: ComponentProps<typeof RecentGamesPanel>;
+  recentGamesPanelProps: ComponentProps<typeof PersonalGamesPanel>;
   optionsPanelProps: ComponentProps<typeof OptionsPanel>;
   accountPanelProps: ComponentProps<typeof AccountPanel>;
 }) {
@@ -43,7 +43,7 @@ export function ActiveMatchWorkspaceArea({
         <PublicGamesPanel {...publicGamesPanelProps} />
       ) : null}
       {workspace === "recent" ? (
-        <RecentGamesPanel {...recentGamesPanelProps} />
+        <PersonalGamesPanel {...recentGamesPanelProps} />
       ) : null}
       {workspace === "options" ? <OptionsPanel {...optionsPanelProps} /> : null}
       {workspace === "account" && accountPanelProps.accountSession.account ? (

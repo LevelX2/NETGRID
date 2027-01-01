@@ -778,10 +778,73 @@ function investmentFixture(
   return state;
 }
 
-function chooseInvestmentStep(state: GameState, snapshot = corp) {
+it("keeps the liquid promise separate from the allocation of the same basic credit", () => {
+  const initial = investmentFixture(true, 25);
+  releaseAiMatchRuntime(initial.matchId);
+  try {
+    const head = diagnose(initial, "Maestro", corp, true, true);
+    const ch = head.summary.probe.search!.strategicChoice!;
+    const options = ch.options.filter(
+      (_, i) => ch.bindings[i]!.action === head.summary.choice,
+    );
+    expect(options).toHaveLength(2);
+    expect(options.map((o) => o.economyEffect)).toEqual(
+      expect.arrayContaining([
+        expect.objectContaining({
+          kind: "diversion",
+          timing: "allocation_choice",
+          diverted: 1,
+          stored: 2,
+          payoutTurns: 2,
+        }),
+        expect.objectContaining({
+          kind: "receipt",
+          timing: "allocation_choice",
+          gross: 1,
+          net: 1,
+          generalAfter: 26,
+        }),
+      ]),
+    );
+    for (const o of options) {
+      expect(o.creditUse).toBeNull();
+      expect(o.outlook).toMatchObject({
+        stop: "pending_resolution",
+        steps: [],
+      });
+    }
+    expect(head.state.corp.credits).toBe(25);
+    expect(head.state.pendingChoice?.resolutionKind).toBe(
+      "corp_credit_gain_allocation",
+    );
+    const chosen = ch.options[ch.selected]!;
+    expect(chosen.economyEffect?.kind).toBe("diversion");
+    // The allocation is a bound Engine choice, outside the free turn window.
+    const allocation = chooseInvestmentStep(
+      head.state,
+      corp,
+      "corp-maestro-v0.1-hard",
+    );
+    expect(allocation.portfolio.executorInstanceId).toBe(head.summary.plan);
+    const source = initial.corp.servers.find((s) => s.id === "r1")!.root[0]!;
+    expect(allocation.state.corp.credits).toBe(25);
+    expect(
+      allocation.state.cardInstances[source]!.counters?.recurring_credit,
+    ).toBe(2);
+    verifyReplay(initial, allocation.state);
+  } finally {
+    releaseAiMatchRuntime(initial.matchId);
+  }
+});
+
+function chooseInvestmentStep(
+  state: GameState,
+  snapshot = corp,
+  profileId = "corp-ai-v0.9-hard",
+) {
   const input = buildAiDecisionInput(state, "corp", {
     difficulty: "hard",
-    profileId: "corp-ai-v0.9-hard",
+    profileId,
     ownDeckSnapshot: snapshot,
     eventTail: state.eventLog,
     actionNumber: state.stateVersion,

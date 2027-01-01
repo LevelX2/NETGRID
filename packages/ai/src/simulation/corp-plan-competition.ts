@@ -52,6 +52,7 @@ import { compareDrawOrder } from "./corp-draw-order";
 import { inspectIceSupply } from "./corp-ice-supply";
 import { profitableIceSearch, reviewIceSearch } from "./corp-ice-search";
 import { unconfirmedHqCover } from "./corp-planned-hq-draw";
+import { remoteCapacity } from "../corp/scoring-remote/scoring-remote-sites";
 import { earlyFortRefusal } from "./corp-early-fort";
 import {
   fortContribution,
@@ -60,6 +61,7 @@ import {
   transferReceipt,
 } from "./corp-fort-opportunity";
 import {
+  ambushPriceBoundary,
   isAgendaTransferLayer,
   isFortReuse,
 } from "../plans/corp-strategic-offers";
@@ -71,10 +73,9 @@ import {
 import {
   compareHolding,
   holdSiteQuote,
-  agendaDemand,
-  scoreDelayOnInstall,
   type HoldWindows,
 } from "./corp-agenda-hq";
+import { scoreDelayOnInstall } from "../corp/score/score-alternatives";
 import { fixedIncome } from "./corp-funding-paths";
 import {
   compareLinearEndings,
@@ -292,6 +293,7 @@ function finalClick(
       }
       if (
         move.type === "gain_credit" ||
+        (independentActions && root?.known && root.activation === "payout") ||
         (move.type === "advance_card" &&
           existing.some((p) => p.id === move.source) &&
           entries[i]!.option.provider === "score") ||
@@ -607,8 +609,6 @@ export function planPriceSlots(
         outlook,
         forecast,
         hand,
-        role,
-        provider,
         punish,
         campaign,
         rootActivation,
@@ -652,7 +652,12 @@ export function planPriceSlots(
       }
       // A voluntary access has no unconditional end price. Preserve its binding
       // and still compare the other, measured starts at their original indices.
-      if (role === "ambush" || provider === "ambush") {
+      const access = ambushPriceBoundary(options[index]!, independentActions);
+      if (access === "unpriced_asset_loss") {
+        hidden.push(index);
+        return;
+      }
+      if (access === "conditional_access") {
         conditional = true;
         return;
       }
@@ -852,6 +857,7 @@ function protectedScoreInstall(
     move.source,
     undefined,
     true,
+    end.after.defenseBudget && new Set(end.after.defenseBudget.eligible),
   )?.[0];
   const adjustment = scoreRaceAdjustment(schedule);
   if (!schedule || !adjustment || adjustment.timing <= adjustment.price + 1e-9)
@@ -955,8 +961,10 @@ export function preparePlanCompetition(
         throw Error("corp_competition:stale");
       if (!outlooks || outlooks.length !== entries.length)
         throw Error("corp_competition:missing_forecast");
+      // Free independent paths use the measured balance after expiration.
+      // An outstanding compulsory payment stays with the bound planner.
       if (
-        v.own.installRezOnlyCredits ||
+        (v.own.installRezOnlyCredits && !(independentActions && freeComparison)) ||
         v.own.corpEndTurnCreditObligation?.creditsDue
       )
         return { receipt: { basis: "turn", ...open("restricted_credits") } };
@@ -1129,7 +1137,8 @@ export function preparePlanCompetition(
           preparationFor,
           // A joint invoice resolved for one endpoint must not be sent
           // back through the single-reserve last-click comparator.
-          independentActions && slots.some((i) => !!outlooks[i]!.after.defenseBudget),
+          independentActions &&
+            slots.some((i) => outlooks[i]!.after.defenseBudget?.restricted),
           commandGroups,
           !!(independentActions && freeComparison && !preStage2 && !soleRd),
         );
@@ -1148,6 +1157,10 @@ export function preparePlanCompetition(
       const extra = completedSiblings(
         slots.map((i) => outlooks[i]!),
         "competition",
+      ).filter(
+        ({ outlook }) =>
+          !independentActions ||
+          !outlook.steps.some((step) => step.ambushSetup),
       );
       const first = slots.map((i) => facts.alternatives[i]!);
       const offers = [
@@ -1290,10 +1303,8 @@ export function preparePlanCompetition(
               );
             }
           : undefined,
-        independentActions && freeComparison && scoreHorizon && windows &&
-        s.input.profileId === "corp-maestro-v0.1-hard"
-          ? (key) => agendaDemand(s.input, windows.get(key))
-          : undefined,
+        !!(independentActions && freeComparison && scoreHorizon && windows &&
+          s.input.profileId === "corp-maestro-v0.1-hard"),
         !!(independentActions && freeComparison && scoreHorizon &&
           s.input.profileId === "corp-maestro-v0.1-hard"),
       );
@@ -1670,12 +1681,13 @@ export function preparePlanCompetition(
       if (old && priorRoot.hold && holding && installs && compareTurns &&
           s.input.profileId === "corp-maestro-v0.1-hard" &&
           v.servers.some(site => site.id === old.server && site.ice.length &&
-            !visibleInstalledRoot(site).length)) {
+            remoteCapacity(v, site) === "vacant")) {
         const path = options[reference]!.outlook!;
         const site = windows?.get(path.after);
         if (site?.complete && !site.projectedView.servers.some(other =>
             other.id !== old.server && isRemoteServerId(other.id) &&
-            other.ice.length && !visibleInstalledRoot(other).length) &&
+            other.ice.length &&
+            ["vacant", "unknown"].includes(remoteCapacity(site.projectedView, other))) &&
             path.steps.slice(1).every(step => step.type === "gain_credit")) {
           for (const row of rows) {
             const card = installs.get(row.index);

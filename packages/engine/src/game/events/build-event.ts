@@ -51,7 +51,6 @@ import {
   type PlayerAction,
   type PublicEventPayload,
   type PublicResolvedGameEffect,
-  type Side,
   type StateHash,
 } from "@netgrid/shared";
 import type { PublicContextForActionDependencies } from "../../public-context";
@@ -907,30 +906,12 @@ function publicActionUseContext(
       ? 0
       : clickCostForAction(legalAction);
   if (actionCostClicks <= 0) return {};
-  const clicksBefore = clicksForSide(state, legalAction.side);
-  const turnCapacity = Math.max(
-    baseClicksForSide(state, legalAction.side),
-    clicksBefore,
-  );
-  const usedBefore = Math.max(0, turnCapacity - clicksBefore);
+  const usedBefore = state.turnActionsSpent ?? 0;
   return {
     actionCostClicks,
     turnActionOrdinalStart: usedBefore + 1,
     turnActionOrdinalEnd: usedBefore + actionCostClicks,
   };
-}
-
-function clicksForSide(state: GameState, side: Side): number {
-  return side === "corp" ? state.corp.clicks : state.runner.clicks;
-}
-
-function baseClicksForSide(state: GameState, side: Side): number {
-  return side === "corp" ? 3 : runnerActionsPerTurn(state);
-}
-
-function runnerActionsPerTurn(state: GameState): number {
-  const override = Math.floor(state.runnerActionsPerTurnOverride ?? 4);
-  return Math.max(0, override);
 }
 
 function publicLabel(legalAction: LegalAction): string {

@@ -8,8 +8,7 @@ import { useTranslations } from "use-intl/react";
 import { actionConsumesClick } from "../../app/action-board-ui";
 import { ZoneIdentityIcon, serverZoneIdentityIconKind } from "./ZoneFrame";
 
-// On touch screens the header is easy to hit while scrolling. There, a direct
-// Run needs a second tap on the same fort.
+// A direct Run on a touch screen needs a second tap on the Run button.
 const needsSecondTap = () => window.matchMedia("(pointer: coarse)").matches;
 
 export function FortHeader({
@@ -48,38 +47,44 @@ export function FortHeader({
   };
 
   return (
-    <button
-      className={`serverContextButton fortHeader${runnable ? " canRun" : ""}${confirming ? " confirmRun" : ""}`}
-      type="button"
-      aria-label={[runnable ? runLabel : label, detail]
-        .filter(Boolean)
-        .join(", ")}
-      title={runnable ? runLabel : undefined}
-      onClick={activate}
-      onBlur={() => setArmed(null)}
-      {...(runnable
-        ? { "data-testid": "server-run-action", "data-server-id": serverId }
-        : {})}
-    >
-      {number ? (
-        <span className="fortNumber">{number}</span>
-      ) : (
-        <ZoneIdentityIcon
-          side="corp"
-          kind={serverZoneIdentityIconKind(serverId)}
-          label={label}
-        />
-      )}
-      <span className="fortName">{name}</span>
+    <>
+      <button
+        className="serverContextButton fortHeader"
+        type="button"
+        aria-label={[label, countLabel].filter(Boolean).join(", ")}
+        onClick={onSelect}
+      >
+        {number ? (
+          <span className="fortNumber">{number}</span>
+        ) : (
+          <ZoneIdentityIcon
+            side="corp"
+            kind={serverZoneIdentityIconKind(serverId)}
+            label={label}
+          />
+        )}
+        <span className="fortName">{name}</span>
+        {detail && <span className="fortDetail">{detail}</span>}
+      </button>
       {runnable && (
-        <span className="fortRunIcon" aria-hidden="true">
-          <Route />
-          {direct && actionConsumesClick(direct) && (
-            <span className="costActionIcon" />
-          )}
-        </span>
+        <button
+          className={confirming ? "fortRunButton confirmRun" : "fortRunButton"}
+          type="button"
+          aria-label={confirming ? [runLabel, detail].join(", ") : runLabel}
+          title={runLabel}
+          onClick={activate}
+          onBlur={() => setArmed(null)}
+          data-testid="server-run-action"
+          data-server-id={serverId}
+        >
+          <span className="fortRunIcon" aria-hidden="true">
+            <Route />
+            {direct && actionConsumesClick(direct) && (
+              <span className="costActionIcon" />
+            )}
+          </span>
+        </button>
       )}
-      {detail && <span className="fortDetail">{detail}</span>}
-    </button>
+    </>
   );
 }

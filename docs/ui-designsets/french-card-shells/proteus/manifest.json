@@ -1457,11 +1457,11 @@
       "collectorNumber": "P112",
       "title": "Donneur d’identité",
       "art": "data/card-assets/runner-preps/art/onr_proteus_112_identity-donor.png",
-      "artSHA256": "56b18aa743d1c1de21740b8470701688b1656ef0debd5fac37bffcc63bae5c9c",
+      "artSHA256": "31d0b75877de664cbed2df0376c7cbdeaaeeab57aa482cc0cb1ece7a40bba562",
       "frenchRulesSHA256": "206f980b62ba4501760349a20a07a89dfd0fad536769b2c24879a892ad0fedd6",
       "printedSpecSHA256": "7e3ddbfdad3822ada210570fa294a7a22c14d1e714430a8b08adbccd140967d7",
       "file": "onr_proteus_112_identity-donor-fr-sans-titre.webp",
-      "sha256": "38e97aa453559ab906b145efe654a9336d972679857aae216fb04da82a54a87d",
+      "sha256": "3a0a9516a1be9745cfc14207db5bd1736171c75034d2e3e5681ba05a17ea7e50",
       "ruleFont": 35
     },
     {
@@ -1769,11 +1769,11 @@
       "collectorNumber": "P136",
       "title": "Sabotage des crédits",
       "art": "data/card-assets/runner-resources/art/onr_proteus_136_credit-subversion.png",
-      "artSHA256": "b7af08ca298fb965dff76314d2f2673306d3cd2d7a4fb91e5870645721fdb2f1",
+      "artSHA256": "5172e3db8058443febef0f562f48171ddd52ebb33af2eb592bad4287bdb67723",
       "frenchRulesSHA256": "56e3de29645154808db10a68e9dff16f908bf4e6382c85515a5b723d1e7686ff",
-      "printedSpecSHA256": "4c2fc484031a2c5bed7445b65773dec04064b76e741de68710de8b449b83c25d",
+      "printedSpecSHA256": "891a923e527f2933c2ebf9f90677adbf0a64306ccbea52bc9e8ec3d11ab870bd",
       "file": "onr_proteus_136_credit-subversion-fr-sans-titre.webp",
-      "sha256": "4c9d862bcaa56fbfe6a1c903bf7a636a1cde601bb9bdf16db9dba12d37c99bf0",
+      "sha256": "15572f7dbd77efcd7045d1c7bd05a1f7a69e0129544d4b484461fd078663f590",
       "ruleFont": 36
     },
     {
@@ -1808,11 +1808,11 @@
       "collectorNumber": "P139",
       "title": "Puce Spin Eurocorpse™",
       "art": "data/card-assets/runner-hardware/art/onr_proteus_139_eurocorpse-tm-spin-chip.png",
-      "artSHA256": "25ebe61576667e320664ca9a51da770bdc732222921e9045c402b9372567b1e2",
+      "artSHA256": "705b02f5cebb76ce24975a37eeeeadeeb463d470602d5aada829f8af3bc72fdb",
       "frenchRulesSHA256": "4d67b873a061e9b08cba6261476f111d5876808b17e704dd31a4a3eaeb69c61b",
       "printedSpecSHA256": "00df11d3da3f032833bc2ca424c474ecec86ca27470e659227af5b7f1743c50f",
       "file": "onr_proteus_139_eurocorpse-tm-spin-chip-fr-sans-titre.webp",
-      "sha256": "b8149b2d5495bce143b780fbf9237ac06c02e83ade3778dcf9d78faf5d8a3f3f",
+      "sha256": "1bb98a0dd94981582357a178b253681d3290a8c9db3c639a190ff72312999845",
       "ruleFont": 36
     },
     {

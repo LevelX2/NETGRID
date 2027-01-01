@@ -47,7 +47,7 @@ Damit sind sämtliche 291 Corporation-Karten der alten Sets zweisprachig.
 | 409        | Data Fort Reclamation          | [Datenfort-Rückgewinnung](rendered/full/onr_v1_197_data-fort-reclamation.webp)              | 4 / 2                |
 | 410        | Detroit Police Contract        | [Polizeivertrag Detroit](rendered/full/onr_v1_198_detroit-police-contract.webp)             | 4 / 1                |
 | 411        | Employee Empowerment           | [Stärkung der Belegschaft](rendered/full/onr_v1_199_employee-empowerment.webp)              | 4 / 3                |
-| 412        | Encryption Breakthrough        | [Verschlüsselungsdurchbruch](rendered/full/onr_v1_200_encryption-breakthrough.webp)         | 5 / 2                |
+| 412        | Encryption Breakthrough        | [Durchbruch in der Verschlüsselung](rendered/full/onr_v1_200_encryption-breakthrough.webp)         | 5 / 2                |
 | 413        | Executive Extraction           | [Führungskräfte-Extraktion](rendered/full/onr_v1_201_executive-extraction.webp)             | 3 / 1                |
 | 414        | Genetics-Visionary Acquisition | [Genetikpionier-Abwerbung](rendered/full/onr_v1_202_genetics-visionary-acquisition.webp)    | 3 / 1                |
 | 415        | Hostile Takeover               | [Feindliche Übernahme](rendered/full/onr_v1_203_hostile-takeover.webp)                      | 3 / 1                |
@@ -111,11 +111,11 @@ jedes eigenen Zuges zwei Credits oder den kleineren Rest vom positiven Vorrat.
 „Stärkung der Belegschaft“ gibt Employee Empowerment als natürliches Deutsch
 wieder. „Genetikpionier-Abwerbung“ benennt den im Originaltitel und dessen
 personenbezogenem Flavortext gemeinten Forscher. Die Titel
-Verschlüsselungsdurchbruch, Führungskräfte-Extraktion und ICE-Transmutation
+Durchbruch in der Verschlüsselung, Führungskräfte-Extraktion und ICE-Transmutation
 bleiben nach der Bedeutungsprüfung erhalten.
 
 Bei Stärkung der Belegschaft ist das zusätzliche Kartenziehen zu Beginn jedes
-eigenen Zuges freiwillig. Zwei Karten zu ziehen kostet eine Aktion. Verschlüsselungsdurchbruch trennt
+eigenen Zuges freiwillig. Zwei Karten zu ziehen kostet eine Aktion. Durchbruch in der Verschlüsselung trennt
 den Stärkeeffekt von der einmaligen Aufdeck- und Creditwirkung beim Werten;
 die aufdeckbaren Code Gates sind installiert. Die beiden Rekrutierungsagenden
 reduzieren den Entwicklungsbedarf des jeweiligen Untertyps um eins.

@@ -516,13 +516,6 @@
   top: var(--fort-nav-top, 0px);
   z-index: 20;
   background: var(--panel);
-  padding-block: 4px;
-  gap: 5px;
-  flex-wrap: nowrap;
-}
-.phoneBoard .fortNav select {
-  min-width: 0;
-  font-size: 13px;
 }
 .phoneBoard .fortColumns .iceCardSlot,
 .phoneBoard .fortColumns .server {

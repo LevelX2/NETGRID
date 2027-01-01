@@ -1,12 +1,7 @@
 import type { Dispatch, SetStateAction } from "react";
 import type { ApiAiFailureNotice, ApiServerMessage } from "@netgrid/shared";
 import { type RecentSessionInfo } from "../../app/session-recovery";
-import {
-  noticeAfterActionReceipt,
-  noticeAfterServerError,
-  noticeAfterStateUpdate,
-  type MatchNotice,
-} from "./match-notice";
+import type { MatchNoticeEvent } from "./match-notice";
 import { mergeAiFailure } from "./ai-failure";
 import type { MatchFeedback } from "./match-transitions";
 import type {
@@ -19,7 +14,7 @@ type MessageContext = Pick<MatchFeedback, "localizedUserError"> & {
   sessionState: MatchSessionState;
   storage: MatchSessionStorage;
   source: MatchSessionBinding;
-  setMatchNotice: Dispatch<SetStateAction<MatchNotice>>;
+  onMatchNotice(event: MatchNoticeEvent): void;
   setAiFailure: Dispatch<SetStateAction<ApiAiFailureNotice | null>>;
   presentMatchStartLogo: (matchId: string) => void;
   setRecentSession: (recent: RecentSessionInfo | null) => void;
@@ -35,7 +30,7 @@ export function applyMatchMessage(
     sessionState,
     storage,
     source,
-    setMatchNotice,
+    onMatchNotice,
     setAiFailure,
     presentMatchStartLogo,
     setRecentSession,
@@ -73,7 +68,7 @@ export function applyMatchMessage(
     return;
   }
   if (message.type === "card_order_rejected") {
-    setMatchNotice({ text: localizedUserError(message.payload) });
+    onMatchNotice({ kind: "cardOrderRejected", matchId: activeSession.matchId, side: activeSession.side, code: message.payload.code, text: localizedUserError(message.payload) });
     return;
   }
   if (message.type === "lobby_update" || message.type === "state_update") {
@@ -88,13 +83,7 @@ export function applyMatchMessage(
   if (message.type === "state_update") {
     const next = message.payload;
 
-    setMatchNotice((current) =>
-      noticeAfterStateUpdate(current, {
-        matchId: next.matchId,
-        side: next.side,
-        stateVersion: next.playerView.stateVersion,
-      }),
-    );
+    onMatchNotice({ kind: "state", matchId: next.matchId, side: next.side, stateVersion: next.playerView.stateVersion });
     clearAiAdvance();
 
     if (
@@ -120,9 +109,12 @@ export function applyMatchMessage(
     return;
   }
   if (message.type === "action_receipt") {
-    setMatchNotice((current) =>
-      noticeAfterActionReceipt(current, message.payload),
-    );
+    const receipt = message.payload;
+    if (receipt.matchId === activeSession.matchId && receipt.side === activeSession.side) {
+      onMatchNotice({ kind: "receipt", matchId: receipt.matchId, side: receipt.side,
+        accepted: receipt.accepted, stateVersion: receipt.stateVersionAfter,
+        ...(receipt.errorCode ? { code: receipt.errorCode } : {}) });
+    }
     return;
   }
   if (message.type === "ai_failure") {
@@ -138,20 +130,11 @@ export function applyMatchMessage(
     clearAiAdvance();
     clearContinuation();
     const localizedError = localizedUserError(message.payload);
-    setMatchNotice((current) =>
-      noticeAfterServerError(
-        current,
-        message.payload.code,
-        localizedError,
-        message.payload.currentStateVersion !== undefined
-          ? {
-              matchId: activeSession.matchId,
-              side: activeSession.side,
-              stateVersion: message.payload.currentStateVersion,
-            }
-          : undefined,
-      ),
-    );
+    onMatchNotice({ kind: "error", matchId: activeSession.matchId, side: activeSession.side,
+      code: message.payload.code, text: localizedError,
+      area: previousView && "playerView" in previousView ? "game" : "lobby",
+      ...(message.payload.currentStateVersion !== undefined
+        ? { minVersion: message.payload.currentStateVersion } : {}) });
     if (message.payload.code.startsWith("undo_")) {
       setUndoNotice(localizedError);
       setUndoPanelOpen(true);

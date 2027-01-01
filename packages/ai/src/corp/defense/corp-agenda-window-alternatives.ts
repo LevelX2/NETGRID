@@ -1,14 +1,66 @@
 import type { AiDecisionInput } from "@netgrid/shared";
 import { compareExactProbabilities } from "../../runtime/corp-score-protection-assessment";
 import {
+  assessCorpAgendaWindowRisk,
   bindAgendaDefenseWindow,
   type AgendaRezLedger,
+  type CorpAgendaWindowRisk,
   type AgendaRiskNotes,
   type AgendaRiskObstacle,
 } from "./corp-agenda-window-risk";
 
 export type JointBill = Extract<AgendaRiskObstacle, { kind: "joint_budget" }>;
+type DefenseBasis =
+  | JointBill
+  | {
+      kind: "funded";
+      risk: Extract<CorpAgendaWindowRisk, { knowledge: "known" }>;
+    };
 const sourceLimit = 7;
+
+// Bind the unrestricted bill and its counterfactuals to the very same
+// projected board. No branch-specific receipt can be supplied by a caller.
+export function agendaDefenseOffers(
+  input: AiDecisionInput,
+  notes: AgendaRiskNotes,
+) {
+  const ledger: AgendaRezLedger = new WeakMap();
+  const risk = assessCorpAgendaWindowRisk(input, 0, undefined, notes, ledger);
+  // A zero total can still include a free activation. Only an empty
+  // selection already represents full restraint.
+  const basis =
+    risk.knowledge === "unknown"
+      ? notes.get(risk)
+      : ledger.get(risk)!.size
+        ? { kind: "funded" as const, risk }
+        : undefined;
+  if (!basis || basis.kind === "protection") return { risk };
+  const sets = enumerate(input, basis, notes.economy, ledger);
+  return { risk, offers: { basis, sets, ledger } };
+}
+
+// An alternative which restores a score deadline may not quietly
+// substitute a loss at some other site for the same global point bound.
+export function preservesAgendaAccess(
+  original: Extract<CorpAgendaWindowRisk, { knowledge: "known" }>,
+  proposed: Extract<CorpAgendaWindowRisk, { knowledge: "known" }>,
+) {
+  return (
+    proposed.maximumAccessiblePoints <= original.maximumAccessiblePoints &&
+    proposed.conditionalPointExposure <= original.conditionalPointExposure &&
+    original.servers.every((before) => {
+      const after = proposed.servers.find(
+        (s) => s.serverId === before.serverId,
+      );
+      if (!after) return false;
+      const order = compareExactProbabilities(
+        after.accessProbability,
+        before.accessProbability,
+      );
+      return order !== undefined && order <= 0;
+    })
+  );
+}
 
 // Shared Defense quotes. The eligible set is a permission, not an
 // instruction to rez. The normal protection owner chooses the actual bill.
@@ -17,14 +69,28 @@ export function quoteAgendaDefenseSets(
   bill: JointBill,
   economy?: AgendaRiskNotes["economy"],
 ) {
+  return enumerate(input, bill, economy, new WeakMap());
+}
+
+function enumerate(
+  input: AiDecisionInput,
+  bill: DefenseBasis,
+  economy: AgendaRiskNotes["economy"],
+  ledger: AgendaRezLedger,
+) {
   const view = input.playerView;
+  const available = view.own.credits;
+  const reserve =
+    bill.kind === "funded" ? bill.risk.reservedScoreCredits : bill.reserve;
   if (
     input.side !== "corp" ||
     view.activeSide !== "runner" ||
     view.timingPoint !== "runner_action.main" ||
-    bill.available !== view.own.credits ||
-    bill.shortfall <= 0 ||
-    bill.shortfall !== bill.rez + bill.reserve - bill.available
+    (bill.kind === "funded"
+      ? bill.risk.stateVersion !== view.stateVersion
+      : bill.available !== available ||
+        bill.shortfall <= 0 ||
+        bill.shortfall !== bill.rez + reserve - available)
   )
     throw Error("corp_rez_review:window");
 
@@ -38,8 +104,8 @@ export function quoteAgendaDefenseSets(
     throw Error("corp_rez_review:source");
   const base = {
     version: view.stateVersion,
-    available: bill.available,
-    reserve: bill.reserve,
+    available,
+    reserve,
     sources,
   };
   if (sources.length > sourceLimit)
@@ -47,18 +113,22 @@ export function quoteAgendaDefenseSets(
 
   const notes: AgendaRiskNotes = new WeakMap();
   if (economy) notes.economy = economy;
-  const ledger: AgendaRezLedger = new WeakMap();
-  const assess = bindAgendaDefenseWindow(input, bill.reserve, notes, ledger);
+  const assess = bindAgendaDefenseWindow(input, reserve, notes, ledger);
   const count = 2 ** sources.length;
   const rows = Array.from({ length: count }, (_, mask) => {
     const eligible = ids.filter((_, i) => mask & (1 << i));
     const permitted = new Set(eligible);
-    const risk = assess(permitted);
+    // A paid, unrestricted quote and its ledger already belong to this window.
+    const risk =
+      mask === count - 1 && bill.kind === "funded"
+        ? bill.risk
+        : assess(permitted);
     if (risk.stateVersion !== base.version)
       throw Error("corp_rez_review:version");
     const note = notes.get(risk);
     // Allowing every source must reproduce the exact original obstacle.
     if (
+      bill.kind === "joint_budget" &&
       mask === count - 1 &&
       (note?.kind !== "joint_budget" ||
         note.rez !== bill.rez ||
@@ -93,10 +163,10 @@ export function quoteAgendaDefenseSets(
       return { ...match, credits };
     });
     if (
-      risk.reservedScoreCredits !== bill.reserve ||
+      risk.reservedScoreCredits !== reserve ||
       selected.reduce((sum, item) => sum + item.credits, 0) !==
         risk.jointRezCredits ||
-      risk.jointRezCredits + bill.reserve > bill.available
+      risk.jointRezCredits + reserve > available
     )
       throw Error("corp_rez_review:price");
     return {

@@ -15,7 +15,7 @@ class TestSocket {
   readyState = 0;
   sent: string[] = [];
   onopen: (() => void) | null = null;
-  onclose: (() => void) | null = null;
+  onclose: ((event?: Pick<CloseEvent, "code" | "wasClean">) => void) | null = null;
   onerror: (() => void) | null = null;
   onmessage: ((event: { data: string }) => void) | null = null;
   send(value: string) {
@@ -34,7 +34,7 @@ class TestSocket {
   }
 }
 
-function fixture(reconnecting = false) {
+function fixture(reconnecting = false, leaving = false) {
   const socket = new TestSocket();
   const options = {
     session: {
@@ -46,6 +46,7 @@ function fixture(reconnecting = false) {
       webSocketUrl: "ws://127.0.0.1:8787/ws",
     },
     reconnecting,
+    isLeavingPage: () => leaving,
     onMessage: vi.fn(),
     setConnection: vi.fn(),
     setActionPending: vi.fn(),
@@ -572,6 +573,21 @@ describe("authenticated match transport", () => {
       expect(f.options.setActionPending).toHaveBeenLastCalledWith(false);
     },
   );
+  it.each([
+    { leaving: true, code: 1001, clean: true, outage: false },
+    { leaving: false, code: 1001, clean: true, outage: true },
+    { leaving: true, code: 1006, clean: false, outage: true },
+  ])("separates reload from a lost socket ($code, leaving $leaving)", ({leaving, code, clean, outage}) => {
+    const { socket, connection, options } = fixture(false, leaving);
+    socket.open();
+    socket.receive(stateUpdate(4, 7));
+    socket.receive(joined);
+    socket.onclose?.({code, wasClean: clean});
+    expect(options.notice.mock.calls).toEqual(outage ? [["serverOffline"]] : []);
+    expect(connection.canRetry()).toBe(outage);
+    expect(connection.isJoined()).toBe(false);
+    connection.dispose();
+  });
   it.each(["close", "error"] as const)(
     "settles a failed reconnect on %s and ignores late acknowledgements",
     (event) => {
@@ -687,6 +703,7 @@ it("applies same-socket view patches and requests one full state for a broken an
   socket.receive(base);
   const legacy = deltaUpdate(5, 8);
   legacy.payload.playerView.side = "runner";
+  legacy.payload.playerView.turnActionsSpent = 4;
   const v1 = buildMatchViewDeltaV1(base.payload, legacy)!;
   expect(v1.payload.viewFields.remove).toContain("gameEndReason");
   expect(applyMatchViewDeltaV1(base.payload, {
@@ -697,6 +714,7 @@ it("applies same-socket view patches and requests one full state for a broken an
   })).toBeUndefined();
 
   const full = { ...stateUpdate(5, 8), payload: applyMatchViewDeltaV1(base.payload, v1)! } as const;
+  expect(full.payload.playerView.turnActionsSpent).toBe(4);
   socket.receive(v1);
   expectBoard(options.onMessage.mock.lastCall?.[0], 5, 8, [7, 8]);
   expect(options.onMessage.mock.lastCall?.[0].payload.playerView).not.toHaveProperty("gameEndReason");
@@ -711,6 +729,7 @@ it("applies same-socket view patches and requests one full state for a broken an
   expectBoard(options.onMessage.mock.lastCall?.[0], 5, 8, [7, 8]);
   const restored = { type: "state_update", payload: applyMatchViewDeltaV1(full.payload, next)! } as const;
   expect(restored.payload).toBeDefined();
+  expect(restored.payload.playerView.turnActionsSpent).toBeUndefined();
   socket.receive(restored);
   expectBoard(options.onMessage.mock.lastCall?.[0], 6, 9, [7, 8, 9]);
   expect(connection.isJoined()).toBe(true);

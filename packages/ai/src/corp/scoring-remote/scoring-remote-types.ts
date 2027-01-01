@@ -21,6 +21,9 @@ export type CorpRemoteSiteObservation =
       band: RemoteProtectionTarget;
       sites: {
         server: string;
+        capacity:
+          | "new"
+          | ReturnType<typeof import("./scoring-remote-sites").remoteCapacity>;
         leaseProjects: string[];
         competingProjects?: readonly string[];
         retained: boolean;

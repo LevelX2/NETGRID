@@ -9,7 +9,11 @@ import * as protection from "../../runtime/corp-funded-score-protection";
 import { RealEngineFixtureBuilder } from "../../evaluation/real-engine-fixture-builder";
 import { buildAiDecisionInput } from "../../runtime/ai-decision-input";
 import { readCorpActionRiskProjection } from "./corp-action-risk-projection";
-import { inspectAgendaDefenseSets } from "./corp-agenda-window-alternatives";
+import {
+  agendaDefenseOffers,
+  inspectAgendaDefenseSets,
+  preservesAgendaAccess,
+} from "./corp-agenda-window-alternatives";
 import {
   assessCorpAgendaWindowRisk,
   bindAgendaDefenseWindow,
@@ -136,6 +140,41 @@ function reviewPosition(extraIce = false) {
   return { input, bill, risk };
 }
 
+it("quotes both forts and restraint from one paid window, without transferring protection", () => {
+  const { input } = reviewPosition();
+  const { risk, offers } = agendaDefenseOffers(input, new WeakMap());
+  if (risk.knowledge !== "known" || offers?.sets.kind !== "enumerated")
+    throw Error("missing_paid_window");
+  expect(offers.basis.kind).toBe("funded");
+  const rows = offers.sets.rows.filter((row) => row.kind === "quoted");
+  expect(rows.map((q) => q.rez).sort()).toEqual([0, 1, 2, 3]);
+  expect(rows.at(-1)!.risk).toBe(risk);
+  for (const q of rows) {
+    const ledger: AgendaRezLedger = new WeakMap();
+    const fresh = assessCorpAgendaWindowRisk(
+      input,
+      0,
+      new Set(q.eligible),
+      undefined,
+      ledger,
+    );
+    expect(q.risk).toEqual(fresh);
+    expect(offers.ledger.get(q.risk)).toEqual(ledger.get(fresh));
+    expect(preservesAgendaAccess(risk, q.risk)).toBe(q.rez === 3);
+    for (const id of ["r1", "r2"]) {
+      const covered = q.selected.some((p) => p.server === id);
+      expect(
+        q.servers.find((s) => s.serverId === id)!.accessProbability
+          .numerator === 0,
+      ).toBe(covered);
+    }
+  }
+  // Even an identical aggregate bound cannot move one stop to another fort.
+  const a = rows.find((q) => q.rez === 1)!.risk;
+  const b = rows.find((q) => q.rez === 2)!.risk;
+  expect(preservesAgendaAccess(a, { ...a, servers: b.servers })).toBe(false);
+});
+
 it("re-quotes each allowed defense without granting all forts their local best protection", () => {
   const { input, bill, risk } = reviewPosition();
   const audit = inspectAgendaDefenseSets(input, "r1", bill);
@@ -237,6 +276,9 @@ it("preserves an unknown price and its evidence across masks and isolates equal 
     });
     expect(notes.get(actual)).toEqual(notes.get(fresh));
   }
+  const unresolved = agendaDefenseOffers(broken, notes);
+  expect(unresolved.offers).toBeUndefined();
+  expect(unresolved.risk.knowledge).toBe("unknown");
   const intact = bindAgendaDefenseWindow(input, 1, notes, new WeakMap());
   expect(intact(new Set([local]))).toMatchObject({
     knowledge: "known",
@@ -250,4 +292,8 @@ it("reports the physical source bound without silently dropping defensive option
   expect(review).toMatchObject({ kind: "limit", sourceLimit: 7 });
   expect(review.sources).toHaveLength(8);
   expect(review).not.toHaveProperty("rows");
+  const paid = agendaDefenseOffers(input, new WeakMap());
+  expect(paid.risk).toMatchObject({ knowledge: "known", jointRezCredits: 3 });
+  expect(paid.offers?.sets.kind).toBe("limit");
+  expect(paid.offers?.sets).not.toHaveProperty("rows");
 });

@@ -5,7 +5,7 @@ import {
 } from "@netgrid/cards/planning";
 import { corpActionZoneTransitionProjectionStatus } from "../../actions/action-economy-projection";
 import { knownCorpRdDefinitionCounts } from "../defense/corp-central-defense-facts-adapter";
-import { fixedIncomeOpportunity } from "./independent-draw";
+import { fixedIncomeOpportunity } from "../economy/economy-alternatives";
 
 // Only unconditional, unreplaced draws. Other effects must be priced by
 // their owner before these numbers can stand for the whole operation.

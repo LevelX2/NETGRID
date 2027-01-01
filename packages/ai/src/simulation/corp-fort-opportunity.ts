@@ -18,13 +18,15 @@ import { knownCorpRdDefinitionCounts } from "../corp/defense/corp-central-defens
 import { isCorpOpeningTurnSerial } from "../runtime/corp-opening-rush";
 import { corpConditionalScoreCreditProfile } from "../runtime/corp-canonical-credit-facts";
 import type { AiDecisionInputWithDeckCapabilities } from "../runtime/ai-decision-input-types";
+import { remoteCapacity } from "../corp/scoring-remote/scoring-remote-sites";
 import { visibleInstalledRoot } from "../runtime/visible-server-cards";
 import type { CorpPositionOutlook } from "../plans/corp-position-search";
-import { scoreDelayOnInstall, type HoldWindows } from "./corp-agenda-hq";
+import type { HoldWindows } from "./corp-agenda-hq";
 import {
-  heldAgendaFacts,
+  scoreDelayOnInstall,
   restrictedRezSource,
-} from "./corp-draw-runner-window";
+} from "../corp/score/score-alternatives";
+import { heldAgendaFacts } from "./corp-draw-runner-window";
 import { scoringTurns } from "./corp-score-schedule";
 import { spareIce } from "./corp-ice-supply";
 import {
@@ -46,7 +48,7 @@ import {
 type End = Pick<
   CorpPositionOutlook["after"],
   "attack" | "free" | "ice" | "agendas" | "pressureHQ"
->;
+> & { defenseBudget?: { readonly eligible: readonly string[] } };
 
 // The same proof applies to a direct installation, a second layer and a
 // new fort. The selected end must still contain the original agenda and
@@ -94,7 +96,7 @@ export function transferReceipt(
   if (
     requested !== target.id ||
     !before?.ice.length ||
-    visibleInstalledRoot(before).length ||
+    remoteCapacity(input.playerView, before) !== "vacant" ||
     !before.ice.every((c) =>
       target.ice.some((d) => d.instanceId === c.instanceId),
     )
@@ -153,20 +155,19 @@ function priorFortObstacle(
   const before = windows.get(origin);
   if (!before?.complete) return "no_origin";
   const old = before.projectedView;
-  for (const prior of old.servers) {
-    if (
-      !isRemoteServerId(prior.id) ||
-      !prior.ice.length ||
-      visibleInstalledRoot(prior).length
-    )
-      continue;
+  const allowed =
+    origin.defenseBudget && new Set(origin.defenseBudget.eligible);
+  for (const prior of iceForts(old)) {
+    const capacity = remoteCapacity(old, prior);
+    if (capacity === "unknown") return "prior_placement";
+    if (capacity !== "vacant") continue;
     const existing = assessCorpAgendaWindowRisk(
       {
         ...current,
         playerView: { ...old, legalActions: [], publicEvents: [] },
       },
       0,
-      undefined,
+      allowed,
       undefined,
       undefined,
       prior.id,
@@ -206,7 +207,7 @@ export function preparedAgendaSite(
   const site = v.servers.find(
     (s) =>
       isRemoteServerId(s.id) &&
-      !visibleInstalledRoot(s).length &&
+      remoteCapacity(v, s) === "vacant" &&
       s.ice.some((c) => c.instanceId === action.source),
   );
   if (
@@ -259,7 +260,7 @@ export function preparedAgendaSite(
   const risk = assessCorpAgendaWindowRisk(
     held.current,
     0,
-    undefined,
+    after.defenseBudget && new Set(after.defenseBudget.eligible),
     undefined,
     ledger,
     site.id,
@@ -323,16 +324,12 @@ export type PreparedAgendaSite = NonNullable<
   ReturnType<typeof preparedAgendaSite>
 >;
 
-type OpeningEnd = End & {
-  defenseBudget?: { readonly eligible: readonly string[] };
-};
-
-// During the opening only one slot can move the next scoring or income
-// milestone forward. Use identical dates and the same reserve at both ends.
+// Only one slot can move the next scoring or income milestone forward.
+// Use identical dates and the same reserve at both ends.
 function quoteFort(
   input: AiDecisionInput,
-  origin: OpeningEnd,
-  end: OpeningEnd,
+  origin: End,
+  end: End,
   windows: HoldWindows,
   renew: boolean,
   placements: () => readonly FortPlacement[],
@@ -344,7 +341,7 @@ function quoteFort(
   const sites = iceForts(v).filter(
     (s) =>
       renew ||
-      (!visibleInstalledRoot(s).length &&
+      (remoteCapacity(v, s) === "vacant" &&
         s.ice.some((c) => hand.some((h) => h.instanceId === c.instanceId))),
   );
   if (!sites.length) return;
@@ -387,8 +384,9 @@ function quoteFort(
   const unknown = quotes.find((q) => q.status === "open");
   if (unknown) return unknown;
   const protectedSites = quotes.filter((q) => q.status === "protected");
+  const unavailable = quotes.filter((q) => q.status === "unavailable");
   if (!protectedSites.length)
-    return quotes.find((q) => q.status === "unavailable");
+    return { ...unavailable[0]!, alternatives: unavailable.slice(1) };
   const inventory = knownCorpRdDefinitionCounts(current);
   const cards = v.own.stackOrRdCount;
   if (!inventory || cards < 2) return openFort("inventory");
@@ -462,8 +460,15 @@ function quoteFort(
         return {
           status: "unavailable" as const,
           reason: "saved_runner_access" as const,
-          binding: { site: slot.site, ice: slot.ice, root: slot.root },
+          binding: {
+            site: slot.site,
+            ice: slot.ice,
+            root: slot.root,
+            capacity: slot.capacity,
+            added: slot.added,
+          },
           jointRez: slot.jointRez,
+          funds: slot.funds,
         };
     }
     const option = fortUseValue(earlier, end.free, funds, renew);
@@ -505,17 +510,23 @@ function quoteFort(
   if (uncertain) return uncertain;
   // Alternative sites do not accumulate. Prefer an existing, equally
   // useful fort before requiring another layer for the same deadline.
-  return (
-    candidates
-      .filter((c) => c.status === "protected")
-      .sort(
-        (a, b) =>
-          b.option.value - a.option.value ||
-          Number(a.added) - Number(b.added) ||
-          a.jointRez - b.jointRez ||
-          (a.site < b.site ? -1 : a.site > b.site ? 1 : 0),
-      )[0] ?? candidates.find((c) => c.status === "unavailable")
-  );
+  const priced = candidates.filter((c) => c.status === "protected");
+  const best =
+    priced.sort(
+      (a, b) =>
+        b.option.value - a.option.value ||
+        Number(a.added) - Number(b.added) ||
+        a.jointRez - b.jointRez ||
+        (a.site < b.site ? -1 : a.site > b.site ? 1 : 0),
+    )[0] ?? candidates.find((c) => c.status === "unavailable")!;
+  // Preserve the other payments, lost slots and deadlines without carrying
+  // a forecast closure or adding their values to the one usable opportunity.
+  return {
+    ...best,
+    alternatives: [...unavailable, ...candidates].filter(
+      (c) => c !== best && c.status !== "open",
+    ),
+  };
 }
 
 // One origin for every completed path, independent of the recommending
@@ -523,19 +534,24 @@ function quoteFort(
 // clicks without buying the construction again.
 export function fortOpportunity(
   input: AiDecisionInput,
-  origin: OpeningEnd,
+  origin: End,
   windows: HoldWindows,
   freeComparison: boolean,
 ) {
-  if (!isCorpOpeningTurnSerial(input.playerView.turnSerial)) return;
   const renew = freeComparison && !origin.pressureHQ && !origin.agendas;
+  if (
+    !isCorpOpeningTurnSerial(input.playerView.turnSerial) &&
+    (!renew ||
+      (input as AiDecisionInputWithDeckCapabilities).ownRemoteDoctrineProfile
+        ?.buildTiming !== "prebuild")
+  )
+    return;
   const prior =
-    renew &&
-    iceForts(input.playerView).some((s) => !visibleInstalledRoot(s).length)
+    renew && iceForts(input.playerView).length > 0
       ? quoteFort(input, origin, origin, windows, renew, () => [])
       : undefined;
   return (
-    end: OpeningEnd,
+    end: End,
     counted: boolean,
     placements: () => readonly FortPlacement[],
   ) => {

@@ -62,8 +62,8 @@ type StrategyInput = CorpStrategySources["input"];
 function positionKey(
   view: Omit<StrategyInput["playerView"], "legalActions" | "publicEvents">,
 ) {
-  // Forecast views omit the two per-action quotes. Recheck the live
-  // offers and their current prices separately before any tie can stand.
+  // Placement and rez planning depend on the kind of projection. Recheck
+  // both live, including prices, before a forecast can break a tie.
   return turnPlanningFingerprint("corp-position", {
     ...view,
     servers: view.servers.map(

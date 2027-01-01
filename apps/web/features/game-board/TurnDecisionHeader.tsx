@@ -73,7 +73,11 @@ export function TurnDecisionHeader({
         <div className="turnDecisionRow turnDecisionPhase">
           <span>{phase}</span>
           <span aria-hidden="true">›</span>
-          <strong>{t(`step.${status.step}`)}</strong>
+          <strong>
+            {status.step === "actions"
+              ? t("step.actions", { number: (view.turnActionsSpent ?? 0) + 1 })
+              : t(`step.${status.step}`)}
+          </strong>
         </div>
       </div>
       {status.phase !== "finished" && <PriorityWindowHoldToggle />}

@@ -1188,19 +1188,20 @@
       "printingId": "onr_v1_101_mit-west-tier",
       "sourceSetId": "originalset-v1",
       "collectorNumber": "101",
-      "printedSpecSHA256": "a3282b1069404ca121243092797af559b67e46781894628c2cd5e1d457d08043",
+      "printedSpecSHA256": "b34db9ff12e7f6b7da88a069d8f7afdb2e3dd58350c0e267982430bb5b036f0b",
       "title": {
-        "de": "MIT Westflügel",
+        "de": "MIT West Tier",
         "en": "MIT West Tier",
-        "fr": "Pavillon ouest du MIT"
+        "fr": "MIT West Tier"
       },
       "artwork": {
         "file": "art/onr_v1_101_mit-west-tier.png",
-        "sha256": "f63e7fc29119124ce7ef17e29c6459185e317dbbcbcdb175b530280def97336d"
+        "sha256": "efca89d838e0970205bc0ee0b12f00fde04b87c58ba2fa239c524fda0c8a2393"
       },
       "de": {
-        "file": "generated-runner-preps/onr_v1_101_mit-west-tier-de-6b3740175cca04e6.webp",
-        "sha256": "6b3740175cca04e62c07728b3c866e34d77523e2713d40743b1204e604d1b0c4",
+        "file": "generated-runner-preps/onr_v1_101_mit-west-tier-de-8ecd1a9f73e920cc.webp",
+        "sha256": "8ecd1a9f73e920cc315dfa1000b60be1c1d188b58b63e11b0939044ab89e34f3",
+        "byteSize": 552660,
         "layout": {
           "ruleFont": 36,
           "titleFont": 57,
@@ -1208,12 +1209,12 @@
           "bottom": 918.6400000000002,
           "limit": 977,
           "lineCount": 6
-        },
-        "byteSize": 313358
+        }
       },
       "en": {
-        "file": "generated-runner-preps/onr_v1_101_mit-west-tier-en-733bae994c86ad13.webp",
-        "sha256": "733bae994c86ad1316143ecb1a9ff294da921e17ac0c3e59473877f9903a9992",
+        "file": "generated-runner-preps/onr_v1_101_mit-west-tier-en-7c30633dff93faec.webp",
+        "sha256": "7c30633dff93faec9b5cd768124e3f10dd9e15090bccf32accc19d6f3509199f",
+        "byteSize": 551536,
         "layout": {
           "ruleFont": 36,
           "titleFont": 57,
@@ -1221,13 +1222,12 @@
           "bottom": 875.4400000000002,
           "limit": 977,
           "lineCount": 5
-        },
-        "byteSize": 312204
+        }
       },
       "fr": {
-        "file": "generated-runner-preps/onr_v1_101_mit-west-tier-fr-6410e81edd6ebba6.webp",
-        "sha256": "6410e81edd6ebba6425659551c94488cc68827edafd566b90cfcfae9b96fdcc1",
-        "byteSize": 320290
+        "file": "generated-runner-preps/onr_v1_101_mit-west-tier-fr-b47a127a6cc647e0.webp",
+        "sha256": "b47a127a6cc647e0d98fc480f0a6fac0983c2d54d784cf4c32bae37b4317d571",
+        "byteSize": 547548
       }
     },
     {
@@ -2559,11 +2559,12 @@
       },
       "artwork": {
         "file": "art/onr_proteus_112_identity-donor.png",
-        "sha256": "56b18aa743d1c1de21740b8470701688b1656ef0debd5fac37bffcc63bae5c9c"
+        "sha256": "31d0b75877de664cbed2df0376c7cbdeaaeeab57aa482cc0cb1ece7a40bba562"
       },
       "de": {
-        "file": "generated-runner-preps/onr_proteus_112_identity-donor-de-52b6cbf17a427555.webp",
-        "sha256": "52b6cbf17a427555d2ef5c218167ae14579b42aa43e2d49111a701df2831b221",
+        "file": "generated-runner-preps/onr_proteus_112_identity-donor-de-d207c0fd5c99aa57.webp",
+        "sha256": "d207c0fd5c99aa57a29f5719f5822f8432c26199affabf69fdf4d26dfaefaae2",
+        "byteSize": 724766,
         "layout": {
           "ruleFont": 36,
           "titleFont": 57,
@@ -2571,12 +2572,12 @@
           "bottom": 832.2400000000001,
           "limit": 977,
           "lineCount": 4
-        },
-        "byteSize": 508994
+        }
       },
       "en": {
-        "file": "generated-runner-preps/onr_proteus_112_identity-donor-en-6e981e79d35e92ef.webp",
-        "sha256": "6e981e79d35e92ef4788b80d9040288355994d0733f829412b7244b819b5933d",
+        "file": "generated-runner-preps/onr_proteus_112_identity-donor-en-5148a5ea710046d8.webp",
+        "sha256": "5148a5ea710046d8be9e64d9f0d3c9ae0b085bab2a9b3ed5e50e629e7c626fbc",
+        "byteSize": 725046,
         "layout": {
           "ruleFont": 36,
           "titleFont": 57,
@@ -2584,13 +2585,12 @@
           "bottom": 875.4400000000002,
           "limit": 977,
           "lineCount": 5
-        },
-        "byteSize": 509230
+        }
       },
       "fr": {
-        "file": "generated-runner-preps/onr_proteus_112_identity-donor-fr-306f9d32b0935898.webp",
-        "sha256": "306f9d32b0935898401f5cbe6a502ab23394af96bc48cd9d53ee3cf54fb2f7be",
-        "byteSize": 501704
+        "file": "generated-runner-preps/onr_proteus_112_identity-donor-fr-8704300c7a47a5d0.webp",
+        "sha256": "8704300c7a47a5d087ed113088f6290e73f701392b12f22949d2f80458325b37",
+        "byteSize": 725632
       }
     },
     {

@@ -167,3 +167,15 @@ On the public beta, both players need an account and a player slot. An invitatio
 Check the sides and decks in the lobby. Once both players are ready, the game starts after the countdown. For LAN play, use the [host’s network address](Installation.md#a-home-network).
 
 [Build a deck](Deck-building.md) · [Replays and computer games](AI-and-replays.md) · [Contents](Home.md)
+
+
+## Match information and messages
+
+Select the connection or sign-in status with the information symbol to open
+the information window. In a game, **Match** shows the current status, mode,
+format, players, deck names that your current view is allowed to know and a
+copyable full match ID. Expand the technical details if you need the match or
+state version. The **Messages** tab lists messages from this sign-in, with
+open problems first. You can filter the list, close or collapse a notice
+without marking it resolved, and retry a connection when available. The
+window overlays the board and does not change the game or its rules.

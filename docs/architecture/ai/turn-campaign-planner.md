@@ -1731,6 +1731,81 @@ verwendet für Klicks und freie Credits ihre eigene Skala. Eine direkte
   Rängen Preis, Vergleichbarkeit, Rangfolge und freie Wahl von H unverändert
   lassen. Eine veränderte echte Zahlungsgrenze muss dagegen erkennbar bleiben.
 
+**Geld in der freien Vorschau.** Die [Wirtschaft](corp-plan-contracts.md#wahl-der-geldquelle-und-des-finanzierungszwecks)
+beschreibt zum Einstieg die Quelle und den möglichen Empfänger. Der
+[Zugplaner](../../../packages/ai/src/plans/corp-position-search.ts) prüft
+die erreichte Stellung nach jedem Befehl. Er kann eine zuvor unbezahlbare
+Geldoperation nach mehreren Schritten neu prüfen. Auch nach freien
+Einnahmen prüft er das Einbaufenster der konkreten Agenda am letzten Klick.
+
+`cashAfter` enthält den sichtbaren Gesamtbetrag einschließlich
+`restrictedAfter`. Für eine Operation steht nur die Differenz zur Verfügung.
+`forfeitAfter` betrifft die nächsten Einnahmen. Die
+[Verwendungsrechnung](../../../packages/ai/src/plans/corp-position-value.ts)
+weist aus, welche erste Zahlung ohne den Nettozufluss zu kurz käme.
+Das ist vom anfänglichen Finanzierungszweck zu unterscheiden. Die Sicht
+am Runner-Fenster berücksichtigt Verfall und fällige Zahlungen bereits.
+Der Rest nach möglicher Abwehr setzt den gemeinsamen Rez voraus. Erst
+die reale Aktion im Run belegt die Ausgabe. Die zusätzliche Auskunft
+über die Verwendung erzeugt keinen weiteren Wertungsbeitrag.
+
+**Wertung nach freier Einnahme.** Der [Wertungsplan](../../../packages/ai/src/simulation/corp-projected-plan-check.ts)
+bestätigt die konkrete Karte und den Ort in der neu erreichten Stellung.
+Für den Vergleich mit dem Halten braucht der Planer dieselbe vollständige
+Folge bis zum letzten Klick. Nach Grundgeld und einer Operation können
+eine andere Hand und ein anderer Kontostand vorliegen als nach zweimal
+Grundgeld. Der erste Befehl allein identifiziert dieses Fenster nicht.
+Die Haltewege bleiben deshalb an die gemeinsame Schrittfolge gebunden.
+Die Vorschau speichert auch für den Einbau die gesamte Folge.
+
+Wird der Einbau erst nach den regulären Wegen zugelassen, zählt er zum
+bestehenden Suchbudget. Ohne Besuch bleibt der betroffene Einstieg
+unvollständig. Bereits gemessene Enden bleiben vergleichbar. Die offene
+Fortsetzung trägt weder einen Preis noch einen Risikobefund bei.
+
+**Gemeinsame Abwehr je Zugende.** Der [Vergleich der Schutzvarianten](corp-plan-contracts.md#bezahlbare-schutzvarianten)
+liefert auch bei voller Deckung die Kosten des Verzichts für jeden
+betroffenen Ort. Ob eine Auswahl die zulässigen ICE einschränkt, steht
+in `defenseBudget.restricted`. Nur bei einer solchen Einschränkung braucht
+der letzte Klick wegen der Abwehr den gemeinsamen Vergleich der Zugenden.
+Der [Wertungstermin](../../../packages/ai/src/simulation/corp-score-windows.ts)
+verwendet die Rechnung der ausgewählten Variante. Auch bei einer
+späteren Einbauprüfung und beim [Halten in HQ](../../../packages/ai/src/simulation/corp-agenda-hq.ts)
+bleibt deren Auswahl erhalten. Ein bisher freies Fort kann dadurch
+zusätzliche Ausgaben erfordern. Bereits ausgeschlossene Aktivierungen
+vor den Zentralen dürfen dabei nicht wieder in die Rechnung gelangen.
+
+**Fortplatz bei freier Wahl.** Die [private Zugvorschau](../../../packages/engine/src/game/view/corp-action-risk-projection.ts)
+führt die Platzangabe der Engine nach dem jeweiligen Schritt und für
+das Runner-Fenster mit. Sie bleibt aus den Risikodaten der legalen
+Aktionen heraus. Diese Daten gehen in die Kennungen der Planvorschläge
+ein und könnten sonst auch sachfremde Gleichstände verändern.
+Für [Wertungsfort](corp-plan-contracts.md#3-corpestablish_scoring_remote)
+prüft der Vergleich die Bindung am erreichten Ort und die Kosten unter
+der gewählten Abwehr. Ein vorbereiteter Platz kann nach der Eröffnung
+auch bei fehlender Agenda eine frühere Nutzung ermöglichen. Die
+Alternativen behalten ihren Einzelnachweis. Höchstens ein Zeitgewinn
+zählt. Bei tatsächlicher Belegung entscheidet der neue Zustand über
+die weitere Reservierung.
+
+**Fallen im freien Vergleich.** Für [Fallen und Bluff](corp-plan-contracts.md#9-corpambush_and_bluff)
+zählt, was die Folge tatsächlich vorbereitet. Die Zugvorschau markiert
+den ersten Einbau, die erste Entwicklung oder die erste Aktivierung
+einer Falle mit `ambushSetup`. Das gilt auch für spätere Schritte und
+für direkte Aktionen ohne Vorschlag des Moduls. Ein zusätzlicher
+Zugriffseffekt einer Wertungsagenda macht ihren Einbau allein noch
+nicht zum Fallenplan.
+
+[`ambushPriceBoundary`](../../../packages/ai/src/plans/corp-strategic-offers.ts)
+trennt die sichere Einnahme von der möglichen Wirkung. Ein unmittelbar
+wirksamer Geldklick oder ICE-Verkauf kann bei gemessenem Zugende einen
+Preis erhalten, auch wenn er eine Falle finanzieren soll. Bleibt die
+Vorbereitung bestehen, ist ihre Wirkung bedingt. Verdrängt eine Agenda
+die Falle noch vor dem Runnerzug, bleibt der Einsatz der Karte offen
+(`unpriced_asset_loss`). Ein messbarer Abschluss desselben ersten
+Befehls bleibt in der Auswahl. Die Suche erhält dafür keine weiteren
+Besuche.
+
 **Freie Fortsetzung von H.** Nach einer freien Wahl speichert die
 [Prognose](../../../packages/ai/src/plans/corp-free-forecast.ts) für den
 nächsten Vergleich die erwarteten Punkte, freie Mittel und Zugriffsrisiken.

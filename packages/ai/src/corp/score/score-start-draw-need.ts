@@ -1,3 +1,4 @@
+import { remoteCapacity } from "../scoring-remote/scoring-remote-sites";
 import { planningCardFactsByDefinitionId } from "@netgrid/cards/planning";
 import { readCorpAgendaInstallTiming } from "../../actions/corp-agenda-install-score-horizon";
 import { corpGeneralCredits } from "../../plans/corp-credit-obligation";
@@ -223,7 +224,7 @@ function agendaSearchServers(input: AiDecisionInput) {
   return input.playerView.servers.filter(
     (server) =>
       isRemoteServerId(server.id) &&
-      (server.root.length === 0 || reusableScoreFort(input, server.id)) &&
+      remoteCapacity(input.playerView, server) === "vacant" &&
       (server.ice.some(
         (ice) =>
           ice.rezzed === true &&

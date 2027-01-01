@@ -11,6 +11,7 @@ import {
   requestStandardDeckCatalog,
   requestStandardDeckCatalogWithRetry,
   standardDeckCatalogBlocksSources,
+  standardDeckCatalogNotice,
   standardDeckCatalogDiagnostic,
   standardDeckCatalogStatusView,
   validateStandardDeckCatalogPayload,
@@ -108,6 +109,10 @@ describe("standard deck catalog state", () => {
       },
     });
     expect(JSON.stringify(failed)).not.toContain("secret browser detail");
+    expect(standardDeckCatalogNotice(ready)).toBe("loaded");
+    expect(standardDeckCatalogNotice(refreshing)).toBe("pending");
+    expect(standardDeckCatalogNotice(failed)).toBe("cachedFailure");
+    expect(standardDeckCatalogNotice(completeStandardDeckCatalogLoad(failed, "2026-07-31T20:01:00Z"))).toBe("loaded");
   });
 
   it("classifies HTTP failures without retaining response messages", () => {

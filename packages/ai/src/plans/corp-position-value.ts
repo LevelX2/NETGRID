@@ -1,6 +1,8 @@
+import type { prepareAmbushReview } from "../corp/ambush/ambush-outlook";
 import { heldPlacementCost } from "../corp/hand-management/hand-reserve";
 import { handPosition } from "../corp/hand-management/hand-inventory-facts";
-import { corpGeneralCredits } from "./corp-credit-obligation";
+import { scoreAlternatives } from "../corp/score/score-alternatives";
+import { economyBalance } from "../corp/economy/economy-alternatives";
 import type { AiDecisionInput, PlayerView } from "@netgrid/shared";
 import type { CorpRunnerWindowRiskProjection } from "@netgrid/shared";
 import { visibleInstalledRoot } from "../runtime/visible-server-cards";
@@ -55,6 +57,8 @@ export function positionBoard(
   observe?: (window: AgendaWindowObservation) => void,
   measureDevelopment = false,
   compareDefense?: import("../simulation/corp-funded-window").DefenseComparison,
+  measureScores = false,
+  reviewAmbush?: ReturnType<typeof prepareAmbushReview>,
 ) {
   const next = window.complete ? window.projectedView : undefined;
   const choice =
@@ -73,9 +77,15 @@ export function positionBoard(
     observe(observeAgendaWindow(input.playerView, next, risk));
   const own = v.own;
   const hand = handPosition(v);
-  const cash = corpGeneralCredits(own);
-  const spendable = next ? corpGeneralCredits(next.own) : cash;
+  const balance = economyBalance(own);
+  const cash = balance.general;
+  // The Runner window already reflects turn-end payments and expiration.
+  const spendable = next ? economyBalance(next.own).general : cash;
   const free = spendable - (attack?.rez ?? 0);
+  const scoring =
+    measureScores && next && risk?.knowledge === "known"
+      ? scoreAlternatives(input, next, risk)
+      : undefined;
   const budget = own.corpFutureFlexibleClicks;
   const projects:
     | {
@@ -85,7 +95,8 @@ export function positionBoard(
       }[]
     | undefined = measureDevelopment ? [] : undefined;
   const horizon = {
-    draws: own.stackOrRdCount,
+    draws: scoring?.status === "known" ? scoring.draws : own.stackOrRdCount,
+    ...(scoring ? { scoring } : {}),
     nextPoints: 0,
     secondPoints: 0,
     ...(projects ? { projects } : {}),
@@ -94,29 +105,35 @@ export function positionBoard(
     progress = 0,
     nextTurn = 0,
     secondTurn = 0;
+  function count(kind: "next" | "second", points: number | undefined) {
+    if (kind === "next") {
+      nextTurn++;
+      if (points !== undefined)
+        horizon.nextPoints = Math.max(horizon.nextPoints, points);
+    } else {
+      secondTurn++;
+      if (points !== undefined)
+        horizon.secondPoints = Math.max(horizon.secondPoints, points);
+    }
+  }
   for (const site of v.servers) {
     for (const a of visibleInstalledRoot(site)) {
       if (!a.known || a.type !== "agenda") continue;
       agendas++;
       const done = a.advancementCounters ?? 0;
       progress += done;
-      if (!budget || a.advancementRequirement === undefined) continue;
+      if (measureScores || !budget || a.advancementRequirement === undefined)
+        continue;
       // A credit still needed after the joint rez costs one future action.
       const missing = Math.max(0, a.advancementRequirement - done);
       const effort = missing + Math.max(0, missing - free);
       const soon = effort <= budget[0] && (!goalPressure || horizon.draws >= 1);
-      if (soon) {
-        nextTurn++;
-        if (a.agendaPoints !== undefined)
-          horizon.nextPoints = Math.max(horizon.nextPoints, a.agendaPoints);
-      } else if (
-        effort <= budget[0] + budget[1] &&
-        (!goalPressure || horizon.draws >= 2)
-      ) {
-        secondTurn++;
-        if (a.agendaPoints !== undefined)
-          horizon.secondPoints = Math.max(horizon.secondPoints, a.agendaPoints);
-      } else continue;
+      if (
+        !soon &&
+        (effort > budget[0] + budget[1] || (goalPressure && horizon.draws < 2))
+      )
+        continue;
+      count(soon ? "next" : "second", a.agendaPoints);
       if (!projects) continue;
       // Bind the actual agenda to the same defense quote as the joint bill.
       // Only anonymous alternatives leave this projection.
@@ -134,19 +151,43 @@ export function positionBoard(
       });
     }
   }
+  // In the independent comparison, even a foreign action uses the
+  // same deadline and post-defense payment as the detailed score plan.
+  if (scoring?.status === "known") {
+    for (const { kind, points, access } of scoring.installed) {
+      if (kind === "none") continue;
+      count(kind, points);
+      projects?.push({ kind, points, access });
+    }
+  }
   const ice = v.servers.flatMap((s) => s.ice);
   return {
+    ...(reviewAmbush
+      ? { ambush: reviewAmbush(v, next, attack?.rez ?? null) }
+      : {}),
     points: own.agendaPoints,
     runnerPoints: v.opponent.agendaPoints,
     cash,
     free,
+    ...(measureDevelopment
+      ? {
+          settlement: {
+            ...balance,
+            atRunnerWindow: next ? spendable : null,
+            afterDefense: attack ? free : null,
+          },
+        }
+      : {}),
     clicks: own.clicks,
     agendas,
     progress,
     nextTurn,
     secondTurn,
     ...(goalPressure ? { horizon } : {}),
-    futureBudget: !!budget,
+    // An unresolved score quote cannot certify a deadline. It does
+    // not suppress a measured board with no installed project.
+    futureBudget:
+      measureScores && agendas ? scoring?.status === "known" : !!budget,
     ice: ice.length,
     ...(earlyDefense
       ? {
@@ -188,6 +229,7 @@ type ReceiptStep = {
   clicks?: number;
   type: string;
   cashAfter: number;
+  restrictedAfter?: number;
   credits: number;
 };
 export type IncomeUse = {
@@ -215,15 +257,15 @@ export function traceIncome(
     first.type === "gain_credit" || first.type === "play_operation"
       ? 0
       : receipt;
+  const general = (step: ReceiptStep) =>
+    step.cashAfter - (step.restrictedAfter ?? 0);
   const amount =
     start < 0
       ? 0
       : Math.max(
           0,
-          steps[start]!.cashAfter -
-            (start === 0
-              ? c.position.corpCredits
-              : steps[start - 1]!.cashAfter),
+          general(steps[start]!) -
+            (start === 0 ? before.cash : general(steps[start - 1]!)),
         );
   // Count only consecutive collections. Compare with the same clicks
   // spent on basic credits, including investment costs. Never reward a
@@ -243,10 +285,7 @@ export function traceIncome(
         throw Error("corp_position:missing_income_clicks");
       return n + s.clicks;
     }, 0);
-    extra = Math.max(
-      0,
-      steps[end]!.cashAfter - c.position.corpCredits - clicks,
-    );
+    extra = Math.max(0, general(steps[end]!) - before.cash - clicks);
   }
   const use = (
     kind: IncomeUse["kind"],
@@ -270,10 +309,14 @@ export function traceIncome(
   for (let i = start + 1; i < steps.length; i++) {
     const prev = steps[i - 1]!,
       step = steps[i]!;
+    const available =
+      step.type === "install_card" || step.type === "rez_card"
+        ? prev.cashAfter
+        : general(prev);
     if (
       step.credits > 0 &&
-      step.credits <= prev.cashAfter &&
-      step.credits > prev.cashAfter - amount
+      step.credits <= available &&
+      step.credits > available - amount
     )
       return use("payment", step.credits, i, step.type);
   }
