@@ -12,8 +12,8 @@ import {
   type PublicGameEvent,
 } from "@netgrid/shared";
 import { discardPriceHqFacts, discardPriceHqTitles, isCompletedDiscardPriceHqReview } from "./chronicle-discard-price-hq";
-import { chronicleResultListPresentation, hasRevealedSearchInstallClaim, revealedSearchInstallRenderable, hasStackInspectionPrimary, hasStackInspectionClaim, stackInspectionRenderable, revealedStackInstallRenderable, hasChosenExposureClaim, chosenExposurePart, hasAgendaPurgeClaim, agendaPurgePart } from "./result-list";
-import { hasRevealedStackInstallClaim, type ChoiceEvent } from "./resolved-choices";
+import { chronicleResultListPresentation, revealedSearchInstallRenderable, hasStackInspectionPrimary, hasStackInspectionClaim, stackInspectionRenderable } from "./result-list";
+import type { ChoiceEvent } from "./resolved-choices";
 import { turnStartTagRollReceipts, turnStartTagRollRejectedClaims, turnStartTagRollConflictAt, turnStartTagRollReceivedPresentation } from "./chronicle-turn-start-order";
 import type { PublicCardPresentationsById } from "../../cards/public-card-presentation";
 import type { CardLanguage } from "../../settings/settings-model";
@@ -116,16 +116,13 @@ export function chronicleSequencePresentation(events: readonly PublicGameEvent[]
     const roll = turnStartTagRollReceipts(event, cards);
     const hasRoll = roll.hasResult || roll.opened !== undefined || roll.decision !== undefined || roll.received !== undefined || roll.invalid ||
       (Array.isArray(p.chronicleParts) && p.chronicleParts.some(part => part?.receipt?.kind === "turnStartTagRoll"));
-    const hasSearch = hasRevealedSearchInstallClaim(event);
+    const local = resultLists.localClaims(event);
+    const hasSearch = local.has("revealedSearchInstall");
     const hasHq = ["discardPriceHqSource", "discardPriceHqPaidDefinitionId", "discardPriceHqValue", "discardPriceHqCount", "discardPriceHqStage"].some(key => p[key] !== undefined) ||
       (Array.isArray(p.chronicleParts) && p.chronicleParts.some(part => part?.receipt?.kind === "discardPriceHq"));
     const hasInspectionPrimary = hasStackInspectionPrimary(event);
     const hasInspection = hasStackInspectionClaim(event);
-    const hasStackReveal = hasRevealedStackInstallClaim(p);
-    const hasChosenExposure = hasChosenExposureClaim(event);
-    const hasAgendaPurge = hasAgendaPurgeClaim(event);
-    const localPrimaries=resultLists.localPrimaries(event);
-    if (!hasSearch && !hasHq && !hasInspection && !hasStackReveal && !hasChosenExposure && !hasAgendaPurge && !localPrimaries.length && !gain && !withdrawal && !p.chronicleParts && !p.crashEverettChoiceOpened && p.crashEverettDisposition === undefined && !hasRoll) continue;
+    if (!hasHq && !hasInspection && !local.size && !gain && !withdrawal && !p.chronicleParts && !p.crashEverettChoiceOpened && p.crashEverettDisposition === undefined && !hasRoll) continue;
     const order = byEventId.get(eventId)?.map(step => step.part.receipt.kind) ?? [];
     const claims = Array.isArray(p.chronicleParts)
       ? p.chronicleParts.map(part => part?.receipt?.kind) : [];
@@ -144,29 +141,9 @@ export function chronicleSequencePresentation(events: readonly PublicGameEvent[]
           diagnose("invalid_receipt");
       }
     }
-    if (hasStackReveal) {
-      const parts = (Array.isArray(p.chronicleParts) ? p.chronicleParts : [])
-        .filter(part=>part?.receipt?.kind==="revealedStackInstall");
-      const part = parts.length===1 ? readPublicChroniclePart(parts[0]) : undefined;
-      if (!parts.length) diagnose("invalid_part");
-      else if (!part || !revealedStackInstallRenderable(event,part,cards,language)) diagnose("invalid_receipt");
-    }
-    // Keep diagnostic order stable for multiple competing local claims.
-    for(const kind of ["directStackInstall","corpArchivesRecovery","runnerGripReturn","temporaryProgramInstall"] as const){
-      const local=localPrimaries.find(result=>result.owner.kind===kind);
-      if(local){if(!claims.includes(kind))diagnose("invalid_part");else if(!local.part)diagnose("invalid_receipt");}
-    }
-    if (hasAgendaPurge) {
-      if (!claims.includes("agendaPurge")) diagnose("invalid_part");
-      else if (!agendaPurgePart(event,cards,language)) diagnose("invalid_receipt");
-    }
-    if (hasChosenExposure) {
-      if (!claims.includes("exposure")) diagnose("invalid_part");
-      else if (!chosenExposurePart(event,cards,language)) diagnose("invalid_receipt");
-    }
-    if (hasSearch) {
-      if (!claims.includes("revealedSearchInstall")) diagnose("invalid_part");
-      else if (!revealedSearchInstallRenderable(event, cards, language)) diagnose("invalid_receipt");
+    for (const [kind, part] of local) {
+      if (!claims.includes(kind)) diagnose("invalid_part");
+      else if (!part) diagnose("invalid_receipt");
     }
     if (hasHq) {
       if (!claims.includes("discardPriceHq")) diagnose("invalid_part");

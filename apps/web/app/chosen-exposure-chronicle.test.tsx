@@ -117,6 +117,85 @@ it.each(["de","en","fr"] as const)("chosen exposure native 0/1/3 and distinct pl
   }
 });
 
+it.each(["de", "en", "fr"] as const)("chosen exposure native two same-definition ICE: exact locations, cut, gap and replay (%s)", locale => {
+  const cards = catalog(locale), text = language[locale];
+  const t = createTranslator({ locale, messages: messages[locale], namespace: "Chronicle",
+    onError: error => { throw error; } }) as unknown as ChronicleTranslate;
+  const f = chosenExposureFixture("chosen-panel-two-distinct-locations");
+  const started = playChosenExposure(f.state, f.sourceIds[0]!);
+  const selected = [f.targetIds[0]!, f.targetIds[2]!];
+  expect(new Set(selected).size).toBe(2);
+  for (const id of selected) expect(started.pendingChoice?.options.some(option => option.value === id)).toBe(true);
+  expect(started.runner.credits).toBe(f.state.runner.credits - 1);
+  const ended = resolveChosenExposure(started, selected);
+  expect(ended.pendingChoice).toBeUndefined();
+  const replay = replayEvents(f.state, ended.eventLog.slice(f.state.eventLog.length));
+  expect(replay.ok).toBe(true);
+  expect(replay.actualFinalStateHash).toBe(hashState(ended));
+  const resultRows = [
+    { key: "exposure:count", text: text.count(2), cardDefinitionIds: [] },
+    { key: "exposure:target:0", text: text.target(cards[491]!.title, text.locations[0]!), cardDefinitionIds: [491] },
+    { key: "exposure:target:1", text: text.target(cards[491]!.title, text.locations[2]!), cardDefinitionIds: [491] },
+  ];
+  for (const side of sides) {
+    const events = project(ended, f.state, side);
+    expect(events).toHaveLength(2);
+    const [start, finish] = events as [PublicGameEvent, PublicGameEvent];
+    const identity = publicEventIdentity(start);
+    const paid = { key: `${identity.historyRevision}:${identity.eventId}:play-cost`, text: text.paid, cardDefinitionIds: [] };
+    const pending = { key: "exposure:selection", text: text.open, cardDefinitionIds: [], pending: true };
+    const present = (event: PublicGameEvent) => formatChronicleEvent(event, side, { cardPresentationsById: cards, translate: t });
+    const directStart = present(start), directFinish = present(finish);
+    expect(directStart.resultLines).toEqual([paid, pending]);
+    expect(directStart.actionUse).toMatchObject({ clicks: 1, start: 1, end: 1 });
+    expect(directFinish.resultLines).toEqual(resultRows);
+    expect(directFinish.actionUse).toBeUndefined();
+    expect(directFinish.diagnostic).toBeUndefined();
+    for (const id of f.targetIds) expect(JSON.stringify(finish.publicPayload)).not.toContain(id);
+    expect(JSON.stringify(finish.publicPayload)).not.toContain(f.unselectedId);
+    const lists = (input: PublicGameEvent[]) => {
+      const plan = chronicleSequencePresentation(input, cards, locale);
+      return { plan, groups: [...plan.resultLists.listsByAnchor.values()].flat() };
+    };
+    const full = lists(events);
+    expect(full.plan.diagnostics).toEqual([]);
+    expect(full.groups).toHaveLength(1);
+    expect(full.groups[0]!.steps.map(entry => entry.event.eventId)).toEqual([start.eventId, finish.eventId]);
+    const combined = formatChronicleResultList(full.groups[0]!, cards, t);
+    expect(combined.resultLines).toEqual([paid, ...resultRows]);
+    expect(combined.actionUse).toMatchObject({ clicks: 1, start: 1, end: 1 });
+    const cut = lists([finish]);
+    expect(cut.plan.diagnostics).toEqual([{ ...publicEventIdentity(finish), code: "missing_start" }]);
+    expect(cut.groups).toHaveLength(1);
+    const cutItem = formatChronicleResultList(cut.groups[0]!, cards, t);
+    expect(cutItem.resultLines).toEqual(resultRows);
+    expect(cutItem.actionUse).toBeUndefined();
+    // Synthetic delivery gap only; the engine's resolution remains native.
+    const gap = { ...finish, eventId: finish.eventId + 2 };
+    const fragment = lists([start, gap]);
+    expect(fragment.plan.diagnostics).toEqual([{ ...publicEventIdentity(start), code: "step_gap" }]);
+    expect(fragment.groups).toHaveLength(2);
+    expect(fragment.groups.map(group => formatChronicleResultList(group, cards, t).resultLines)).toEqual([[paid, pending], resultRows]);
+    for (const detailMode of modes) {
+      const render = (input: PublicGameEvent[]) => renderToStaticMarkup(
+        <IntlProvider locale={locale} messages={messages[locale]} timeZone="UTC"><ChroniclePanel events={input} side={side}
+          cardDetailsById={{}} cardPresentationsById={cards} displayMode="text-card" detailMode={detailMode}
+          cardLanguage={locale} onFocusCard={() => {}} /></IntlProvider>);
+      const all = render(events), only = render([finish]), fragmented = render([start, gap]);
+      expect(markupElementTexts(all, "li", undefined, true)).toEqual([paid, ...resultRows].map(row => row.text));
+      expect(markupElementTexts(only, "li", undefined, true)).toEqual(resultRows.map(row => row.text));
+      expect(markupElementTexts(fragmented, "li", undefined, true)).toEqual([...resultRows, paid, pending].map(row => row.text));
+      const badge = { name: "aria-label", value: t("actionUse.single", { start: 1 }) };
+      expect(markupElementTexts(all, "span", badge)).toHaveLength(1);
+      expect(markupElementTexts(only, "span", badge)).toHaveLength(0);
+      expect(markupElementTexts(fragmented, "span", badge)).toHaveLength(1);
+      expect(only).toContain('data-chronicle-diagnostic="missing_start"');
+      expect(fragmented).toContain('data-chronicle-diagnostic="step_gap"');
+      expect(render(project(replay.state, f.state, side))).toBe(all);
+    }
+  }
+});
+
 // All alterations below are explicitly synthetic presentation probes, derived
 // from native actions. They do not model a legal new engine transition.
 it("chosen exposure: preserves local facts on cuts; rejects corrupt and duplicate claims",()=>{

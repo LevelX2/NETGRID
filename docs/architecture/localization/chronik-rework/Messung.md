@@ -936,3 +936,38 @@ Seit Rückbaubeginn sind die vier Produktdateien 3.283 Bytes kleiner,
 aber 35 Zeilen länger. Die Tests der drei Pakete wuchsen um 185 Zeilen.
 Der Rückbau bleibt offen. Der nächste Vergleich beginnt mit dem geprüften
 Stand nach drei Paketen und bezieht weiterhin `ae5d873` ein.
+
+
+### CHR-05a.5b – Gemeinsame lokale Registrierung (Dot-Prüffassung)
+
+Feste Basis `f8ee04e3968594d909be05a86ef20617cde0dee9`.
+Die fünf wiederholten Ein-Schritt-Registrierungen wurden durch den
+bestehenden Ergebnislistenbesitzer zusammengeführt. Lokaler gültiger
+Beleg, fehlender Teil und ungültiger Beleg werden pro exaktem Ereignis in
+derselben Sicht, Sprache und Katalogauswertung einmal bestimmt und für die
+Diagnose wiederverwendet. Shared bleibt Gruppierer; angenommene Gruppen
+behalten ihren konkreten Schritt. Leere lokale Claim-Maps werden nicht
+neu angelegt. Die bestehenden unterschiedlichen Aktions-/Quellbedingungen
+und getrennten Restfolgen bleiben erhalten.
+
+Die zusätzliche native Auswahl trifft zwei ICE derselben Definition an
+HQ · ICE 1 und Remote 1 · ICE 1; nicht gewählte Karte bleibt ausgeschlossen.
+Vollständiger Ablauf, Abschluss allein, synthetische Lücke, Diagnose,
+Aktionsmarke, Zahlung und Replay sind in DE/EN/FR für beide Sichten
+und Beobachter geprüft. Keine neue Ausgabeentscheidung oder Übersetzung.
+29 direkt betroffene Webfälle grün; enge strikte Typprüfung der drei
+geänderten TypeScript-Einstiege mit tatsächlichen Imports und zwei
+vorhandenen Deklarationen: Basis und Prüffassung ohne Diagnose.
+Kein Gesamtlauf.
+
+| Vergleich | Modell (138 Dateien) | Panel | Summe |
+| --- | ---: | ---: | ---: |
+| `ae5d873` | 28.298 | 1.044 | 29.342 |
+| Feste Paketbasis | 28.343 | 1.034 | 29.377 |
+| Dot-Prüffassung | 28.305 | 1.034 | 29.339 |
+
+Netto −38 Modell- und Produktzeilen gegenüber der Paketbasis, −2.308
+Produktbytes; kombiniert −3 Zeilen und −5.591 Bytes gegenüber `ae5d873`.
+Zwei Produktpfade, eine Testdatei (+79 Zeilen); Engine, Shared, Kataloge und
+Panel unverändert. Dokumentation getrennt. Keine Laufzeitmessung.
+Die vollständige unabhängige lokale Codex-Abnahme bleibt offen.
