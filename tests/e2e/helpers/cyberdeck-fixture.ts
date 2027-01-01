@@ -20,6 +20,7 @@ export type DeckState = {
   heapActing?: boolean;
   emptyHeap?: boolean;
   heapCount?: number;
+  accessDamage?: boolean;
   archiveOpen?: number;
   archiveHidden?: number;
   locale?: "de" | "en" | "fr";
@@ -43,6 +44,7 @@ function script() {
         import de from "./messages/de.json";
         import en from "./messages/en.json";
         import fr from "./messages/fr.json";
+        import { AccessRevealModal } from "./features/actions/AccessReviewModals";
         import { BoardField } from "./features/game-board/BoardField";
         import { BoardViewToggle } from "./features/game-board/BoardViewToggle";
         import { BoardLayoutContext, usePhoneBoard } from "./features/game-board/BoardLayout";
@@ -118,6 +120,16 @@ function script() {
                 <CardScaleSettingsContext.Provider value={{ boardPercent: 100, handPercent: 100, tooltipPercent: 100 }}>
                   <BoardLayoutContext.Provider value={{ phone, boardView, setBoardView }}>
                     <output data-testid="done" style={{ position: "fixed", bottom: 0, left: 0 }}>{done}</output>
+                    {state.accessDamage && <AccessRevealModal
+                      reveal={{ eventId: 1, kind: "access", actorSide: "runner", viewerSide: side,
+                        serverLabel: "HQ", accessOrigin: "hq", actions: [],
+                        card: card("trap", "node", "Virustestgelände", { owner: "corp", definitionId: undefined }),
+                        accessProgress: { serverCardOrigin: "hq", currentAccessGroup: "server_cards",
+                          serverCardsAccessed: 2, serverCardsTotal: 2, installedUpgradesAccessed: 1, installedUpgradesTotal: 1 } }}
+                      damageImpact={{ eventId: 1, historyRevision: 0, cueId: "hit", sourceLabel: "Virustestgelände",
+                        viewerSide: side, damageType: "net", amount: 1, flatline: false, runnerGripBefore: 4, runnerGripAfter: 3 }}
+                      displayMode="text-card" disabled={false} onAction={noop} onDismiss={noop}
+                      onDamageDismiss={() => setDone("damage-confirmed")} />}
                     <BoardViewToggle />
                     <div className={phone ? "phoneBoard" : ""}><section className="boardPanel">
                       <BoardField

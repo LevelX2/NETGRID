@@ -1611,6 +1611,39 @@ Ein Wechsel der Aktion oder ein Spielstärkegewinn ist dafür kein
 Erfordernis. Die [Fragen des Gesamtkatalogs](#strategischer-gesamtkatalog-als-zentrales-arbeitsprinzip)
 gelten danach weiter für die Bewertung.
 
+#### Drei Prüfstellungen aus Golden Loop
+
+Die [Partie gegen R&D Express](#golden-loop-gegen-rd-express) mit den
+folgenden Gegenproben auf dem gemeinsamen Stand aller zehn Module
+wiederholen. Je Fall die erste Abweichung zur aufgezeichneten Planung,
+die bewerteten Alternativen und die ausgeführte Folge festhalten.
+
+1. **Sehr hoch · Sofortige Wertung.** Bei [Entscheidungen 74 und 80](#ein-credit-zur-sofortigen-wertung)
+   zuerst prüfen, ob eine sichtbare Agenda vor der nächsten Runner-Aktion
+   vollständig wertbar ist. Geldklick, Einbau, Entwicklung und kostenlose
+   Wertung in beiden Stellungen bis zum Punkt nachweisen. Den Druck auf
+   HQ getrennt variieren. Die Folge muss bei gedeckten Kosten und Klicks
+   auch ohne diesen Druck in den Vergleich gelangen. Mit einem Klick
+   weniger oder einem zusätzlich benötigten Marker darf die gleiche
+   Folge keinen Punkt versprechen.
+2. **Hoch · Agenda in HQ behalten.** Bei [Entscheidung 5](#beschleunigung-beim-behalten-der-agenda)
+   für dieselbe Kopie den frühesten Termin im Fort und in HQ mit und
+   ohne *Systematischen Stellenabbau* vergleichen. Bei sonst gleicher
+   Stellung sechs und fünf verfügbare Credits im Folgezug prüfen.
+   Einbau, Operation, Zielwahl und Entwicklung müssen zusammen bezahlbar
+   sein. Das Risiko bis zum Folgezug für beide Orte getrennt ausweisen.
+3. **Mittel · Gesamtes Guthaben für HQ.** Bei [Entscheidung 72](#alle-credits-für-den-schutz-von-hq)
+   Rez und Verzicht bei identischer sichtbarer Lage prüfen. Den Preis
+   des günstigsten Durchbruchs, drohende Programmverluste, den Schutz bei
+   weiteren Runs und die verbleibenden eigenen Möglichkeiten getrennt
+   ausweisen. Als Gegenproben getrennt eine Handkarte in HQ durch eine Agenda
+   ersetzen, den passenden Brecher entfernen oder der Corp nach dem
+   Rez eine Reserve lassen. Die stärkere Wahl bleibt eine Bewertungsfrage.
+
+Für die Abnahme zählt, dass die geprüften Wege mit ihren Bedingungen
+und Kosten vergleichbar sind. Bei der späteren Bewertung prüfen, ob ein
+anderer Preis auch die Entscheidungen in den Gegenfällen verbessert.
+
 #### Zusätzliche Prüfungen für modulübergreifende Zugfolgen
 
 Die beiden BBS-Fälle und ihre Gegenproben auf dem gemeinsamen Stand
@@ -4351,6 +4384,118 @@ Entscheidungen 78, 86 und 142 in Fort 1. Der damalige Engine-Beleg
 weist für Korrosion gegen den Datenwall jeweils null Brecherkosten aus.
 Auf den Rez zu verzichten war damit nachvollziehbar. Beim früheren
 Einbau in Entscheidung 74 war Korrosion noch nicht sichtbar.
+
+### Golden Loop gegen R&D Express
+
+**Maestro 0.1 gewann am 1. Januar 2027 mit TRQ 22 – Golden Loop – The
+Duelist gegen den menschlichen Runner mit 7:4 Agendapunkten.** Von 16
+Runs waren 14 erfolgreich. Die [lokale Analyse-API](../../runbooks/maintenance-control-plane.md)
+lieferte für `match_76e9e1f326104058` alle 116 Corp-Entscheidungen.
+Alle gewählten Aktionen waren legal und stimmten mit den ausgeführten
+Ereignissen überein. Es gab weder Timeouts noch Fallbacks.
+
+Die Nummern bezeichnen den damaligen `decisionIndex`. Die Gegenwege
+beginnen am jeweiligen gespeicherten Zustand. Die Nachprüfung einzelner
+Planungsfunktionen auf `3312b9fc9c` ist vom Mitschnitt zu unterscheiden.
+Der genaue Code-Stand während der Partie ist offen. Die drei Fälle sind
+für die [gemeinsame Abnahme](#drei-prüfstellungen-aus-golden-loop)
+vorgemerkt und stammen aus derselben Partie.
+
+#### Ein Credit zur sofortigen Wertung
+
+**Zug 25, Entscheidungen 74–76.** Beim Stand von 3:4 hatte Maestro
+drei Klicks, null Credits und sechs Karten bei einem Handlimit von fünf.
+Zwei bereits gewertete *Genetikpionier-Abwerbungen* senkten den Bedarf
+der *KI-Sicherheitsdirektoren* auf einen Marker. Die Engine wies das
+für Fort 1 und für einen Neubau aus.
+
+| Entscheidung | Tatsächlicher Zweck und Folge |
+| --- | --- |
+| 74 | Die Handplanung legte *Chicago Branch* in Fort 1, um eine Handkarte loszuwerden. |
+| 75 | Die Verteidigung zog auf der Suche nach wirksamem ICE eine Karte. |
+| 76 | Die Handplanung legte die zweite *Chicago Branch* als Wertungshilfe in ein neues Fort. Der Runner zerstörte danach beide Exemplare. |
+
+**Belegter Gegenweg ab 74.** Einen Credit nehmen, die Agenda in Fort 1
+einbauen, einmal entwickeln und mit null Klicks kostenlos werten. Die
+Engine bestätigte das 4:4 mit fünf Handkarten und null Credits vor der
+nächsten Runner-Aktion. Dasselbe gelang mit einem Neubau sowie in Fort 1
+mit Einbau vor dem Geldklick. Die sofortige Wertung löste zugleich den
+Handüberhang.
+
+**Zug 27, Entscheidungen 80–83.** Maestro führte die erste dieser Folgen
+mit derselben Agenda selbst aus. Punktestand, eigene Credits, Klicks,
+Handgröße und Markerbedarf entsprachen 74. Handzusammensetzung und
+Vorgeschichte unterschieden sich. Der Runner hatte neun statt fünf
+Credits. Der Vergleich der beiden Züge allein isoliert keine Ursache.
+
+| Beobachtung | 74 | 80 |
+| --- | --- | --- |
+| Aufgezeichnete Vorschau ab Grundgeld | Drei Geldklicks, kein Preis für die Wirkung (`unpriced_effect`) | Geld, Einbau, Entwicklung und Wertung |
+| Rolle des Geldklicks | Allgemeines Einkommen | Ein Credit für genau diese Agenda in Fort 1 |
+| Nachprüfung der HQ-Gefahr | Erwarteter Agendaverlust 0, kein Zeitdruck | Erwarteter Agendaverlust 1/6, Zeitdruck |
+
+**Ursache in der Nachprüfung.** Die [Abwehrrechnung für HQ](../../../packages/ai/src/corp/defense/corp-central-defense-allocation.ts#L111)
+beeinflusst den [Zeitdruck der Wertung](../../../packages/ai/src/corp/score/score-project-signals.ts#L678).
+Bei 74 verlangt die Planung Schutz für das Fort. Ohne Zeitdruck entfällt
+deshalb das [Finanzierungsziel](../../../packages/ai/src/corp/score/corp-score-funding.ts#L117)
+für den fehlenden Credit. Bei 80 bleibt es erhalten. In der Gegenprobe
+änderte sich nur `deadlinePressure` in dieser Finanzierungsprüfung.
+Das Ziel erschien bei 74 und entfiel bei 80. Diese Gegenprobe belegt
+den Einfluss auf den Geldauftrag. Die freie Botwahl nach diesem Eingriff
+bleibt offen. Die [Suche nach sofortiger Wertung](../../../packages/ai/src/plans/tactical-plan-corp-score-conversion.ts#L372)
+berücksichtigt an dieser Stelle nur Geldoperationen als vorangestellte
+Finanzierung. Ein Grundcredit kann den Weg hier über den Auftrag der
+Wertungsplanung eröffnen.
+
+#### Beschleunigung beim Behalten der Agenda
+
+**Zug 1, Entscheidung 5.** Mit sechs Credits und einem Klick legte
+Maestro *Führungskräfte-Extraktion* ohne ICE in ein neues Fort. Der
+Runner stahl sie im folgenden Zug. Maestro kannte den offenen Zugriff.
+Sein Vergleich gab dem Einbau +4,2, einem Grundcredit −3 und
+*Accounts Receivable* −10,8. Die Engine bestätigte für die Operation
+zehn Credits und vier Handkarten. Mit Grundgeld blieben sieben Credits
+und fünf Handkarten.
+
+Die [Berechnung für das Behalten](../../../packages/ai/src/simulation/corp-linear-comparison.ts#L375)
+veranschlagte einen Einbau und drei einzelne Entwicklungen. Daraus
+ergab sich die Wertung im zweiten Folgezug. Im Fort rechnete Maestro
+schon mit dem nächsten Zug. *Systematischer Stellenabbau* lag bereits
+in HQ und fehlte in diesem Zeitvergleich.
+
+**Gegenprobe aus Zug 3, Entscheidungen 8–12.** Maestro installierte ein
+zweites Exemplar, bezahlte fünf Credits für die Operation, legte beide
+Marker auf diese Agenda, entwickelte für einen Credit und wertete sie.
+Das beanspruchte genau drei Klicks und sechs Credits. Derselbe Termin
+war beim Behalten ab 5 erreichbar, sofern Agenda, Operation und Geld
+verfügbar blieben. Die spätere Ausführung belegt die Kombination. Die
+Runner-Antwort auf einen Verzicht auf den offenen Einbau bleibt offen.
+
+#### Alle Credits für den Schutz von HQ
+
+**Zug 24, Entscheidung 72.** Ohne Agenda in HQ bezahlte Maestro alle
+17 Credits für *Colonel Failure*. Die [Verteidigung](../../../packages/ai/src/corp/defense/defense-rez-discovery.ts#L373)
+begründete den Rez mit den Kosten des Durchbruchs
+(`exact_resource_exchange`). Der Runner kam mit *Loony Goon* durch.
+
+| Gegenüberstellung | Zahlung und Folge |
+| --- | --- |
+| Günstigster Zugang in der Nachprüfung | Sechs für Stärke und zwei für die Run-Ende-Routinen. Mit einem Credit vom *Corolla Speed Chip* bleiben sieben normale Credits zu zahlen. Die drei Routinen zum Zerstören von Programmen bleiben dabei ungeblockt. |
+| Tatsächlicher Durchbruch | Der Runner brach alle fünf Routinen. Er zahlte zehn normale Credits und einen vom Chip. Beim Zugriff stieg sein Guthaben von vier auf fünf. |
+| Vorgegebener Verzicht auf den Rez | Die Engine bestätigte 17 verbleibende Corp-Credits bis zur nächsten Entscheidung des Runners. Dessen weiterer Weg ist offen. |
+
+Das aktive ICE blieb als Schutz für spätere Runs liegen. Die Corp ging
+ohne Geld in Zug 25. Die dort gezogenen *KI-Sicherheitsdirektoren* waren
+bei 72 unbekannt. Die verpasste Wertung bei 74 war selbst mit null
+Startcredits möglich. Ob sich der Rez lohnte, bleibt offen.
+
+#### Weitere Kontrollen aus Golden Loop
+
+In Zug 9 erreichte die
+*BBS-Flüsterkampagne* ab 28 den Einbau, den Rez und zwei Entnahmen
+im selben Zug. Die Aktivierungen bei 44 und 55 stoppten zwei Runs auf
+F&E. Bei 115–116 baute Maestro die letzte Agenda ein und wertete sie
+ohne Entwicklung mit zwei übrigen Klicks zum Sieg.
 
 ### Datenmaurer im offenen Fort
 
