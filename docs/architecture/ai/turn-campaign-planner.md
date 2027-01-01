@@ -1495,6 +1495,25 @@ zwei messbar, kennzeichnet `unpriced_punish_effect` die Grenze.
 Ist die Referenz selbst offen, erlaubt `conditional_reference` bei
 mehreren messbaren Angeboten deren Vergleich ohne Wechsel.
 
+Bei [Virusdruck](corp-plan-contracts.md#virusdruck-im-freien-vergleich)
+kann die [private Engine-Vorschau](../../../packages/engine/src/game/view/corp-action-risk-projection.ts)
+eine globale Bereinigung, die einzelnen Klickverzichte und bezahlte
+Einzelentfernungen verfolgen. Nach jedem belegten Schritt prüft der
+[Zugvergleich](../../../packages/ai/src/simulation/corp-projected-plan-check.ts)
+den verbleibenden Druck, frei verfügbare Credits, Pflichtzahlung und
+mögliche Rettungswege erneut. Dies gilt auch nach einem fremden Einstieg
+und bei null Klicks. Eine offene Auswahl oder ein unbekannter Nachzug
+beendet die Vorschau. Die nächste reale Entscheidung benötigt wieder
+die aktuelle Bindung.
+
+Der gemeinsame Endvergleich verwendet die tatsächlich erreichte
+Wertung, die verbleibenden Mittel, die künftigen Klicks und die
+Zugriffslage. Eine am Zugende ungedeckte Pflichtziehung lässt den
+Endwert dieses Wegs offen. Dasselbe gilt für weitere Enden desselben
+Einstiegs mit einer solchen Lücke. Ein gedeckter Weg behält seinen
+Vergleichsplatz. Weder die Zahl der Marker noch eine Empfehlung
+des Moduls gibt zusätzliche Punkte.
+
 Der [Zugplaner](../../../packages/ai/src/plans/corp-turn-planner-shadow.ts)
 verwendet bei der Fortsetzungsprüfung zuerst den unveränderten Vorschlag.
 Auch eine erst nach der Suche bestätigte Fortsetzung sperrt den Bewerter.
