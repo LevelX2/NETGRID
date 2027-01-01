@@ -24,7 +24,14 @@ Ereignisdaten werden daraus abgeleitet.
   noch reguläre Klicks verfügbar sind. Beim Stopp bleiben diese Klicks
   erhalten und ein ungenutzter temporärer Credit verfällt.
 - Edgerunner gewährt der Korp drei Installationen. Nur alle drei zusammen
-  lassen sich in eine Virusbereinigung umwandeln.
+  lassen sich in eine Virusbereinigung umwandeln. Nach der ersten und
+  zweiten Installation hat die Korp zuerst Priorität. Im [Fenster](../../../packages/engine/src/mechanics/restricted-install-paid-window.ts)
+  sind jeweils zulässige klickfreie Fähigkeiten möglich, bei der Korp
+  auch Asset-/Upgrade-Rez und Wertung. Eine Auswahl unterbricht das
+  Fenster. Zwei aufeinanderfolgende Pässe beenden es. Jede genutzte
+  Fähigkeit, jeder Rez und jede Wertung unterbrechen die Passfolge.
+  Nach zwei Pässen kann die Korp die nächste Installation durchführen oder
+  auf den Rest verzichten. Reguläre Klicks bleiben erhalten.
 - Die klickfreie Hardware-Installation ist optional. Die verbrauchte
   Berechtigung bleibt bis zum Zugende vermerkt, damit ein weiteres
   Exemplar der Quelle keine zweite Aktion gewähren kann.
