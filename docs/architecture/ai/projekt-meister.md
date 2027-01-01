@@ -6,10 +6,15 @@ welchen Verlust muss sie verhindern und welcher andere Siegweg bleibt offen?
 
 ## Arbeitsstand
 
-**Alle zehn Planmodule sind einzeln abgenommen.** Als Nächstes folgt die
-[gemeinsame Abnahme aller zehn Module](#gemeinsame-abnahme-aller-zehn-module)
-auf demselben Entwicklungsstand. Erst danach stehen weitere Änderungen
-an Bewertung, Suche oder Ausführung an.
+**Alle zehn Planmodule sind einzeln abgenommen. Die
+[gemeinsame Abnahme](#gemeinsame-abnahme-aller-zehn-module) läuft.**
+Die [Gegenprobe zum Korridor](#gemeinsame-gegenprobe-zum-korridor)
+bestätigt die Korrektur der Suche nach einem freien ICE-Einbau.
+Der [Vergleich nach zehn Einzelabnahmen](#vergleich-nach-zehn-einzelabnahmen)
+zeigt zwei geänderte Einbauorte und offene Fragen zur Folgeentscheidung.
+Als Nächstes die [sofortige Wertung nach einem Geldklick](#ein-credit-zur-sofortigen-wertung)
+klären. Die beiden BBS-Fälle und die übrigen gemeinsamen Gegenproben
+bleiben offen.
 
 Auf die [Bestandsaufnahme](#bestandsaufnahme-der-zehn-module) folgten
 [Hand und Agenden](#einzelabnahme-von-hand-und-agenden),
@@ -1684,11 +1689,12 @@ mit denselben Abhängigkeiten.
 
 #### Prüfplan für Agendaeinbau nach dem ICE
 
-**Offen für die gemeinsame Abnahme.** Am [Korridor vor Fort 1](#agendaeinbau-nach-dem-korridor)
-prüfen, ob Maestro nach einem ICE-Einbau die jetzt möglichen Agendawege
-vergleicht. Die Folge muss auch dann auffindbar sein, wenn sich mit dem
-Geldbestand der zuständige Plan ändert. Die freie Wahl zwischen Fort,
-HQ und anderen Zielen bleibt bei Maestro.
+**Die [Gegenprobe zum Korridor](#gemeinsame-gegenprobe-zum-korridor)
+bestätigt die Übergabe auf `51efa2103a`.** Bei Änderungen an dieser
+Übergabe prüfen, ob Maestro nach einem ICE-Einbau die jetzt möglichen
+Agendawege vergleicht. Die Folge muss auch dann auffindbar sein, wenn
+sich mit dem Geldbestand der zuständige Plan ändert. Die freie Wahl
+zwischen Fort, HQ und anderen Zielen bleibt bei Maestro.
 
 1. **Ausgangsstand sichern.** Auf demselben Stand aller zehn Module die
    Creditreihe von vier bis zehn bei zwei Klicks wiederholen. Danach
@@ -3774,8 +3780,8 @@ und ihre Folgen. Einen Spielstärkegewinn belegen sie nicht.
 
 **Auf `f83ece76b0` nach neun Einzelabnahmen verlor Maestro bei sieben
 bis neun Credits die Folge aus ICE und Agenda.** Bei fünf und sechs Credits
-erreichte dieselbe Folge den Vergleich. Die [gemeinsame Abnahme](#prüfplan-für-agendaeinbau-nach-dem-ice)
-soll die Übergabe zwischen Verteidigung, Wertung und Zugplanung prüfen.
+erreichte dieselbe Folge den Vergleich. Die [gemeinsame Gegenprobe](#gemeinsame-gegenprobe-zum-korridor)
+prüft die Übergabe zwischen Verteidigung, Wertung und Zugplanung.
 
 **Synthetische Prüfstellung.** In [`developmentPosition`](../../../packages/ai/src/simulation/meister-money-clicks.test-support.ts)
 mit `turnSerial = 8`, zwei Klicks, `cards = [424, 451]`, `corrosion = true`
@@ -3805,7 +3811,7 @@ Bei sieben bis neun Credits erkennt die Verteidigung den Korridor als
 Vorbereitung für diese Agenda (`score_protection_staging_install`).
 Deshalb entfällt der [zusätzliche Geldauftrag](../../../packages/ai/src/corp/economy/economy-signals.ts#L2029).
 Im Vergleich kommen beide Einbauten als einzelne Aktionen ohne gebundene
-Agenda an. Die [Prüfung nach dem ICE](../../../packages/ai/src/plans/corp-agenda-after-ice.ts#L52)
+Agenda an. Die [Prüfung nach dem ICE](../../../packages/ai/src/plans/corp-agenda-after-ice.ts)
 setzt einen Wertungsauftrag an die Verteidigung voraus. Die Suche
 verwirft die Fortsetzung mit `no_continuation_rank`. Sie nutzte nur
 15 von 36 möglichen Besuchen. Die umgekehrte Angebotsreihenfolge
@@ -3844,6 +3850,87 @@ stärker ist als der Schutz von HQ, bleibt offen.
   Entwicklungen. In diesen Proben bestätigten Engine, Replay und StateHash
   die ausgeführten Schritte. Eine weitere unausführbare Planung wurde
   dabei nicht beobachtet.
+
+#### Gemeinsame Gegenprobe zum Korridor
+
+**Befund auf `3312b9fc9c`, korrigiert auf `51efa2103a`.** Mit allen
+zehn Modulen galt die [frühere Creditreihe](#agendaeinbau-nach-dem-korridor)
+weiter. Der erste Verlust lag in der [Auswahl der Fortsetzungen](../../../packages/ai/src/plans/corp-position-search.ts).
+Bei sieben bis neun Credits fehlte nach dem freien Einbau der Rang für
+die Agenda. Nach dem vorgegebenen ICE-Einbau wählte Maestro im
+nächsten Klick selbst die Agenda.
+Bei fünf und sechs genügte es vor der Korrektur, nur die Zuordnung des
+Geldauftrags zu Karte und Fort in der Suche auszublenden, um denselben
+Fehler zu erzeugen. Das Geld auf dem Brett blieb gleich.
+
+**Korrektur.** Nach einem freien Einbau fragt die Suche die Wertung
+für jedes neue Angebot aus HQ am [tatsächlich verstärkten Fort](corp-plan-contracts.md#bindung-von-schutz-und-wertungsziel).
+Die Verteidigung beurteilt den Schutz. Die Wertung prüft die konkrete
+Kopie mit den jetzt verfügbaren Mitteln. Eine frühere Geldanforderung
+darf die Reihenfolge beeinflussen. Sie entscheidet nicht darüber, ob
+der Planer diese Frage stellen kann. Pflichten und feste Empfänger
+bleiben gebunden. Oldboys Auswahlregeln, die Bewertungsgewichte und
+das Suchbudget blieben unverändert.
+
+**Freie Wahl und gemessene Enden.** Zwei Klicks, gleiche Sicht, gleiche
+Vorgeschichte, Seed `meister-E`. Beim zweiten Klick bleibt das
+Plangedächtnis des ersten erhalten. Die Spalten für HQ und die beiden
+Fortwege zeigen jeweils den besten Wert nach dem ICE-Einbau. Er bezeichnet weder
+Agendapunkte noch Gewinnwahrscheinlichkeiten.
+
+| Credits | HQ | Fort 1 | Neubau | Besuche von 36 | Freie Folge nach Korrektur |
+| --- | ---: | ---: | ---: | ---: | --- |
+| 4 | 31 | −6 | 31 | 15 | HQ, Grundgeld |
+| 5 | 34 | 33 | 34 | 16 | HQ, Grundgeld |
+| 6 | 34 | 33 | 34 | 17 | HQ, Grundgeld |
+| 7 | 33 | 33 | 33 | 17 | HQ, Grundgeld |
+| 8 | 33 | 33 | 48 | 17 | Neubau, *Priorisierte Anforderung* |
+| 9 | 36 | 48 | 48 | 17 | HQ, Grundgeld |
+| 10 | 33 | 45 | 45 | 20 | Neubau, *Priorisierte Anforderung* |
+
+- **Vier bis sechs.** Mit vier Credits bleiben nach dem Einbau vor
+  Fort 1 drei. Der letzte Agendaeinbau wird zurückgestellt. Grundgeld
+  bleibt möglich. Ab fünf Credits erreicht die geschützte Agenda dort
+  den Vergleich. Die Kosten für Einbau und Aktivierung betragen zusammen
+  fünf, beim Neubau vier.
+- **Sieben bis neun.** Vorher lagen für Fort 1 jeweils −6 und 15 Besuche
+  im gesamten Vergleich vor. Jetzt erreichen beide Fortwege neben HQ
+  ein bewertetes Ende. Bei acht ändert sich die erste Wahl. Maestro
+  baut Fort 2 und installiert dort die Agenda. Beim vorgegebenen
+  Angriff aktiviert er den Korridor für vier. Der Runner kommt nicht
+  durch. Mit vier Credits und ohne weitere Angriffe folgen ein Geldklick,
+  fünf Entwicklungen und die kostenlose Wertung im zweiten Folgezug.
+  Die Engine bestätigt dieselbe Rechnung bei neun nach dem vorgegebenen
+  ersten Einbau vor Fort 1 und frischer Neuplanung.
+- **Offene Auswahlfrage bei neun.** Die [Rangfolge](../../../packages/ai/src/simulation/corp-plan-ranking.ts)
+  nennt die beiden Fortwege als gemeinsame Spitzenreiter. Keine
+  Gleichstandsregel löst die Wahl auf. Die [Auswahl](../../../packages/ai/src/plans/corp-strategy-choice.ts)
+  behält dann die HQ-Empfehlung mit 36. Bei zehn trennt der günstigere
+  Einbaupreis die beiden gebundenen Wertungswege. Vor einer Änderung
+  prüfen, wann sich der Vorteil gegenüber der Referenz auf beide Wege
+  erstreckt und welche Risiken einen Wechsel ausschließen. Welche Wahl
+  stärker ist, bleibt offen.
+
+**Gegenproben.** Bei sieben Credits reicht ein Klick nur für das ICE.
+Mit drei Klicks vergleicht Maestro nach dem ICE den Agendaeinbau vor
+und nach Grundgeld sowie die Folge aus Agendaeinbau und Entwicklung. Bei zwei Kopien erreicht jede das neue Fort
+getrennt. Ein gebundener Auftrag lehnt die falsche Kopie ab. Bei einer
+bereits installierten Agenda bleibt die Entwicklung möglich.
+Eine erste Fassung verdrängte in der [Fünf-Schritt-Probe](../../../packages/ai/src/simulation/meister-mixed-hq.native.test.ts)
+die bisher geprüfte Kopie aus dem Budget von 120. Jetzt bleibt bei
+gleichem Rang die Reihenfolge vorhandener Angebote erhalten. Die Suche
+weist zusätzliche, ungeprüfte Wege als offen aus.
+
+Die [18 neuen Gegenproben](../../../packages/ai/src/simulation/meister-agenda-after-ice.native.test.ts)
+prüfen auch Angebotsreihenfolge, sichtbaren Brecher, verdeckte Karten,
+Kosten der zweiten ICE-Schicht, aktuelle Planbindung, Replay und StateHash.
+Eine getrennte Diagnose im Speicher entfernte nur den Bezug auf das
+Finanzierungsziel in der Fortsetzungssuche. Bei vier bis zehn Credits
+blieben die drei Werte, beide Befehle und die Zustandsprüfsummen gleich.
+Bei sieben bis neun bestätigten auch `uniform` und `guided` die Folge.
+Mit und ohne zusätzliche Beobachtung stimmten Wahl und Zufallsverbrauch
+überein. Insgesamt bestanden 108 gezielte Tests, die Typprüfung für
+sechs betroffene Dateien mit ihren Abhängigkeiten und `check:ai`.
 
 ### Erst Geld oder erst ICE?
 
@@ -4185,14 +4272,89 @@ der gespeicherten Eingaben geprüft. Die verdeckten Karten und die
 Zuggeschichte des Originals werden im Stellungsaufbau nur teilweise
 abgebildet. Aus den Einzelprüfungen ergibt sich kein neuer Partieverlauf.
 
-**Nach der zehnten Einzelabnahme** den neuen Commit und die Ergebnisse
-neben diesem Stand festhalten. Für den Agenda-Stau dieselben 25 Klicks
-verwenden, mit den Indizes 88–90, 94–96, 100–102, 107–109, 113–115,
-119–121, 126–128, 132–134 und 138. Je Klick die Wahl, den ersten
-abweichenden Planungsschritt und die Zahl der bewerteten oder aus
-dem jeweiligen Grund ausgeschlossenen Einbauten vergleichen. Bei 133
-beide Varianten wiederholen. Nach einem abweichenden ersten Klick die
-neue Folge getrennt von der historischen Folgestellung ausweisen.
+#### Vergleich nach zehn Einzelabnahmen
+
+**Auf `51efa2103a` änderte sich in zwei der 25 Klickentscheidungen der
+Einbauort des ICE.** Die fünf Fallgruppen wurden mit demselben
+[Stellungsaufbau](#vergleichsstand-nach-sieben-modulen) nachgestellt.
+Die Aktions-IDs und Kosten stimmten an den historischen Ausgangspunkten.
+Die Engine bestätigte die gewählten Klicks und die Replays mit StateHash.
+Die Klickpaare verwenden für den zweiten Schritt die tatsächlich erreichte
+Stellung und das fortgeschriebene Plangedächtnis. Reaktionen und Abwurf
+wurden separat geprüft.
+
+| Fall | Erster Unterschied oder bestätigter Befund |
+| --- | --- |
+| Austausch bei 33 | Die Bestrafungsplanung ersetzt die *BBS-Flüsterkampagne* mit zehn Credits in Fort 1 durch *Stadtüberwachung*. Der Verlust bleibt ohne Preis (`unpriced_asset_loss`). Die Vorauswahl bleibt bestehen. |
+| Fortbau bei 42, 58, 63 und 68 | Zweimal *Hüter*, zweimal *Zwickmühle* vor einem neuen Fort. Nach 63 nimmt Maestro Grundgeld, nach 68 zieht er. |
+| Auszahlung bei 108, 109 und 117 | Zweimal Grundgeld. In der Vorschau fehlt der Rez der Kampagne an allen fünf Einbauorten. Beim Abwurf wieder die zweite Kampagne. |
+| Agenda-Stau | 23 von 25 Wahlen stimmen überein. Weiterhin 0 von 430 direkten Einbauten mit eigenem Preis, 185 wegen Vorrang und 245 wegen fehlender Projektbewertung ausgeschlossen. |
+| ICE bei 132 und 138 | In beiden Stellungen erreicht erstmals die Agenda hinter dem neuen ICE in Fort 5 den Vergleich. In den Rez-Fenstern 78, 86 und 142 verzichtet Maestro erneut auf die Aktivierung des Datenwalls. |
+
+**Direkte Einbauten pro historischem Klick.** Die Zahl hinter der Wahl
+gibt an, wie viele Einbauten für diesen Klick ausgeschlossen wurden.
+P steht für Vorrang (`priority`), M für fehlende Projektbewertung
+(`missing_project_quote`). Die über einen vorbereitenden Schritt
+erreichten Agendawege zählen separat. Die beiden fett markierten
+Ortswechsel betreffen den ersten Klick.
+
+| Indizes | Erster Klick | Zweiter Klick | Dritter Klick |
+| --- | --- | --- | --- |
+| 88–90 | Ziehen P10 | Geld M10 | Geld M10 |
+| 94–96 | Ziehen P15 | ICE vor HQ P15 | Geld M15 |
+| 100–102 | Ziehen P15 | Geld M15 | Geld M15 |
+| 107–109 | Ziehen P10 | Geld M15 | Geld M15 |
+| 113–115 | Ziehen P20 | *Filter* vor HQ P20 | Geld P20 |
+| 119–121 | Ziehen P20 | Geld M20 | Geld M20 |
+| 126–128 | Geld P20 | Geld M20 | Geld M20 |
+| 132–134 | **Filter vor Neubau** M20 | Ziehen P20 | Geld M25 |
+| 138 | **Datenwall vor Neubau** M25 | — | — |
+
+**Woher die beiden Ortswechsel kommen.** Eine Gegenprobe schaltete
+nur die neue Prüfung nach freiem ICE im Speicher aus. Beide historischen
+Einbauorte kehrten zurück. Der Neubau erreichte dann jeweils nur
+zweimal Grundgeld nach dem ICE (−830). Mit der Prüfung erhält er durch
+Einbau und Entwicklung einer Agenda in beiden Stellungen −818,5 und
+einen Wertungstermin im nächsten Zug.
+
+- Bei **132** steht Fort 2 ebenfalls bei −818,5. Vier statt drei freie
+  Credits geben den Ausschlag für Fort 5. Beim nächsten Klick zieht
+  Maestro. Der Vorrang sperrt jetzt 24 Einbauten. In der historischen
+  Folgestellung 133 nach Fort 2 sind es 20.
+- Bei **138** bleibt Fort 3 mit −825,5 und einem Termin im zweiten
+  Folgezug zurück. Danach legt Maestro *Biowaffenentwicklung* in
+  Fort 1. Er hat jetzt 30 direkte Agendaeinbauten zur Wahl, in der
+  historischen Folgestellung 139 waren es 25.
+
+In beiden Fällen weicht der zweite Klick von der für den Neubau
+bewerteten Folge ab. Ob der Ortswechsel begründet ist und welcher
+Nutzen dem neuen Fort bleibt, ist offen. Die ursprüngliche Folge
+als Pflicht festzuschreiben würde diese Frage nicht klären.
+
+**Vorgeschichte bei 133.** Nur die beobachtete Aktion aus 132 ohne
+wiederhergestellten Planungszustand ergibt dasselbe Bild wie ein
+Neustart ohne beides. 16 Einbauten erhalten einen Preis, für vier fehlt
+die Projektbewertung. Der wiederhergestellte Zustand allein genügt
+für den Vorrang vor allen 20 Einbauten. Maestro zieht in allen vier
+Varianten. Welcher Bestandteil des Zustands den Vorrang auslöst,
+bleibt zu prüfen.
+
+**Beide BBS-Fälle bleiben offen.** In 19 und 108 erreicht die
+Wirtschaft mit drei Klicks Rez und zwei Entnahmen. Maestro wählt
+den Einbau nur in 19. Mit zwei Klicks bleiben die direkte Aktion
+oder der Weg über die Handplanung, doch dem Rez fehlt der Rang
+(`no_continuation_rank`). Die Engine bestätigt in 108 den Einbau
+mit Rez und einer Entnahme, fünf Credits, fünf Handkarten und
+14 Credits auf der Kampagne.
+
+In der [Zwei-Klick-Probe zu 33](#auszahlung-nach-dem-austausch)
+erwartet die Restzugsuche nach dem Austausch und einer Einnahme sechs
+Credits. Die Engine lässt nach dem Austausch vier Credits und keine
+Entnahme von der entfernten Karte zu. Vor dem Austausch oder nach
+separatem Einbau ist die Entnahme möglich. Dann bleiben sechs Credits,
+bei separatem Einbau acht auf der Kampagne. Noch zu prüfen ist, wie
+die Suche eine weggefallene Quelle erkennt und wie die Wahl des Ortes
+den Restvorrat und die tatsächliche Abwehr berücksichtigt.
 
 #### Einbauort und Verlust einer Einnahmequelle
 
@@ -4440,12 +4602,31 @@ Bei 74 verlangt die Planung Schutz für das Fort. Ohne Zeitdruck entfällt
 deshalb das [Finanzierungsziel](../../../packages/ai/src/corp/score/corp-score-funding.ts#L117)
 für den fehlenden Credit. Bei 80 bleibt es erhalten. In der Gegenprobe
 änderte sich nur `deadlinePressure` in dieser Finanzierungsprüfung.
-Das Ziel erschien bei 74 und entfiel bei 80. Diese Gegenprobe belegt
-den Einfluss auf den Geldauftrag. Die freie Botwahl nach diesem Eingriff
-bleibt offen. Die [Suche nach sofortiger Wertung](../../../packages/ai/src/plans/tactical-plan-corp-score-conversion.ts#L372)
+Das Ziel erschien bei 74 und entfiel bei 80. Diese isolierte Gegenprobe
+erfasste den Geldauftrag. Die [Suche nach sofortiger Wertung](../../../packages/ai/src/plans/tactical-plan-corp-score-conversion.ts#L372)
 berücksichtigt an dieser Stelle nur Geldoperationen als vorangestellte
 Finanzierung. Ein Grundcredit kann den Weg hier über den Auftrag der
 Wertungsplanung eröffnen.
+
+**Gemeinsame Nachprüfung mit allen zehn Modulen auf `51efa2103a`.**
+Die Engine bestätigte bei 74 und 80 Grundgeld, Einbau in Fort 1,
+Entwicklung und kostenlose Wertung mit fünf Handkarten, null Credits
+und null Klicks. Die Replays stimmten. Mit einem Klick weniger war die
+Wertung in dieser Folge nicht erreichbar. Maestro wählte bei 74 erneut
+*Niederlassung Chicago*. Die Vorschau nach dem Grundcredit verfolgte
+drei Geldklicks. Für den Agendaeinbau fehlte der Rang. Bei 80 wählte
+Maestro den Geldklick und erreichte in der Vorschau die Wertung.
+
+Eine Diagnose im Speicher änderte nur die Abfrage von `deadlinePressure`
+in der Finanzierungsprüfung. Bei unterstelltem Zeitdruck wechselte die
+freie Wahl bei 74 zu Grundgeld mit Aussicht auf sofortige Wertung.
+Bei 80 blieb dieser Weg auch ohne den Zeitdruck an dieser einen Stelle
+erhalten. Die isolierte Aussage zum Geldauftrag lässt sich daher nur
+für 74 auf die freie Wahl übertragen. Als Nächstes den Zugang zur
+sofortigen Wertung nach freiem Einkommen prüfen, die übrigen Quellen
+des Wegs bei 80 ermitteln und den zusätzlichen Marker als Gegenfall
+prüfen. Der Korridor betraf die Übergabe nach ICE. Ein Eingriff in
+die Zeitdruckbewertung ergibt sich daraus nicht.
 
 #### Beschleunigung beim Behalten der Agenda
 
