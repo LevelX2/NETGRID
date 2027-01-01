@@ -136,11 +136,30 @@ export function buildCorpAmbushPlanSignals(params: {
       ) {
         return [];
       }
-      if (inventory.duplicates(source)) return [];
-      if (!ambushVisibleConditionsSatisfied(params.input, source.definitionId))
+      const refusal = inventory.duplicates(source)
+        ? "ambush_copy_already_installed"
+        : !ambushVisibleConditionsSatisfied(params.input, source.definitionId)
+          ? "ambush_missing_visible_condition"
+          : !agendaAmbushInstallHasDecisivePayoff(params.input, source)
+            ? "ambush_incidental_agenda"
+            : undefined;
+      if (refusal) {
+        if (params.observe)
+          for (const candidate of inventory.forSource(source.instanceId)) {
+            const site = currentLegalActionsById(params.input).get(
+              candidate.actionId,
+            )?.payload?.serverId;
+            params.observe.push({
+              module: "corp.ambush_and_bluff",
+              action: candidate.actionId,
+              subject: source.instanceId,
+              ...(typeof site === "string" ? { site } : {}),
+              reason: refusal,
+              retained: false,
+            });
+          }
         return [];
-      if (!agendaAmbushInstallHasDecisivePayoff(params.input, source))
-        return [];
+      }
       return visibleGripAmbushSignals(
         params.input,
         inventory.forSource(source.instanceId),
@@ -523,7 +542,20 @@ function visibleGripAmbushSignals(
           isAmbushRemoteInstallServer(id) ||
           (runProhibition && (id === "hq" || id === "rd")),
       );
-      if (!serverId || reservesScoreSlot(serverId)) return [];
+      const refuse = (reason: string): never[] => {
+        observe?.push({
+          module: "corp.ambush_and_bluff",
+          action: candidate.actionId,
+          subject: source.instanceId,
+          ...(serverId ? { site: serverId } : {}),
+          reason,
+          retained: false,
+        });
+        return [];
+      };
+      if (!serverId) return refuse("ambush_unsupported_site");
+      if (reservesScoreSlot(serverId))
+        return refuse("ambush_score_slot_reserved");
       const legalAction = actionsById.get(candidate.actionId);
       if (
         legalAction?.type !== "install_card" ||
@@ -531,9 +563,10 @@ function visibleGripAmbushSignals(
         legalAction.payload?.serverId !== serverId ||
         legalAction.payload.placement !== "root"
       )
-        return [];
+        return refuse("ambush_unbound_install");
       const creditCost = legalActionResourceCost(legalAction, "credits");
-      if (creditCost === undefined) return [];
+      if (creditCost === undefined)
+        return refuse("ambush_unknown_install_price");
       const accessPreparation =
         accessEffects.length > 0
           ? accessInstallPreparation(
@@ -546,7 +579,8 @@ function visibleGripAmbushSignals(
               reservedScoreCredits,
             )
           : undefined;
-      if (accessEffects.length > 0 && !accessPreparation) return [];
+      if (accessEffects.length > 0 && !accessPreparation)
+        return refuse("ambush_unknown_access_terms");
       const server = input.playerView.servers.find(
         (entry) => entry.id === serverId,
       );
@@ -574,11 +608,12 @@ function visibleGripAmbushSignals(
         serverId !== "new_remote" &&
         (!server || (!runProhibition && server.root.length > 0 && !pairedToll))
       )
-        return [];
+        return refuse(server ? "ambush_occupied_site" : "ambush_missing_site");
       const prohibitionValue = runProhibition
         ? accessRunProhibitionInstallValue(input, serverId)
         : undefined;
-      if (runProhibition && prohibitionValue === undefined) return [];
+      if (runProhibition && prohibitionValue === undefined)
+        return refuse("ambush_no_run_prohibition");
       return [
         {
           candidate,
@@ -602,16 +637,6 @@ function visibleGripAmbushSignals(
         left.serverId.localeCompare(right.serverId) ||
         left.candidate.actionId.localeCompare(right.candidate.actionId),
     );
-  if (observe)
-    for (const route of ranked)
-      observe.push({
-        module: "corp.ambush_and_bluff",
-        subject: source.instanceId,
-        action: route.candidate.actionId,
-        site: route.serverId,
-        reason: "ambush_site_rank",
-        retained: true,
-      });
   if (
     !ranked.length &&
     (runProhibition || (previous && reservesScoreSlot(previous.serverId)))
@@ -669,6 +694,15 @@ function visibleGripAmbushSignals(
               unavailableCredits -
               input.playerView.own.credits,
           );
+    if (observe && selected)
+      observe.push({
+        module: "corp.ambush_and_bluff",
+        subject: source.instanceId,
+        action: selected.candidate.actionId,
+        site: serverId,
+        reason: fundingGap ? "ambush_funding_required" : "ambush_site_rank",
+        retained: true,
+      });
     const installExposure =
       accessPreparation && selected
         ? exposureFor?.(selected.creditCost, accessPreparation)
@@ -707,6 +741,7 @@ function visibleGripAmbushSignals(
               actionId: selected.candidate.actionId,
               creditCost: selected.creditCost,
               fundingGap,
+              ...(paidAccess ? { centralReserve } : {}),
               costSource: "legal_action" as const,
               ...(accessPreparation ? { accessPreparation } : {}),
             },

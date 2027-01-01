@@ -4,6 +4,11 @@ import type {
 } from "../simulation/corp-offer-deck";
 import type { CorpPositionFeatures } from "../simulation/corp-position-features";
 import { isRemoteServerId, type AiDecisionInput } from "@netgrid/shared";
+import {
+  directPlacementAccess,
+  offeredAccess,
+  preparesAmbush,
+} from "../corp/ambush/ambush-outlook";
 import { remoteCapacity } from "../corp/scoring-remote/scoring-remote-sites";
 import { punishExecutionForAction } from "../corp/punish/punish-route-facts";
 import { currentLegalActionsById } from "../actions/current-legal-action";
@@ -436,7 +441,23 @@ function details(
             plannedAdvances: trap.plannedAdvancementTarget,
             known: trap.runnerKnowledgeState ?? null,
             compromised: trap.bluffCompromised ?? null,
-            ...(trap.installExposure && { access: trap.installExposure }),
+            ...(trap.patternKind ? { purpose: trap.patternKind } : {}),
+            ...(trap.installRoute
+              ? {
+                  preparation: {
+                    install: trap.installRoute.creditCost,
+                    gap: trap.installRoute.fundingGap,
+                    reservedForScore:
+                      trap.installRoute.accessPreparation?.reservedScoreCredits ?? 0,
+                    ...(trap.installRoute.centralReserve !== undefined
+                      ? { reservedForCentrals: trap.installRoute.centralReserve }
+                      : {}),
+                  },
+                }
+              : {}),
+            ...(trap.installExposure && {
+              access: offeredAccess(trap.installExposure),
+            }),
           }
         : null,
       virus: virus
@@ -556,6 +577,10 @@ export function describeStrategyLine(
         )
       : undefined;
   const frame = line.projectedFrame;
+  const placementAccess =
+    independent && !facts.ambush
+      ? directPlacementAccess(s.input, a)
+      : undefined;
   const quote = a.payload?.postInstallRezQuoteFinalCredits;
   const installation =
     a.type === "install_card" &&
@@ -602,6 +627,7 @@ export function describeStrategyLine(
       provider,
       site: kind,
       investment: order?.kind ?? a.type,
+      ...(placementAccess ? { placementAccess } : {}),
       ...(independent
         ? {
             economyEffect: economyAlternative(
@@ -676,6 +702,39 @@ export function describeStrategyLine(
 export type CorpStrategicOffer = ReturnType<
   typeof describeStrategyLine
 >["option"];
+
+// A recipient does not make an immediate, independently measured
+// receipt conditional. Recheck the whole path, including later moves.
+export function ambushPriceBoundary(
+  offer: Pick<
+    Frozen<CorpStrategicOffer>,
+    "role" | "provider" | "economyEffect"
+  > & {
+    outlook?: {
+      after: Parameters<typeof preparesAmbush>[0];
+      steps?: readonly { ambushSetup?: true }[];
+      stop: string;
+    };
+  },
+  independent: boolean,
+) {
+  if (independent && offer.outlook?.steps?.some((step) => step.ambushSetup))
+    return preparesAmbush(offer.outlook.after)
+      ? "conditional_access"
+      : "unpriced_asset_loss";
+  if (offer.provider === "ambush") return "conditional_access";
+  if (offer.role !== "ambush") return;
+  if (
+    independent &&
+    offer.provider === "economy" &&
+    offer.economyEffect?.kind === "receipt" &&
+    offer.economyEffect.timing === "immediate" &&
+    offer.outlook?.steps?.length &&
+    offer.outlook.stop === "turn_complete"
+  )
+    return;
+  return "conditional_access";
+}
 
 export function isMaterialCentralInstall(
   o: Pick<

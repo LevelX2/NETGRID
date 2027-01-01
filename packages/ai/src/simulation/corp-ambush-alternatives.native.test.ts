@@ -11,6 +11,12 @@ import type { ObservedCorpProbe } from "../plans/corp-decision-observation";
 import { residentPlanPortfolioSnapshot } from "../plans/resident-plan-portfolio-memory";
 import { releaseAiMatchRuntime } from "../runtime/match-runtime-memory";
 import { decideCorp, type CorpBot } from "./corp-bot-decision.test-support";
+import { assertAiInputIsSideSafe } from "./side-safe-input";
+import {
+  completedSiblings,
+  type CorpPositionOutlook,
+} from "../plans/corp-position-search";
+import { planPriceSlots } from "./corp-plan-competition";
 import { actions, play, read, verifyReplay } from "./corp-fort.test-support";
 import { deckDefinition, standardDeck } from "./last-call-at-rd.test-support";
 import { standardSnapshot } from "./rd-express.test-support";
@@ -30,6 +36,7 @@ function scene({
   grip = 5,
   clicks = 1,
   late = false,
+  nextAgenda = false,
 }: {
   hand?: number[];
   sites?: number;
@@ -37,6 +44,7 @@ function scene({
   grip?: number;
   clicks?: number;
   late?: boolean;
+  nextAgenda?: boolean;
 }) {
   const dead = hand.includes(setup);
   const corp = dead
@@ -57,8 +65,9 @@ function scene({
     .withCorpCredits(credits)
     .withRunnerCredits(6)
     .withRunnerGripSize(grip);
-  const { hq, rd } = state.corp;
+  // Fixture moves replace zone arrays. Read the current zone for each copy.
   function take(id: number) {
+    const { rd } = state.corp;
     const index = rd.findIndex(
       (k) => state.cardInstances[k]!.definitionId === id,
     );
@@ -66,12 +75,14 @@ function scene({
     return rd.splice(index, 1)[0]!;
   }
   for (const id of hand) {
-    if (!hq.some((k) => state.cardInstances[k]!.definitionId === id)) {
+    if (
+      !state.corp.hq.some((k) => state.cardInstances[k]!.definitionId === id)
+    ) {
       board.withCorpCardInHq(id);
     } else {
       const copy = take(id);
       state.cardInstances[copy]!.zone = { side: "corp", zone: "hq" };
-      hq.push(copy);
+      state.corp.hq.push(copy);
     }
   }
   board
@@ -80,9 +91,17 @@ function scene({
   if (sites >= 1) board.withCorpIceOnServer("r1", 729);
   if (sites >= 2) board.withCorpIceOnServer("r2", 658);
   if (late) {
-    rd.unshift(take(728));
+    state.corp.rd.unshift(take(728));
     state.turnSerial = 6;
   }
+  if (nextAgenda) state.corp.rd.unshift(take(agenda));
+  expect(
+    state.corp.hq.map((k) => state.cardInstances[k]!.definitionId),
+  ).toEqual(hand);
+  if (late || nextAgenda)
+    expect(state.cardInstances[state.corp.rd[0]!]!.definitionId).toBe(
+      nextAgenda ? agenda : 728,
+    );
   state.corp.clicks = clicks;
   beginCorpDevelopmentTurn(state);
   expect(validateGameState(state).ok).toBe(true);
@@ -94,6 +113,7 @@ type Scene = ReturnType<typeof scene>;
 function observe(s: Scene, player: CorpBot) {
   const probe: ObservedCorpProbe = { ownerDecisions: [] };
   const result = decideCorp(s, player, probe);
+  expect(assertAiInputIsSideSafe(result.input)).toBe(true);
   const { heads, strategicChoice: choice } = probe.search!;
   if (player === "H") {
     expect(choice!.bindings[choice!.selected]!.action).toBe(
@@ -123,7 +143,7 @@ function observe(s: Scene, player: CorpBot) {
       return choice!.options[index]!.ambush!;
     }
   }
-  return { ...result, heads, choice, searched };
+  return { ...result, heads, choice, searched, owners: probe.ownerDecisions };
 }
 
 function advance(s: Scene, decision: ReturnType<typeof decideCorp>) {
@@ -242,11 +262,53 @@ for (const player of ["Oldboy", "H"] as const) {
             result.heads.some((h) => h.actionId === a.actionId && h.searched),
           ).toBe(true);
         }
-      if (player === "H")
-        expect(result.choice!.options.filter((o) => o.ambush)).toHaveLength(2);
+      if (player === "H") {
+        const c = result.choice!;
+        const actual = c.bindings.flatMap((b, i) =>
+          c.options[i]!.ambush ? [b.action] : [],
+        );
+        const expected = initial.corp.hq.flatMap((card) =>
+          ["r1", "new_remote"].map(
+            (site) =>
+              read(initial, "corp", "install_card", card, site).actionId,
+          ),
+        );
+        expect(actual.sort()).toEqual(expected.sort());
+      }
       advance(s, result);
+      const copy = initial.corp.hq.find(
+        (card) => card !== result.action.source,
+      )!;
+      expect(s.game.state.corp.hq).toEqual([copy]);
       const next = observe(s, player);
       expect(next.heads.some((h) => h.root === moduleId)).toBe(false);
+      expect(next.owners).toContainEqual(
+        expect.objectContaining({
+          subject: copy,
+          reason: "ambush_copy_already_installed",
+          retained: false,
+        }),
+      );
+      if (player === "H") {
+        const install = read(
+          s.game.state,
+          "corp",
+          "install_card",
+          copy,
+          "new_remote",
+        );
+        const c = next.choice!;
+        const direct = c.bindings.findIndex(
+          (b) => b.action === install.actionId,
+        );
+        expect(c.options[direct]).toMatchObject({ role: "action" });
+        expect(c.options[direct]!.outlook!.after.ambush).toEqual(
+          expect.arrayContaining([
+            expect.objectContaining({ change: "held", from: "remote" }),
+            expect.objectContaining({ change: "placed", from: "hand" }),
+          ]),
+        );
+      }
       expect(next.action.type).toBe("gain_credit");
       advance(s, next);
       verifyReplay(initial, s.game.state);
@@ -308,7 +370,32 @@ for (const player of ["Oldboy", "H"] as const) {
       runner(s, "decline_trash");
       runner(s, "end_turn");
       corp(s, "mandatory_draw");
-      const next = corp(s, "play_operation");
+      const next = observe(s, player);
+      expect(next.action.type).toBe("play_operation");
+      if (player === "H") {
+        const c = next.choice!;
+        const route = c.options[c.selected]!;
+        expect(route.provider).toBe("economy");
+        expect(route.outlook!.before.ambush).toMatchObject([
+          {
+            revealedBy: "access",
+            withoutAccess: { available: 1 },
+            onAccess: { affordable: false, gapAfterDefense: 1, damage: null },
+          },
+        ]);
+        expect(route.outlook!.after.ambush).toMatchObject([
+          {
+            revealedBy: "access",
+            change: "held",
+            onAccess: {
+              affordable: true,
+              gapAfterDefense: 0,
+              damage: { amount: 3, exceedsGrip: true },
+            },
+          },
+        ]);
+      }
+      advance(s, next);
       const plans = residentPlanPortfolioSnapshot(next.input)!
         .instances.filter((x) => x.moduleId === moduleId)
         .map((x) => x.moduleState);
@@ -350,3 +437,270 @@ it("H compares all three cash options while the access remains conditional", () 
   expect(options.filter((o) => o.ambush)).toHaveLength(1);
   advance(s, result);
 });
+
+it("keeps the measured cash end when a sibling of the same command installs the trap", () => {
+  const s = scene({ clicks: 2, hand: [shipment, 728] });
+  const initial = s.game.state;
+  const r = observe(s, "H");
+  const c = r.choice!;
+  const rows = c.competition!.rows!;
+  expect(rows).toHaveLength(2);
+  for (const row of rows) {
+    const option = c.options[row.index]!;
+    expect(option.provider).toBe("economy");
+    const outlook = option.outlook!;
+    const extra = completedSiblings(
+      [outlook as CorpPositionOutlook],
+      "competition",
+    );
+    const setup = extra.find(
+      (x) => x.outlook.steps[1]?.type === "install_card",
+    )!;
+    expect(setup.outlook.steps[1]?.ambushSetup).toBe(true);
+    expect(setup.outlook.after.ambush).toMatchObject([
+      { change: "placed", occupiesSlot: true },
+    ]);
+    expect(outlook.after.ambush).toMatchObject([
+      { change: "held", to: "hand" },
+    ]);
+    expect(row.endings?.map((e) => e.path)).toEqual([
+      [outlook.steps[0]!.type, "gain_credit"],
+    ]);
+    const [first, second] = [option, { ...option, outlook: setup.outlook }];
+    expect(planPriceSlots([first, second], 0, true).slots).toEqual([0]);
+  }
+  advance(s, r);
+  verifyReplay(initial, s.game.state);
+});
+
+it("prices the actual funding click and leaves both unsupported direct installs conditional", () => {
+  const s = scene({ credits: 1, late: true });
+  const initial = s.game.state;
+  const r = observe(s, "H");
+  const c = r.choice!;
+  const selected = c.options[c.selected]!;
+  expect(selected).toMatchObject({
+    role: "ambush",
+    provider: "economy",
+    economyEffect: { source: "basic", net: 1 },
+    ambush: {
+      preparation: { install: 0, gap: 1 },
+      access: { paymentCredits: 2 },
+    },
+  });
+  const result = planPriceSlots(c.options, c.reference, true);
+  expect(result.slots).toEqual([c.selected]);
+  const installs = actions(initial, "corp", "install_card", initial.corp.hq[0]);
+  expect(installs).toHaveLength(2);
+  for (const a of installs) {
+    expect(r.owners).toContainEqual(
+      expect.objectContaining({
+        subject: a.source,
+        action: a.actionId,
+        site: a.payload?.serverId,
+        reason: "ambush_funding_required",
+        retained: true,
+      }),
+    );
+    const i = c.bindings.findIndex((b) => b.action === a.actionId);
+    expect(c.options[i]).toMatchObject({
+      role: "action",
+      placementAccess: { paymentCredits: 2, installed: { damage: null } },
+      outlook: {
+        after: {
+          ambush: [
+            {
+              change: "placed",
+              occupiesSlot: true,
+              withoutAccess: { payment: 0, available: 1 },
+              onAccess: { affordable: false, gapAfterDefense: 1, damage: null },
+            },
+          ],
+        },
+      },
+    });
+    expect(c.actionReviews?.find((x) => x.action === a.actionId)?.reason).toBe(
+      "conditional_access",
+    );
+  }
+  advance(s, r);
+  expect(s.game.state.corp.credits).toBe(2);
+  expect(s.game.state.corp.hq).toEqual(initial.corp.hq);
+  verifyReplay(initial, s.game.state);
+});
+
+it("keeps a reserved scoring site visible and accounts for a setup displaced before the Runner turn", () => {
+  const s = scene({ hand: [shipment, agenda], credits: 7, clicks: 2 });
+  const initial = s.game.state;
+  const [bait, project] = initial.corp.hq;
+  const r = observe(s, "H");
+  const a = read(initial, "corp", "install_card", bait, "r1");
+  expect(r.owners).toContainEqual(
+    expect.objectContaining({
+      action: a.actionId,
+      subject: bait,
+      site: "r1",
+      reason: "ambush_score_slot_reserved",
+      retained: false,
+    }),
+  );
+  const c = r.choice!;
+  const i = c.bindings.findIndex((b) => b.action === a.actionId);
+  expect(c.options[i]).toMatchObject({
+    role: "action",
+    outlook: {
+      steps: [
+        { type: "install_card", ambushSetup: true, clicks: 1 },
+        { type: "install_card", clicks: 1 },
+      ],
+      after: {
+        ambush: [{ change: "released", occupiesSlot: false, onAccess: null }],
+      },
+    },
+  });
+  expect(c.actionReviews?.find((x) => x.action === a.actionId)?.reason).toBe(
+    "unpriced_asset_loss",
+  );
+  expect(c.competition?.rows?.map((x) => x.index)).not.toContain(i);
+  expect(r.action).toMatchObject({
+    source: project,
+    payload: { serverId: "r1" },
+  });
+  advance(s, r);
+  expect(s.game.state.corp.hq).toContain(bait);
+  verifyReplay(initial, s.game.state);
+});
+
+it("keeps a different unseen draw out of the installation and its access terms", () => {
+  function compare(nextAgenda: boolean) {
+    releaseAiMatchRuntime(matchId);
+    const s = scene({ credits: 9, late: true, nextAgenda });
+    const r = observe(s, "H");
+    const c = r.choice!;
+    return {
+      action: r.action.actionId,
+      options: c.options.map((o, i) => [
+        c.bindings[i]!.action,
+        o.ambush,
+        o.outlook?.after.ambush,
+      ]),
+      selected: c.selected,
+    };
+  }
+  expect(compare(false)).toEqual(compare(true));
+});
+
+it.each(["pass", "access", "trash"] as const)(
+  "releases payment and the exact slot independently after %s",
+  (response) => {
+    const s = scene({ credits: 9, late: true, nextAgenda: true });
+    const initial = s.game.state;
+    const card = initial.corp.hq[0]!;
+    const start = observe(s, "H");
+    const prep = start.choice!.options[start.choice!.selected]!;
+    expect(start.action).toMatchObject({
+      source: card,
+      payload: { serverId: "r1" },
+    });
+    expect(prep.outlook).toMatchObject({
+      steps: [
+        { type: "install_card", clicks: 1, credits: 0, ambushSetup: true },
+      ],
+      before: {
+        ambush: [
+          {
+            to: "hand",
+            occupiesSlot: false,
+            onAccess: { status: "not_applicable" },
+          },
+        ],
+      },
+      after: {
+        ambush: [
+          {
+            from: "hand",
+            to: "remote",
+            change: "placed",
+            occupiesSlot: true,
+            route: { reachable: true },
+            revealedBy: null,
+            withoutAccess: { payment: 0, available: 9 },
+            onAccess: {
+              payment: 2,
+              affordable: true,
+              damage: { amount: 3, exceedsGrip: false },
+            },
+          },
+        ],
+      },
+    });
+    expect(prep.ambush?.access?.installed).not.toHaveProperty("threat");
+    expect(JSON.stringify(prep.outlook!.after.ambush)).not.toContain(card);
+    advance(s, start);
+    function step(type: LegalAction["type"]) {
+      const d = decideCorp(s, "H");
+      expect(d.action.type).toBe(type);
+      advance(s, d);
+      return d;
+    }
+    step("end_turn");
+    if (response !== "pass") {
+      // Control the two ICE/root windows to compare the same exposed fort.
+      const decline = () => {
+        s.game.state = play(
+          s.game.state,
+          read(s.game.state, "corp", "decline_rez"),
+        );
+      };
+      runner(s, "start_run");
+      decline();
+      runner(s, "continue_run");
+      decline();
+      runner(s, "access_card");
+      expect(step("resolve_choice").choices?.selectedOptionIds).toEqual([
+        "pay",
+      ]);
+      runner(s, response === "trash" ? "trash_accessed_card" : "decline_trash");
+    }
+    runner(s, "end_turn");
+    expect(s.game.state.corp.credits).toBe(response === "pass" ? 9 : 7);
+    expect(s.game.state.runner.grip).toHaveLength(response === "pass" ? 5 : 2);
+    step("mandatory_draw");
+    const next = observe(s, "H");
+    const target = next.choice!.options[next.choice!.selected]!;
+    expect(next.action).toMatchObject({
+      type: "install_card",
+      source: initial.corp.rd[0],
+      payload: { serverId: "r1" },
+    });
+    expect(target.role).toBe("score");
+    if (response === "trash") {
+      expect(next.action.payload?.rootReplacement).toBeUndefined();
+      expect(target.outlook!.before.ambush).toBeUndefined();
+      expect(s.game.state.corp.archives).toContain(card);
+    } else {
+      expect(next.action.payload?.rootReplacement).toBe("asset_to_agenda");
+      expect(target.outlook!.before.ambush).toMatchObject([
+        {
+          change: "held",
+          occupiesSlot: true,
+          revealedBy: response === "pass" ? null : "access",
+          onAccess: {
+            affordable: true,
+            damage: { exceedsGrip: response === "access" },
+          },
+        },
+      ]);
+      expect(target.outlook!.after.ambush).toMatchObject([
+        { change: "released", occupiesSlot: false, onAccess: null },
+      ]);
+      expect(s.game.state.corp.archives).not.toContain(card);
+    }
+    advance(s, next);
+    expect(
+      s.game.state.corp.servers.find((site) => site.id === "r1")!.root,
+    ).toEqual([initial.corp.rd[0]]);
+    expect(s.game.state.corp.archives).toContain(card);
+    verifyReplay(initial, s.game.state);
+  },
+);

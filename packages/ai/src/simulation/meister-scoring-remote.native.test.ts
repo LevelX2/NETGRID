@@ -393,54 +393,126 @@ it("uses the second slot granted by an installed capacity modifier", () => {
   verifyReplay(state, next);
 });
 
-it("releases the reserved fort after a controlled ambush install", () => {
-  const { state, snapshot } = customPosition(557);
-  releaseAiMatchRuntime(state.matchId);
-  try {
-    const start = diagnose(state, "Maestro", snapshot, true, true);
-    expect(sites(start)).toMatchObject({
-      target: "r2",
-      policy: "reuse",
-      need: null,
-    });
-    expect(move(start).definition).toBe(493);
-    const trap = location(state, 557);
-    const occupied = play(
-      start.state,
-      read(start.state, "corp", "install_card", trap, "r2"),
-    );
-    const next = diagnose(occupied, "Maestro", snapshot, true, true);
-    const replan = sites(next);
-    expect(replan).toMatchObject({
-      target: "new_remote",
-      policy: "new",
-      capability: "improve_remote_protection_path",
-    });
-    expect(replan.sites.find((s) => s.server === "r2")).toMatchObject({
-      capacity: "replace",
-      placement: "occupied",
-      retained: false,
-      maturity: null,
-    });
-    expect(
-      priced(next).find((x) => x.move.type === "gain_credit")!.row.fort,
-    ).toMatchObject({
-      status: "unavailable",
-      alternatives: [
-        {
-          reason: "occupied",
-          binding: {
-            site: "r2",
-            capacity: "replace",
-            root: [{ source: trap, active: false }],
-          },
-        },
-      ],
-    });
-    verifyReplay(state, next.state);
-  } finally {
+it.each([false, true])(
+  "releases the reserved fort after a controlled ambush install (second receipt %s)",
+  (secondReceipt) => {
+    const { state, snapshot } = customPosition(557);
+    if (secondReceipt)
+      RealEngineFixtureBuilder.forState(state).withCorpCardInHq(502);
     releaseAiMatchRuntime(state.matchId);
-  }
+    try {
+      const start = diagnose(state, "Maestro", snapshot, true, true);
+      expect(sites(start)).toMatchObject({
+        target: "r2",
+        policy: "reuse",
+        need: null,
+      });
+      expect(move(start).definition).toBe(493);
+      const trap = location(state, 557);
+      const occupied = play(
+        start.state,
+        read(start.state, "corp", "install_card", trap, "r2"),
+      );
+      const next = diagnose(occupied, "Maestro", snapshot, true, true);
+      const replan = sites(next);
+      expect(replan).toMatchObject({
+        target: "new_remote",
+        policy: "new",
+        capability: "improve_remote_protection_path",
+      });
+      expect(replan.sites.find((s) => s.server === "r2")).toMatchObject({
+        capacity: "replace",
+        placement: "occupied",
+        retained: false,
+        maturity: null,
+      });
+      // Revealing the trap is a conditional branch. With only one measured
+      // ending the planner has no pair to price. A second cash route restores
+      // the comparison and must report the same occupied scoring slot.
+      const choice = next.summary.probe.search!.strategicChoice!;
+      const activation = read(occupied, "corp", "rez_card", trap);
+      expect(
+        choice.actionReviews!.find((r) => r.action === activation.actionId),
+      ).toMatchObject({ reason: "conditional_access" });
+      const index = choice.bindings.findIndex(
+        (b) => b.action === activation.actionId,
+      );
+      expect(choice.options[index]!.outlook!.after.ambush).toMatchObject([
+        {
+          change: "activation",
+          revealedBy: "public_rez",
+          occupiesSlot: true,
+          withoutAccess: { payment: 0 },
+          onAccess: { payment: 4, tags: 1, damage: { amount: 3 } },
+        },
+      ]);
+      if (!secondReceipt) {
+        expect(validateCompetitionPriceReceipt(choice).rows).toBeNull();
+        expect(choice.competition?.reason).toBe("conditional_access");
+        expect(move(next).type).toBe("gain_credit");
+      } else {
+        const rows = priced(next);
+        expect(rows.map((x) => x.move.type).sort()).toEqual([
+          "gain_credit",
+          "play_operation",
+        ]);
+        for (const { row } of rows)
+          expect(row.fort).toMatchObject({
+            status: "unavailable",
+            alternatives: [
+              {
+                reason: "occupied",
+                binding: {
+                  site: "r2",
+                  capacity: "replace",
+                  root: [{ source: trap, active: false }],
+                },
+              },
+            ],
+          });
+      }
+      verifyReplay(state, next.state);
+    } finally {
+      releaseAiMatchRuntime(state.matchId);
+    }
+  },
+);
+
+it("shares the remote investment budget between a new and a reusable fort", () => {
+  const opening = developmentPosition({
+    cards: [451, 444],
+    clicks: 2,
+    cash: 16,
+    corrosion: true,
+    multiAccess: false,
+  });
+  const result = diagnose(opening, "Maestro", corp, true);
+  expect(sites(result).sites.find((s) => s.server === "r1")).toMatchObject({
+    capacity: "vacant",
+    placement: "reusable",
+  });
+  const choice = result.summary.probe.search!.strategicChoice!;
+  const remote = choice.options.filter((o) => o.role === "remote");
+  expect(remote.map((o) => o.site)).toEqual(
+    expect.arrayContaining(["new", "remote"]),
+  );
+  expect(
+    remote.some(
+      (o) =>
+        o.site === "remote" &&
+        o.outlook!.review!.refused.some(
+          (r) =>
+            r.reason === "remote_investment_used" &&
+            r.type === "install_card" &&
+            r.depth === 2,
+        ),
+    ),
+  ).toBe(true);
+  for (const o of remote)
+    expect(
+      o.outlook!.steps.filter((s) => s.type === "install_card"),
+    ).toHaveLength(1);
+  verifyReplay(opening, result.state);
 });
 
 it("keeps the active asset occupied until there is an actual agenda to install", () => {

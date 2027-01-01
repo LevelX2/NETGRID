@@ -1,3 +1,4 @@
+import { ambushPriceBoundary } from "../plans/corp-strategic-offers";
 import { scoreFundingWindow } from "../corp/score/score-funding-windows";
 import type { CorpStrategicInput } from "../plans/corp-strategy-choice";
 import {
@@ -7,9 +8,12 @@ import {
 
 type Offer = Pick<
   CorpStrategicInput["alternatives"][number],
-  "role" | "provider" | "outlook" | "rootActivation"
+  "role" | "provider" | "outlook" | "rootActivation" | "economyEffect"
 >;
-type EndOffer = Pick<Offer, "role" | "provider" | "rootActivation"> & {
+type EndOffer = Pick<
+  Offer,
+  "role" | "provider" | "rootActivation" | "economyEffect"
+> & {
   outlook?: Pick<
     NonNullable<Offer["outlook"]>,
     "before" | "after" | "stop" | "limited"
@@ -558,11 +562,17 @@ export function compareLinearEndings(
   if (offers.length < 2) return open("single");
   // A measured installation counts its board effects even when a
   // separate future activation has no price.
-  const covered = (o: EndOffer) =>
-    (roles.has(o.role) && roles.has(o.provider)) ||
-    (o.role === "hand" &&
-      o.provider === "hand" &&
-      (o.rootActivation === "included" || o.outlook?.steps?.[0]?.inactiveRoot));
+  const covered = (o: EndOffer) => {
+    if (ambushPriceBoundary(o, true)) return false;
+    return (
+      (roles.has(o.role) && roles.has(o.provider)) ||
+      (o.role === "ambush" && o.provider === "economy") ||
+      (o.role === "hand" &&
+        o.provider === "hand" &&
+        (o.rootActivation === "included" ||
+          o.outlook?.steps?.[0]?.inactiveRoot))
+    );
+  };
   if (!offers.every(covered)) return open("outside_scope");
 
   const before = offers[0]!.outlook?.before;
