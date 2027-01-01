@@ -8183,8 +8183,28 @@ Installation noch die anschließende Aktivierung.
 
 ### Wahl der Geldquelle und des Finanzierungszwecks
 
-Für eine geprüfte, bedingungslose Geldoperation zählt, ob nach **einer**
-aktuellen Einkommensaktion der Preis und der nötige Klick verfügbar sind.
+Die [Wirtschaftsauskunft](../../../packages/ai/src/corp/economy/economy-alternatives.ts)
+gilt für alle freien Einstiege von Maestro, auch für einen direkt
+ausgeführten Befehl und für Wege anderer Pläne. Bei gesichertem Zufluss
+weist sie Vorleistung, Bruttoertrag, Pfändung, Nettoänderung in Credits,
+Klicks und Kartenverbrauch aus. Bei endlicher Quelle zählen zusätzlich
+Vorrat und Entnahme. Ein Auftrag behält Empfänger, Bedarf, Frist und
+Bindung. Die Auskunft allein erteilt keinen Auftrag. Beide Bots verwenden
+dieselbe Rechnung für den verfügbaren Betrag. Oldboys Prioritäten bleiben
+erhalten.
+
+Eine Einzahlung oder Umleitung erhöht den Vorrat. Bei einer offenen
+Zuteilung sind die Auszahlung ins Guthaben und die Anlage verschiedene
+Verwendungen desselben Befehls. Die Engine bestätigt die Wirkung erst
+nach der gebundenen Auswahl. Eine Reparatur kann eine spätere Entnahme
+ermöglichen. Eine zusätzliche Aktion hat die Einsatzgrenzen des Angebots.
+Für beide zählt der aktuelle Beleg, künftige Einnahmen bleiben bedingt.
+
+Für die Empfehlung zur Vorbereitung einer geprüften, bedingungslosen
+Geldoperation zählt, ob nach **einer** aktuellen Einkommensaktion der
+Preis und der nötige Klick verfügbar sind. Der Kontostand enthält auch
+Credits, die nur für Einbau und Rez gelten. Die Wirtschaft zieht sie beim
+Ermitteln und beim erneuten Prüfen der Operationszahlung ab.
 Der Grundcredit und zugelassene Auszahlungen sichtbarer Karten können
 dieselbe Operation vorbereiten. Jede Alternative bindet ihre eigene Aktion,
 die konkrete Operationskarte und den verfügbaren Kontostand nach Pfändung.
@@ -8194,8 +8214,16 @@ keine Vorbereitung. Für den Teilfortschritt einer Reserve zählt ebenfalls
 der tatsächlich verfügbare Zuwachs. Bei offener Schuld kann eine Folge
 mehrerer Schritte diesen Zuwachs belegen.
 
+Maestros [freie Vorschau](turn-campaign-planner.md#fachgrößen-im-freien-vergleich-von-maestro)
+kann den Preis auch nach mehreren Schritten erreichen. Dafür genügt
+zunächst die belegte feste Zahlung für eine sichtbare eigene Kopie.
+Erst das aktuelle Engine-Angebot und die erneute Prüfung durch den
+zuständigen Plan erlauben den nächsten Schritt. Ein zugewiesener Auftrag
+behält seine konkrete Kopie und seinen Zweck.
+
 Bei wiederholbarem Einkommen für einen Klick ohne zusätzliche Kosten
-oder Verbrauch der Quelle erhöht der Überschuss den Wert der Vorbereitung.
+oder Verbrauch der Quelle erhöht der Überschuss den Wert der Vorbereitung
+in der Empfehlung.
 Entnahmen aus einem endlichen Vorrat, der Verbrauch einer Karte und
 ICE-Verkäufe haben eigene Folgen. Die [Finanzierungssuche](../../../packages/ai/src/plans/funding-route.ts)
 behält für die Corp je möglicher erster Aktion den besten belegten Weg im

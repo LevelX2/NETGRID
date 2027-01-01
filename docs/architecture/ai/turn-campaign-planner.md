@@ -1731,6 +1731,24 @@ verwendet für Klicks und freie Credits ihre eigene Skala. Eine direkte
   Rängen Preis, Vergleichbarkeit, Rangfolge und freie Wahl von H unverändert
   lassen. Eine veränderte echte Zahlungsgrenze muss dagegen erkennbar bleiben.
 
+**Geld in der freien Vorschau.** Die [Wirtschaft](corp-plan-contracts.md#wahl-der-geldquelle-und-des-finanzierungszwecks)
+beschreibt zum Einstieg die Quelle und den möglichen Empfänger. Der
+[Zugplaner](../../../packages/ai/src/plans/corp-position-search.ts) prüft
+die erreichte Stellung nach jedem Befehl. Er kann eine zuvor unbezahlbare
+Geldoperation nach mehreren Schritten neu prüfen. Auch nach einer freien
+Entnahme prüft er das Einbaufenster der konkreten Agenda am letzten Klick.
+
+`cashAfter` enthält den sichtbaren Gesamtbetrag einschließlich
+`restrictedAfter`. Für eine Operation steht nur die Differenz zur Verfügung.
+`forfeitAfter` betrifft die nächsten Einnahmen. Die
+[Verwendungsrechnung](../../../packages/ai/src/plans/corp-position-value.ts)
+weist aus, welche erste Zahlung ohne den Nettozufluss zu kurz käme.
+Das ist vom anfänglichen Finanzierungszweck zu unterscheiden. Die Sicht
+am Runner-Fenster berücksichtigt Verfall und fällige Zahlungen bereits.
+Der Rest nach möglicher Abwehr setzt den gemeinsamen Rez voraus. Erst
+die reale Aktion im Run belegt die Ausgabe. Die zusätzliche Auskunft
+über die Verwendung erzeugt keinen weiteren Wertungsbeitrag.
+
 **Freie Fortsetzung von H.** Nach einer freien Wahl speichert die
 [Prognose](../../../packages/ai/src/plans/corp-free-forecast.ts) für den
 nächsten Vergleich die erwarteten Punkte, freie Mittel und Zugriffsrisiken.

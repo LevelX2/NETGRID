@@ -10,6 +10,7 @@ import { currentLegalActionsById } from "../actions/current-legal-action";
 import { hasCorpActionRiskProjection, readCorpActionRiskProjection } from "../corp/defense/corp-action-risk-projection";
 import { currentIceSaleConsequences } from "../corp/defense/corp-ice-liquidation";
 import { isCorpOpeningTurnSerial } from "../runtime/corp-opening-rush";
+import { economyAlternative } from "../corp/economy/economy-alternatives";
 import { actionClickCost, actionCreditCost } from "../runtime/action-cost";
 import type { CorpFundingOrder } from "./corp-funding-orders";
 import type { CorpPlanDomain } from "./corp-tactical-plan-contracts";
@@ -505,6 +506,7 @@ function rootActivation(
 export function describeStrategyLine(
   s: CorpStrategySources,
   line: TurnRemainderSearchLine,
+  compareEconomy = false,
 ) {
   const steps = line.steps.map((step) => {
     const o = s.offers.find((x) => x.head.candidateId === step.candidateId);
@@ -535,6 +537,16 @@ export function describeStrategyLine(
         : server === "hq" || server === "rd" || server === "archives"
           ? server
           : "remote";
+  const service =
+    compareEconomy && h.moduleId === "corp.economy" && h.executorParentNeedId
+      ? s.domain.economyNeeds.find(
+          (n) =>
+            n.kind === "parent_funding" &&
+            n.parentPlanInstanceId === h.executorParentPlanInstanceId &&
+            n.parentNeedId === h.executorParentNeedId &&
+            n.actionIds.includes(a.actionId),
+        )
+      : undefined;
   const frame = line.projectedFrame;
   const quote = a.payload?.postInstallRezQuoteFinalCredits;
   const installation =
@@ -562,6 +574,8 @@ export function describeStrategyLine(
       : undefined;
   return {
     recipient,
+    operation:
+      order?.kind === "prepare_operation" ? order.operation : undefined,
     remoteSlots,
     binding: {
       candidate: h.candidateId,
@@ -580,6 +594,27 @@ export function describeStrategyLine(
       provider,
       site: kind,
       investment: order?.kind ?? a.type,
+      ...(compareEconomy
+        ? {
+            economyEffect: economyAlternative(
+              s.input.playerView,
+              entry.candidate,
+              a,
+              s.domain.economyNeeds,
+              facts.campaign?.investmentAllocation,
+            ),
+          }
+        : {}),
+      ...(service?.kind === "parent_funding"
+        ? {
+            fundingService: {
+              beneficiary: role,
+              gap: service.gap,
+              deadline: service.scoreFundingMilestone?.deadline ?? null,
+              restricted: !!service.restrictedCreditFunding,
+            },
+          }
+        : {}),
       // The board model does not value losing a previously installed asset.
       // Keep that loss explicit rather than rewarding a free overwrite.
       ...(a.payload?.rootReplacement === "asset_to_asset"

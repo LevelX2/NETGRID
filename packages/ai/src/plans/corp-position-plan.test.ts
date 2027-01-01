@@ -117,6 +117,7 @@ describe("Credit use on the selected path", () => {
   const board = (free: number) =>
     ({
       free,
+      cash: free,
       points: 0,
       runnerPoints: 0,
       agendas: 0,

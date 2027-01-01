@@ -1728,7 +1728,7 @@ export function exactCreditDelta(
     : 0;
 }
 
-function economyProjectionIsExact(
+export function economyProjectionIsExact(
   candidate: ActionSemanticCandidate,
 ): candidate is ActionSemanticCandidate & {
   economyProjection: NonNullable<ActionSemanticCandidate["economyProjection"]>;
