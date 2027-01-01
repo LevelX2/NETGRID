@@ -44,12 +44,13 @@ fell from 26 to four using the same formatting rules.
 [All five follow-up assignments](architecture/engine/proper-engine.md#verbleibende-optimierungspotenziale)
 passed local review. Local `main` includes U55 and U56 at `568dfcbd66`.
 P32 found no consistent benefit for full AI decisions.
-[U57 through U60](architecture/engine/proper-engine.md#lokale-abnahme-von-u57-bis-u60)
-passed local review for ICE passage timing, mandatory departures and
-installation details. [P33 and the maintenance review](architecture/engine/proper-engine.md#weitere-fehler-und-nächste-schritte)
-identified two remaining failures in Corp planning after Edgerunner Temps
-and in the funding preview for multiple repairs. The two P3 measurements
-of repeated work during temporary installation still await local review.
+Local `main` includes [U57 through U60](architecture/engine/proper-engine.md#lokale-abnahme-von-u57-bis-u60)
+at `aeb50c0558`. [U61 and U62](architecture/engine/proper-engine.md#weitere-fehler-und-nächste-schritte)
+are separate P2 assignments for Corp planning after Edgerunner Temps
+and the funding preview for multiple repairs. The
+[temporary installation comparison](architecture/engine/proper-engine.md#gemeinsame-auswertung-von-p34-und-p35)
+found duplicate lookups but no consistent speedup. P34 passed local
+review. Dot’s independent P35 results are pending.
 
 ### Better Tests
 
