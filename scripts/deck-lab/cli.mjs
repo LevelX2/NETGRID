@@ -2,7 +2,8 @@ import { fork, spawnSync } from "node:child_process";
 import { parseArgs } from "node:util";
 import { readFileSync, existsSync, statfsSync } from "node:fs";
 import { join } from "node:path";
-import { backup, DatabaseSync } from "node:sqlite";
+import { DatabaseSync } from "node:sqlite";
+import { backupEvidenceRegistry } from "../lib/evidence-backup.mjs";
 import { fileURLToPath } from "node:url";
 import { workDirectories } from "../netgrid-work.mjs";
 import { root, primary, plan, digest, bundle, check } from "./plan.mjs";
@@ -290,15 +291,10 @@ async function main() {
         );
         const target = join(primary, "data/local/ai-selfplay-evidence.sqlite");
         check(existsSync(target), "lab_registry_missing");
-        const dir = workDirectories().backups.aiEvidence;
-        const copy = join(
-          dir,
-          "deck-lab-" + j.id + "-" + Date.now() + ".sqlite",
-        );
         const db = new DatabaseSync(target);
         try {
           db.exec("PRAGMA busy_timeout=15000");
-          await backup(db, copy);
+          const copy = await backupEvidenceRegistry(db);
           return { ...adopt(j, db, Number(v.through)), backup: copy };
         } finally {
           db.close();

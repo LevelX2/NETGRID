@@ -2,8 +2,7 @@ import { existsSync, readFileSync, mkdirSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { DatabaseSync } from "node:sqlite";
 import { gzipSync } from "node:zlib";
-import { rollBackup } from "./rolling-backup.mjs";
-import { workDirectories } from "../netgrid-work.mjs";
+import { backupEvidenceRegistry } from "../lib/evidence-backup.mjs";
 import { check, digest, primary } from "./plan.mjs";
 import { archiveAfterSync, verifyRegistry } from "./archive.mjs";
 import { audit, job, status, tx, home, appendVerified } from "./store.mjs";
@@ -271,7 +270,7 @@ export async function synchronize(q, ids, { publish = false } = {}) {
     );
     let copy;
     if (pending.length) {
-      copy = await rollBackup(db, workDirectories().backups.aiEvidence);
+      copy = await backupEvidenceRegistry(db);
     }
     const results = pending.length ? syncReviewed(db, pending) : [];
     for (const { id, error } of batches) {

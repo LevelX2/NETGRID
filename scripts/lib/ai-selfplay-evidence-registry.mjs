@@ -1,11 +1,13 @@
 import { packEvidence, unpackEvidence } from "./evidence-compression.mjs";
 import { readPerformanceTurns } from "../../packages/ai/src/deck-performance-storage.ts";
-import { execFileSync } from "node:child_process";
 import { createHash } from "node:crypto";
 import { existsSync, mkdirSync, readFileSync, readdirSync } from "node:fs";
 import { dirname, join, resolve } from "node:path";
-import { backup, DatabaseSync } from "node:sqlite";
+import { DatabaseSync } from "node:sqlite";
+import { primaryEvidencePath } from "./evidence-backup.mjs";
 import { writeJsonDocument } from "./write-json-document.mjs";
+
+export { backupEvidenceRegistry } from "./evidence-backup.mjs";
 
 export const REGISTRY_SCHEMA_VERSION = 1;
 
@@ -35,13 +37,7 @@ export function resolveDefaultEvidenceDatabasePath(cwd = process.cwd()) {
   const configured = process.env.NETGRID_SELFPLAY_EVIDENCE_DB?.trim();
   if (configured) return resolve(configured);
 
-  const commonGitDir = execFileSync(
-    "git",
-    ["rev-parse", "--path-format=absolute", "--git-common-dir"],
-    { cwd, encoding: "utf8" },
-  ).trim();
-  const primaryRoot = dirname(resolve(commonGitDir));
-  return join(primaryRoot, "data", "local", "ai-selfplay-evidence.sqlite");
+  return primaryEvidencePath(cwd);
 }
 
 export function openEvidenceRegistry(databasePath) {
@@ -54,13 +50,6 @@ export function openEvidenceRegistry(databasePath) {
   db.exec("PRAGMA busy_timeout = 15000");
   applySchema(db);
   return { db, databasePath: resolvedPath };
-}
-
-export async function backupEvidenceRegistry(db, outputPath) {
-  const resolvedPath = resolve(outputPath);
-  mkdirSync(dirname(resolvedPath), { recursive: true });
-  await backup(db, resolvedPath);
-  return resolvedPath;
 }
 
 export function applySchema(db) {
