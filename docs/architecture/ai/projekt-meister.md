@@ -13,7 +13,9 @@ die Auszahlung und den Schutz nach der Wertung gemeinsam prüfen.
 Die [Reihenfolge der Korrekturen](#was-vor-der-freigabe-fehlt) bestimmt
 die nächste Abnahme. Nach der Freigabe folgt die
 [mehrzügige Siegplanung mit First Blood](#zusammenarbeit-mit-first-blood).
-Sie bestimmt, welche Fortschritte die [Bewertungsmatrix](#bewertungsmatrix-nach-der-modulabnahme)
+Dafür zuerst die [KI-Hints](#was-kartenhinweise-deckanalyse-und-spielplanung-entscheiden)
+an ausgewählten Kartenfamilien prüfen. Die Siegplanung bestimmt,
+welche Fortschritte die [Bewertungsmatrix](#bewertungsmatrix-nach-der-modulabnahme)
 erfassen muss. Die [neue Reihenfolge](#umsetzungsplan-für-maestro) gilt
 für die weitere Entwicklung. Der lokale [TRQ-Versuch](#vier-varianten-für-das-nächste-testspiel)
 läuft davon unabhängig.
@@ -857,15 +859,25 @@ zeigte, dass lokale Punkte und Ränge den Preis der vorgelegten Wege
 nicht bestimmten. Sie ließ offen, welche Wege die Vorauswahl
 ausschloss und ob unterwegs ein Ziel oder eine Fachauskunft verloren
 ging. Deshalb beginnt die Prüfung bei der Entstehung der Alternativen.
+Das [Erfolgskriterium für neue Decks](#erfolgskriterium-für-neue-decks)
+verbindet die sechs Schritte.
 
 | Reihenfolge | Ergebnis, bevor es weitergeht |
 | --- | --- |
 | 1. [Gemeinsame Abnahme abschließen](#gemeinsame-abnahme-aller-zehn-module) | Alle zehn Module liefern auf demselben Stand die ausführbaren Alternativen und ihre Folgen, auch über Zugwechsel, bei konkurrierenden Plänen und nach neuer Information. |
-| 2. [Deckstrategie und mehrzügige Siegplanung konkretisieren](#zusammenarbeit-mit-first-blood) | Maestro kann aus dem eigenen Deck mehrere Wege zum Sieg ableiten, ihre Fristen und Engpässe vergleichen und begründen, wann er den Plan fortsetzt oder wechselt. |
-| 3. Fehlende Informationen zunächst neutral erfassen | Für dieselben Angebote die Folgen für jeden aussichtsreichen Siegweg mit Gewicht null ausweisen. Die freie Wahl muss bei reiner Erfassung gleich bleiben. |
-| 4. [Bewertungsmatrix vervollständigen](#bewertungsmatrix-nach-der-modulabnahme) | Die wesentlichen Unterschiede für den eigenen Abschluss und die Gefahr eines gegnerischen Siegs sind messbar. Lücken und Überschneidungen sind benannt. Jede Wirkung zählt einmal. |
-| 5. [Gewichte abstimmen](#strategische-bewertung-an-gegenfällen-prüfen) | Moderate Ausgangswerte über mehrere Deckstrategien und Gegenfälle prüfen. Die erste veränderte Wahl und ihre tatsächliche Folge erklären. |
-| 6. Suche und Ausführung optimieren | Bei gleicher Bewertung zeigen, welche spielbaren Wege die Suche erreicht und welche Folge tatsächlich ausgeführt wird. Suchgrenze, neue Information, zulässige Neuplanung und verlorene Bindung auseinanderhalten. Antwortzeiten am neuen Stand prüfen. |
+| 2. Syntax und Qualität der [KI-Hints](#was-kartenhinweise-deckanalyse-und-spielplanung-entscheiden) festlegen | Die vorhandenen Hinweise und ihre Verwendung sind erfasst. Für allgemeine Karteneigenschaften gibt es ein gemeinsames, prüfbares Vokabular. Die Hinweise bleiben beim Deckwechsel gleich. Mechanisch ableitbare Angaben kommen aus den Kartenregeln. |
+| 3. An ausgewählten Kartenfamilien erproben | [Weltherrschaft, Projektberater und Silberstreif-Protokoll](#trq-12-als-beispiel-für-die-siegplanung) prüfen Beschleunigung und einen zweiten Anlauf. [Sirene, Erdferkel und Walls](#von-den-ki-hints-zur-deckstrategie-am-beispiel-der-sirene) prüfen Umleitung und dauerhaften Schutz. Die [Braindance-Kampagne](#zwei-braindance-kampagnen) prüft, wie lange eine Investition Erträge bringt. Für jede Familie ist belegt, wann ein Partner hilft und wann sein Vorteil entfällt. |
+| 4. [First Blood mit der mehrzügigen Siegplanung verbinden](#vom-eigenen-deck-zum-nächsten-klick) | First Blood begründet aus der eigenen Liste mögliche Siegwege, Partner, Ersatz und Engpässe. Maestro prüft die verfügbaren Mittel und Fristen in der Partie. Er kann erklären, weshalb er einen Weg vorbereitet, fortsetzt, wechselt oder aufgibt. |
+| 5. [Bewertungsmatrix vervollständigen](#bewertungsmatrix-nach-der-modulabnahme) | Die Folgen für den eigenen Abschluss und die gegnerische Sieggefahr sind für dieselben Angebote vergleichbar. Fehlende Merkmale zuerst mit Gewicht null erfassen. Dabei bleibt die Wahl gleich. Lücken benennen und jede Wirkung nur einmal zählen. |
+| 6. [Gewichte mit Spielanalysen und Selbstspiel abstimmen](#strategische-bewertung-an-gegenfällen-prüfen) | Moderate Ausgangswerte über mehrere Deckfamilien und Gegenfälle prüfen. Die erste veränderte Entscheidung und ihre Folgen am Brett erklären. An unabhängigen Starts prüfen, ob sich die Verbesserung überträgt. |
+
+**Suche und Ausführung getrennt prüfen.** Bei festen Gewichten feststellen,
+welche spielbaren Wege die Suche erreicht und welche Folge Maestro
+tatsächlich ausführt. Suchgrenze, neue Information, zulässige Neuplanung
+und verlorene Bindung auseinanderhalten. Antwortzeiten mitmessen.
+So bleibt bei einer Fehlentscheidung nachvollziehbar, ob Kartenwissen,
+Deckanalyse, Planung, Suche, Bewertung oder Ausführung die Ursache war.
+Ein [späteres Lernverfahren](#phase-e--lernen) kann auf diesen Befunden aufbauen.
 
 Erst bei belegter Wirkung in Entwicklungsstellungen über [Umfang und Zweck eines Spielvergleichs](#wann-lohnt-sich-eine-größere-serie) entscheiden. Eine große Serie setzt einen eigenen Auftrag voraus.
 Der [lokale Versuch A bis D](#vier-varianten-für-das-nächste-testspiel)
@@ -878,6 +890,31 @@ und Gegenproben bleiben nutzbar. Die Arbeitsfolge oben gilt ab jetzt.
 Die [parallelen Fachfragen](#parallele-fachfragen-der-corp-bots) behalten
 ihre eigenen Aufträge. Dieser Plan erteilt keine Freigabe zur Umsetzung,
 Integration oder Simulation.
+
+### Erfolgskriterium für neue Decks
+
+**Maestro soll ein neu zusammengestelltes Corp-Deck aus unterstützten
+Karten sinnvoll spielen können, ohne dass jemand für diese Liste eine
+Spielanweisung hinterlegt.** Die drei Kartenfamilien aus Schritt 3
+dienen der Entwicklung. Für den Nachweis neue Listen zurückhalten,
+die bei der Auswahl der Hinweise und Gewichte unbenutzt bleiben.
+Deckname, Listen-ID, redaktionelle Anleitung und eigens hinterlegte
+Eröffnungen oder Kartenprioritäten dürfen die Lösung nicht vorgeben.
+
+| Prüfung | Woran die Übertragung erkennbar ist |
+| --- | --- |
+| Liste verstehen | First Blood nennt einen durch die Karten belegten Siegweg, die dafür benötigten Funktionen und fehlende Voraussetzungen. Bei mehreren plausiblen Wegen bleibt die Wahl offen. Eine bloße Umbenennung ändert den Befund nicht. |
+| Plan ausführen | Aus der jeweiligen Corp-Sicht lässt sich der Weg vom Deckbefund über konkrete Vorbereitungen bis zur ersten erreichbaren Wertung oder einem begründeten Planwechsel verfolgen. Maestro nutzt legale Angebote und kann die gewählte Folge rechtzeitig bezahlen. |
+| Auf Veränderungen reagieren | Bei gleichen Kartenhinweisen einen wichtigen Partner in der Liste durch eine funktionale Alternative ersetzen und separat ohne Ersatz entfernen. Danach bei unveränderter Liste nur die Spielsituation ändern, etwa durch einen sichtbaren Brecher. Festhalten, welche Voraussetzung weiter gilt, welche entfällt und ob die Reaktion dazu passt. |
+
+Für jede Prüfliste vorab festhalten, welche Entscheidungen den Plan
+erkennen lassen und welche Gegenbeispiele ihn widerlegen würden.
+Diese Erwartungen bleiben außerhalb der Bot-Eingabe. Wird eine Liste
+für Nacharbeit verwendet, zählt sie künftig zur Entwicklung.
+Eine einzelne gewonnene Partie genügt als Nachweis ebenso wenig wie
+ein korrekt erkanntes Deckprofil ohne passende Spielzüge. Für Aussagen
+zur Spielstärke gelten die [Voraussetzungen für einen neuen Spielvergleich](#voraussetzungen-für-einen-neuen-spielvergleich).
+Die [Schlussgruppe](#umfang-und-trennung-der-schlussgruppe) bleibt unberührt.
 
 ### Bestandsaufnahme der zehn Module
 
@@ -2156,6 +2193,9 @@ erfassen, dann gegen die vorhandenen Beiträge für Risiko, Geld und
 Wertungszeit abgleichen. Bereits erfasste Folgen nur einmal zählen.
 Die Varianten sind offene Prüfaufträge. Die Partie allein begründet
 keinen pauschalen Bonus für gerezztes ICE.
+Bei der [Sirene](#von-den-ki-hints-zur-deckstrategie-am-beispiel-der-sirene)
+zusätzlich prüfen, wie der Schutz eines Forts die Zugriffskosten an
+anderen Orten beeinflusst.
 
 ### Voraussetzungen für einen neuen Spielvergleich
 
@@ -3330,6 +3370,31 @@ das [strategische Gedächtnis und die bisherigen Kampagnen](#wie-weit-die-planun
 bilden den Ausgangspunkt. Die folgende durchgängige Planung ist vorgesehen.
 Das frühere FB-13 gehört zur Corp-Planung und zu Meister, FB-12 zur Runner-Planung.
 
+### Was Kartenhinweise, Deckanalyse und Spielplanung entscheiden
+
+**KI-Hints enthalten ausschließlich allgemeine Eigenschaften der Karte.**
+Für dieselbe Kartenfassung bleiben sie beim Wechsel der Deckliste gleich.
+Das gemeinsame Vokabular beschreibt mögliche Beiträge, Abhängigkeiten
+und Risiken. Regeln, Kosten und legale Aktionen liefert die Engine.
+Erst die Deckanalyse darf daraus Empfehlungen für eine bestimmte Liste
+ableiten. Ob Maestro eine Karte behält, ein Fort reserviert oder Geld
+ausgibt, entscheidet sich in der Partie.
+
+| Ebene | Beispiel aus [TRQ 12](#trq-12-als-beispiel-für-die-siegplanung) |
+| --- | --- |
+| KI-Hints | *Projektberater* beschleunigt die Entwicklung. Der Hinweis gilt auch in einem Deck ohne *Weltherrschaft*. |
+| First Blood | Aus Siegziel, passenden Karten und Kopien ergeben sich mögliche Abschlüsse, Ersatz, Engpässe und Finanzierungsbedarf. Drei Berater können eine bereits installierte *Weltherrschaft* in drei Klicks für 36 Credits zur Wertung bringen. Das *Silberstreif-Protokoll* kann nach einem Diebstahl einen weiteren Versuch finanzieren. |
+| Maestro | Welche dieser Wege sind mit den bekannten Karten, dem verfügbaren Geld und der verbleibenden Zeit erreichbar? Vor einem Abwurf prüft Maestro, ob dadurch ein Abschluss verloren geht und welche Alternative bleibt. |
+| [Bewertungsmatrix](#bewertungsmatrix-nach-der-modulabnahme) | Wie ändern sich frühester Wertungstermin, Finanzierungslücke und Zahl der gegnerischen Reaktionsfenster? Den Zeitgewinn nur einmal zählen. Die Rollenbezeichnung gibt keinen festen Kartenbonus. |
+
+**Gegenprobe für die Übergabe.** Zuerst bei unveränderten Kartenhinweisen
+die unterstützten Agenden in der Liste austauschen. First Blood muss
+neu begründen, wofür und wie dringend die Berater gebraucht werden.
+Dann dieselbe Liste behalten und in der Partie nur das verfügbare Geld
+von 36 auf 35 Credits senken. Ohne weitere Geldquelle oder Rabatt
+entfällt der beschriebene Abschluss in drei Klicks. Die Deckstrategie
+bleibt eine mögliche Grundlage für einen späteren Versuch.
+
 ### Vom eigenen Deck zum nächsten Klick
 
 1. **Vor Spielbeginn** ermittelt [First Blood](../deck-library/first-blood/first-blood.md#zuständigkeiten)
@@ -3410,6 +3475,104 @@ Pflichtzügen der Geldklick bei 124 selbst gegen einen passiven Runner die
 letzte Chance kostet. Gegen einen direkten Angriff bleibt der Einbau
 gefährdet. Zu jedem Planwechsel die geänderte Voraussetzung nennen und
 an einer anderen Deckfamilie prüfen, ob dieselbe Rechnung auch dort trägt.
+
+### Von den KI-Hints zur Deckstrategie am Beispiel der Sirene
+
+**KI-Hinweise sollen schon bei der Ermittlung der Deckstrategie helfen.**
+[First Blood](../deck-library/first-blood/first-blood.md#kartenfakten)
+verwendet heute Kartenregeln und strukturierte Hinweise. Der nächste
+Schritt ist, aus dem Zusammenspiel mehrerer Karten einen begründeten
+Plan für den eigenen Siegweg abzuleiten. Bei der *Sirene* lautet die
+Frage, ob sich ein eigenes Umleitungsfort lohnt, das wiederholt Angriffe
+von den Zentralen oder dem Wertungsfort fernhält.
+
+#### Was die Sirene heute erkennen lässt
+
+Die Kartendefinition `onr_proteus_074_siren.card-spec.ts` trennt
+Spielregeln und strategische Hinweise.
+
+- Die Engine liefert den verpflichtenden Rez beim Einbau für drei
+  Credits, die Umleitung zu Runbeginn für einen Credit auf das eigene
+  Fort, soweit möglich, und die Trashkosten von null. Nach einem
+  direkten Zugriff kann der Runner die *Sirene* kostenlos entfernen.
+- Die Planungshinweise ordnen die Karte dem Aufbau eines Wertungsforts
+  (`build_scoring_remote`) und der Strategie `corp.remote_scoring` zu.
+  Die Rolle `defensive_tool` ist als `remote_run_control` mit hoher
+  Sicherheit eingeordnet. Der Hint-Compiler leitet aus der Umleitungsfähigkeit unter
+  anderem Run-Umleitung (`run.corp_redirect`) und die Rolle als Köder
+  (`remote.bait`) ab.
+  Die Einstufung `remote_root_value: low` für den Kartenwert im Fort
+  ist getrennt von ihrem Nutzen für andere Forts zu prüfen.
+
+Die Einbauplanung in `start-run-redirect-install.ts` liest diese niedrige
+Einstufung nicht direkt. Sie prüft die Bedrohung
+einer Zentrale, den Einbau, das Geld für eine Umleitung und bestehende
+Reserven. Belegte oder für Wertung reservierte Plätze können hier
+ausscheiden. Für den Schutz des Zielforts zählt in `server-exposure.ts`
+nur, ob mindestens ein ICE aktiv ist.
+Kein ICE und mehrere finanzierbare, noch inaktive ICE ergeben jeweils
+null Schutzbeitrag. Ein schwaches und drei starke aktive ICE ergeben
+jeweils 1.000. Das ist eine lokale Rechengröße der Fortwahl. Aus ihr
+lässt sich kein allgemeines Gewicht für die Bewertungsmatrix ableiten.
+
+#### Wie First Blood und Maestro die Hinweise nutzen sollen
+
+1. **Karte beschreiben.** Als allgemeine, maschinenlesbare Hinweise
+   prüfen, welche anderen Ziele eine Karte schützt, wovon ihr
+   Fortbestand abhängt, ob Vorbereitung sinnvoll ist und wodurch
+   wiederholte Nutzung an Wert gewinnt. Bei der *Sirene* entscheiden
+   die Kosten eines direkten Runs und die mögliche weitere Umleitung
+   über den Nutzen zusätzlicher ICE-Schichten. Nur strategische
+   Deutungen in `planningAnnotations` ergänzen. Mechanisch ableitbare
+   Bedingungen einmal aus der [Kartenspezifikation](../central-card-specification-and-registry-target-state-2026-08-09.md)
+   gewinnen. Eine feste Mindestzahl an ICE wäre dafür ungeeignet.
+2. **Strategie aus der Liste ableiten.** In der [Standardliste](../../../data/decks/standard-deck-catalog-1.0.0.json)
+   *TRQ 25 – The Toughest-Walls Fortress – 1/15* stehen zwei *Sirenen*,
+   zehn Walls unter 13 ICE, ein *Erdferkel* und drei *Überlegene
+   Netzbarrieren*. First Blood soll daraus prüfen, ob wiederholte
+   Umleitung hinter Walls den Agendaweg unterstützt. *Erdferkel* kann
+   dort Worms sperren. Der Stärkebonus der Agenda setzt ihre Wertung
+   voraus. Kopien, verfügbare Ersatzkarten, Finanzierung, Konkurrenz
+   um ICE und Fortplätze sowie fehlende Partner bestimmen, wie gut die
+   Liste diesen Plan trägt. Die [Einordnung der Siegwege](../deck-library/first-blood/first-blood.md#siegwege)
+   soll die Belege und offenen Voraussetzungen nennen. Hohe Sicherheit
+   bei der Kartenrolle allein begründet noch keine Hauptstrategie.
+3. **Den Plan in der Partie prüfen.** Maestro vergleicht Soforteinbau,
+   vorherigen ICE-Aufbau, ein eigenes Umleitungsfort, direkte Verstärkung
+   des bedrohten Ziels und Verzicht. Die Planmodule liefern dazu die
+   ausführbaren Folgen. Ein freier Platz hinter wirksamer Abwehr kann
+   für die *Sirene* oder die nächste Agenda wertvoll sein. Beim
+   Wechsel des sichtbaren Rigs, nach einer Zahlung oder einem Angriff
+   den Bedarf neu prüfen. Auch ein einmaliger Einsatz kann genügen,
+   wenn er den entscheidenden Wertungszug sichert.
+4. **Folgen bewerten.** In der [Bewertungsmatrix](#bewertungsmatrix-nach-der-modulabnahme)
+   bis zur gleichen Wertungsfrist den direkten Angriff auf die *Sirene*,
+   den umgeleiteten Run und einen Folgeangriff getrennt betrachten.
+   Nach jedem Schritt festhalten, welche Zugriffe entfallen oder teurer
+   werden, welche Credits und Klicks beiden Seiten bleiben, ob die
+   *Sirene* noch nutzbar ist und welche eigene Wertung sich verschiebt.
+   Den [Nutzen des aktiven ICE](#zwei-prüfstellungen-zum-dauerhaften-nutzen-von-ice)
+   nur einmal anrechnen. Die strategische Rolle selbst gibt keine
+   Zusatzpunkte.
+
+**Prüfauftrag für die Übergabe.** Zuerst bei gleicher Liste die
+vorhandenen und die ergänzten Hinweise vergleichen. Festhalten, welche
+zusätzliche Beziehung First Blood erkennt und welche Frage Maestro
+deshalb vor dem ersten Einbau prüft. Danach in getrennten Listenvarianten
+die *Sirenen* durch Karten ohne Umleitung ersetzen oder den passenden
+Schutz verringern. Im ersten Fall entfällt dieser Weg, im zweiten kann
+er trotz derselben Kartenrolle schwächer werden. Das Ergebnis muss bei
+gleichem Inhalt und Regelkontext unabhängig vom Decknamen bleiben.
+
+An [TRQ 25, Entscheidungen 3 und 117](#sirene-und-die-wahl-des-forts)
+den Übergang von der Liste zur konkreten Wahl prüfen. Bei 3 fehlte
+das vorbereitete Fort. Bei 117 stand Fort 3 hinter einer bezahlbaren
+*Toughonium™-Mauer* zur Verfügung, war aber für die spätere Agenda
+vorgesehen. Jeweils nur eine Voraussetzung ändern, etwa die Reservierung,
+den sichtbaren Brecher oder das Geld für eine zweite Umleitung.
+Ausweisen, ob die Alternative angeboten, bis zur nächsten Nutzung
+verfolgt und im Vergleich unterscheidbar wird. Die neuen Merkmale
+zunächst mit Gewicht null erfassen. Diese Gegenproben stehen noch aus.
 
 <a id="vapor-ops-als-referenzfall-für-die-vorschau"></a>
 
@@ -6122,7 +6285,8 @@ im neuen Fort 33 Credits und zwei Klicks. Die Handplanung reservierte
 Fort 3 für die Agenda, die bei 129 tatsächlich dorthin kam. Den Preis
 der Verdrängung deshalb mit Aufschub und dem Aufbau eines eigenen
 Umleitungsforts vergleichen. Die Zahl der ICE allein sagt wenig über
-Kosten und Folgen eines direkten Runs aus.
+Kosten und Folgen eines direkten Runs aus. Das [Beispiel für die KI-Hints](#von-den-ki-hints-zur-deckstrategie-am-beispiel-der-sirene)
+verbindet diese beiden Stellungen mit der Strategieerkennung aus der Deckliste.
 
 #### Projektberater vor dem letzten Pflichtzug
 
