@@ -12,7 +12,12 @@ import { cardSpec as crying } from "./specs/originalset-v1/onr_v1_354_crybaby.ca
 import { cardSpec as spin } from "./specs/proteus/onr_proteus_126_test-spin.card-spec";
 import { cardSpec as critical } from "./specs/chrysalid-matrix/cm_c002_critical-path-maintenance.card-spec";
 
-const families: Array<{ source: CardSpec; family: string; fields: string[] }> =
+type Family =
+  | "remainingReplacementLongtail"
+  | "runnerEventLongtail"
+  | "scoredAgenda";
+
+const families: Array<{ source: CardSpec; family: Family; fields: string[] }> =
   [
     {
       source: debt,
@@ -55,13 +60,13 @@ const families: Array<{ source: CardSpec; family: string; fields: string[] }> =
 it.each(families.flatMap((f) => f.fields.map((field) => ({ ...f, field }))))(
   "validates the numeric domain of $family.$field",
   ({ source, family, field }) => {
-    const draft = (value: number) => {
-      const spec = structuredClone(source);
-      (spec.engine as unknown as Record<string, Record<string, unknown>>)[
-        family
-      ]![field] = value;
-      return spec;
-    };
+    const draft = (value: number): CardSpec => ({
+      ...source,
+      engine: {
+        ...source.engine,
+        [family]: { ...source.engine[family], [field]: value },
+      },
+    });
     const minimum = field === "agendaPointRezCost" ? 1 : 0;
     for (const value of [minimum, 3])
       expect(() => finalizeCardSpec(draft(value))).not.toThrow();
