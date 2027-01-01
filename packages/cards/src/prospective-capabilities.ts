@@ -73,7 +73,6 @@ export const PROSPECTIVE_CLASS_BY_FAMILY = {
   runnerDiscardPriceInspection: "requires_engine_quote",
   runnerStartPrivateInspection: "requires_engine_quote",
   runnerCentralRunCreditBanks: "requires_engine_quote",
-  runnerStartBoardIncome: "requires_engine_quote",
   runnerConnectionRunProgramme: "requires_engine_quote",
   runnerStartAdvancementDebit: "requires_engine_quote",
   agendaAccessReplacement: "requires_engine_quote",

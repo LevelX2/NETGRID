@@ -17,7 +17,7 @@ export function deriveMechanicalValueHints(
       )
         result.economy = effect.amount;
   for (const effect of engine.lifecycle?.on_install ?? [])
-    if (effect.kind === "gain_credits")
+    if (effect.kind === "gain_credits" && effect.per === undefined)
       result.installCreditGain = effect.amount;
   for (const entry of engine.lifecycle?.start_of_runner_turn ?? [])
     for (const effect of entry.effects)

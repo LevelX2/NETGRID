@@ -1,5 +1,8 @@
 import type { listPlanningCardsWithFacts } from "@netgrid/cards/planning";
-import { stateDependentCreditEffect } from "@netgrid/cards/planning";
+import {
+  countedCreditEffect,
+  stateDependentCreditEffect,
+} from "@netgrid/cards/planning";
 import type { PlanningEntry } from "./types";
 import { additionalClickAmount } from "./values";
 import { breakerCoverageForSubtype } from "./breakers";
@@ -205,7 +208,9 @@ export function usesClosedExtendedMechanicalProfile(
     simpleReviewedBreaker ||
     engine.abilities?.some((ability) =>
       ability.effects.some(
-        (effect) => stateDependentCreditEffect(effect) !== undefined,
+        (effect) =>
+          stateDependentCreditEffect(effect) !== undefined &&
+          !countedCreditEffect(effect, "source_advancement_counters"),
       ),
     ) === true ||
     engine.corpIceReserve !== undefined ||

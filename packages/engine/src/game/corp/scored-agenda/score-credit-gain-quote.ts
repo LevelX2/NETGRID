@@ -50,6 +50,7 @@ export function deriveCorpScoreCreditGainQuotes(
         (e) =>
           e.kind !== "add_bad_publicity" &&
           (e.kind !== "gain_credits" ||
+            e.per !== undefined ||
             (e.recipient !== "corp" && e.recipient !== "controller")),
       )
     )

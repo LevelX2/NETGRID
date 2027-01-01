@@ -44,6 +44,7 @@ export function runnerFragileHardwareDevelopments(
       gain.recipient !== "controller" ||
       gain.visibility !== "public" ||
       gain.condition ||
+      gain.per ||
       gain.amount - price < clicks
     )
       return [];

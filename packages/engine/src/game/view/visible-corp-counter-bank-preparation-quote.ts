@@ -86,6 +86,7 @@ function hasCounterCashout(
         ability.costs[0].source === "source" &&
         ability.effects.length === 1 &&
         ability.effects[0]?.kind === "gain_credits" &&
+        ability.effects[0].per === undefined &&
         ability.effects[0].recipient === "controller" &&
         ability.effects[0].amount === 1,
     ) ?? false

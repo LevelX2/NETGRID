@@ -204,9 +204,9 @@ it.each([0, 1, 3])(
     state.cardInstances[scored]!.counters = { agenda: 2 };
     state.cardInstances[scored]!.agendaPointsSpent = 1;
     const rule = cardImplementationForDefinitionId(688)!.scoredAgenda!;
-    if (rule.kind !== "gain_credits_per_scored_agenda_point_on_score")
+    if (rule.kind !== "gain_credits_on_score" || !rule.per)
       throw Error("wrong fixture");
-    const variant = { ...rule, creditPerPoint };
+    const variant = { ...rule, amount: creditPerPoint };
     expect(directScoreCreditGain(state, agendaId, variant)).toBe(
       5 * creditPerPoint,
     );

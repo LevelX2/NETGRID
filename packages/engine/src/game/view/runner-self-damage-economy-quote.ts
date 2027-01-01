@@ -43,6 +43,7 @@ export function visibleRunnerSelfDamageEconomyQuote(
       .some(
         (e) =>
           e.kind !== "gain_credits" ||
+          e.per !== undefined ||
           e.recipient !== "controller" ||
           e.condition !== undefined,
       )

@@ -1,9 +1,6 @@
 import { runnerMayTrashCorpCards } from "./runner-corp-trash-prohibition";
 import { ownUninstallablePrograms } from "../mechanics/own-uninstallable-programs";
-import {
-  lastCorpTurnScoring,
-  runnerAgendaScorePayoutUses,
-} from "../mechanics/recent-corp-agenda-score";
+import { onPlayTurnLimitReached } from "./on-play-turn-limit";
 import { concealedRunnerResourceExposureSlots } from "../mechanics/concealed-runner-resource-exposure";
 import { canAcquireRunnerHardwareInstallAction } from "../mechanics/runner-hardware-action-grant";
 import {
@@ -58,13 +55,6 @@ export function canResolveOnPlayCardImplementationAbility(
         state.activeSide === "runner" &&
         ownUninstallablePrograms(state).length >= effect.uninstallCount
       );
-    if (effect.kind === "gain_runner_credits_per_last_corp_score")
-      return (
-        state.activeSide === "runner" &&
-        lastCorpTurnScoring(state).scoredAsset &&
-        runnerAgendaScorePayoutUses(state) < effect.maxPerRunnerTurn
-      );
-
     if (effect.kind === "remove_one_public_virus_counter")
       return singleVirusCounterTargets(state).length > 0;
     if (effect.kind === "distribute_advancement_counters")
@@ -366,7 +356,7 @@ export function canPlayPrintedCostOnPlayImplementation(
       canResolveOnPlayCardImplementationAbility(deps, state, ability),
     );
   const ability = printedCostOnPlayImplementation(definition);
-  return ability
+  return ability && !onPlayTurnLimitReached(state, definition.id, ability)
     ? canResolveOnPlayCardImplementationAbility(deps, state, ability)
     : false;
 }
@@ -409,6 +399,8 @@ export function assertOnPlayCardImplementationAbilityCanResolve(
     throw new Error(
       "Der Runner hat in diesem Spiel nicht genug Runs versucht.",
     );
+  if (ability.condition?.kind === "runner_stole_agenda_last_turn")
+    throw new Error("Der Runner hat im letzten Zug keine Agenda gestohlen.");
   if (ability.condition?.kind === "runner_trashed_node_last_turn")
     throw new Error("Der Runner hat im letzten Zug keine Node getrasht.");
   if (ability.condition?.kind === "runner_trashed_advertisement_this_turn")

@@ -187,9 +187,6 @@ export function createGameCardImplementationRuntimeDeps(
         return state.runnerTurnFlags?.stoleGrayOpsAgendaThisTurn === true;
       return state.runnerTurnFlags?.stoleBlackOpsAgendaThisTurn === true;
     },
-    corpScoredAgendaSubtypeLastTurn: (state, subtype) =>
-      subtype === "black_ops" &&
-      state.corpTurnFlags?.scoredBlackOpsAgendaLastTurn === true,
     installedAdvanceableCorpCardTargetCount:
       host.callbacks.installedAdvanceableCorpCardTargetCount,
     moveAdvancementCounterOptionCount:

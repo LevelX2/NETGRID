@@ -23,6 +23,59 @@ import { describe, expect, it } from "vitest";
 import { selectedRunnerStartOfTurnOrderChoiceOptionId } from "./runner-start-of-turn-order-choice";
 
 describe("Runner start-of-turn order choice", () => {
+  it("orders a counted start-of-turn income before a private inspection", () => {
+    const blackball = 1261,
+      reporter = 1275;
+    const runnerDeck = {
+      ...ONR_V1_9_9_RUNNER_DECK,
+      cards: [
+        ...ONR_V1_9_9_RUNNER_DECK.cards,
+        { id: blackball, quantity: 1 },
+        { id: reporter, quantity: 1 },
+      ],
+    };
+    let state = toRunnerTurn(
+      createGameAfterSetup({
+        seed: "counted-start-order",
+        runnerDeck,
+        corpDeck: ONR_V1_9_9_CORP_DECK,
+      }),
+    );
+    state.runner.credits = 20;
+    for (const definitionId of [blackball, reporter]) {
+      const card = moveRunnerCardToGrip(state, definitionId);
+      state = apply(
+        state,
+        "runner",
+        (a) => a.type === "install_card" && a.source === card,
+      );
+    }
+    state.runner.maxHandSize = 20;
+    const opening = toRunnerTurn(
+      apply(state, "runner", (a) => a.type === "end_turn"),
+    );
+    const choice = opening.pendingChoice!;
+    expect(choice.source).toBe(`runner_start.order:${opening.stateVersion}`);
+    const decision = chooseAiAction(
+      buildAiDecisionInput(opening, "runner", {
+        difficulty: "normal",
+        ownDeckSnapshot: {
+          deckSnapshotId: runnerDeck.id,
+          side: "runner",
+          cards: runnerDeck.cards.map(({ id, quantity }) => ({
+            cardId: id,
+            quantity,
+          })),
+        },
+      }),
+    );
+    const expected = choice.options.find(
+      (option) => opening.cardInstances[String(option.value)]?.definitionId === blackball,
+    );
+    expect(expected).toBeDefined();
+    expect(decision.selectedChoices?.selectedOptionIds).toEqual([expected!.id]);
+  });
+
   it.each([0, 1])(
     "orders native R&D inspection before a Territory upkeep at %i credits",
     (credits) => {

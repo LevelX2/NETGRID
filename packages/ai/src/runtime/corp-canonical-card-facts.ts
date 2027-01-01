@@ -373,7 +373,7 @@ export function corpStartOfTurnPureCreditProfile(
         ability.effects.length > 0 &&
         ability.effects.every(
           (effect) =>
-            effect.kind === "gain_credits" &&
+            effect.kind === "gain_credits" && effect.per === undefined &&
             !effect.condition &&
             (effect.recipient === "controller" ||
               effect.recipient === "corp") &&

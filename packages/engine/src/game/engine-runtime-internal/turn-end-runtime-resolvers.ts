@@ -17,7 +17,10 @@ import { expireRunnerHardwareInstallAction } from "../../mechanics/runner-hardwa
 import { expireTemporaryFortIceStrength } from "../../ability-engine/temporary-fort-ice-strength";
 import { expireRunnerCountersAtTurnEnd } from "../trace/runner-counter-effects";
 import { resolveRunnerRunQuotaAtEndOfTurn } from "../turn/runner-run-quota";
-import { resolveRunnerRunHistoryEndTurnIncome } from "../turn/run-history-end-turn-income";
+import {
+  resolveRunnerRezzedIceEndTurnIncome,
+  resolveRunnerRunHistoryEndTurnIncome,
+} from "../turn/runner-end-turn-income";
 import {
   type CardDefinitionId,
   type CardInstanceId,
@@ -61,7 +64,6 @@ type TurnRuntimePort = import("./turn-runtime-port").TurnRuntimePort;
 type TurnEndRuntimeResolvers = Pick<
   TurnRuntimePort,
   | "resolveEndTurnTagIfRunnerReceivedTag"
-  | "resolveFieldReporterEndOfRunnerTurn"
   | "resolveDelayedEndTurnDamageEffects"
   | "endTurn"
   | "resumeEndTurnAfterTagPrevention"
@@ -92,62 +94,6 @@ export function createTurnEndRuntimeResolvers(
       endTurnTagContinuationHost(state, output),
       legalAction,
     );
-  }
-
-  function resolveFieldReporterEndOfRunnerTurn(
-    state: GameState,
-    legalAction: LegalAction,
-  ): void {
-    const sourceIds = state.runner.rig.resources
-      .slice()
-      .sort()
-      .filter(
-        (cardId) =>
-          deps.runnerUtilityLongtailKindForCard(state, cardId) ===
-          "field_reporter_end_turn_rezzed_ice_payout",
-      );
-    if (sourceIds.length === 0) return;
-    const rezzedIceCount = Math.max(
-      0,
-      Math.floor(ensureRunnerTurnFlags(state).corpRezzedIceThisTurn ?? 0),
-    );
-    if (rezzedIceCount <= 0) return;
-    let gained = 0;
-    for (const sourceId of sourceIds) {
-      const implementation = deps.runnerUtilityLongtailImplementationForCard(
-        state,
-        sourceId,
-      );
-      if (implementation?.kind !== "field_reporter_end_turn_rezzed_ice_payout")
-        continue;
-      gained += rezzedIceCount * implementation.amountPerRezzedIce;
-    }
-    if (gained <= 0) return;
-    const sourceDefinitionIds = sourceIds.map(
-      (sourceId) => definitionFor(state, sourceId).id,
-    );
-    const gain = credits(state, "runner", gained, {
-      kind: "turn_effect",
-      sourceDefinitionIds,
-      reason: "field_reporter_end_turn_payout",
-    });
-    (legalAction.resolvedEffects ??= []).push({
-      effectId: `runner.end.rezzed_ice_income.${state.stateVersion}`,
-      kind: "gain_credits", side: "runner", visibility: "public",
-      sourceDefinitionId: sourceDefinitionIds[0]!,
-      reason: "field_reporter_end_turn_payout",
-      amount: gain.creditedAmount,
-      rezzedIcePayout: { iceCount: rezzedIceCount, sourceCount: sourceIds.length },
-    });
-    legalAction.payload = {
-      ...(legalAction.payload ?? {}),
-      runnerUtilityAbility: "field_reporter_end_turn_rezzed_ice_payout",
-      corpRezzedIceThisTurnCount: rezzedIceCount,
-      gainedCredits: gain.creditedAmount,
-      runnerCreditsAfter: gain.creditsAfter,
-      sourceDefinitionId: sourceDefinitionIds[0]!,
-      sourceCount: sourceIds.length,
-    };
   }
 
   function resolveDelayedEndTurnDamageEffects(
@@ -326,7 +272,7 @@ export function createTurnEndRuntimeResolvers(
         ensureRunnerTurnFlags(state).runnerEndTurnCommitted = true;
         return;
       }
-      resolveFieldReporterEndOfRunnerTurn(state, legalAction);
+      resolveRunnerRezzedIceEndTurnIncome(state, legalAction);
       resumeRunnerEndTurnAfterDamage(state, legalAction, output);
       return;
     }
@@ -829,7 +775,6 @@ export function createTurnEndRuntimeResolvers(
 
   return {
     resolveEndTurnTagIfRunnerReceivedTag,
-    resolveFieldReporterEndOfRunnerTurn,
     resolveDelayedEndTurnDamageEffects,
     endTurn,
     resumeEndTurnAfterTagPrevention,

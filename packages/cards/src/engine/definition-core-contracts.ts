@@ -42,6 +42,7 @@ export type CardConditionImplementation =
   | { kind: "runner_attempted_run_this_game"; minimumRuns: number }
   | { kind: "runner_accessed_unscored_agenda_this_turn" }
   | { kind: "runner_trashed_node_last_turn" }
+  | { kind: "runner_stole_agenda_last_turn" }
   | { kind: "runner_trashed_advertisement_this_turn" }
   | { kind: "runner_trashed_transactions_this_turn" }
   | { kind: "runner_installed_resource_last_turn" }
@@ -54,7 +55,7 @@ export type CardConditionImplementation =
     }
   | {
       kind: "corp_scored_agenda_subtype_last_turn";
-      subtype: "black_ops";
+      subtype: "asset" | "black_ops";
     }
   | {
       kind: "runner_made_successful_run_on_server_this_turn";

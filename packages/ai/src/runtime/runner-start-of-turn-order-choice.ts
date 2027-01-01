@@ -7,6 +7,7 @@ import { planningCardByDefinitionId } from "@netgrid/cards/planning";
 
 import {
   runnerStartOfTurnAlternatingHostedCredit,
+  runnerStartOfTurnCountedCreditRate,
   runnerStartOfTurnCreditProfile,
   runnerStartOfTurnDelayedInstallCountdownProfile,
   runnerStartOfTurnOptionalInstalledCardConversionProfile,
@@ -154,6 +155,10 @@ function boundStartOfTurnOption(
       // Neither the private cards nor the Corp's shuffle choice is known yet.
       return { ...binding, orderClass: "private_rd_inspection", amount: 0 };
     }
+    const counted = runnerStartOfTurnCountedCreditRate(source.definitionId);
+    // The due source never costs anything; its current total is Engine-owned.
+    if (counted !== undefined)
+      return { ...binding, orderClass: "credit_gain", amount: counted };
     if (runnerStartOfTurnAlternatingHostedCredit(source.definitionId)) {
       const current = source.counters?.bit ?? 0;
       if (!Number.isSafeInteger(current) || current < 0) return undefined;

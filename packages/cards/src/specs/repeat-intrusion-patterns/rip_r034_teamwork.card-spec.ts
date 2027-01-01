@@ -62,10 +62,7 @@ export const cardSpec = {
             kind: "gain_credits",
             recipient: "controller",
             amount: 1,
-            condition: {
-              kind: "per_installed_runner_resource_subtype",
-              subtype: "cyberpunk",
-            },
+            per: { of: "installed_runner_resources", subtype: "cyberpunk" },
             visibility: "public",
           },
         ],

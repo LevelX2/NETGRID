@@ -373,9 +373,10 @@ describe("activatedAbilityPayload advancement semantics", () => {
       ],
       effects: [
         {
-          kind: "gain_credits_per_advancement_counter_on_source",
-          recipient: "corp",
-          amountPerCounter: 4,
+          kind: "gain_credits",
+          recipient: "controller",
+          amount: 4,
+          per: { of: "source_advancement_counters" },
           visibility: "public",
         },
       ],

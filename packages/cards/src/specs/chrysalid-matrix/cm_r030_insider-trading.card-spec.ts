@@ -58,12 +58,17 @@ export const cardSpec = {
         addressability: ["plan", "action", "quote", "debug"],
         kind: "on_play",
         costs: "printed",
+        condition: {
+          kind: "corp_scored_agenda_subtype_last_turn",
+          subtype: "asset",
+        },
+        maximumPlaysPerTurn: 2,
         effects: [
           {
-            kind: "gain_runner_credits_per_last_corp_score",
-            requiresSubtype: "asset",
-            amountPerAgendaPoint: 3,
-            maxPerRunnerTurn: 2,
+            kind: "gain_credits",
+            recipient: "controller",
+            amount: 3,
+            per: { of: "corp_agenda_points_scored_last_turn" },
             visibility: "public",
           },
         ],

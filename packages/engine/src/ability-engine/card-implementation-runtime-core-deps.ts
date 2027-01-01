@@ -91,7 +91,7 @@ export type CardImplementationRuntimeCoreDependencies = {
   ) => boolean;
   corpScoredAgendaSubtypeLastTurn: (
     state: GameState,
-    subtype: "black_ops",
+    subtype: "asset" | "black_ops",
   ) => boolean;
   spendClick: (state: GameState, side: Side) => void;
   spendCredits: (state: GameState, side: Side, amount: number) => void;

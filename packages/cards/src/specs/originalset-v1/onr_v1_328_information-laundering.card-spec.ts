@@ -99,9 +99,10 @@ export const cardSpec = {
         ],
         effects: [
           {
-            kind: "gain_credits_per_advancement_counter_on_source",
+            kind: "gain_credits",
             recipient: "controller",
-            amountPerCounter: 4,
+            amount: 4,
+            per: { of: "source_advancement_counters" },
             visibility: "public",
           },
         ],

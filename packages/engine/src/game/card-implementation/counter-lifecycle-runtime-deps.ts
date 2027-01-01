@@ -1,3 +1,4 @@
+import { lastCorpTurnScoring } from "../../mechanics/recent-corp-agenda-score";
 import { grantRunnerTagAvoidance } from "../damage/runner-tag-avoidance";
 import type { CardImplementationRuntimeDependencies } from "../../ability-engine/card-implementation-runtime";
 import { runnerCardImplementationAbilityLimitHost } from "../../ability-engine/card-implementation-ability-limits";
@@ -61,8 +62,9 @@ export function createCounterLifecycleCardImplementationRuntimeDeps(
     runnerLiberatedAgendaSubtypeThisTurn: (state, subtype) =>
       host.lifecycle.runnerLiberatedAgendaSubtypeThisTurn(state, subtype),
     corpScoredAgendaSubtypeLastTurn: (state, subtype) =>
-      subtype === "black_ops" &&
-      host.lifecycle.corpScoredBlackOpsAgendaLastTurn(state),
+      subtype === "asset"
+        ? lastCorpTurnScoring(state).scoredAsset
+        : host.lifecycle.corpScoredBlackOpsAgendaLastTurn(state),
     addCounterToAllInstalledRunnerIcebreakers: (state, counterType, amount) =>
       host.counters.addCounterToAllInstalledRunnerIcebreakers(
         state,

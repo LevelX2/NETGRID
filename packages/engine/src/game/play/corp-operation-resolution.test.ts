@@ -167,7 +167,6 @@ function hostFor(
           scoredBlackOpsAgendaLastTurn: false,
         } as NonNullable<GameState["corpTurnFlags"]>),
       runnerStoleAgendaLastTurn: () => true,
-      runnerStolenAgendaAdvancementCountersLastTurn: () => 2,
       swapCorpHqAndRdTop: () => calls.push("swapCorpHqAndRdTop"),
     },
     runner: {

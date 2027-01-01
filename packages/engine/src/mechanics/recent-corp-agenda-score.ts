@@ -2,7 +2,9 @@ import type { GameState } from "@netgrid/shared";
 
 /** The committed public score journal is historical; score-area payments cannot
  * inflate or erase earlier scoring, even if an agenda leaves the score area. */
-export function lastCorpTurnScoring(state: GameState) {
+export function lastCorpTurnScoring(
+  state: Pick<GameState, "eventLog" | "turnSerial">,
+) {
   const previous = (state.turnSerial ?? 0) - 1;
   let scoredAsset = false;
   let points = 0;
@@ -36,22 +38,4 @@ export function lastCorpTurnScoring(state: GameState) {
       points += amount;
   }
   return { scoredAsset, points };
-}
-
-export function runnerAgendaScorePayoutUses(state: GameState) {
-  const serial = state.turnSerial ?? 0;
-  let used = 0;
-  for (let i = state.eventLog.length - 1; i >= 0; i--) {
-    const e = state.eventLog[i]!;
-    if (e.turnSerial === undefined) continue;
-    if (e.turnSerial < serial) break;
-    if (
-      e.turnSerial === serial &&
-      e.type === "play_event" &&
-      e.publicPayload.actor === "runner" &&
-      e.publicPayload.runnerLastCorpScorePayout === true
-    )
-      used++;
-  }
-  return used;
 }

@@ -25,7 +25,6 @@ it("counts all actual scores of that turn despite C034 payment and limits the th
   expect(offers(again, f.cards)).toEqual([]);
   for (const [result, before] of [[f.after, 0], [again, 12]] as const) {
     expect(result.eventLog.at(-1)?.publicPayload).toMatchObject({
-      runnerLastCorpScorePayout: true,
       creditChanges: [{ side: "runner", before, after: before + 12 }],
       resolvedEffects: [{
         effectId: 0, kind: "gain_credits", side: "runner", visibility: "public",

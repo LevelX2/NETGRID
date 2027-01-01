@@ -113,7 +113,6 @@ const FAMILIES = {
   runnerDiscardPriceInspection: "local",
   runnerStartPrivateInspection: "local",
   runnerCentralRunCreditBanks: "local",
-  runnerStartBoardIncome: "local",
   runnerConnectionRunProgramme: "local",
   runnerStartAdvancementDebit: "local",
   // Scoring legality never changes installation/rez/run behavior.
@@ -488,6 +487,7 @@ const ON_SCORE_CREDITS_FIELDS = {
   kind: true,
   recipient: true,
   amount: true,
+  per: true,
   visibility: true,
 } as const satisfies Record<keyof OnScoreCredits, true>;
 type OnScoreShuffle = Extract<

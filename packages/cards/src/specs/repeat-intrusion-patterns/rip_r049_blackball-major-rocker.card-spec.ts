@@ -52,12 +52,20 @@ export const cardSpec = {
       strength: { kind: "not_applicable" },
     },
     unique: { kind: "unique_by_title", controller: "runner" },
-    runnerStartBoardIncome: {
-      capabilityKey: capabilityKey("gain_credits_per_rezzed_corp_root"),
-      addressability: ["plan", "debug"],
-      kind: "gain_credits_per_rezzed_corp_root",
-      creditsPerCard: 1,
-      visibility: "public",
+    lifecycle: {
+      start_of_runner_turn: [
+        {
+          effects: [
+            {
+              kind: "gain_credits",
+              recipient: "controller",
+              amount: 1,
+              per: { of: "rezzed_corp_root_cards" },
+              visibility: "public",
+            },
+          ],
+        },
+      ],
     },
     corpTrashInstalledRunnerSource: {
       capabilityKey: capabilityKey("corp_return_resource_source"),

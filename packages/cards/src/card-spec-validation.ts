@@ -1,6 +1,9 @@
 import { isCorpVirusRezCostRule } from "./engine/virus-counter-rules";
 import { runnerTrashCostReduction } from "./engine/runner-trash-cost-reduction";
-import { stateDependentCreditEffect } from "./engine/state-dependent-credit";
+import {
+  assertScoredCreditGainCount,
+  stateDependentCreditEffect,
+} from "./engine/state-dependent-credit";
 import { isCorpRunRezSurchargeDefinition } from "./engine/run-rez-surcharge";
 import { selectedHostedCreditEffect } from "./engine/hosted-credit-selection";
 import type { ActivatedCardAbilityImplementation } from "./engine/definition-ability-contracts";
@@ -89,7 +92,6 @@ const ENGINE_KEY_LIST = [
   "rezRestriction",
   "runnerStartAdvancementDebit",
   "runnerCentralRunCreditBanks",
-  "runnerStartBoardIncome",
   "runnerConnectionRunProgramme",
   "runnerStartPrivateInspection",
   "runnerDiscardPriceRootTrash",
@@ -301,7 +303,6 @@ const ALWAYS_ADDRESSABLE_FAMILIES = new Set([
   "normalAdvanceReward",
   "runnerStartAdvancementDebit",
   "runnerCentralRunCreditBanks",
-  "runnerStartBoardIncome",
   "runnerConnectionRunProgramme",
   "runnerStartPrivateInspection",
   "runnerDiscardPriceRootTrash",
@@ -1662,29 +1663,6 @@ export function assertCardSpecContract(spec: CardSpec): void {
       Object.values(credits).length === 0 ||
       !Object.values(credits).every((count) => Number.isSafeInteger(count) && Number(count) > 0)
     ) invalid(path, "public positive central-run credit banks require a Runner resource");
-  }
-  if (engine.runnerStartBoardIncome !== undefined) {
-    const path = "$cardSpec.engine.runnerStartBoardIncome";
-    const rule = closedObject(
-      engine.runnerStartBoardIncome,
-      new Set([
-        "capabilityKey",
-        "addressability",
-        "kind",
-        "creditsPerCard",
-        "visibility",
-      ]),
-      path,
-    );
-    if (
-      identity.side !== "runner" ||
-      identity.cardType !== "resource" ||
-      rule.kind !== "gain_credits_per_rezzed_corp_root" ||
-      rule.visibility !== "public" ||
-      !Number.isSafeInteger(rule.creditsPerCard) ||
-      Number(rule.creditsPerCard) <= 0
-    )
-      invalid(path, "invalid Runner start income per rezzed Corp root");
   }
   if (engine.runnerStartAdvancementDebit !== undefined) {
     const path = "$cardSpec.engine.runnerStartAdvancementDebit";
@@ -3179,10 +3157,11 @@ export function assertCardSpecContract(spec: CardSpec): void {
     if (!value || typeof value !== "object") return;
     try {
       stateDependentCreditEffect(value);
+      assertScoredCreditGainCount(value);
     } catch {
       invalid(
         path,
-        "requires an exact nonnegative current-credit threshold and branch amounts",
+        "requires a closed counted or conditional credit formula with nonnegative integer amounts",
       );
     }
     for (const [key, child] of Object.entries(value))

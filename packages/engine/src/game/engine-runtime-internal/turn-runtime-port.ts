@@ -53,10 +53,6 @@ export type TurnRuntimePort = {
     legalAction: LegalAction,
     output?: ChronicleOutputContext,
   ) => void;
-  resolveFieldReporterEndOfRunnerTurn: (
-    state: GameState,
-    legalAction: LegalAction,
-  ) => void;
   resolveDelayedEndTurnDamageEffects: (
     state: GameState,
     legalAction: LegalAction,

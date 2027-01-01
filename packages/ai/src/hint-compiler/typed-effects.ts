@@ -10,7 +10,10 @@ import {
   hintDamageResource,
   hasScoredRunEndCounterConsumer,
 } from "./mechanics";
-import { canonicalCapabilityId } from "@netgrid/cards/planning";
+import {
+  canonicalCapabilityId,
+  countedCreditEffect,
+} from "@netgrid/cards/planning";
 import { creditGainHintAmount } from "./credit-gain";
 import { runRezSurchargeHint } from "./run-rez-surcharge";
 
@@ -520,7 +523,11 @@ export function appendGenericAbilityEffect(
       overlay.functionSignals.push("economy.burst_credit", "economy.generic");
     }
   }
-  if (effect.kind === "gain_credits") {
+  const counterCashout = countedCreditEffect(
+    effect,
+    "source_advancement_counters",
+  );
+  if (effect.kind === "gain_credits" && !counterCashout) {
     overlay.effects.push({
       kind: ability.kind === "activated" ? "action_economy" : "economy",
       scope: controlledSide(entry, effect.recipient),
@@ -535,15 +542,15 @@ export function appendGenericAbilityEffect(
     });
     overlay.functionSignals.push("economy.burst_credit", "economy.generic");
   }
-  if (effect.kind === "gain_credits_per_advancement_counter_on_source") {
+  if (counterCashout) {
     overlay.effects.push(
       {
         kind: "economy",
-        scope: controlledSide(entry, effect.recipient),
+        scope: controlledSide(entry, counterCashout.recipient),
         timing,
         resource: "credits",
         target: "economy.corp_counter_cashout",
-        amount: effect.amountPerCounter,
+        amount: counterCashout.amount,
         finite: true,
       },
       {
@@ -560,7 +567,7 @@ export function appendGenericAbilityEffect(
         timing,
         resource: "credits",
         target: "economy.corp_counter_cashout",
-        amount: effect.amountPerCounter,
+        amount: counterCashout.amount,
         repeatable: true,
       },
     );
@@ -1859,24 +1866,9 @@ export function appendScoredAgendaProjection(
       scope: "corp",
       timing: "when_scored",
       resource: "credits",
-      target: "score.credit_gain",
-      amount: scored.amount,
-      finite: true,
-    });
-    overlay.functionSignals.push("economy.burst_credit", "score.credit_gain");
-  }
-  if (scored.kind === "gain_credits_per_scored_agenda_point_on_score") {
-    if (
-      !Number.isSafeInteger(scored.creditPerPoint) ||
-      scored.creditPerPoint < 0
-    )
-      throw new Error("card_spec_invalid_score_credit_per_point");
-    overlay.effects.push({
-      kind: "economy",
-      scope: "corp",
-      timing: "when_scored",
-      resource: "credits",
-      target: "score.credit_gain_per_scored_agenda_point",
+      ...(scored.per
+        ? { target: "score.credit_gain_per_scored_agenda_point" }
+        : { target: "score.credit_gain", amount: scored.amount }),
       finite: true,
     });
     overlay.functionSignals.push("economy.burst_credit", "score.credit_gain");

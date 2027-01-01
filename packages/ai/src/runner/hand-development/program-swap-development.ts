@@ -72,7 +72,9 @@ function assessReinstall(
   const benefit =
     facts.targetCard?.engine.lifecycle?.on_install?.reduce(
       (sum, e) =>
-        e.kind === "gain_credits" && e.recipient === "controller"
+        e.kind === "gain_credits" &&
+        e.per === undefined &&
+        e.recipient === "controller"
           ? sum + e.amount
           : sum,
       0,

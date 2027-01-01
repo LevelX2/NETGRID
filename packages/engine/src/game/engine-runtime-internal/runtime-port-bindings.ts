@@ -13,7 +13,6 @@ export let resolveEndTurnTagIfRunnerReceivedTag: RuntimePortGroups["turnRuntimeR
 export let resumeEndTurnAfterTagPrevention: RuntimePortGroups["turnRuntimeResolvers"]["resumeEndTurnAfterTagPrevention"];
 export let resumeTurnEndDeferredDamage: RuntimePortGroups["turnRuntimeResolvers"]["resumeTurnEndDeferredDamage"];
 export let resumeRunnerEndTurnAfterDamage: RuntimePortGroups["turnRuntimeResolvers"]["resumeRunnerEndTurnAfterDamage"];
-export let resolveFieldReporterEndOfRunnerTurn: RuntimePortGroups["turnRuntimeResolvers"]["resolveFieldReporterEndOfRunnerTurn"];
 export let resolveDelayedEndTurnDamageEffects: RuntimePortGroups["turnRuntimeResolvers"]["resolveDelayedEndTurnDamageEffects"];
 export let endTurn: RuntimePortGroups["turnRuntimeResolvers"]["endTurn"];
 export let resolveTemporaryProgramInstallReturns: RuntimePortGroups["turnRuntimeResolvers"]["resolveTemporaryProgramInstallReturns"];
@@ -440,8 +439,6 @@ export function installRuntimePortBindings(ports: RuntimePortGroups): void {
     ports.turnRuntimeResolvers.resumeTurnEndDeferredDamage;
   resumeRunnerEndTurnAfterDamage =
     ports.turnRuntimeResolvers.resumeRunnerEndTurnAfterDamage;
-  resolveFieldReporterEndOfRunnerTurn =
-    ports.turnRuntimeResolvers.resolveFieldReporterEndOfRunnerTurn;
   resolveDelayedEndTurnDamageEffects =
     ports.turnRuntimeResolvers.resolveDelayedEndTurnDamageEffects;
   endTurn = ports.turnRuntimeResolvers.endTurn;

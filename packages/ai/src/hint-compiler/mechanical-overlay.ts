@@ -1,3 +1,4 @@
+import { creditGainHintAmount } from "./credit-gain";
 import {
   type listPlanningCardsWithFacts,
   canonicalCapabilityId,
@@ -228,7 +229,7 @@ export function deriveClosedMechanicalHintOverlay(
       scope: "corp",
       timing: "on_rez",
       resource: "credits",
-      amount: effect.amount,
+      ...creditGainHintAmount(effect),
       finite: true,
     });
     overlay.functionSignals.push("corp_ice.rez_economy", "economy.generic");

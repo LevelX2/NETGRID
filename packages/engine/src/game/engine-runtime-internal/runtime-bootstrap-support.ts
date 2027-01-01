@@ -174,17 +174,6 @@ export function runnerStoleAgendaLastTurn(state: GameState): boolean {
   return state.runnerTurnFlags?.stoleAgendaLastTurn === true;
 }
 
-export function runnerStolenAgendaAdvancementCountersLastTurn(
-  state: GameState,
-): number {
-  return Math.max(
-    0,
-    Math.floor(
-      state.runnerTurnFlags?.stolenAgendaAdvancementCountersLastTurn ?? 0,
-    ),
-  );
-}
-
 export function runnerRunAttemptsLastTurn(state: GameState): number {
   return Math.max(
     0,

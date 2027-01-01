@@ -65,6 +65,7 @@ export function currentCorpRenewableCounterPayout(
     ability.costs[0].amount !== 1 ||
     ability.effects.length !== 1 ||
     ability.effects[0]?.kind !== "gain_credits" ||
+    ability.effects[0].per !== undefined ||
     ability.effects[0].amount !== 1 ||
     ability.effects[0].recipient !== "controller"
   )
@@ -121,6 +122,7 @@ export function currentCorpRenewableCounterRez(
       a.costs[0].amount === 1 &&
       a.effects.length === 1 &&
       a.effects[0]?.kind === "gain_credits" &&
+      a.effects[0].per === undefined &&
       a.effects[0].recipient === "controller" &&
       a.effects[0].amount === 1,
   );

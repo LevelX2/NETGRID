@@ -1,3 +1,4 @@
+import { countedCreditEffect } from "@netgrid/cards/planning";
 import {
   type listPlanningCardsWithFacts,
   KNOWN_PLANNING_TACTIC_SIGNALS,
@@ -114,7 +115,7 @@ export function derivedFunctionSignals(
   }
   for (const ability of engine.abilities ?? [])
     for (const effect of ability.effects ?? []) {
-      if (effect.kind === "gain_runner_credits_per_last_corp_score") {
+      if (countedCreditEffect(effect, "corp_agenda_points_scored_last_turn")) {
         signals.add("economy.runner_credit_burst");
         signals.add("condition.corp_scored_asset_agenda_last_turn");
       }
@@ -129,7 +130,10 @@ export function derivedFunctionSignals(
       }
       if (effect.kind === "install_temporary_stack_connection")
         signals.add("setup.search");
-      if (effect.kind === "gain_credits") {
+      if (
+        effect.kind === "gain_credits" &&
+        !countedCreditEffect(effect, "source_advancement_counters")
+      ) {
         signals.add(`economy.${effect.recipient}_credit_burst`);
         signals.add("economy.generic");
       }
@@ -907,7 +911,10 @@ export function derivedTacticSignals(
   }
   for (const ability of engine.abilities ?? [])
     for (const effect of ability.effects ?? []) {
-      if (effect.kind === "gain_credits")
+      if (
+        effect.kind === "gain_credits" &&
+        !countedCreditEffect(effect, "source_advancement_counters")
+      )
         signals.add(`economy.${effect.recipient}_credit_burst`);
       if (effect.kind === "draw_cards")
         signals.add(`draw.${effect.recipient}_draw`);

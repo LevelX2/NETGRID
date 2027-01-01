@@ -1,3 +1,4 @@
+import { countedCreditEffect } from "@netgrid/cards/planning";
 import type { listPlanningCardsWithFacts } from "@netgrid/cards/planning";
 import {
   usesExtendedMechanicalSemantics,
@@ -91,11 +92,10 @@ export function deriveRoles(
   }
   for (const ability of engine.abilities ?? [])
     for (const effect of ability.effects ?? []) {
-      if (effect.kind === "gain_runner_credits_per_last_corp_score") {
-        roles.add("economy");
-        roles.add(cardType);
-      }
-      if (effect.kind === "gain_credits") {
+      if (
+        effect.kind === "gain_credits" &&
+        !countedCreditEffect(effect, "source_advancement_counters")
+      ) {
         roles.add("economy");
         roles.add(cardType);
         if (cardType === "operation") roles.add("economy_operation");

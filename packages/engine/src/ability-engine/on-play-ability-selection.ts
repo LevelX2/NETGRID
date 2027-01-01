@@ -46,7 +46,9 @@ export function selectableOnPlayBindings(
         Number(effect.amount) <= 0 ||
         effect.visibility !== "public" ||
         (effect.kind === "gain_credits"
-          ? effect.recipient !== "controller" || effect.condition !== undefined
+          ? effect.recipient !== "controller" ||
+            effect.condition !== undefined ||
+            effect.per !== undefined
           : effect.kind !== "damage" ||
             effect.recipient !== "runner" ||
             effect.preventable !== true)

@@ -1,3 +1,4 @@
+import { directScoreCreditGain } from "./score-credit-gain";
 import { engineCardByDefinitionId } from "@netgrid/cards/engine";
 import type { ChoiceRequest } from "@netgrid/shared";
 import { overadvanceAgendaPointBonus } from "../../../ability-engine/overadvance-agenda-points";
@@ -49,8 +50,7 @@ export function offerRunnerScoreBonusResponse(
       : bonus?.kind === "fixed_bonus_agenda_points_on_score"
         ? bonus.amount
         : 0;
-  const immediateCredits =
-    bonus?.kind === "gain_credits_on_score" ? bonus.amount : 0;
+  const immediateCredits = directScoreCreditGain(host.state, agenda, bonus) ?? 0;
   const optionalDraw =
     bonus?.kind === "optional_draw_on_score" ? bonus.maximum : 0;
   host.state.pendingChoice = {

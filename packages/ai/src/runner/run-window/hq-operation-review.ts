@@ -31,7 +31,11 @@ function operationDenialValue(
     let creditIncome = 0;
     let damage = 0;
     for (const effect of ability.effects) {
-      if (effect.kind === "gain_credits" && effect.recipient === "controller")
+      if (
+        effect.kind === "gain_credits" &&
+        effect.per === undefined &&
+        effect.recipient === "controller"
+      )
         creditIncome += effect.amount;
       if (effect.kind === "damage" && typeof effect.amount === "number")
         damage += effect.amount;

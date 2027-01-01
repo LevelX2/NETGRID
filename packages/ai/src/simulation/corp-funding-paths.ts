@@ -53,6 +53,7 @@ export function fixedIncome(card: VisibleCard) {
     play?.length === 1 &&
     play[0]!.effects.length === 1 &&
     effect?.kind === "gain_credits" &&
+    effect.per === undefined &&
     effect.recipient !== "runner"
   );
 }

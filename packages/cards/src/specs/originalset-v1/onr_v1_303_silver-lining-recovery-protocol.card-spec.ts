@@ -55,15 +55,26 @@ export const cardSpec = {
         kind: "not_applicable",
       },
     },
-    corpUtility: {
-      capabilityKey: capabilityKey(
-        "corp_utility_gain_credits_from_stolen_agenda_advancement_history",
-      ),
-      addressability: ["plan", "action", "quote", "debug"],
-      kind: "gain_credits_from_stolen_agenda_advancement_history",
-      multiplierPerAdvancementCounter: 3,
-      visibility: "public",
-    },
+    abilities: [
+      {
+        capabilityKey: capabilityKey(
+          "corp_utility_gain_credits_from_stolen_agenda_advancement_history",
+        ),
+        addressability: ["plan", "action", "quote", "debug"],
+        kind: "on_play",
+        costs: "printed",
+        condition: { kind: "runner_stole_agenda_last_turn" },
+        effects: [
+          {
+            kind: "gain_credits",
+            recipient: "controller",
+            amount: 3,
+            per: { of: "stolen_agenda_advancement_last_runner_turn" },
+            visibility: "public",
+          },
+        ],
+      },
+    ],
   },
   planningAnnotations: {
     schemaVersion: "card-planning-annotations-v1",

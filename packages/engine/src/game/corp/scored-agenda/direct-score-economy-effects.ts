@@ -18,10 +18,7 @@ export function applyDirectScoreEconomyEffects(
   scoredAgenda: CardScoredAgendaImplementation | undefined,
   legalAction: LegalAction | undefined,
 ): void {
-  if (
-    scoredAgenda?.kind === "gain_credits_on_score" ||
-    scoredAgenda?.kind === "gain_credits_per_scored_agenda_point_on_score"
-  ) {
+  if (scoredAgenda?.kind === "gain_credits_on_score") {
     const amount = directScoreCreditGain(host.state, cardId, scoredAgenda);
     if (amount === undefined) throw Error("score_credit_gain_contract_missing");
     const credited = host.credits.gainCorpCredits(cardId, amount);
