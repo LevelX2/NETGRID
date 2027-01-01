@@ -471,9 +471,10 @@ Der ursprüngliche Gesamtauftrag ist damit zu sechs von acht Etappen abgenommen.
 Der lesende GitHub-Abgleich vom 30.12.2026 zeigte nur 1.0.13079 und 1.0.12913;
 der Bildrelease erteilt keine Freigabe zur Programmveröffentlichung.
 
-Am 01.01.2027 ist der Ersatz für den alten Rollback-Helfer im Arbeitsbranch
-`codex/better-tests-f44-handoff-0101` vorbereitet, noch nicht nach `main`
-übernommen. Die [operative F44-Anleitung](../../runbooks/windows-release-output.md#f44-marker-und-automatischer-rollback-über-den-echten-launcher)
+Am 01.01.2027 ist der Ersatz für den alten Rollback-Helfer aus
+`codex/better-tests-f44-handoff-0101` nach ausdrücklichem Übernahmeauftrag
+lokal nach `main` übernommen. Der geprüfte Code liegt in `ed905ec20c`.
+Die [operative F44-Anleitung](../../runbooks/windows-release-output.md#f44-marker-und-automatischer-rollback-über-den-echten-launcher)
 führt die drei Gastphasen `Prepare`, `Observe`, `Finalize`. Der Helfer bindet
 den regulären Launcher und den echten GitHub-Kandidaten, verändert erst nach
 verifiziertem Snapshot seinen eigenen Marker und blockiert vorübergehend nur

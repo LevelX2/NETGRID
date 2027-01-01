@@ -14522,7 +14522,7 @@
           "runbook": "docs/runbooks/windows-release-output.md#f44-marker-und-automatischer-rollback-über-den-echten-launcher",
           "checks": "12 gezielte Helferfälle grün; echte Basis-/Zielmetadaten 1.0.14117/1.0.14118 lesend gebunden",
           "remaining": "07/08: geeigneter veröffentlichter GitHub-Kandidat und tatsächlicher Launcher-/Marker-/Rollbacklauf einschließlich Rückbau",
-          "integratedMain": false,
+          "integratedMain": true,
           "overallAcceptance": false
         }
       }
