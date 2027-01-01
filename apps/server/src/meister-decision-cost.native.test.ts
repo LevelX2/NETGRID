@@ -10,6 +10,8 @@ import { applyAction, hashState, playerRuleQueries } from "@netgrid/engine";
 import type { GameState } from "@netgrid/shared";
 import { createHash } from "node:crypto";
 import { appendFileSync, readFileSync } from "node:fs";
+import { join } from "node:path";
+import { gunzipSync } from "node:zlib";
 import { expect, it, vi } from "vitest";
 import * as engineActions from "../../../packages/engine/src/game/apply-action";
 import { verifyReplay } from "../../../packages/ai/src/simulation/corp-fort.test-support";
@@ -99,7 +101,7 @@ type SavedPosition = {
   execution: { action: string; state: string; after: string };
   actionIndex: number;
   choice: object;
-  method: "uniform";
+  method: "uniform" | "reference";
   plan: string;
 };
 
@@ -546,4 +548,129 @@ if (savedPaths && savedReport) {
       pool.close();
     }
   }, 900000);
+}
+
+// Sample the same decisions at both loads. Read/decompress, warm up, restore
+// commitments and check the replay outside the clocked worker exchange.
+const mixedFolder = process.env.MEISTER_MIXED_POSITIONS;
+const mixedReport = process.env.MEISTER_MIXED_REPORT;
+if (mixedFolder && mixedReport) {
+  it("checks regular Maestro against mixed development checkpoints at both server loads", async () => {
+    type Mixed = SavedPosition & {
+      base: string;
+      turn: number;
+      kind: string;
+      clicks: number;
+      legal: number;
+    };
+    const records = Array.from(
+      { length: 8 },
+      (_, i) =>
+        JSON.parse(
+          readFileSync(join(mixedFolder, i + 1 + ".json"), "utf8"),
+        ) as {
+          base: string;
+          plan: string;
+          match: string;
+          actionIndices: number[];
+          files: string[];
+        },
+    );
+    expect(new Set(records.map((r) => r.match)).size).toBe(8);
+    expect(new Set(records.map((r) => r.plan)).size).toBe(1);
+    expect(new Set(records.map((r) => r.base)).size).toBe(1);
+    const load = (i: number, j: number) => {
+      const record = records[i]!;
+      expect(record.files).toHaveLength(16);
+      const row = JSON.parse(
+        gunzipSync(readFileSync(join(mixedFolder, record.files[j]!))).toString(
+          "utf8",
+        ),
+      ) as Mixed;
+      expect(row.base).toBe(record.base);
+      expect(row.plan).toBe(record.plan);
+      expect(row.state.matchId).toBe(record.match);
+      expect(row.actionIndex).toBe(record.actionIndices[j]);
+      expect(row.method).toBe("reference");
+      expect(row.quoteDeck.deckSnapshotId).toBe(
+        row.deckSnapshot.deckSnapshotId,
+      );
+      expect(row.quoteDeck.deckHash).toBe(row.deckSnapshot.deckHash);
+      return row;
+    };
+    const pool = new AiDecisionWorkerPool(2);
+    async function batch(rows: Mixed[], warmup = false) {
+      try {
+        for (const { state, input, deckSnapshot, saved } of rows) {
+          releaseAiMatchRuntime(state.matchId);
+          restoreAiRuntimeCheckpoint(
+            input,
+            deckSnapshot.deckSnapshotId,
+            saved,
+            {
+              preserveLiveCommitment: true,
+            },
+          );
+          expect(
+            JSON.parse(
+              JSON.stringify(
+                exportAiRuntimeCheckpoint(input, deckSnapshot.deckSnapshotId),
+              ),
+            ),
+          ).toEqual(saved);
+        }
+        // No search override. This is the live H path, compared with the
+        // simulator's explicit reference arm at each checkpoint.
+        const checks = await Promise.all(
+          rows.map((row) =>
+            measure(pool, row.state, true, undefined, undefined, row),
+          ),
+        );
+        for (const [i, check] of checks.entries()) {
+          const { timing, evidence } = check();
+          expect(evidence.decision.fallbackUsed).toBeFalsy();
+          expect(evidence.decision.timeoutUsed).toBeFalsy();
+          if (warmup) continue;
+          const { base, plan, state, actionIndex, turn, kind, clicks, legal } =
+            rows[i]!;
+          appendFileSync(
+            mixedReport!,
+            JSON.stringify({
+              base,
+              plan,
+              match: state.matchId,
+              actionIndex,
+              turn,
+              kind,
+              clicks,
+              legal,
+              parallel: rows.length,
+              ...timing,
+            }) + "\n",
+          );
+        }
+      } finally {
+        for (const row of rows) releaseAiMatchRuntime(row.state.matchId);
+      }
+    }
+    try {
+      await pool.warmUp();
+      await batch([load(0, 0), load(1, 0)], true);
+      // Rotate opponents in a round robin. Each board occurs once per
+      // load. Alternate single-first and parallel-first for every match.
+      const ring = Array.from({ length: records.length }, (_, i) => i);
+      for (let j = 0; j < 16; j++) {
+        for (let i = 0; i < 4; i++) {
+          const a = load(ring[i]!, j);
+          const b = load(ring[7 - i]!, j);
+          const groups = [[a], [b], [a, b]];
+          for (const rows of j % 2 ? groups.reverse() : groups)
+            await batch(rows);
+        }
+        ring.splice(1, 0, ring.pop()!);
+      }
+    } finally {
+      pool.close();
+    }
+  }, 1800000);
 }
