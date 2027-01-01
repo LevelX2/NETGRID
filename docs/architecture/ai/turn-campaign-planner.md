@@ -1763,6 +1763,18 @@ bestehenden Suchbudget. Ohne Besuch bleibt der betroffene Einstieg
 unvollständig. Bereits gemessene Enden bleiben vergleichbar. Die offene
 Fortsetzung trägt weder einen Preis noch einen Risikobefund bei.
 
+**Gemeinsame Abwehr je Zugende.** Der [Vergleich der Schutzvarianten](corp-plan-contracts.md#bezahlbare-schutzvarianten)
+liefert auch bei voller Deckung die Kosten des Verzichts für jeden
+betroffenen Ort. Ob eine Auswahl die zulässigen ICE einschränkt, steht
+in `defenseBudget.restricted`. Nur bei einer solchen Einschränkung braucht
+der letzte Klick wegen der Abwehr den gemeinsamen Vergleich der Zugenden.
+Der [Wertungstermin](../../../packages/ai/src/simulation/corp-score-windows.ts)
+verwendet die Rechnung der ausgewählten Variante. Auch bei einer
+späteren Einbauprüfung und beim [Halten in HQ](../../../packages/ai/src/simulation/corp-agenda-hq.ts)
+bleibt deren Auswahl erhalten. Ein bisher freies Fort kann dadurch
+zusätzliche Ausgaben erfordern. Bereits ausgeschlossene Aktivierungen
+vor den Zentralen dürfen dabei nicht wieder in die Rechnung gelangen.
+
 **Freie Fortsetzung von H.** Nach einer freien Wahl speichert die
 [Prognose](../../../packages/ai/src/plans/corp-free-forecast.ts) für den
 nächsten Vergleich die erwarteten Punkte, freie Mittel und Zugriffsrisiken.

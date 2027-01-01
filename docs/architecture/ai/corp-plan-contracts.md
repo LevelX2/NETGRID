@@ -1352,15 +1352,36 @@ trennen diese Fälle vom fehlenden Nachweis.
 
 #### Bezahlbare Schutzvarianten
 
-Wenn nur die gemeinsame Rechnung scheitert, verwendet H in der freien
-Zugplanung und für den freiwilligen Rez am Zugende denselben
-[Vergleich](../../../packages/ai/src/simulation/corp-funded-window.ts).
-Defense prüft bei bis zu sieben inaktiven ICE jede erlaubte Teilmenge.
-Die Erlaubnis gibt keinen Rez vor. Die tatsächliche Rechnung,
-Zugriffsexposition, möglicher Spielverlust, Restgeld und das beste finanzierte
-Wertungsfenster gehören jeweils zusammen. Gleich bezahlte Kombinationen
-mit identischen Risikodaten zählen einmal. Die Suche übernimmt genau
-eine Variante je Stellung. Der spätere Vergleich des Wertungstermins bindet
+H nutzt in der freien Zugplanung und für den freiwilligen Rez am
+Zugende denselben [Vergleich](../../../packages/ai/src/simulation/corp-funded-window.ts).
+Defense prüft bei bis zu sieben inaktiven ICE jede erlaubte Teilmenge
+einschließlich des Verzichts. Das gilt bei einer gemeinsamen Deckungslücke
+und auch dann, wenn der uneingeschränkte Schutz eine oder mehrere
+bezahlbare Aktivierungen vorsieht. Ein kostenloser Rez zählt mit.
+Die Erlaubnis gibt keinen Rez vor. Jede Variante weist gemeinsam aus,
+welche ICE an welchen Orten wie viel kosten, wo Zugriff möglich bleibt,
+ob ein Spielverlust droht und welchen Wertungstermin das Restgeld trägt.
+Gleich bezahlte Kombinationen mit identischen Risikodaten zählen einmal.
+Für dieselbe Rechnung bleibt die weitergehende Erlaubnis erhalten, damit
+die spätere Prüfung eines freien Forts dessen ICE weiterhin nutzen kann.
+
+Bei gemeinsamer Deckungslücke treten die bezahlbaren Varianten an.
+Bei voller Deckung reicht der Geldvorteil allein für einen Verzicht nicht.
+Auch ein überwindbares ICE kann den Run verteuern. Eine günstigere
+Variante darf dann mit der vollen Abwehr konkurrieren, wenn sie den
+sonst verfehlten Termin der besten Wertung im nächsten Zug finanziert.
+Die [Wertung](../../../packages/ai/src/simulation/corp-score-windows.ts)
+bestätigt die nötigen Credits anhand der aktuellen Fortsetzung für
+dieselbe Kopie, denselben Ort, dieselbe Zustandsversion und denselben
+Restfortschritt. Eine Zeitsperre oder zusätzliche Kosten nach der Wertung
+schließen diese Freigabe aus. Am Wertungsort muss der Zugriff verhindert
+sein. Es darf kein unmittelbarer Spielverlust drohen. Weder die Obergrenze
+noch der bedingte Punktverlust noch eine einzelne Zugriffswahrscheinlichkeit
+dürfen steigen. Die übrigen Rechnungen bleiben mit `competing: false`
+sichtbar. Eine ausgewiesene `scoreReserve` allein belegt keinen Schutz.
+
+Die Suche übernimmt eine Variante je Stellung. Der spätere Vergleich des
+Wertungstermins und eines freien Forts für eine Agenda in HQ verwendet
 dieselben zulässigen Quellen. Nach einer Aktion mit zusätzlichen Klicks
 zählt der abgeschlossene Verlauf. Unterschiedliche Schutzbudgets gehen
 auch am letzten Klick in den gemeinsamen Vergleich der Zugenden ein.
@@ -1384,10 +1405,12 @@ Jeder Schritt braucht die Freigabe am projizierten Brett. Bereits
 angebotene Einbauten behalten ihre Reihenfolge und der Vergleich bleibt
 an das gemeinsame Suchbudget gebunden.
 
-Andere offene Risiken, ungeklärte Sonderzahlungen und mehr als sieben
-Quellen bleiben bei fehlender Gesamtdeckung offen. Eine Auswahl setzt
-keine Sperre für den tatsächlichen Run. H muss dann neu entscheiden.
-Oldboys Planauswahl und die Engine-Freigaben bleiben unverändert.
+Bei ungeklärtem Schutz oder Preis, zweckgebundenen Rez-Mitteln,
+ausstehender Zahlung zum Zugende oder mehr als sieben Quellen gibt es
+keine solche Neuverteilung. Eine belegte Gesamtrechnung bleibt nutzbar.
+Fehlende Deckung oder fehlendes Wissen bleiben ausgewiesen. Im Run
+entscheiden beide Bots an der aktuellen Engine-Aktion neu. Oldboys
+Planauswahl und die Engine-Freigaben bleiben unverändert.
 
 #### Freier Nachzug gegen Grundgeld
 
@@ -4384,6 +4407,15 @@ mehrerer bezahlter Zusätze sind nicht belegt.
 Bei drohendem Spielgewinn des Runners entfällt ein zusätzlicher dringlicher
 Sparauftrag für dasselbe Ziel, wenn der aktive oder bereits bezahlbare
 Schutz den Zugriff verhindert. Eine reine Verteuerung genügt dafür nicht.
+
+Für die [Abwägung zwischen Rez und Wertung](../../../packages/ai/src/corp/defense/corp-defense-score-reserve.ts)
+bestätigt `corpServerProtectionClaims` mit `stoppedWithoutRez`, an
+welchen Orten der vorhandene Schutz allein genügt. Nur ein belegter
+Stopp ohne weitere Aktivierung hebt die zusätzliche Reserve für eine
+inaktive Schicht dort auf. Eine kostenlose Aktivierung, eine offene
+Schutzfrage oder ein überwindbares aktives ICE genügen nicht.
+Die [Angriffe in beiden Reihenfolgen](../../../packages/ai/src/simulation/meister-defense-choices.native.test.ts)
+prüfen den Bedarf an Credits für Oldboy und Maestro nach dem ersten Stopp.
 
 Die gemeinsame Zugplanung prüft freiwillige Ausgaben ab P4 am konkreten
 ersten Schritt über `corpCentralRezShortfall`. Das gilt auch bei

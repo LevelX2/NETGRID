@@ -26,7 +26,7 @@ games show both the first signal and the last genuine choice in each case.
 [Meister](architecture/ai/projekt-meister.md) aims to improve Maestro’s play
 at practical response times while preserving Oldboy’s selection rules.
 The [inventory](architecture/ai/projekt-meister.md#bestandsaufnahme-der-zehn-module)
-covers all ten Corp plan modules. Three have passed individual review.
+covers all ten Corp plan modules. Four have passed individual review.
 [Hand and agenda management](architecture/ai/projekt-meister.md#einzelabnahme-von-hand-und-agenden)
 assesses the hand impact of other plans’ actions and keeps cards needed
 for a funded scoring route. [Economy](architecture/ai/projekt-meister.md#einzelabnahme-der-wirtschaft)
@@ -38,7 +38,12 @@ rate different cash balances equally.
 distinguishes safekeeping from a funded score. Maestro now checks the
 deadline for each agenda after paying for defense, including forfeited
 income and conditional payouts. It can reconsider installation on the
-last click after several income actions. Defense is next. All ten modules need
+last click after several income actions.
+[Defense](architecture/ai/projekt-meister.md#einzelabnahme-der-verteidigung)
+compares the cost of protecting each server with the scoring deadline,
+even when all activations are affordable. Both bots now release the
+reserve for an extra layer when active ice already stops the Runner.
+The scoring remote is next. All ten modules need
 [joint verification](architecture/ai/projekt-meister.md#gemeinsame-abnahme-aller-zehn-module)
 before further optimization.
 The [earlier comparison](architecture/ai/projekt-meister.md#unterbrechungen-der-schlussprüfung)
