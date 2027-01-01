@@ -1,3 +1,4 @@
+import { isCorpMain } from "../../mechanics/corp-main";
 import { actionCreditCost } from "../../mechanics/action-cost";
 import { moveCard } from "../state/move-card";
 import { corpOperationOrigin, scoredAgendaHostedOperationIds } from "../../mechanics/corp-operation-origin";
@@ -67,11 +68,6 @@ type Installed = {
   installCredits: number;
   rezzedOnInstall: boolean;
 };
-const validMain = (state: GameState) =>
-  state.activeSide === "corp" &&
-  state.timingPoint === "corp_action.main" &&
-  state.phase === "corp_action_phase" &&
-  !state.run;
 const titleOf = (definition: CardDefinition) =>
   definition.title.trim().toLocaleLowerCase("en-US");
 const qtyLimit = (definition: CardDefinition) => {
@@ -563,7 +559,7 @@ function afterOperation(
   const cost =
     fixedPlayCostCredits(definition) + corpOperationSurcharge(state).amount;
   if (
-    !validMain(state) ||
+    !isCorpMain(state) ||
     state.corp.clicks < 1 ||
     corpGeneralCreditAvailability(state) < cost ||
     !corpOperationOrigin(state, sourceId) ||
@@ -615,7 +611,7 @@ export function canPlayMulticompile(
 function bindSource(state: GameState, sourceId: CardInstanceId) {
   const i = state.cardInstances[sourceId];
   if (
-    !validMain(state) ||
+    !isCorpMain(state) ||
     !i?.faceup ||
     i.owner !== "corp" ||
     i.controller !== "corp" ||

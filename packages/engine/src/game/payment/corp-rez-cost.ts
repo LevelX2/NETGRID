@@ -1,3 +1,4 @@
+import { isCorpMain } from "../../mechanics/corp-main";
 import {
   agendaPointTotalForSide,
   remainingScoredAgendaPoints,
@@ -2257,8 +2258,7 @@ export function assertCorpRezCostQuoteValid(
   const multicompileRez = multicompileSourceId !== undefined;
   if (multicompileRez && (
     typeof multicompileSourceId !== "string" ||
-    state.run || state.pendingChoice || state.activeSide !== "corp" ||
-    state.phase !== "corp_action_phase" || state.timingPoint !== "corp_action.main" ||
+    !isCorpMain(state) || state.pendingChoice ||
     legalAction.expiresAtStateVersion !== state.stateVersion ||
     !state.corp.archives.includes(multicompileSourceId) ||
     state.cardInstances[multicompileSourceId]?.zone.zone !== "archives" ||

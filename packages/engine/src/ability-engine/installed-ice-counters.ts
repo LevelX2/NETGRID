@@ -1,3 +1,4 @@
+import { isCorpMain } from "../mechanics/corp-main";
 import { filterIceStrengthIncrease } from "./encounter-rolled-ice-subtype";
 import {
   PUBLIC_COUNTER_MUTATION_SCHEMA_VERSION,
@@ -209,10 +210,7 @@ export function validateIceCounterRemoval(
   ].filter((id) => id !== undefined) as CardInstanceId[];
   const eligible = iceCounterTargets(state, sourceId, effect);
   if (
-    state.run ||
-    state.activeSide !== "corp" ||
-    state.phase !== "corp_action_phase" ||
-    state.timingPoint !== "corp_action.main" ||
+    !isCorpMain(state) ||
     targets.length < 1 ||
     targets.length > (effect.maxTargets ?? 1) ||
     new Set(targets).size !== targets.length ||

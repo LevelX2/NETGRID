@@ -1,3 +1,4 @@
+import { isCorpMain } from "../../mechanics/corp-main";
 import { quoteCorpRootInstallRezCredits } from "../payment/corp-rez-cost";
 import { requiresFortReplacementRezWindow } from "../turn/root-rez-timing";
 import type {
@@ -110,10 +111,7 @@ export function assertCorpArchivesRootInstallQuote(
     action.side !== "corp" ||
     action.type !== "activated_card_ability" ||
     action.timingPoint !== host.state.timingPoint ||
-    host.state.phase !== "corp_action_phase" ||
-    host.state.timingPoint !== "corp_action.main" ||
-    host.state.activeSide !== "corp" ||
-    host.state.run ||
+    !isCorpMain(host.state) ||
     quote.schemaVersion !== "corp-archives-root-install-v1" ||
     quote.actionId !== action.actionId ||
     quote.sourceCardInstanceId !== action.source ||
@@ -369,10 +367,7 @@ export function resolveCorpArchivesRootRezChoice(
     playerAction.side !== "corp" ||
     choice.stateVersion !== state.stateVersion ||
     continuation.createdAtStateVersion !== state.stateVersion ||
-    state.phase !== "corp_action_phase" ||
-    state.timingPoint !== "corp_action.main" ||
-    state.activeSide !== "corp" ||
-    state.run
+    !isCorpMain(state)
   )
     throw new Error("ARCHIVES_REZ_CONTINUATION: Die Fortsetzung ist ungültig.");
   const source = state.cardInstances[continuation.sourceCardInstanceId];

@@ -1,3 +1,4 @@
+import { isCorpMain } from "../../../mechanics/corp-main";
 import { discardHandCard } from "../../state/zone-mutation";
 import { carryPublicCorpHqDiscardReceipts } from "../../counters/faceup-corp-hq-discards";
 import { canonicalCapabilityId } from "@netgrid/cards/engine";
@@ -46,14 +47,6 @@ function scoredSource(state: GameState, id: CardInstanceId) {
     rule,
     capability: canonicalCapabilityId(definition.id, rule.capabilityKey),
   };
-}
-function isCorpMain(state: GameState): boolean {
-  return (
-    state.timingPoint === "corp_action.main" &&
-    state.phase === "corp_action_phase" &&
-    state.activeSide === "corp" &&
-    !state.run
-  );
 }
 function isPaidWindow(state: GameState): boolean {
   if (isCorpMain(state)) return true;

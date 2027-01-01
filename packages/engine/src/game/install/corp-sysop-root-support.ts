@@ -1,3 +1,4 @@
+import { isCorpMain } from "../../mechanics/corp-main";
 import type {
   CardInstanceId,
   ChoiceOption,
@@ -253,15 +254,6 @@ function projectedMoveRezCost(
   };
   const quote = quoteCorpRootRezCost(projected, targetId);
   return quote.canPay ? quote.finalCredits : undefined;
-}
-
-function isCorpMain(state: GameState) {
-  return (
-    state.phase === "corp_action_phase" &&
-    state.timingPoint === "corp_action.main" &&
-    state.activeSide === "corp" &&
-    !state.run
-  );
 }
 
 export function mainRootSupportActions(
