@@ -1,3 +1,4 @@
+import { actionClickCost, actionCreditCost } from "../../runtime/action-cost";
 import { isRemoteServerId, type AiDecisionInput } from "@netgrid/shared";
 import { actionMatchesCurrentDecision } from "../../actions/current-legal-action";
 import { projectKnownCorpCardAccessEffect } from "../../runtime/known-corp-card-access-effect-projection";
@@ -53,17 +54,14 @@ export function installedBreakerStrengthDevelopments(
         card.known &&
         !card.maintenance,
     );
-    const cost = action.costs.reduce(
-      (sum, item) => sum + (item.credits ?? 0),
-      0,
-    );
+    const cost = actionCreditCost(action);
     if (
       !source?.definitionId ||
       !target ||
       target.strength === undefined ||
       cost <= 0 ||
       view.own.credits < cost ||
-      action.costs.reduce((sum, item) => sum + (item.clicks ?? 0), 0) !== 1
+      actionClickCost(action) !== 1
     )
       return [];
     const projected = rig.map((card) =>

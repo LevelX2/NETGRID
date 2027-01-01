@@ -1,3 +1,4 @@
+import { actionCreditCost } from "../../runtime/action-cost";
 import type { AiDecisionInput } from "@netgrid/shared";
 
 export function mandatoryRunOnlyAction(input: AiDecisionInput) {
@@ -27,7 +28,7 @@ export function mandatoryRunOnlyAction(input: AiDecisionInput) {
         (n, ice) => n + (ice.rezzed ? 10 + (ice.strength ?? 1) : 3),
         0,
       );
-      const cost = action.costs.reduce((n, c) => n + (c.credits ?? 0), 0);
+      const cost = actionCreditCost(action);
       const visibleAgenda = destination.root.some(
         (c) => c.known && c.type === "agenda",
       );

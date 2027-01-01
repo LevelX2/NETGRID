@@ -1,3 +1,4 @@
+import { actionClickCost } from "../../runtime/action-cost";
 import { visibleInstalledRoot } from "../../runtime/visible-server-cards";
 import {
   CORP_AGENDA_INSTALL_RISK_VERSION,
@@ -257,7 +258,7 @@ function assessAgendaInstallInWindow(
     hardClickReserve: Math.max(
       0,
       scoreReserve.hardClickReserve -
-        action.costs.reduce((sum, cost) => sum + (cost.clicks ?? 0), 0),
+        actionClickCost(action),
     ),
   };
   const assess = (timedReserve: CorpScoreReserve) =>

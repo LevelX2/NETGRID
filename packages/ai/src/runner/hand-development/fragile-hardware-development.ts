@@ -1,3 +1,4 @@
+import { actionClickCost, actionCreditCost } from "../../runtime/action-cost";
 import { planningCardByDefinitionId } from "@netgrid/cards/planning";
 import type { AiDecisionInput } from "@netgrid/shared";
 import { actionMatchesCurrentDecision } from "../../actions/current-legal-action";
@@ -37,8 +38,8 @@ export function runnerFragileHardwareDevelopments(
     const gain = engine!.lifecycle?.on_install?.find(
       (e) => e.kind === "gain_credits",
     );
-    const price = action.costs.reduce((sum, c) => sum + (c.credits ?? 0), 0);
-    const clicks = action.costs.reduce((sum, c) => sum + (c.clicks ?? 0), 0);
+    const price = actionCreditCost(action);
+    const clicks = actionClickCost(action);
     if (
       !gain ||
       gain.recipient !== "controller" ||

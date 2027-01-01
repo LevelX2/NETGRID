@@ -1,3 +1,4 @@
+import { actionCreditCost } from "../../mechanics/action-cost";
 import type {
   CardInstanceId,
   ServerId,
@@ -163,7 +164,7 @@ export function resumeCorpHqInstallSequence(state: GameState) {
         ...(sequence.localDie && typeof install.payload?.iceInstallIndex === "number"
           ? { secondaryAmount: install.payload.iceInstallIndex + 1 }
           : {}),
-        creditCost: install.costs.reduce((sum, c) => sum + (c.credits ?? 0), 0),
+        creditCost: actionCreditCost(install),
         targetDefinitionId: definitionFor(state, install.source).id,
         targetTitle: install.label,
         ...(typeof install.payload?.serverId === "string"
@@ -237,7 +238,7 @@ export function resolveCorpHqInstallSequence(
     side: "corp",
     sourceDefinitionId: definitionFor(state, sequence.sourceId).id,
     amount: sequence.installedIds.length,
-    paidCredits: chosen.costs.reduce((sum, item) => sum + (item.credits ?? 0), 0),
+    paidCredits: actionCreditCost(chosen),
   });
   if (chosen.resolvedEffects?.length)
     (action.resolvedEffects ??= []).push(...chosen.resolvedEffects);

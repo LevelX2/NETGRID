@@ -1,3 +1,4 @@
+import { actionClickCost, actionCreditCost } from "../runtime/action-cost";
 import {
   planningCardByDefinitionId,
   runnerTrashCostReduction,
@@ -102,9 +103,9 @@ export function validateRunnerTrashCostReductionQuote(
       q.clicksAfterInstall,
     ].every(count) ||
     q.sourceCost.clicks !==
-      action.costs.reduce((sum, cost) => sum + (cost.clicks ?? 0), 0) ||
+      actionClickCost(action) ||
     q.sourceCost.credits !==
-      action.costs.reduce((sum, cost) => sum + (cost.credits ?? 0), 0) ||
+      actionCreditCost(action) ||
     !Array.isArray(q.receivers) ||
     q.receivers.some(
       (r) =>

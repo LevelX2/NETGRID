@@ -1,3 +1,4 @@
+import { actionCreditCost } from "../../runtime/action-cost";
 import type { AiDecisionInput } from "@netgrid/shared";
 import { planningCardByDefinitionId } from "@netgrid/cards/planning";
 import type { CorpScoreConversionStep } from "../../plans/corp-score-conversion-contracts";
@@ -83,7 +84,7 @@ export function scoreNormalAdvanceCompletions(
         rez.source !== source.instanceId ||
         rez.expiresAtStateVersion !== input.playerView.stateVersion ||
         rez.costs.some((c) => Object.keys(c).some((k) => k !== "credits")) ||
-        rez.costs.reduce((sum, c) => sum + c.credits!, 0) !== reward.rez.credits
+        actionCreditCost(rez) !== reward.rez.credits
       )
         throw Error("corp_normal_advance_completion_rez_binding_invalid");
     }

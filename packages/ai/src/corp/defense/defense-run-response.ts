@@ -40,7 +40,7 @@ import { corpPassTaxRezAssessment } from "../../runtime/corp-pass-tax-rez-assess
 import { corpRootRezDiscountedIceAssessment } from "./corp-root-rez-discounted-ice";
 import { corpRootRezTimingComponent } from "../../runtime/corp-scoreline/semantic-runtime-corp-score-ice-components";
 import { isFiniteNonNegativeInteger } from "../../runtime/exact-action-cost-facts";
-import { nonNegativeActionCreditCost } from "../../runtime/action-cost";
+import { actionCreditCost } from "../../runtime/action-cost";
 import {
   isServerId,
   serverForInstalledCard,
@@ -264,7 +264,7 @@ export function corpPostPassIceLifecycleDefenseSignal(
   const serverId = action?.payload?.serverId;
   const decision = action?.payload?.decision;
   const paymentAmount = action?.payload?.paymentAmount;
-  const creditCost = action ? nonNegativeActionCreditCost(action) : undefined;
+  const creditCost = action ? actionCreditCost(action) : undefined;
   if (
     action?.type !== "continue_run" ||
     action.side !== "corp" ||
@@ -596,10 +596,6 @@ function corpFortRunRezSupportAssessment(
     });
   const quote = candidate.conditionalDefenseFollowupQuote;
   const currentCredits = input.playerView.own.credits;
-  const listedRezCredits = legalAction.costs.reduce(
-    (sum, cost) => (cost.credits === undefined ? sum : sum + cost.credits),
-    0,
-  );
   if (
     candidate.legalActionRef.actionId !== candidate.actionId ||
     candidate.legalActionRef.actionType !== legalAction.type ||
@@ -615,8 +611,7 @@ function corpFortRunRezSupportAssessment(
       (cost) =>
         cost.credits !== undefined && !isFiniteNonNegativeInteger(cost.credits),
     ) ||
-    !Number.isSafeInteger(listedRezCredits) ||
-    quote.rezCredits !== listedRezCredits ||
+    quote.rezCredits !== actionCreditCost(legalAction) ||
     quote.totalCreditsPayable !== currentCredits >= quote.totalCredits
   ) {
     return {

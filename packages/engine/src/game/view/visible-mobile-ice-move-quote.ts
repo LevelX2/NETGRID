@@ -1,3 +1,4 @@
+import { actionCreditCost } from "../../mechanics/action-cost";
 import type {
   CorpMobileIceMoveQuote,
   GameState,
@@ -32,7 +33,7 @@ export function visibleMobileIceMoveQuote(
       "move_self_to_outermost_position_on_other_fort"
   )
     return undefined;
-  const credits = action.costs.reduce((n, c) => n + (c.credits ?? 0), 0);
+  const credits = actionCreditCost(action);
   const corpGeneralCreditsBeforeMove = corpGeneralCreditAvailability(state);
   if (!state.run || corpGeneralCreditsBeforeMove < credits) return undefined;
   const path = (current: GameState): VisibleCard[] | undefined => {

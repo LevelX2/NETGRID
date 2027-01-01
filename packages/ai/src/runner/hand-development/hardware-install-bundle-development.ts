@@ -1,3 +1,4 @@
+import { actionCreditCost } from "../../runtime/action-cost";
 import type { AiDecisionInput, LegalAction } from "@netgrid/shared";
 import { actionMatchesCurrentDecision } from "../../actions/current-legal-action";
 import { runnerPreparedCardNeed } from "./hand-development-evaluation";
@@ -51,7 +52,7 @@ export function runnerHardwareBundleDevelopments(
       return [];
     const cash =
       input.playerView.own.credits -
-      action.costs.reduce((n, c) => n + (c.credits ?? 0), 0);
+      actionCreditCost(action);
     const productive = raw.rows.filter((row) => {
       const card = grip.find((c) => c.instanceId === row.cardId)!;
       const need = runnerPreparedCardNeed({ input }, card);

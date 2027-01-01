@@ -1,3 +1,4 @@
+import { actionClickCost, actionCreditCost } from "../../runtime/action-cost";
 import { runnerCyberPsychosisRemovalValues } from "./cyber-psychosis-removal";
 import { runnerMurphyRemovalValues } from "./murphy-removal";
 import { runnerRunQuotaRemovalValues } from "./run-quota-removal";
@@ -39,8 +40,6 @@ import {
   nextCorpTurnCapacityInstalls,
 } from "./next-corp-turn-grip";
 import { canAvoidOneNextCorpTag } from "../../runtime/visible-runner-tag-prevention";
-import { currentLegalActionResourceCost } from "../../runtime/visible-action-facts";
-
 const BASE_HAND_BUFFER = 3;
 
 export type RunnerDefenseServices = {
@@ -308,10 +307,7 @@ export function buildRunnerDefenseSignals(params: {
       productiveLegalActions.every(
         (action) =>
           action.source !== "basic_action" &&
-          action.costs.reduce(
-            (total, cost) => total + Math.max(0, cost.clicks ?? 0),
-            0,
-          ) === 0,
+          actionClickCost(action) === 0,
       ));
   const visibleImmediatePayoffRunAvailable = runTargets.some(
     (evaluation) =>
@@ -1039,7 +1035,7 @@ function canRepairGripAfterAnotherAction(input: AiDecisionInput): boolean {
       (action) =>
         action.type === "draw_card" &&
         action.source === "basic_action" &&
-        currentLegalActionResourceCost(action, "clicks") < own.clicks &&
+        actionClickCost(action) < own.clicks &&
         runnerDrawTaxLiabilityProjection(input, action).sourceCount === 0,
     )
   );
@@ -1088,8 +1084,8 @@ function nextCorpTurnTagProtectionActions(
       (entry) => entry.instanceId === install?.source,
     );
     if (!install || !card) return [];
-    const credits = currentLegalActionResourceCost(install, "credits");
-    const clicks = currentLegalActionResourceCost(install, "clicks");
+    const credits = actionCreditCost(install);
+    const clicks = actionClickCost(install);
     const remainingCredits = own.credits - credits;
     const drawsNeeded = Math.max(0, minimumAfterInstall - handAfterInstall);
     if (
@@ -1099,7 +1095,7 @@ function nextCorpTurnTagProtectionActions(
       (drawsNeeded > 0 &&
         (!basicDraw ||
           clicks +
-            drawsNeeded * currentLegalActionResourceCost(basicDraw, "clicks") >
+            drawsNeeded * actionClickCost(basicDraw) >
             own.clicks ||
           own.stackOrRdCount < drawsNeeded ||
           runnerDrawTaxLiabilityProjection(input, basicDraw).sourceCount >
@@ -1297,7 +1293,7 @@ function runnerRiskAdjustedHandBufferForAttractiveRuns(
     const action = input.legalActions.find(
       (a) => a.actionId === evaluation.actionId,
     );
-    const runClicks = action?.costs.reduce((n, c) => n + (c.clicks ?? 0), 0);
+    const runClicks = action ? actionClickCost(action) : undefined;
     const prepared =
       quote?.status === "blocked" && quote.handBufferGap > 0
         ? quoteRunnerRunAfterHandBufferDraws(input, evaluation)

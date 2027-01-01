@@ -1,3 +1,4 @@
+import { actionCreditCost } from "../../runtime/action-cost";
 import { planningCardByDefinitionId } from "@netgrid/cards/planning";
 import type { AiDecisionInput, LegalAction } from "@netgrid/shared";
 
@@ -61,10 +62,7 @@ export function voluntaryNonScoreAccessValue(
       candidate.payload?.agendaAccessReplacement === undefined,
   );
   if (!steal) return;
-  const stealCost = steal.costs.reduce(
-    (sum, cost) => sum + (cost.credits ?? 0),
-    0,
-  );
+  const stealCost = actionCreditCost(steal);
   // Save an action's worth of cash only in a concrete liquidity crunch;
   // a normal inexpensive point gain should not be traded for this income.
   if (

@@ -1,3 +1,4 @@
+import { actionClickCost, actionCreditCost } from "../runtime/action-cost";
 import { visibleInstalledRoot } from "../runtime/visible-server-cards";
 import { validateRootRunStartMovementProjection } from "./root-run-start-movement-projection";
 import type {
@@ -316,13 +317,13 @@ export function currentRootRezPreparationFacts(
         q.sourceInstallCost.clicks !==
           (choiceInstallation
             ? 0
-            : action.costs.reduce((n, c) => n + (c.clicks ?? 0), 0)) ||
+            : actionClickCost(action)) ||
         q.sourceInstallCost.credits !==
           (choiceInstallation
             ? option?.metadata?.creditCost
-            : action.costs.reduce((n, c) => n + (c.credits ?? 0), 0))
+            : actionCreditCost(action))
       : q.sourceRezCredits !==
-        action.costs.reduce((sum, c) => sum + (c.credits ?? 0), 0))
+        actionCreditCost(action))
   )
     return fail();
   if (q.kind === "unavailable") {

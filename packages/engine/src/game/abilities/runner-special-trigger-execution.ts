@@ -1,3 +1,4 @@
+import { actionClickCost, actionCreditCost } from "../../mechanics/action-cost";
 import {
   isChoiceSourceOf,
   bindChoiceSource,
@@ -620,8 +621,8 @@ function resolveDelayedInstallSetAside(
   if (state.phase !== "runner_action_phase")
     throw new Error("The Shell Traders darf nur im Runner-Zug genutzt werden.");
   if (
-    clickCostForAction(legalAction) !== 1 ||
-    creditCostForAction(legalAction) !== 0
+    actionClickCost(legalAction) !== 1 ||
+    actionCreditCost(legalAction) !== 0
   )
     throw new Error("The Shell Traders verlangt genau 1 Klick.");
   const sourceCardId = String(legalAction.payload?.cardId ?? "");
@@ -697,8 +698,8 @@ function resolveDelayedInstallRemoveCounter(
       "The Shell Traders darf nur im Runner-Zug oder einem Runner-Special-Effect-Runfenster genutzt werden.",
     );
   if (
-    clickCostForAction(legalAction) !== 0 ||
-    creditCostForAction(legalAction) !== 1
+    actionClickCost(legalAction) !== 0 ||
+    actionCreditCost(legalAction) !== 1
   )
     throw new Error("Shell-Counter entfernen kostet genau 1 Credit.");
   const sourceCardId = String(legalAction.payload?.cardId ?? "");
@@ -1407,26 +1408,12 @@ function delayedInstallCanPrepareTarget(
   return true;
 }
 
-function clickCostForAction(legalAction: LegalAction): number {
-  return (legalAction.costs ?? []).reduce(
-    (sum, cost) => sum + (typeof cost.clicks === "number" ? cost.clicks : 0),
-    0,
-  );
-}
-
 function runnerMayUseShellCounterRemoval(state: GameState): boolean {
   if (state.phase === "runner_action_phase") return true;
   if (!state.run || state.activeSide !== "runner") return false;
   return (
     state.timingPoint === "run.encounter_ice" ||
     state.timingPoint === "run.jack_out_window"
-  );
-}
-
-function creditCostForAction(legalAction: LegalAction): number {
-  return (legalAction.costs ?? []).reduce(
-    (sum, cost) => sum + (typeof cost.credits === "number" ? cost.credits : 0),
-    0,
   );
 }
 

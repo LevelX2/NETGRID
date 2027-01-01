@@ -1,3 +1,4 @@
+import { actionCreditCost } from "../../mechanics/action-cost";
 import type { CardDefinition, GameState, LegalAction } from "@netgrid/shared";
 import { cloneGameStateForAction } from "../apply-action-state";
 import { definitionFor } from "../state/card-server-lookup";
@@ -40,7 +41,7 @@ export function quoteRunnerInstallPoolCost(
     return 0;
   const copy = cloneGameStateForAction(state);
   const quote = structuredClone(action);
-  const amount = quote.costs.reduce((sum, c) => sum + (c.credits ?? 0), 0);
+  const amount = actionCreditCost(quote);
   const type = definitionFor(state, targetId).type;
   return payment.openRunnerCostPenaltySupportWindow(copy, quote, amount, type)
     ? 0

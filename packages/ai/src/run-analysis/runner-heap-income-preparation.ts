@@ -1,3 +1,4 @@
+import { actionClickCost, actionCreditCost } from "../runtime/action-cost";
 import { cardImplementationForDefinitionId } from "@netgrid/engine";
 import type { AiDecisionInput } from "@netgrid/shared";
 import type { ActionSemanticCandidate } from "../action-semantic-candidate-types";
@@ -69,14 +70,8 @@ function exactTopHeapIncomeSource(
     candidate.costProfile.additionalCosts.length !== 0
   )
     return undefined;
-  const clickCost = action.costs.reduce(
-    (sum, cost) => sum + (cost.clicks ?? 0),
-    0,
-  );
-  const creditCost = action.costs.reduce(
-    (sum, cost) => sum + (cost.credits ?? 0),
-    0,
-  );
+  const clickCost = actionClickCost(action);
+  const creditCost = actionCreditCost(action);
   const debt = runnerDebtFinancingProfile(target.definitionId);
   if (
     !debt ||
@@ -114,7 +109,7 @@ export function runnerHeapIncomePreparation(
     run.type !== "start_run" ||
     run.source !== "basic_action" ||
     run.payload?.serverId !== target.targetServerId ||
-    run.costs.reduce((sum, cost) => sum + (cost.clicks ?? 0), 0) !== 1 ||
+    actionClickCost(run) !== 1 ||
     run.costs.some((cost) => (cost.credits ?? 0) !== 0)
   )
     return undefined;

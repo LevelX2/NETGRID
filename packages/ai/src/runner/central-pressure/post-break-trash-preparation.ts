@@ -1,3 +1,4 @@
+import { actionClickCost, actionCreditCost } from "../../runtime/action-cost";
 import { visibleInstalledRoot } from "../../runtime/visible-server-cards";
 import { visibleRunnerPathTraceContext } from "../../run-analysis/trace-rules-profile-planning";
 import type { AiDecisionInput, LegalAction } from "@netgrid/shared";
@@ -112,7 +113,7 @@ export function runnerPostBreakTrashPreparationSignals(
         a.payload?.serverId === server.id &&
         (signal.runActionIds?.includes(a.actionId) ||
           a.actionId === deferredRun?.actionId) &&
-        a.costs.reduce((n, c) => n + (c.clicks ?? 0), 0) === 1,
+        actionClickCost(a) === 1,
     );
     if (!run) return [];
     const quote = currentQuote(input, run);
@@ -158,7 +159,7 @@ export function runnerPostBreakTrashPreparationSignals(
           ),
       )
     ) {
-      const startCredits = run.costs.reduce((n, c) => n + (c.credits ?? 0), 0);
+      const startCredits = actionCreditCost(run);
       const path = assessKnownRezzedIcePath(
         server.ice,
         view.own.rig ?? [],
@@ -216,16 +217,11 @@ export function runnerPostBreakTrashPreparationSignals(
                 candidates.some((c) => c.actionId === a.actionId),
             );
         if (!source.installed && !install) return [];
-        const installCredits =
-          install?.costs.reduce((n, c) => n + (c.credits ?? 0), 0) ?? 0;
-        const installClicks =
-          install?.costs.reduce((n, c) => n + (c.clicks ?? 0), 0) ?? 0;
+        const installCredits = install ? actionCreditCost(install) : 0;
+        const installClicks = install ? actionClickCost(install) : 0;
         const remainingRuns = view.own.clicks - installClicks;
         if (remainingRuns < 2) return [];
-        const startCredits = run.costs.reduce(
-          (n, c) => n + (c.credits ?? 0),
-          0,
-        );
+        const startCredits = actionCreditCost(run);
         const path = assessKnownRezzedIcePath(
           server.ice,
           view.own.rig ?? [],

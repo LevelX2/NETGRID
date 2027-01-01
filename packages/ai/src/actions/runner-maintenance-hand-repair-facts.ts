@@ -1,3 +1,4 @@
+import { actionClickCost, actionCreditCost } from "../runtime/action-cost";
 import {
   runnerMaintenancePayment,
   type AiDecisionInput,
@@ -43,9 +44,9 @@ export function validateRunnerMaintenanceHandRepairQuote(action: LegalAction) {
         (c.clicks !== undefined && !integer(c.clicks)) ||
         (c.credits !== undefined && !integer(c.credits)),
     ) ||
-    action.costs.reduce((s, c) => s + (c.clicks ?? 0), 0) !== q.cost.clicks ||
+    actionClickCost(action) !== q.cost.clicks ||
     (runnerMaintenancePayment(action)?.poolCredits ??
-      action.costs.reduce((s, c) => s + (c.credits ?? 0), 0)) !== q.cost.credits
+      actionCreditCost(action)) !== q.cost.credits
   )
     throw new PlanResolutionFailure("engine_quote_contract_failed", {
       side: action.side,
@@ -105,10 +106,10 @@ export function applyRunnerHandRepairFacts(
       candidate.semanticActionType === "card_state.repair" &&
       candidate.costProfile.additionalCosts.length === 0 &&
       candidate.costProfile.clickCost ===
-        action.costs.reduce((sum, c) => sum + (c.clicks ?? 0), 0) &&
+        actionClickCost(action) &&
       candidate.costProfile.creditCost ===
         (runnerMaintenancePayment(action)?.poolCredits ??
-          action.costs.reduce((sum, c) => sum + (c.credits ?? 0), 0)) &&
+          actionCreditCost(action)) &&
       candidate.primaryProjectionStatus === "schema_gap" &&
       candidate.projectionIssues.every(
         (issue) => issue === "card_semantics_unavailable",

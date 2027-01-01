@@ -1,3 +1,4 @@
+import { actionCreditCost } from "../runtime/action-cost";
 import { isStandardEndTurnCandidate } from "./plan-early-end-turn";
 import { currentPublicityProof } from "../runner/terminal-win/terminal-win-publicity";
 import { territorySearchFacts } from "../actions/territory-search-facts";
@@ -952,7 +953,7 @@ export function boundCurrentStepProjection(
       return {
         liquidCreditCost:
           action.type === "play_operation"
-            ? action.costs.reduce((n, c) => n + (c.credits ?? 0), 0)
+            ? actionCreditCost(action)
             : payment.quote.sources.length > 0
               ? 0
               : payment.regularCredits,

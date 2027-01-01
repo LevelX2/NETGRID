@@ -1,3 +1,4 @@
+import { actionClickCost, actionCreditCost } from "../../mechanics/action-cost";
 import type { CardInstanceId, GameState, LegalAction } from "@netgrid/shared";
 import type { ActivatedCardAbilityImplementation } from "../../ability-engine/definition-types";
 import type { CardImplementationRuntimeDependencies } from "../../ability-engine/card-implementation-runtime-dependency-types";
@@ -47,8 +48,8 @@ export function prepaidRunRoutes(
   const prepared = cloneGameStateForAction(state);
   const source = prepared.cardInstances[sourceId]!;
   const costs = activatedAbilityLegalActionCosts(ability, sourceId);
-  const clicks = costs.reduce((n, cost) => n + (cost.clicks ?? 0), 0);
-  const credits = costs.reduce((n, cost) => n + (cost.credits ?? 0), 0);
+  const clicks = actionClickCost({ costs });
+  const credits = actionCreditCost({ costs });
   const costContext = buildLegalAction(
     prepared,
     "runner",

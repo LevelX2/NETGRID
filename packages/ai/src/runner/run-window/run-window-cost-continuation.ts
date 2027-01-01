@@ -1,3 +1,4 @@
+import { actionCreditCost } from "../../runtime/action-cost";
 import {
   isRunnerPaymentWindowId,
   isTraceId,
@@ -655,10 +656,9 @@ export function reconcileSelectedRunnerCostPenaltySupportOrigin(
     paidPrevention?.actionId === selectedAction.actionId &&
     paidPrevention.stateVersion === input.playerView.stateVersion &&
     paidPrevention.creditCost > 0;
-  const creditCost = selectedAction?.costs?.reduce(
-    (total, cost) => total + Math.max(0, Number(cost.credits ?? 0)),
-    0,
-  );
+  const creditCost = selectedAction
+    ? actionCreditCost(selectedAction)
+    : undefined;
   const prepaidRun =
     selectedAction && currentRunnerPrepaidRunQuote(input, selectedAction);
   if (

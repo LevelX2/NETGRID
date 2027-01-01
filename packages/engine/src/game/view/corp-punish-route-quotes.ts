@@ -1,3 +1,4 @@
+import { actionClickCost, actionCreditCost } from "../../mechanics/action-cost";
 import { CARD_DEFINITIONS_BY_ID } from "../../card-definitions";
 import {
   CORP_PUNISH_ROUTE_QUOTE_SCHEMA_VERSION,
@@ -1810,8 +1811,8 @@ function exactRequestedHardwareTrashAction(
     selectedX > legalMaximumX ||
     !Number.isSafeInteger(credits) ||
     credits < 1 ||
-    sumActionCost(action, "clicks") !== 1 ||
-    sumActionCost(action, "credits") !==
+    actionClickCost(action) !== 1 ||
+    actionCreditCost(action) !==
       credits + corpOperationSurcharge(state).amount ||
     action.payload?.eligibleHardwareCount !== eligibleTargetCount ||
     action.payload?.xValue !== selectedX ||
@@ -1975,8 +1976,8 @@ function exactCurrentHeadAction(
     action.expiresAtStateVersion === state.stateVersion &&
     action.targetRequirements.length === 0 &&
     (action.choiceRequirements?.length ?? 0) === 0 &&
-    sumActionCost(action, "clicks") === step.clicks &&
-    sumActionCost(action, "credits") === step.credits &&
+    actionClickCost(action) === step.clicks &&
+    actionCreditCost(action) === step.credits &&
     exactHardwareTrashActionBinding(action, step);
   if (checkedHardwareAction)
     return matches(checkedHardwareAction) ? checkedHardwareAction : undefined;
@@ -2418,10 +2419,6 @@ function cloneRequest(
     routeId: request.routeId,
     steps: request.steps.map((step) => ({ ...step })),
   };
-}
-
-function sumActionCost(action: LegalAction, key: "clicks" | "credits"): number {
-  return action.costs.reduce((sum, cost) => sum + (cost[key] ?? 0), 0);
 }
 
 function nonblank(value: unknown): value is string {

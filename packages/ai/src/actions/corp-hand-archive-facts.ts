@@ -1,3 +1,4 @@
+import { actionClickCost, actionCreditCost } from "../runtime/action-cost";
 import { visibleInstalledRoot } from "../runtime/visible-server-cards";
 import {
   canonicalCapabilityId,
@@ -129,8 +130,8 @@ export function currentCorpHandArchiveRez(
     serverId: server.id,
     ability,
     cost: {
-      credits: action.costs.reduce((sum, cost) => sum + (cost.credits ?? 0), 0),
-      clicks: action.costs.reduce((sum, cost) => sum + (cost.clicks ?? 0), 0),
+      credits: actionCreditCost(action),
+      clicks: actionClickCost(action),
     },
   };
 }

@@ -1,3 +1,4 @@
+import { actionClickCost } from "../../runtime/action-cost";
 import { ambushSiteKey } from "./ambush-install-facts";
 import { currentLegalActionsById } from "../../actions/current-legal-action";
 import { isRemoteServerId } from "@netgrid/shared";
@@ -152,7 +153,7 @@ export function corpRdRecyclingSignals(
         );
       if (
         action.type !== "install_card" ||
-        action.costs.reduce((sum, cost) => sum + (cost.clicks ?? 0), 0) !== 1
+        actionClickCost(action) !== 1
       )
         return false;
       const target = action.payload?.serverId;

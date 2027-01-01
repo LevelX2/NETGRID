@@ -1,3 +1,4 @@
+import { actionCreditCost } from "../../mechanics/action-cost";
 import { ENCOUNTER_STRENGTH_COPY_SOURCE } from "../run/encounter-strength-copy";
 import type {
   GameState,
@@ -150,10 +151,7 @@ function currentEncounterStrengthQuote(
     definition,
     action,
   );
-  const creditCost = action.costs.reduce(
-    (sum, cost) => sum + (cost.credits ?? 0),
-    0,
-  );
+  const creditCost = actionCreditCost(action);
   const protection =
     ability.effects[0]?.kind === "ignore_runner_ice_strength_reductions";
   const binding = {

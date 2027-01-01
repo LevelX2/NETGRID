@@ -1,3 +1,4 @@
+import { actionClickCost, actionCreditCost } from "../../mechanics/action-cost";
 import { runnerInstallPaymentSourcePaymentsFromPayload } from "../install/runner-program-install-payment";
 import { engineCardByDefinitionId } from "@netgrid/cards/engine";
 import { type GameState, type LegalAction } from "@netgrid/shared";
@@ -53,8 +54,8 @@ export function visibleRunnerInstallDiscountQuote(
         : ("native_source_install_then_known_grip_programs" as const),
   };
   const cost = (a: LegalAction) => ({
-    clicks: a.costs.reduce((n, c) => n + (c.clicks ?? 0), 0),
-    credits: a.costs.reduce((n, c) => n + (c.credits ?? 0), 0),
+    clicks: actionClickCost(a),
+    credits: actionCreditCost(a),
   });
   if (
     action.choiceRequirements?.length ||

@@ -1,3 +1,4 @@
+import { actionClickCost, actionCreditCost } from "../../mechanics/action-cost";
 import { corpGeneralCreditAvailability } from "../payment/corp-general-credit-availability";
 import { spendCorpInstallRezCredits } from "../payment/corp-install-rez-payment";
 import {
@@ -150,8 +151,8 @@ export function visibleCorpRootToHqQuote(
     rootOrder: [...(server?.root ?? [])],
     iceOrder: [...(server?.ice ?? [])],
     currentCost: {
-      clicks: action.costs.reduce((n, c) => n + (c.clicks ?? 0), 0),
-      credits: action.costs.reduce((n, c) => n + (c.credits ?? 0), 0),
+      clicks: actionClickCost(action),
+      credits: actionCreditCost(action),
     },
     activationCredits: rule.costs[1].amount,
   };

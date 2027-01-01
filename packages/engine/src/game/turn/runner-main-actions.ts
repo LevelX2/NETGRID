@@ -1,3 +1,4 @@
+import { actionCreditCost } from "../../mechanics/action-cost";
 import { restrictedInstallPaidOption } from "../../mechanics/restricted-install-paid-window";
 import {
   hasResourceSacrificeRemoteRun,
@@ -1016,10 +1017,7 @@ export function buildRunnerMainActions(
                       ).map((a) => ({
                         cardId,
                         discount: discount > 0,
-                        cost: a.costs.reduce(
-                          (sum, c) => sum + (c.credits ?? 0),
-                          0,
-                        ),
+                        cost: actionCreditCost(a),
                       })),
                   ),
                 ),

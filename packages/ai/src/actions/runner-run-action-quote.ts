@@ -1,3 +1,4 @@
+import { actionCreditCost } from "../runtime/action-cost";
 import { parseCanonicalCapabilityId } from "@netgrid/cards/planning";
 import {
   isRunId,
@@ -113,7 +114,7 @@ export function validateRunnerRunActionQuote(action: LegalAction) {
       action.costs.filter((c) => c.trashInstalledCardId === action.source)
         .length !==
         (action.payload?.breakerReturnsToGripOnBreak === true ? 0 : 1)) ||
-    action.costs.reduce((sum, c) => sum + (c.credits ?? 0), 0) !== q.price
+    actionCreditCost(action) !== q.price
   )
     return fail();
   if (!q.complete) {

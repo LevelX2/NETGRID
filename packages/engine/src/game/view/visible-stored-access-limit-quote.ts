@@ -1,3 +1,4 @@
+import { actionClickCost, actionCreditCost } from "../../mechanics/action-cost";
 import {
   canonicalCapabilityId,
   engineCardByDefinitionId,
@@ -156,8 +157,8 @@ export function visibleStoredAccessLimitQuote(
   return {
     ...frame,
     complete: true,
-    currentCredits: action.costs.reduce((n, c) => n + (c.credits ?? 0), 0),
-    currentClicks: action.costs.reduce((n, c) => n + (c.clicks ?? 0), 0),
+    currentCredits: actionCreditCost(action),
+    currentClicks: actionClickCost(action),
     remainingRezCredits,
     creditsAfterPreparation: prepared.corp.credits,
     beforeStoredAccesses,

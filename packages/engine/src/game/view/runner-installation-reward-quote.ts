@@ -1,3 +1,4 @@
+import { actionClickCost, actionCreditCost } from "../../mechanics/action-cost";
 import type { GameState, LegalAction } from "@netgrid/shared";
 import type { RunnerInstallationRewardOption } from "@netgrid/shared";
 import { cardImplementationForDefinitionId } from "../../card-implementations/registry";
@@ -122,8 +123,8 @@ export function visibleRunnerInstallationRewardQuote(
         origin: receipt.origin,
         amount: reward.amount,
         installCost: {
-          clicks: candidate.costs.reduce((n, c) => n + (c.clicks ?? 0), 0),
-          credits: candidate.costs.reduce((n, c) => n + (c.credits ?? 0), 0),
+          clicks: actionClickCost(candidate),
+          credits: actionCreditCost(candidate),
         },
         creditsAfterInstall: paid.runner.credits,
         clicksAfterInstall: paid.runner.clicks,

@@ -1,3 +1,4 @@
+import { actionCreditCost } from "../../mechanics/action-cost";
 import { iceRezDerezDiscountForAction } from "./corp-ice-rez-derez-discount";
 import {
   corpIceRezPaymentBalance,
@@ -184,7 +185,7 @@ export function quoteCorpIceRezPayment(
   )
     return;
 
-  const creditCost = action.costs.reduce((n, c) => n + (c.credits ?? 0), 0);
+  const creditCost = actionCreditCost(action);
   if (
     !Number.isSafeInteger(creditCost) ||
     creditCost < 0 ||
@@ -232,7 +233,7 @@ export function quoteCorpOperationIceRezPayment(
     price < 0
   )
     throw new Error("corp_operation_ice_rez_payment_binding_invalid");
-  const playCost = action.costs.reduce((n, c) => n + (c.credits ?? 0), 0);
+  const playCost = actionCreditCost(action);
   if (
     !Number.isSafeInteger(playCost) ||
     playCost < 0 ||

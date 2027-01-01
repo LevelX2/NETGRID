@@ -1,3 +1,4 @@
+import { actionClickCost } from "../runtime/action-cost";
 import { actionMatchesCurrentDecision } from "../actions/current-legal-action";
 import type { AiDecisionInput, LegalAction } from "@netgrid/shared";
 import type { ActionSemanticCandidate } from "../action-semantic-candidate-types";
@@ -136,10 +137,7 @@ export function assertEarlyEndTurnRoute(
         candidate.sourceKind !== "basic_action" &&
         legalAction?.type === "start_run" &&
         legalAction.source !== "basic_action" &&
-        legalAction.costs.reduce(
-          (total, cost) => total + Math.max(0, cost.clicks ?? 0),
-          0,
-        ) === 0
+        actionClickCost(legalAction) === 0
       );
     });
   const everyRestrictedRunIsExplicitlyNonproductive =

@@ -1,3 +1,4 @@
+import { actionClickCost, actionCreditCost } from "../../runtime/action-cost";
 import { visibleInstalledRoot } from "../../runtime/visible-server-cards";
 import { visibleRunnerPathTraceContext } from "../../run-analysis/trace-rules-profile-planning";
 import { cardImplementationForDefinitionId } from "@netgrid/engine";
@@ -76,8 +77,8 @@ export function runnerCoverageHeapPreparation(
     memoryUsed! + definition.memoryCost! > memoryLimit!
   )
     return undefined;
-  const runClicks = runAction.costs.reduce((n, c) => n + (c.clicks ?? 0), 0);
-  const runCredits = runAction.costs.reduce((n, c) => n + (c.credits ?? 0), 0);
+  const runClicks = actionClickCost(runAction);
+  const runCredits = actionCreditCost(runAction);
   if (runClicks <= 0) return undefined;
   for (const candidate of candidates) {
     const action = input.legalActions.find(
@@ -112,8 +113,8 @@ export function runnerCoverageHeapPreparation(
       ability.costs.some((c) => c.kind !== "credit" && c.kind !== "action")
     )
       continue;
-    const clickCost = action.costs.reduce((n, c) => n + (c.clicks ?? 0), 0);
-    const creditCost = action.costs.reduce((n, c) => n + (c.credits ?? 0), 0);
+    const clickCost = actionClickCost(action);
+    const creditCost = actionCreditCost(action);
     const requiredClicks = depth * clickCost + 1 + runClicks;
     const upfrontCredits =
       depth * creditCost + definition.installCost! + runCredits;

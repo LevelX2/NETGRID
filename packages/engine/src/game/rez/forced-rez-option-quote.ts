@@ -1,3 +1,4 @@
+import { actionCreditCost } from "../../mechanics/action-cost";
 import type {
   CardInstanceId,
   CorpForcedIceRezChoiceQuote,
@@ -23,10 +24,7 @@ export function projectForcedIceRezOptionQuote(
   const projectedAction = structuredClone(action);
   const creditsBeforeRez = state.corp.credits;
   const agendaPointsBeforeRez = agendaPoints(state, "corp");
-  const rezCredits = action.costs.reduce(
-    (sum, cost) => sum + (cost.credits ?? 0),
-    0,
-  );
+  const rezCredits = actionCreditCost(action);
   rezCard(hostForState(projected), iceId, false, projectedAction, {
     runContinuation: "none",
   });

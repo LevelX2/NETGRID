@@ -77,10 +77,7 @@ export function buildCorpVirusPressureSignals(
         const count = action.payload.singleVirusCounterTargetCount;
         const draws = input.playerView.corpMandatoryGrossDrawCount;
         const deck = input.playerView.own.stackOrRdCount;
-        const cost = action.costs.reduce(
-          (sum, item) => sum + (item.credits ?? 0),
-          0,
-        );
+        const cost = actionCreditCost(action);
         if (
           !current?.rezzed ||
           !isBoundSingleVirusRemoval(action, current.definitionId) ||

@@ -1,3 +1,4 @@
+import { actionCreditCost } from "../../mechanics/action-cost";
 import type {
   CorpIceRezReservePreparationQuote,
   GameState,
@@ -86,10 +87,7 @@ export function quoteCorpIceRezReservePreparation(
       return undefined;
     sourceServerId = server.id;
   }
-  const currentActionCredits = action.costs.reduce(
-    (n, c) => n + (c.credits ?? 0),
-    0,
-  );
+  const currentActionCredits = actionCreditCost(action);
   const subsequentRezCredits = installing
     ? quoteCorpRezCost(state, action.source).finalCredits
     : 0;

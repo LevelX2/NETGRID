@@ -1,3 +1,4 @@
+import { actionCreditCost } from "../runtime/action-cost";
 import {
   isCardDefinitionId,
   type CorpIceRezReservePreparationQuote,
@@ -57,7 +58,7 @@ export function validateCorpIceRezReservePreparation(
     !integer(q.regularCreditsBeforeActivation) ||
     q.activationCredits !== q.currentActionCredits + q.subsequentRezCredits ||
     q.currentActionCredits !==
-      action.costs.reduce((n, c) => n + (c.credits ?? 0), 0) ||
+      actionCreditCost(action) ||
     (q.context === "rez" && q.subsequentRezCredits !== 0) ||
     q.preparationPayable !==
       q.activationCredits <= q.regularCreditsBeforeActivation ||

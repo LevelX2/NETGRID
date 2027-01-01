@@ -1,3 +1,4 @@
+import { actionClickCost, actionCreditCost } from "../runtime/action-cost";
 import type { AiDecisionInput, LegalAction } from "@netgrid/shared";
 import { PlanResolutionFailure } from "../plans/plan-resolution-failure";
 import { validCorpInstalledDrawQuote } from "./corp-installed-draw-quote";
@@ -53,9 +54,9 @@ export function validateCorpHandPreparationQuote(action: LegalAction) {
           q.rdCountAfterPreparation,
         ].every(count) ||
         q.installCost.clicks !==
-          action.costs.reduce((n, c) => n + (c.clicks ?? 0), 0) ||
+          actionClickCost(action) ||
         q.installCost.credits !==
-          action.costs.reduce((n, c) => n + (c.credits ?? 0), 0) ||
+          actionCreditCost(action) ||
         q.netHandGain !==
           q.draw.netRdConsumption -
             (effect?.kind === "corp_draw_then_discard"

@@ -1,3 +1,4 @@
+import { actionClickCost, actionCreditCost } from "../action-cost";
 import { planningCardFactsByDefinitionId } from "@netgrid/cards/planning";
 import {
   type AiDecisionInput,
@@ -8,7 +9,6 @@ import { AI_HINTS_BY_CARD, RUNTIME_CARDS } from "../../ai-hints";
 import { semanticRuntimeCorpCentralPressureAssessment } from "../semantic-runtime-corp-central-pressure";
 import { decisionDerivedValue } from "../../decision-derived-cache";
 import { readExactCurrentInstalledCorpIceRezQuote } from "../corp-exact-ice-rez-route";
-import { currentLegalActionResourceCost } from "../visible-action-facts";
 import type {
   CorpScoringWindowAgendaStealSeverity,
   CorpScoringWindowAssessment,
@@ -98,13 +98,13 @@ export function scoringWindowHorizon<TServer extends CorpServerLike>(
   const remainingCorpClicksAfterAction = Math.max(
     0,
     Math.floor(
-      input.playerView.own.clicks - currentLegalActionResourceCost(action, "clicks"),
+      input.playerView.own.clicks - actionClickCost(action),
     ),
   );
   const liquidCreditsAfterAction =
     input.playerView.own.credits -
     (input.playerView.own.installRezOnlyCredits ?? 0) -
-    currentLegalActionResourceCost(action, "credits");
+    actionCreditCost(action);
   if (
     remainingCorpClicksAfterAction >= requirement &&
     liquidCreditsAfterAction >= requirement
@@ -155,7 +155,7 @@ export function scoringWindowPreExposureAdvancementCreditReserve<
   const remainingCorpClicksAfterAction = Math.max(
     0,
     Math.floor(
-      input.playerView.own.clicks - currentLegalActionResourceCost(action, "clicks"),
+      input.playerView.own.clicks - actionClickCost(action),
     ),
   );
   return Math.min(remainingCorpClicksAfterAction, advancesStillNeeded);

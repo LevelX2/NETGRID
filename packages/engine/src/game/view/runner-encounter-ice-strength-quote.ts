@@ -1,3 +1,4 @@
+import { actionCreditCost } from "../../mechanics/action-cost";
 import type { GameState, LegalAction } from "@netgrid/shared";
 import type { RunnerEncounterIceStrengthQuote } from "@netgrid/shared";
 import { activatedAbilityBindingForLegalAction } from "../../ability-engine/card-capability-binding";
@@ -46,7 +47,7 @@ export function visibleRunnerEncounterIceStrengthQuote(
     source.instanceId,
     effect.target,
   );
-  const creditCost = action.costs.reduce((sum, c) => sum + (c.credits ?? 0), 0);
+  const creditCost = actionCreditCost(action);
   const projected = project();
   if (
     projected.run?.runId !== binding.runId ||

@@ -1,3 +1,4 @@
+import { actionClickCost, actionCreditCost } from "../../runtime/action-cost";
 import {
   candidateTargetIds,
   currentCandidateFact,
@@ -344,14 +345,8 @@ function isCurrentHqConversion(
   ) {
     return false;
   }
-  const totalClicks = action.costs.reduce(
-    (sum, cost) => sum + (cost.clicks ?? 0),
-    0,
-  );
-  const totalCredits = action.costs.reduce(
-    (sum, cost) => sum + (cost.credits ?? 0),
-    0,
-  );
+  const totalClicks = actionClickCost(action);
+  const totalCredits = actionCreditCost(action);
   if (
     totalClicks !== 1 ||
     !Number.isSafeInteger(totalCredits) ||

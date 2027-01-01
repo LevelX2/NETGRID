@@ -1,10 +1,7 @@
+import { actionClickCost, actionCreditCost } from "./action-cost";
 import { visibleInstalledServerCards } from "./visible-server-cards";
 import { isRemoteServerId } from "@netgrid/shared";
-import {
-  type AiDecisionInput,
-  type LegalAction,
-  type VisibleCard,
-} from "@netgrid/shared";
+import { type AiDecisionInput, type VisibleCard } from "@netgrid/shared";
 import type { ActionSemanticCandidate } from "../action-semantic-candidate-types";
 import { planningCardFactsByDefinitionId } from "@netgrid/cards/planning";
 import { PlanResolutionFailure } from "../plans/plan-resolution-failure";
@@ -74,13 +71,6 @@ export function requireVisibleCandidateSource(
   });
 }
 
-export function currentLegalActionResourceCost(
-  action: LegalAction,
-  resource: "clicks" | "credits",
-): number {
-  return action.costs.reduce((sum, cost) => sum + (cost[resource] ?? 0), 0);
-}
-
 export function minimumVisiblePlayCost(
   card: AiDecisionInput["playerView"]["own"]["gripOrHq"][number],
 ): number | undefined {
@@ -119,13 +109,10 @@ export function actionIsCurrentlyAffordable(
   input: AiDecisionInput,
   action: AiDecisionInput["legalActions"][number],
 ): boolean {
-  const cost = action.costs.reduce<{ credits: number; clicks: number }>(
-    (total, entry) => ({
-      credits: total.credits + (entry.credits ?? 0),
-      clicks: total.clicks + (entry.clicks ?? 0),
-    }),
-    { credits: 0, clicks: 0 },
-  );
+  const cost = {
+    credits: actionCreditCost(action),
+    clicks: actionClickCost(action),
+  };
   return (
     cost.credits <= input.playerView.own.credits &&
     cost.clicks <= input.playerView.own.clicks

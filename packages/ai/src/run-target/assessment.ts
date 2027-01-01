@@ -1,3 +1,4 @@
+import { actionClickCost } from "../runtime/action-cost";
 import { visibleRunnerDrawTaxSourceCosts } from "@netgrid/engine";
 import {
   type AiDecisionInput,
@@ -45,10 +46,7 @@ export function runnerCanFitHandBufferDrawsBeforeRun(
   draws: number,
 ): boolean {
   const draw = input.legalActions.find((action) => action.type === "draw_card");
-  const runClicks = run?.costs.reduce(
-    (sum, cost) => sum + (cost.clicks ?? 0),
-    0,
-  );
+  const runClicks = run ? actionClickCost(run) : undefined;
   return (
     runClicks !== undefined &&
     runClicks > 0 &&
@@ -60,7 +58,7 @@ export function runnerCanFitHandBufferDrawsBeforeRun(
     draw.expiresAtStateVersion === input.playerView.stateVersion &&
     draw.payload?.projectedNetHandDelta === 1 &&
     visibleRunnerDrawTaxSourceCosts(input.playerView.servers).every((cost) => cost === 0) &&
-    draw.costs.reduce((sum, cost) => sum + (cost.clicks ?? 0), 0) === 1 &&
+    actionClickCost(draw) === 1 &&
     draw.costs.every((cost) => (cost.credits ?? 0) === 0)
   );
 }

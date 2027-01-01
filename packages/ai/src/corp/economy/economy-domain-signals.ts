@@ -1,3 +1,4 @@
+import { actionClickCost, actionCreditCost } from "../../runtime/action-cost";
 import {
   actionMatchesCurrentDecision,
   currentLegalActionsById,
@@ -39,14 +40,8 @@ export function corpExactCurrentBasicLiquidCreditAction(
   ) {
     return false;
   }
-  const totalClicks = action.costs.reduce(
-    (sum, cost) => sum + (cost.clicks ?? 0),
-    0,
-  );
-  const totalCredits = action.costs.reduce(
-    (sum, cost) => sum + (cost.credits ?? 0),
-    0,
-  );
+  const totalClicks = actionClickCost(action);
+  const totalCredits = actionCreditCost(action);
   return totalClicks === 1 && totalCredits === 0;
 }
 
@@ -181,11 +176,7 @@ export function corpVisibleLiquidityDemandTarget(
   let demand = 0;
   for (const action of input.legalActions) {
     if (!actionMatchesCurrentDecision(input, action)) continue;
-    const costs = action.costs.map((cost) => cost.credits ?? 0);
-    if (!costs.every((cost) => Number.isSafeInteger(cost) && cost >= 0))
-      continue;
-    const credits = costs.reduce((sum, amount) => sum + amount, 0);
-    if (!Number.isSafeInteger(credits)) continue;
+    const credits = actionCreditCost(action);
     const rezQuote = action.payload?.postInstallRezQuoteFinalCredits;
     demand = Math.max(demand, credits);
     if (

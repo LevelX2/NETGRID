@@ -1,3 +1,4 @@
+import { actionClickCost, actionCreditCost } from "../../runtime/action-cost";
 import type { LegalAction } from "@netgrid/shared";
 import { PlanResolutionFailure } from "../../plans/plan-resolution-failure";
 import { planningCardByDefinitionId } from "@netgrid/cards/planning";
@@ -148,14 +149,7 @@ export function runnerCreditBankProspectivePlan(params: {
     installActionCost = 0;
   } else if (params.installation.kind === "current") {
     const action = params.installation.action;
-    installCost = action.costs.reduce((sum, c) => sum + (c.credits ?? 0), 0);
-    installActionCost = action.costs.reduce(
-      (sum, c) => sum + (c.clicks ?? 0),
-      0,
-    );
     if (
-      !Number.isSafeInteger(installCost) ||
-      !Number.isSafeInteger(installActionCost) ||
       action.side !== "runner" ||
       action.type !== "install_card" ||
       action.source !== params.sourceCardInstanceId ||
@@ -173,6 +167,8 @@ export function runnerCreditBankProspectivePlan(params: {
         removalCondition:
           "Bind the bank's initial installation to its exact current native source, costs and state version.",
       });
+    installCost = actionCreditCost(action);
+    installActionCost = actionClickCost(action);
   }
   const remainingActions = Math.max(
     0,

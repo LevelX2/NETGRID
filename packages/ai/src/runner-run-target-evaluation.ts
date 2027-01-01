@@ -1,3 +1,4 @@
+import { actionClickCost, actionCreditCost } from "./runtime/action-cost";
 import type { AiDecisionInput } from "@netgrid/shared";
 import type { DeckCapabilityProfile } from "./deck-capabilities";
 import type { ActionSemanticCandidate } from "./action-semantic-candidate";
@@ -189,14 +190,8 @@ export function assessRunnerRunAfterAccessPreparation(params: {
     preparation.expiresAtStateVersion !== params.input.playerView.stateVersion
   )
     return undefined;
-  const credits = preparation.costs.reduce(
-    (sum, cost) => sum + (cost.credits ?? 0),
-    0,
-  );
-  const clicks = preparation.costs.reduce(
-    (sum, cost) => sum + (cost.clicks ?? 0),
-    0,
-  );
+  const credits = actionCreditCost(preparation);
+  const clicks = actionClickCost(preparation);
   const input: AiDecisionInput = {
     ...params.input,
     playerView: {

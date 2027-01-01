@@ -1,3 +1,4 @@
+import { actionCreditCost } from "../../mechanics/action-cost";
 import { CARD_DEFINITIONS_BY_ID } from "../../card-definitions";
 import { type GameState, type LegalAction } from "@netgrid/shared";
 import {
@@ -91,7 +92,7 @@ export function paymentSupportCanFinish(state: GameState, action: LegalAction): 
   const window = state.runnerCostPenaltySupportWindow;
   if (!window || action.payload?.cardImplementationTrashSourceCost !== true)
     return true;
-  const cost = action.costs.reduce((sum, item) => sum + (item.credits ?? 0), 0);
+  const cost = actionCreditCost(action);
   const gain = action.payload.gainCreditsAmount;
   if (typeof gain !== "number") throw Error("payment_support_gain_missing");
   if (cost > state.runner.credits) return false;

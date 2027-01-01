@@ -1,3 +1,4 @@
+import { actionCreditCost } from "../../mechanics/action-cost";
 import type {
   CorpServer,
   CorpTemporaryIceStrengthPulseQuote,
@@ -74,7 +75,7 @@ export function visibleTemporaryIceStrengthPulseQuote(
   );
   const sourceRezCredits =
     action.type === "rez_card"
-      ? action.costs.reduce((sum, c) => sum + (c.credits ?? 0), 0)
+      ? actionCreditCost(action)
       : 0;
   const binding = {
     schemaVersion: 1 as const,
@@ -147,7 +148,7 @@ export function visibleTemporaryIceStrengthPulseQuote(
   if (
     action.type === "activated_card_ability" &&
     (action.payload?.cardImplementationTrashSourceCost !== true ||
-      action.costs.reduce((sum, c) => sum + (c.credits ?? 0), 0) !==
+      actionCreditCost(action) !==
         pulseCredits)
   )
     throw new Error("temporary_ice_strength_pulse_action_cost_mismatch");

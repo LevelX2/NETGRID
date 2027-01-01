@@ -1,3 +1,4 @@
+import { actionClickCost } from "../../runtime/action-cost";
 import { visibleInstalledRoot } from "../../runtime/visible-server-cards";
 import type { AiDecisionInput, LegalAction } from "@netgrid/shared";
 import { planningCardByDefinitionId } from "@netgrid/cards/planning";
@@ -137,7 +138,7 @@ export function finiteHardwareEvaluation(
     p.handBufferPenalty < 0 ||
     p.creditsAfterInstall < (p.protectedCreditReserve ?? 0) ||
     input.playerView.own.clicks <=
-      action.costs.reduce((sum, c) => sum + (c.clicks ?? 0), 0)
+      actionClickCost(action)
   )
     return e;
   const demand = finiteBreakerDemand(input, e.definitionId, p.installCost);

@@ -1,3 +1,4 @@
+import { actionClickCost, actionCreditCost } from "../../mechanics/action-cost";
 import type { GameState, LegalAction } from "@netgrid/shared";
 import { boundOnPlayInstalledCardCost } from "../../mechanics/on-play-installed-card-cost";
 import {
@@ -17,7 +18,7 @@ export function payRunnerPrintedAndInstalledCardCosts(
   action: LegalAction,
 ): boolean {
   boundOnPlayInstalledCardCost(state, action);
-  const credits = action.costs.reduce((n, c) => n + (c.credits ?? 0), 0);
+  const credits = actionCreditCost(action);
   if (
     state.runner.credits + restrictedHostedCredits(state, "play_events") <
     credits
@@ -26,7 +27,7 @@ export function payRunnerPrintedAndInstalledCardCosts(
   spendClicks(
     state,
     "runner",
-    action.costs.reduce((n, c) => n + (c.clicks ?? 0), 0),
+    actionClickCost(action),
   );
   payRunnerEventCredits(state, credits);
   payOnPlayInstalledCardCost(state, action);

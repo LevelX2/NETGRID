@@ -1,3 +1,4 @@
+import { actionClickCost, actionCreditCost } from "../runtime/action-cost";
 import {
   runnerMaintenancePayment,
   type AiDecisionInput,
@@ -14,10 +15,10 @@ export function incomeRunPreparation(
   const q = action.runnerIncomeRunPreparation;
   if (q === undefined) return;
   const repair = action.type === "repair_card";
-  const clicks = action.costs.reduce((sum, c) => sum + (c.clicks ?? 0), 0);
+  const clicks = actionClickCost(action);
   const credits =
     runnerMaintenancePayment(action)?.poolCredits ??
-    action.costs.reduce((sum, c) => sum + (c.credits ?? 0), 0);
+    actionCreditCost(action);
   if (
     !q ||
     !exact(

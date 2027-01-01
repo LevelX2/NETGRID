@@ -1,3 +1,4 @@
+import { actionClickCost, actionCreditCost } from "./action-cost";
 import type {
   AiPlayerView,
   AiDecisionInput,
@@ -207,8 +208,8 @@ function actionCanCloseScorelineThisTurn(
   const counters = nonNegativeNumber(agenda.advancementCounters);
   const clicks = nonNegativeNumber(playerView.own.clicks);
   const credits = nonNegativeNumber(playerView.own.credits);
-  const actionClicks = actionCost(action, "clicks");
-  const actionCredits = actionCost(action, "credits");
+  const actionClicks = actionClickCost(action);
+  const actionCredits = actionCreditCost(action);
   const remainingAdvancements =
     action.type === "advance_card"
       ? Math.max(0, requirement - counters - 1)
@@ -227,8 +228,8 @@ function actionIsCurrentlyAffordable(
   action: LegalAction,
 ): boolean {
   return (
-    actionCost(action, "clicks") <= nonNegativeNumber(playerView.own.clicks) &&
-    actionCost(action, "credits") <= nonNegativeNumber(playerView.own.credits)
+    actionClickCost(action) <= nonNegativeNumber(playerView.own.clicks) &&
+    actionCreditCost(action) <= nonNegativeNumber(playerView.own.credits)
   );
 }
 
@@ -252,16 +253,6 @@ function scorelineDeadline(
   if (remainingMandatoryDraws === 0) return "current_turn_only";
   if (remainingMandatoryDraws === 1) return "last_draw_window";
   return "open";
-}
-
-function actionCost(
-  action: LegalAction,
-  resource: "clicks" | "credits",
-): number {
-  return (action.costs ?? []).reduce(
-    (sum, cost) => sum + nonNegativeNumber(cost[resource]),
-    0,
-  );
 }
 
 function nonNegativeNumber(value: unknown): number {

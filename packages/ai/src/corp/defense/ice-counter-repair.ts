@@ -1,3 +1,4 @@
+import { actionClickCost, actionCreditCost } from "../../runtime/action-cost";
 import type {
   AiDecisionInput,
   VisibleCorpIceCounterRepairQuote,
@@ -148,8 +149,8 @@ export function assessIceCounterRepair(
           q.countersRemoved > alternative.maxCounters ||
           q.countersRemoved > (target.counters?.[q.counterType] ?? 0)
         : q.countersRemoved !== target.counters?.[q.counterType]) ||
-      q.creditCost !== action.costs.reduce((n, c) => n + (c.credits ?? 0), 0) ||
-      q.clickCost !== action.costs.reduce((n, c) => n + (c.clicks ?? 0), 0) ||
+      q.creditCost !== actionCreditCost(action) ||
+      q.clickCost !== actionClickCost(action) ||
       q.creditCost !== candidate.costProfile.creditCost ||
       q.clickCost !== candidate.costProfile.clickCost
     )

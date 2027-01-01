@@ -1,3 +1,4 @@
+import { actionCreditCost } from "../../runtime/action-cost";
 import type { AiDecisionInput, VisibleCard } from "@netgrid/shared";
 import { actionMatchesCurrentDecision } from "../../actions/current-legal-action";
 import { assessKnownRezzedIcePath } from "../../visible-run-analysis";
@@ -44,10 +45,7 @@ export function runnerStealthRefreshDevelopments(
     const source = view.own.gripOrHq.find(
       (card) => card.instanceId === action.source && card.known,
     );
-    const cost = action.costs.reduce(
-      (sum, item) => sum + (item.credits ?? 0),
-      0,
-    );
+    const cost = actionCreditCost(action);
     if (!source?.definitionId || cost <= 0 || view.own.credits < cost)
       return [];
     let raw: unknown;

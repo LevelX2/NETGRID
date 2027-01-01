@@ -1,3 +1,4 @@
+import { actionCreditCost } from "../../mechanics/action-cost";
 import { bindChoiceSource } from "@netgrid/shared";
 import type {
   ChoiceSource,
@@ -173,10 +174,7 @@ function rezOptions(frame: Frame, rez: RezHost) {
         label: action.label,
         metadata: {
           targetCardInstanceId: iceId,
-          creditCost: action.costs.reduce(
-            (sum, cost) => sum + (cost.credits ?? 0),
-            0,
-          ),
+          creditCost: actionCreditCost(action),
           amount: typeof action.payload?.agendaPointCost === "number"
             ? action.payload.agendaPointCost
             : 0,

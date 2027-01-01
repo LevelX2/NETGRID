@@ -1,3 +1,4 @@
+import { actionCreditCost } from "../runtime/action-cost";
 import type { AiDecisionInput, VisibleCard } from "@netgrid/shared";
 import { exactCurrentChoiceAction } from "../runtime/plan-bound-choice-contract";
 
@@ -66,11 +67,8 @@ export function currentRunnerInstallOption(
           b.runnerInstallAction!.payload?.runnerProgramTrashBeforeInstall ===
             true,
         ) ||
-      a.runnerInstallAction!.costs.reduce((n, c) => n + (c.credits ?? 0), 0) -
-        b.runnerInstallAction!.costs.reduce(
-          (n, c) => n + (c.credits ?? 0),
-          0,
-        ) ||
+      actionCreditCost(a.runnerInstallAction!) -
+        actionCreditCost(b.runnerInstallAction!) ||
       a.id.localeCompare(b.id),
   )[0]!;
   return {

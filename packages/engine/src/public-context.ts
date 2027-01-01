@@ -1,3 +1,4 @@
+import { actionClickCost, actionCreditCost } from "./mechanics/action-cost";
 import { applyPublicRezStateCostContext } from "./game/events/public-rez-state-cost-context";
 import type { GameState, LegalAction, ServerId } from "@netgrid/shared";
 import {
@@ -147,10 +148,10 @@ export function publicContextForAction(
     context.corpOperationHostDefinitionId = scoredVault.corpOperationHostDefinitionId;
     context.corpOperationOrigin = scoredVault.corpOperationOrigin;
     context.corpOperationHostPlayCredits = legalAction.type === "play_operation"
-      ? legalAction.costs.reduce((sum,c)=>sum+(c.credits ?? 0),0)
+      ? actionCreditCost(legalAction)
       : Number(scoredVault.paidBreakerCountertracePlayCredits ?? 0);
     context.corpOperationHostPlayActions = legalAction.type === "play_operation"
-      ? legalAction.costs.reduce((sum,c)=>sum+(c.clicks ?? 0),0)
+      ? actionClickCost(legalAction)
       : 0;
   }
   const iceTrashResult = legalAction.payload?.iceTrashAttemptResult;

@@ -1,3 +1,4 @@
+import { actionClickCost, actionCreditCost } from "../../mechanics/action-cost";
 import { corpOperationOrigin } from "../../mechanics/corp-operation-origin";
 import type {
   CorpIceMaintenanceRepairQuote,
@@ -56,8 +57,8 @@ export function visibleIceMaintenanceRepairQuote(
   )
     throw Error("corp_ice_maintenance_repair_action_binding_invalid");
   const currentCost = {
-    clicks: action.costs.reduce((n, c) => n + (c.clicks ?? 0), 0),
-    credits: action.costs.reduce((n, c) => n + (c.credits ?? 0), 0),
+    clicks: actionClickCost(action),
+    credits: actionCreditCost(action),
   };
   const operationBinding = operation
     ? currentCorpRepairOperationBinding(state, action)

@@ -1,3 +1,4 @@
+import { actionClickCost, actionCreditCost } from "../../mechanics/action-cost";
 import { engineCardByDefinitionId } from "@netgrid/cards/engine";
 import type { GameState, LegalAction } from "@netgrid/shared";
 import { maxHandSize } from "../../ability-engine/effective-values";
@@ -85,7 +86,7 @@ export function visibleCorpHandPreparationQuote(
       rez.costs.some((c) => Object.keys(c).some((k) => k !== "credits"))
     )
       return { ...binding, complete: false, reason: "rez_unavailable" };
-    rezCredits = rez.costs.reduce((n, c) => n + (c.credits ?? 0), 0);
+    rezCredits = actionCreditCost(rez);
     projectLegalActionTransitionForQuote(prepared, rez, undefined, {
       mutateOwnedProjection: true,
     });
@@ -109,8 +110,8 @@ export function visibleCorpHandPreparationQuote(
     complete: true,
     serverId: zone.serverId,
     installCost: {
-      clicks: action.costs.reduce((n, c) => n + (c.clicks ?? 0), 0),
-      credits: action.costs.reduce((n, c) => n + (c.credits ?? 0), 0),
+      clicks: actionClickCost(action),
+      credits: actionCreditCost(action),
     },
     rezCredits,
     creditsAfterPreparation: prepared.corp.credits,

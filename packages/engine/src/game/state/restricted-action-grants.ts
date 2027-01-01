@@ -1,3 +1,4 @@
+import { actionClickCost } from "../../mechanics/action-cost";
 import { engineCardByDefinitionId } from "@netgrid/cards/engine";
 import type {
   GameState,
@@ -267,7 +268,7 @@ export function restrictedGrantAllowsInstall(
     action.side === grant.side &&
     validCard &&
     ((action.type === grant.actionType &&
-      action.costs.reduce((sum, c) => sum + (c.clicks ?? 0), 0) ===
+      actionClickCost(action) ===
         clickCost) ||
       (action.type === "resolve_choice" &&
         grant.allowedCardType === "program" &&

@@ -1,3 +1,4 @@
+import { actionClickCost, actionCreditCost } from "../../runtime/action-cost";
 import type { AiDecisionInput, VisibleCard } from "@netgrid/shared";
 import { AI_HINTS_BY_CARD } from "../../ai-hints";
 import { runnerReserveTradeProfile } from "../../runner-canonical-hint-semantics";
@@ -106,10 +107,10 @@ export function assessReserveTradeSource(
     (profile.trashGripSubtype === undefined || !!material) &&
     input.playerView.own.tags === 0 &&
     input.playerView.own.credits -
-      action.costs.reduce((n, c) => n + (c.credits ?? 0), 0) >=
+      actionCreditCost(action) >=
       economy.minimumCreditFloor &&
     input.playerView.own.clicks >=
-      profile.actions + action.costs.reduce((n, c) => n + (c.clicks ?? 0), 0);
+      profile.actions + actionClickCost(action);
   const workshop =
     admitted &&
     profile.fromZone === "heap" &&
@@ -117,7 +118,7 @@ export function assessReserveTradeSource(
       input,
       target,
       profile.installDiscount,
-      action.costs.reduce((n, c) => n + (c.credits ?? 0), 0),
+      actionCreditCost(action),
     );
   return {
     admitted,
@@ -154,7 +155,7 @@ export function runnerReserveTradePreparations(
         input,
         f.target,
         f.profile.installDiscount,
-        action.costs.reduce((n, c) => n + (c.credits ?? 0), 0),
+        actionCreditCost(action),
       );
     return [
       {

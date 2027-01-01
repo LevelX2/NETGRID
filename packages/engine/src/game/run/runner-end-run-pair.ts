@@ -1,3 +1,4 @@
+import { actionCreditCost } from "../../mechanics/action-cost";
 import { quoteRunStartHostedCredits } from "../payment/run-scoped-hosted-credits";
 import { quoteInstalledRunnerCreditAdvances } from "./run-start-credit-advance";
 import {
@@ -347,7 +348,7 @@ export function bindRunnerEndRunPairRun(
     action.payload?.runnerEndRunPairOrdinal !== pair.outcomes.length + 1 ||
     !servers.some((s) => s.id === serverId) ||
     (action.payload?.runStartTaxCredits ?? 0) !== tax.amount ||
-    action.costs.reduce((sum, cost) => sum + (cost.credits ?? 0), 0) !==
+    actionCreditCost(action) !==
       tax.amount
   )
     throw Error("runner_end_run_pair_run_ineligible");

@@ -1,3 +1,4 @@
+import { actionClickCost, actionCreditCost } from "../../runtime/action-cost";
 import { terminalOffServerTraceBudget } from "./terminal-off-server-trace";
 import { reserveDrawAvailable } from "../../actions/maintenance-reserve";
 import { planningCardByDefinitionId } from "@netgrid/cards/planning";
@@ -122,9 +123,8 @@ export function normalMaintenanceSupportSignal(
         )
       : undefined;
   if (advance && !source.rezzed && !rez) return;
-  const costs = [...action.costs, ...(rez?.costs ?? [])];
-  const setup = costs.reduce((sum, c) => sum + (c.credits ?? 0), 0);
-  const clicks = costs.reduce((sum, c) => sum + (c.clicks ?? 0), 0);
+  const setup = actionCreditCost(action) + (rez ? actionCreditCost(rez) : 0);
+  const clicks = actionClickCost(action) + (rez ? actionClickCost(rez) : 0);
   const own = view.own;
   for (const server of view.servers) {
     if (server.id !== "hq" && server.id !== "rd") continue;
@@ -159,10 +159,10 @@ export function normalMaintenanceSupportSignal(
             !a.payload?.maintenanceReserveId,
         );
         const normalCredits = direct
-          ? direct.costs.reduce((sum, c) => sum + (c.credits ?? 0), 0)
+          ? actionCreditCost(direct)
           : repair.credits;
         const normalClicks = direct
-          ? direct.costs.reduce((sum, c) => sum + (c.clicks ?? 0), 0)
+          ? actionClickCost(direct)
           : repair.actions;
         if (
           credits >= normalCredits ||
@@ -207,7 +207,7 @@ export function normalMaintenanceSupportSignal(
           server.id,
           projects,
           "P5",
-          credits - action.costs.reduce((sum, c) => sum + (c.credits ?? 0), 0),
+          credits - actionCreditCost(action),
         ).preservesReserve ||
         corpSpendConsumesKnownCentralRezReserve(
           input,
