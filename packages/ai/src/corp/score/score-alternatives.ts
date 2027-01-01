@@ -4,6 +4,7 @@ import { readCorpAgendaInstallTiming } from "../../actions/corp-agenda-install-s
 import { visibleInstalledRoot } from "../../runtime/visible-server-cards";
 import type { CorpAgendaWindowRisk } from "../defense/corp-agenda-window-risk";
 import type { CorpScoreProjectSignal } from "../../plans/corp-score-contracts";
+import { heldScoreOperations } from "./score-placement";
 import { scoreFundingWindow, scoringTurns } from "./score-funding-windows";
 import { corpConditionalScoreCreditReserve } from "./score-protection-needs";
 
@@ -167,6 +168,7 @@ export function scoreAlternatives(
   const jointRez = risk.jointRezCredits;
   const free = view.own.credits - jointRez;
   if (free < 0) return unavailable("defense_budget");
+  const operations = heldScoreOperations(current);
   function inspect(
     card: VisibleCard,
     placement: "installed" | "from_hq" | "from_hq_delayed",
@@ -183,6 +185,7 @@ export function scoreAlternatives(
       wins: view.own.agendaPoints + points >= view.agendaPointsToWin,
       access: p ? p.numerator / p.denominator : null,
       ...scoreFundingWindow({
+        operations,
         advance,
         placement,
         balance: free - advance - afterScore,

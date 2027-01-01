@@ -2,10 +2,8 @@ import { planningCardByDefinitionId } from "@netgrid/cards/planning";
 import type { AiDecisionInput, VisibleCard } from "@netgrid/shared";
 import { decisionDerivedValue } from "../../decision-derived-cache";
 import { corpGeneralCredits } from "../../plans/corp-credit-obligation";
-import {
-  corpFixedOperationPlayCredits,
-  corpGuaranteedOnPlayAdvancementCountersPerTarget,
-} from "../../runtime/corp-canonical-card-facts";
+import { corpGuaranteedOnPlayAdvancementCountersPerTarget } from "../../runtime/corp-canonical-card-facts";
+import { placementCost, singleTargetOperations } from "./score-placement";
 import {
   agendaScoreWinsMatch,
   requireVisibleAgendaAdvancementRequirement,
@@ -77,18 +75,9 @@ export function matchpointPlacementRoutes(
   const draws = scoringTurns(view);
   if (clicks === undefined || draws === undefined) return;
   if (!clicks || !draws) return [];
-  const placements = own.gripOrHq.flatMap((card) => {
-    if (!card.known || !card.definitionId) return [];
-    const amount = corpGuaranteedOnPlayAdvancementCountersPerTarget(
-      card.definitionId,
-      "single_target",
-    );
-    if (!amount) return [];
-    const cost = corpFixedOperationPlayCredits(card.definitionId);
-    return cost !== undefined && cost <= credits
-      ? [{ id: card.instanceId, amount, cost }]
-      : [];
-  });
+  const placements = singleTargetOperations(own.gripOrHq).filter(
+    (op) => op.cost <= credits,
+  );
   if (!placements.length) return [];
   return matchpointTargets(input).flatMap(
     ({ id, install, advances, delayed }) => {
@@ -96,10 +85,10 @@ export function matchpointPlacementRoutes(
       if (advances + install <= clicks && advances <= credits)
         return [{ id, credits: advances, sources: [] as string[] }];
       const tools = placements.flatMap((op) => {
-        const remaining = Math.max(0, advances - op.amount);
-        return install + 1 + remaining <= clicks &&
-          op.cost + remaining <= credits
-          ? [{ source: op.id, credits: op.cost + remaining }]
+        const route = placementCost(advances, op);
+        return install + 1 + route.remaining <= clicks &&
+          route.credits <= credits
+          ? [{ source: op.id, credits: route.credits }]
           : [];
       });
       return tools.length

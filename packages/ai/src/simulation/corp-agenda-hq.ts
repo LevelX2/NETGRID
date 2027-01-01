@@ -10,6 +10,7 @@ import {
   positionContinuation,
   type CorpPositionOutlook,
 } from "../plans/corp-position-search";
+import { heldScoreOperations } from "../corp/score/score-placement";
 import { scoreDelayOnInstall } from "../corp/score/score-alternatives";
 import { heldAgendaFacts } from "./corp-draw-runner-window";
 import { priceHeldAgenda } from "./corp-linear-comparison";
@@ -179,6 +180,7 @@ export function compareHolding(
           turns: facts.turns,
           draws,
           balance: end.free - advance - afterScore,
+          operations: scoreHorizon ? heldScoreOperations(facts.current) : [],
           gainDebt: scoreHorizon ? (view.own.corpCreditGainDebt ?? 0) : 0,
         },
         discount,

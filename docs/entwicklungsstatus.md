@@ -80,7 +80,11 @@ is in progress. After installing ICE, Maestro can now consider installing
 [an agenda in that fort](architecture/ai/projekt-meister.md#gemeinsame-gegenprobe-zum-korridor)
 even without a prior funding request. After taking a credit, Maestro
 also checks whether it can [score an agenda before the next Runner action](architecture/ai/projekt-meister.md#sofortige-wertung-nach-freiem-einkommen).
-The other two Golden Loop positions and both BBS cases remain open.
+In [Golden Loop decision 5](architecture/ai/projekt-meister.md#beschleunigung-beim-behalten-der-agenda),
+Maestro now keeps the agenda in HQ. An operation already in hand makes
+scoring on the next turn possible with six available credits. With five,
+the same line falls one click short. The HQ defense decision at 72 and
+both BBS cases remain open.
 The [earlier comparison](architecture/ai/projekt-meister.md#unterbrechungen-der-schlussprüfung)
 remains paused with 51 of 1,280 pairs complete.
 

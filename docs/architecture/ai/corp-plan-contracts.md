@@ -753,6 +753,25 @@ einen freien Klick im ersten und einen erreichbaren zweiten Zug.
 Die Abwehr und die bedingte Restreserve sind vor der Berechnung des
 verfügbaren Betrags zu berücksichtigen.
 
+Für eine gehaltene Agenda prüft Maestro H zusätzlich, ob eine
+[verbliebene Operation](../../../packages/ai/src/corp/score/score-placement.ts)
+die Wertung in den nächsten Corp-Zug vorzieht. Die Handplanung vor einer
+Siegwertung und die gewöhnliche Wertung verwenden dieselben Angaben
+über Kosten und Marker. Die Operation muss einen festen Preis haben und
+ihre Marker ohne weitere Bedingungen auf ein einziges Ziel legen können.
+Mehrere Quellen zählen als Alternativen. Eine Operation, die zwingend
+ein zweites Ziel erfordert, scheidet aus.
+
+Der Einbau und die Operation kosten je einen Klick. Die Verteilung
+erfordert eine gebundene Auswahl. Nur die danach fehlenden Marker
+kosten noch einzelne Entwicklungen. Die Operation ersetzt die Kosten
+der von ihr gelieferten Marker. Pfändung, Einbausperre, Pflichtziehung,
+Abwehr und Restreserve gelten wie für die Grundaktionen. Bei gleichem
+Termin bleibt die gewöhnliche Folge maßgeblich. Wenn beide Wege die
+Frist verfehlen, zählt die kleinste schließbare Geldlücke. Die
+[Prüfstellung mit sechs und fünf Credits](projekt-meister.md#beschleunigung-beim-behalten-der-agenda)
+trennt die Frist von der tatsächlichen späteren Ausführung.
+
 Die allgemeine Aussicht und der [einzelne Zeitplan](../../../packages/ai/src/simulation/corp-score-windows.ts)
 nutzen dasselbe Budget aus dem erreichten Runner-Fenster. Maßgeblich
 sind die möglichen Pflichtziehungen nach Bruttomenge, die freien Klicks

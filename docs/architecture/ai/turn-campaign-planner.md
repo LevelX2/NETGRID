@@ -1819,6 +1819,16 @@ weitere Kopien einzeln. Für zusätzliche Wege gilt das verbleibende
 Besuchsbudget. Eine bewertete Folge bindet den nächsten freien Klick
 nicht. Siehe die [Gegenprobe zum Korridor](projekt-meister.md#gemeinsame-gegenprobe-zum-korridor).
 
+**Wertung aus HQ im Folgezug.** Die [Aussicht je Agenda](corp-plan-contracts.md#freie-pläne-gemeinsam-bewerten)
+und der direkte Vergleich am letzten Klick verwenden die noch sichtbaren
+Operationen der jeweiligen Endstellung. Der Planer bewertet den früheren
+Termin einmal und gewichtet ihn mit dem Zugriff auf diese Kopie.
+Die [Wertung bei Golden Loop 5](projekt-meister.md#beschleunigung-beim-behalten-der-agenda)
+setzt den Fortbestand von Agenda, Geld und Operation voraus. Nach dem
+Runner-Zug wählt die Corp erneut aus den tatsächlichen Angeboten.
+Erst die Ausführung bindet die Auswahl der Marker an die gespielte
+Operation und die installierte Agenda.
+
 **Gemeinsame Abwehr je Zugende.** Der [Vergleich der Schutzvarianten](corp-plan-contracts.md#bezahlbare-schutzvarianten)
 liefert auch bei voller Deckung die Kosten des Verzichts für jeden
 betroffenen Ort. Ob eine Auswahl die zulässigen ICE einschränkt, steht
