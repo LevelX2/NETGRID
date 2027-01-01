@@ -14,14 +14,14 @@ export const cardSpec = {
       "Shuffle your hand, heap, and stack together, then draw five cards.\nWhen you play MIT West Tier, remove it from the game instead of trashing it.",
     localizations: {
       fr: {
-        title: "Pavillon ouest du MIT",
+        title: "MIT West Tier",
         rulesText:
-          "Mélangez votre main, votre tas et votre pile, puis piochez cinq cartes.\nLorsque vous jouez Pavillon ouest du MIT, retirez-le de la partie au lieu de l’effacer.",
+          "Mélangez votre main, votre tas et votre pile, puis piochez cinq cartes.\nLorsque vous jouez MIT West Tier, retirez-le de la partie au lieu de l’effacer.",
       },
       de: {
-        title: "MIT Westflügel",
+        title: "MIT West Tier",
         rulesText:
-          "Mische deine Hand, deine Ablage und deinen Stack zusammen und ziehe dann fünf Karten.\nWenn du MIT Westflügel spielst, entferne es aus dem Spiel, anstatt es zu trashen.",
+          "Mische deine Hand, deine Ablage und deinen Stack zusammen und ziehe dann fünf Karten.\nWenn du MIT West Tier spielst, entferne es aus dem Spiel, anstatt es zu trashen.",
       },
     },
   },

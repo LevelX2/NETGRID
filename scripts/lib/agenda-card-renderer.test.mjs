@@ -27,7 +27,7 @@ const expected = new Map([
   [409, "Datenfort-Rückgewinnung"],
   [410, "Polizeivertrag Detroit"],
   [411, "Stärkung der Belegschaft"],
-  [412, "Verschlüsselungsdurchbruch"],
+  [412, "Durchbruch in der Verschlüsselung"],
   [413, "Führungskräfte-Extraktion"],
   [414, "Genetikpionier-Abwerbung"],
   [415, "Feindliche Übernahme"],

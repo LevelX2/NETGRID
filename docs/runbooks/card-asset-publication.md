@@ -8,6 +8,34 @@ bindet einen geprüften Stand an eine Softwareversion.
 
 ## Veröffentlichter Bestand
 
+### Picasso Runde 11 · v13 vom 01.01.2027
+
+[Spielbilder v13](https://github.com/LevelX2/NETGRID-Assets/releases/tag/assets-game-v13)
+und [Produktionsbilder v13](https://github.com/LevelX2/NETGRID-Assets/releases/tag/assets-production-v13)
+ersetzen 30 Illustrationen und 90 Kartendrucke in DE, EN und FR. Fünf
+lokalisierte Titel wurden angepasst. Alle übrigen Bindungen bleiben
+unverändert. Die Indizes enthalten 2.930 Spielbilder und 979
+Produktionsquellen. Alle 25 früheren Archive bleiben eingebunden.
+
+| Datei | Byte | SHA-256 |
+| --- | ---: | --- |
+| `assets-game-v13.index.json` | 2.407.736 | `55ba908eeb358319117f32727924c6b19efafd434fddc7c6c940e0176a61d12f` |
+| `assets-game-v13-part-0001.zip` | 52.814.210 | `7ae78002087f49e3b57e2aec8f52984c39742d2725e2a6d0a75a5f60900dd90e` |
+| `assets-production-v13.index.json` | 1.115.059 | `ca2713cee2755d7f04906054687a2c6b0c166d7698a17aa239ad787f21d67714` |
+| `assets-production-v13-part-0001.zip` | 88.158.384 | `3dca1592c5913eb3d4dd329ebadf25a9fc69af58c31a5f7e9c65665be0b4691a` |
+
+Die Bildbasis ist `96ea421ff93db21d30c06b6d7cc65293bf04d302`.
+Der freigegebene Plan hat SHA-256 `ef65160dbe4856d51454f1e7210da46a5e59514529cbd771a4e838c6a12d0c06`.
+GitHub veröffentlichte die unveränderlichen Releases 506535554 um
+14:07:24 UTC und 506536278 um 14:08:46 UTC. Beide Tags zeigen auf
+`5f71e274a58f2b06aa16bd21da0c0001bfad4ff1`. Alle vier serverseitigen
+Prüfsummen und beide GitHub-Attestierungen stimmen mit dem Plan überein.
+Der inkrementelle Bezug übertrug 144.495.389 Byte einschließlich der
+beiden Indizes. Die sechs Dateien der privaten Sicherung wurden lokal
+im OneDrive-Ordner geprüft. Eine Bestätigung des Cloud-Uploads liegt
+nicht vor. Eine vollständige Rücksicherung oder ein vollständiger Erstbezug
+fand in dieser Runde nicht statt.
+
 ### Picasso Runde 10 · v12 vom 01.01.2027
 
 [Spielbilder v12](https://github.com/LevelX2/NETGRID-Assets/releases/tag/assets-game-v12)

@@ -115,14 +115,14 @@
         "en": "Corolla Speed Chip"
       },
       "file": "onr_v1_124_corolla-speed-chip.png",
-      "artPrompt": "Original borderless image for a fictional 1996 Netrunner-era cyberpunk trading card, NETGRID. Experimental retro computer print. Radial tessellation, wireframe and dithered gradients, flat graphic geometry and mathematical rhythms. Stark, artificial, no paint. A golden horseshoe-shaped microchip glows at the centre of an accelerating blue tunnel of repeating teeth. Facing us like a starting gate. Wide landscape 16:9 horizontal. Later cropped on both sides for a card. Cluster essential features completely in central 58 percent of width, BELOW upper 28%, centred at 60% height. Leave breathing room even above heads. Outer parts may bleed. A single clear idea, unmistakable even very small. Surroundings extend naturally to all edges, including top. No type, numbers, labels, logos, brands, signatures, modern devices, HUD, card frames or existing characters. No glossy game concept art.",
-      "scene": "A golden horseshoe-shaped microchip glows at the centre of an accelerating blue tunnel of repeating teeth. Facing us like a starting gate.",
+      "artPrompt": "Use case: illustration-story. One original full bleed standalone landscape illustration, wide 16:9 for a mid-1990s cyberpunk tabletop card. Performance chip for a killer program. Tiny ochre circuit board clipped to rear axle of a predatory mechanical racing creature made entirely of razor jaws and two great wheels. Single golden pulse spins wheels into virtual road. Very low rear three-quarter view. 1995 low poly CGI, sharp chrome, vermilion rubber against blue-black grid floor.\nArt direction in German for the scene, as a visual idea only: Eine kleine Steckplatine wird an die Hinterachse eines lauernden Killerprogramms geklemmt. Das Gefährt besteht fast nur aus Messerkiefern und zwei riesigen Rädern. Ein einzelner goldener Impuls aus der Platine genügt, damit sich die Reifen schon im Stand durch den Datenboden fräsen.\nA peculiar, memorable visual joke. Analog retrofuture imagined in 1996. Make the central silhouette and focal gesture boldly legible at postage stamp scale. The card frame will crop edges and cover top. Fit key faces, connections and gesture inside the middle 65% width and 26–83% down. Carry natural environment to all four edges. Clear anatomy. No letters, no text, no legible signs, no symbols or numbers, no logos, captions, card frame, graphic overlays, signatures, modern HUD, photoreal gloss, modern anime, famous characters or existing art.",
+      "scene": "Eine kleine Steckplatine wird an die Hinterachse eines lauernden Killerprogramms geklemmt. Das Gefährt besteht fast nur aus Messerkiefern und zwei riesigen Rädern. Ein einzelner goldener Impuls aus der Platine genügt, damit sich die Reifen schon im Stand durch den Datenboden fräsen.",
       "generation": {
         "method": "built-in image_gen",
         "status": "complete",
-        "generatedAt": "2026-12-12"
+        "generatedAt": "2027-01-01"
       },
-      "sha256": "ca75df04006a67364a4d7eacfe588100d943355a6c327ad9bb3b004fbcc0c259",
+      "sha256": "101d4b66602dab54ea1c82a6ff95e3bbaed0647dae22190204dd29c7ebcc1d81",
       "width": 1672,
       "height": 941
     },
@@ -295,14 +295,14 @@
         "en": "Militech MRAM Chip"
       },
       "file": "onr_v1_133_militech-mram-chip.png",
-      "artPrompt": "Original borderless image for a fictional 1996 Netrunner-era cyberpunk trading card, NETGRID. Actual early 1990s workstation computer graphic. Flat untextured polygons, black mathematical void, ugly-beautiful hard shadows and a few mirror spheres, impossible scale, primitive Phong gradients. No brush marks. Chunky MRAM cartridge made of three yellow armoured slabs locks into a graphite frame in deep violet virtual space. Low close view. Wide landscape 16:9 horizontal. Later cropped on both sides for a card. Cluster essential features completely in central 58 percent of width, BELOW upper 28%, centred at 60% height. Leave breathing room even above heads. Outer parts may bleed. A single clear idea, unmistakable even very small. Surroundings extend naturally to all edges, including top. No type, numbers, labels, logos, brands, signatures, modern devices, HUD, card frames or existing characters. No glossy game concept art.",
-      "scene": "Chunky MRAM cartridge made of three yellow armoured slabs locks into a graphite frame in deep violet virtual space. Low close view.",
+      "artPrompt": "Use case: illustration-story. One original full bleed standalone landscape illustration, wide 16:9 for a mid-1990s cyberpunk tabletop card. Military memory implant at a tired runner's temple ejects exactly three small framed photographic memories like a fan of slides. Same tiny drill instructor salutes in each. Comic world weary gaze. Extreme face in profile, scratched olive casing against warm flesh, disciplined ink crosshatching on buff with muted red accent.\nArt direction in German for the scene, as a visual idea only: An der Schläfe eines abgekämpften Runners springt ein olivgrünes Magazin auf. Drei gestochen scharfe Erinnerungsbilder klappen wie die Blätter eines militärischen Kartensatzes heraus. Auf allen dreien salutiert derselbe winzige Ausbilder vor einer anderen Einsatzskizze. Dem Runner ist das sichtlich zu früh am Morgen.\nA peculiar, memorable visual joke. Analog retrofuture imagined in 1996. Make the central silhouette and focal gesture boldly legible at postage stamp scale. The card frame will crop edges and cover top. Fit key faces, connections and gesture inside the middle 65% width and 26–83% down. Carry natural environment to all four edges. Clear anatomy. No letters, no text, no legible signs, no symbols or numbers, no logos, captions, card frame, graphic overlays, signatures, modern HUD, photoreal gloss, modern anime, famous characters or existing art.",
+      "scene": "An der Schläfe eines abgekämpften Runners springt ein olivgrünes Magazin auf. Drei gestochen scharfe Erinnerungsbilder klappen wie die Blätter eines militärischen Kartensatzes heraus. Auf allen dreien salutiert derselbe winzige Ausbilder vor einer anderen Einsatzskizze. Dem Runner ist das sichtlich zu früh am Morgen.",
       "generation": {
         "method": "built-in image_gen",
         "status": "complete",
-        "generatedAt": "2026-12-12"
+        "generatedAt": "2027-01-01"
       },
-      "sha256": "44bb44909af31c409d45bda6c352c9af8909959d83e3dad8da7b86e5f1bdc54b",
+      "sha256": "867ec7738d0abd9244759f9479df95481040e36f116c59cf3f287119d5998665",
       "width": 1672,
       "height": 941
     },
@@ -555,14 +555,14 @@
         "en": "Zetatech Mem Chip"
       },
       "file": "onr_v1_146_zetatech-mem-chip.png",
-      "artPrompt": "Original borderless image for a fictional 1996 Netrunner-era cyberpunk trading card, NETGRID. High contrast photocopy collage, rough toner, one vivid spot ink, severe cutouts, tactile edges, one huge abstract shape and real empty space. A huge double-layer memory chip rendered as a blue architectural blueprint. A high contrast photocopied fingertip indicates actual scale. White stock. Wide landscape 16:9 horizontal. Later cropped on both sides for a card. Cluster essential features completely in central 58 percent of width, BELOW upper 28%, centred at 60% height. Leave breathing room even above heads. Outer parts may bleed. A single clear idea, unmistakable even very small. Surroundings extend naturally to all edges, including top. No type, numbers, labels, logos, brands, signatures, modern devices, HUD, card frames or existing characters. No glossy game concept art.",
-      "scene": "A huge double-layer memory chip rendered as a blue architectural blueprint. A high contrast photocopied fingertip indicates actual scale. White stock.",
+      "artPrompt": "Use case: illustration-story. One original full bleed standalone landscape illustration, wide 16:9 for a mid-1990s cyberpunk tabletop card. Computer memory module as bunk bed on a desktop. Two tiny anthropomorphic polygon programs are room mates. Upper guest lifts pillow suspiciously, bent contact spring casting an ominous antenna shadow on the wall. Lower one snores. Intimate doll house cutaway, golden pins and cyan shadow, jewel-like brushwork on black ground.\nArt direction in German for the scene, as a visual idea only: Ein aufklappbarer Speicherchip bietet zwei winzigen Programmen ein Etagenbett. Der obere Gast hebt misstrauisch das Kopfkissen an. Der Schatten einer harmlos gebogenen Kontaktfeder sieht an der Wand verdächtig wie eine ausgefahrene Richtantenne aus. Ob einer mithört, bleibt offen.\nA peculiar, memorable visual joke. Analog retrofuture imagined in 1996. Make the central silhouette and focal gesture boldly legible at postage stamp scale. The card frame will crop edges and cover top. Fit key faces, connections and gesture inside the middle 65% width and 26–83% down. Carry natural environment to all four edges. Clear anatomy. No letters, no text, no legible signs, no symbols or numbers, no logos, captions, card frame, graphic overlays, signatures, modern HUD, photoreal gloss, modern anime, famous characters or existing art.",
+      "scene": "Ein aufklappbarer Speicherchip bietet zwei winzigen Programmen ein Etagenbett. Der obere Gast hebt misstrauisch das Kopfkissen an. Der Schatten einer harmlos gebogenen Kontaktfeder sieht an der Wand verdächtig wie eine ausgefahrene Richtantenne aus. Ob einer mithört, bleibt offen.",
       "generation": {
         "method": "built-in image_gen",
         "status": "complete",
-        "generatedAt": "2026-12-12"
+        "generatedAt": "2027-01-01"
       },
-      "sha256": "1e8119793754df8580f9dde9cce73dfcb40181e595c4142018a2a437858ec270",
+      "sha256": "1ee55f1856626457315fa2bf3868df5186a5edbd6189a59fd3e21abe4476111f",
       "width": 1672,
       "height": 941
     },
@@ -655,14 +655,14 @@
         "en": "Eurocorpse (TM) Spin Chip"
       },
       "file": "onr_proteus_139_eurocorpse-tm-spin-chip.png",
-      "artPrompt": "Original borderless image for a fictional 1996 Netrunner-era cyberpunk trading card, NETGRID. Actual early 1990s workstation computer graphic. Flat untextured polygons, black mathematical void, ugly-beautiful hard shadows and a few mirror spheres, impossible scale, primitive Phong gradients. No brush marks. A small rotating memory cradle contains one tiny icebreaker-shaped crystal within a suspended circular chip, two reserve lights feeding the central rotor. Physical gyroscopic mechanism, worn cream ceramic, copper bearings and burgundy shadows, no logo or lettering. Wide landscape 16:9 horizontal. Later cropped on both sides for a card. Cluster essential features completely in central 58 percent of width, BELOW upper 28%, centred at 60% height. Leave breathing room even above heads. Outer parts may bleed. A single clear idea, unmistakable even very small. Surroundings extend naturally to all edges, including top. No type, numbers, labels, logos, brands, signatures, modern devices, HUD, card frames or existing characters. No glossy game concept art.",
-      "scene": "A small rotating memory cradle contains one tiny icebreaker-shaped crystal within a suspended circular chip, two reserve lights feeding the central rotor. Physical gyroscopic mechanism, worn cream ceramic, copper bearings and burgundy shadows, no logo or lettering.",
+      "artPrompt": "Use case: illustration-story. One original full bleed standalone landscape illustration, wide 16:9 for a mid-1990s cyberpunk tabletop card. Fake luxury funeral advertisement for a microchip. Top three quarter macro. Coffin shaped ceramic chip package with gold pins opens on a green circuit board. A tiny chrome mechanical jackhammer with a chiselled point springs upright from the velvet recess inside, between two spinning gold coin wheels. Velvet burgundy, jade and gold airbrush.\nArt direction in German for the scene, as a visual idea only: Ein sargförmiger Keramiksockel klappt auf. Darin liegt maßgeschneidert ein winziger verchromter Eisbrecher. Zwei münzförmige Schwungräder drehen hoch, und das vermeintlich tote Werkzeug setzt sich kerzengerade auf. Die ganze Szene sieht aus wie eine viel zu feierliche Produktwerbung.\nA peculiar, memorable visual joke. Analog retrofuture imagined in 1996. Make the central silhouette and focal gesture boldly legible at postage stamp scale. The card frame will crop edges and cover top. Fit key faces, connections and gesture inside the middle 65% width and 26–83% down. Carry natural environment to all four edges. Clear anatomy. No letters, no text, no legible signs, no symbols or numbers, no logos, captions, card frame, graphic overlays, signatures, modern HUD, photoreal gloss, modern anime, famous characters or existing art.",
+      "scene": "Ein sargförmiger Keramiksockel klappt auf. Darin liegt maßgeschneidert ein winziger verchromter Eisbrecher. Zwei münzförmige Schwungräder drehen hoch, und das vermeintlich tote Werkzeug setzt sich kerzengerade auf. Die ganze Szene sieht aus wie eine viel zu feierliche Produktwerbung.",
       "generation": {
         "method": "built-in image_gen",
         "status": "complete",
-        "generatedAt": "2026-12-12"
+        "generatedAt": "2027-01-01"
       },
-      "sha256": "25ebe61576667e320664ca9a51da770bdc732222921e9045c402b9372567b1e2",
+      "sha256": "705b02f5cebb76ce24975a37eeeeadeeb463d470602d5aada829f8af3bc72fdb",
       "width": 1672,
       "height": 941
     },

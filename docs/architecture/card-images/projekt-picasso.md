@@ -8,9 +8,9 @@ und zur Bedeutung der Karte passen. Die technischen Anleitungen bündelt die
 ## Aktueller Stand
 
 Die [aktive Auswahl](../../../data/card-assets/delivery-selection.json) verwendet
-Spielbilder und Produktionsquellen aus v12. Die Textkorrekturen für Pavit
-Bharat und MW-R22 bleiben erhalten. Gegenüber v1 haben 231 von 976 Karten
-eine andere Illustration. Für die nächste Auswahl bleiben 745 unveränderte Motive.
+Spielbilder und Produktionsquellen aus v13. Die Textkorrekturen für Pavit
+Bharat und MW-R22 bleiben erhalten. Gegenüber v1 haben 261 von 976 Karten
+eine andere Illustration. Für die nächste Auswahl bleiben 715 unveränderte Motive.
 
 | Runde | Paketstand | Ergebnis                                                                       |
 | ----- | ---------- | ------------------------------------------------------------------------------ |
@@ -24,8 +24,9 @@ eine andere Illustration. Für die nächste Auswahl bleiben 745 unveränderte Mo
 | 8     | v9         | 30 Illustrationen. Nuri Fenn trägt auf Deutsch den Untertyp „Kontakt“.         |
 | 9     | v10        | 30 Illustrationen. Vier französische Drucke mit größerer Regelschrift.         |
 | 10    | v12        | 30 Illustrationen. Größere Regelschrift bei der französischen EBM-Lizenz.      |
+| 11    | v13        | 30 Illustrationen und fünf Titelkorrekturen in DE und FR, darunter MIT West Tier. |
 
-Die 232 Änderungen betreffen 231 Karten. „In dieser Reihenfolge“ (MW-R31)
+Die 262 Änderungen betreffen 261 Karten. „In dieser Reihenfolge“ (MW-R31)
 wurde zweimal überarbeitet. Bei v3 bis v10 erfolgte die Rücksicherung aus
 dem synchronisierten Ordner. Die
 [Veröffentlichungsdaten](../../runbooks/card-asset-publication.md#veröffentlichter-bestand)

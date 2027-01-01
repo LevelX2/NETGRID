@@ -1555,11 +1555,12 @@
       },
       "artwork": {
         "file": "art/onr_v1_028_force-shield.png",
-        "sha256": "7a9b12afa54cf2611a2892dff4fc38468958b9aa86610b5026468e568602a7aa"
+        "sha256": "addd1ea9f6c4cd359a193cfbd2fec4c7fb77f44a0f3c0abbd0b6175dedf61788"
       },
       "de": {
-        "file": "generated-runner-programs/onr_v1_028_force-shield-de-e7a629798cfe9cfb.webp",
-        "sha256": "e7a629798cfe9cfb3a40bbb4a087918c0007b1b02a28bfa38d4c4ceeab806f1e",
+        "file": "generated-runner-programs/onr_v1_028_force-shield-de-c09f2f8fc4560bed.webp",
+        "sha256": "c09f2f8fc4560bed7beb0dbbce0e2c541ca6b492782d9ad6e925c16ed352d142",
+        "byteSize": 550544,
         "layout": {
           "ruleFont": 36,
           "titleFont": 57,
@@ -1567,12 +1568,12 @@
           "bottom": 746.92,
           "limit": 977,
           "lineCount": 2
-        },
-        "byteSize": 285056
+        }
       },
       "en": {
-        "file": "generated-runner-programs/onr_v1_028_force-shield-en-f1c15de9ff660ba7.webp",
-        "sha256": "f1c15de9ff660ba7002b1413384169620aefa4d85ab4aa2d4159943789074fb1",
+        "file": "generated-runner-programs/onr_v1_028_force-shield-en-8d762905ea8962b5.webp",
+        "sha256": "8d762905ea8962b5064f31fddb4963444f0e0edcd06b5d285762843323998ed6",
+        "byteSize": 547466,
         "layout": {
           "ruleFont": 36,
           "titleFont": 57,
@@ -1580,13 +1581,12 @@
           "bottom": 746.92,
           "limit": 977,
           "lineCount": 2
-        },
-        "byteSize": 282276
+        }
       },
       "fr": {
-        "file": "generated-runner-programs/onr_v1_028_force-shield-fr-007ad9367f99e46e.webp",
-        "sha256": "007ad9367f99e46e01079114572625a2643aa4ae6ecf844147436c3dab6f49ad",
-        "byteSize": 286796
+        "file": "generated-runner-programs/onr_v1_028_force-shield-fr-924848473ae4c6fc.webp",
+        "sha256": "924848473ae4c6fc6fb0369a93d53d9420ff30c540859434e08a48ca1cc542e8",
+        "byteSize": 549066
       }
     },
     {
@@ -2289,11 +2289,12 @@
       },
       "artwork": {
         "file": "art/onr_v1_041_microtech-ai-interface.png",
-        "sha256": "faa84370dc2454d9651d1f9335135ee492dd26ad0422fd5f278bb683f93c6ef7"
+        "sha256": "a79a3d1af1acca7f2b6d2599092aa86d061dc13a8200993cde68f6be8b0783c5"
       },
       "de": {
-        "file": "generated-runner-programs/onr_v1_041_microtech-ai-interface-de-5ba93806a113de64.webp",
-        "sha256": "5ba93806a113de644bbc9429a57d7cd255d47f9b7dae855e65cc8e5b5d4752f1",
+        "file": "generated-runner-programs/onr_v1_041_microtech-ai-interface-de-a83b02262d0a526b.webp",
+        "sha256": "a83b02262d0a526b36a032614bcca4538214eeb6a1e43f4b5ec4ac7b1b1fd0fd",
+        "byteSize": 543194,
         "layout": {
           "ruleFont": 36,
           "titleFont": 47,
@@ -2301,12 +2302,12 @@
           "bottom": 835.4799999999999,
           "limit": 977,
           "lineCount": 4
-        },
-        "byteSize": 515514
+        }
       },
       "en": {
-        "file": "generated-runner-programs/onr_v1_041_microtech-ai-interface-en-4711d7ec3fc7d37d.webp",
-        "sha256": "4711d7ec3fc7d37dc17f7c2a48a20d9754bf349a6bb2d51c56cfc0ac4bb57d4c",
+        "file": "generated-runner-programs/onr_v1_041_microtech-ai-interface-en-3cb393c1a1a4bf7d.webp",
+        "sha256": "3cb393c1a1a4bf7de72f12bd214467bff22b8399e5ed5a0e1f0bfb0387bd72db",
+        "byteSize": 543506,
         "layout": {
           "ruleFont": 36,
           "titleFont": 56,
@@ -2314,13 +2315,12 @@
           "bottom": 879.7599999999999,
           "limit": 977,
           "lineCount": 5
-        },
-        "byteSize": 515782
+        }
       },
       "fr": {
-        "file": "generated-runner-programs/onr_v1_041_microtech-ai-interface-fr-aed57d71ebc75845.webp",
-        "sha256": "aed57d71ebc75845fe5b3eca324096891ef712f55845b20bf8ca309e2e486761",
-        "byteSize": 522896
+        "file": "generated-runner-programs/onr_v1_041_microtech-ai-interface-fr-5d000f15d10df0ae.webp",
+        "sha256": "5d000f15d10df0aeebc40b006e8da335e7fbab93d61b010d44b8feb2a9bbb8b4",
+        "byteSize": 545744
       }
     },
     {
@@ -2964,11 +2964,12 @@
       },
       "artwork": {
         "file": "art/onr_v1_053_ramming-piston.png",
-        "sha256": "93488f7908b6efac489e5485eb776c757e7832ce3c5450aac9a185be86eb0353"
+        "sha256": "409a6011250f61de0bead9820d5c1b282a69e36e468ee5c282b9aff14ccbb120"
       },
       "de": {
-        "file": "generated-runner-programs/onr_v1_053_ramming-piston-de-0f3998f2aba6d2fe.webp",
-        "sha256": "0f3998f2aba6d2fecdff44a17bac9804cc5c7210d73c7315bc15628c3a7765de",
+        "file": "generated-runner-programs/onr_v1_053_ramming-piston-de-655b8610147773e6.webp",
+        "sha256": "655b8610147773e68cad5704cbb0a4d5d34d7af0a54db58dd1328a35638b5e06",
+        "byteSize": 545944,
         "layout": {
           "ruleFont": 36,
           "titleFont": 57,
@@ -2976,12 +2977,12 @@
           "bottom": 957.1599999999997,
           "limit": 977,
           "lineCount": 6
-        },
-        "byteSize": 275242
+        }
       },
       "en": {
-        "file": "generated-runner-programs/onr_v1_053_ramming-piston-en-e8aa04a9113b9e09.webp",
-        "sha256": "e8aa04a9113b9e09b8cdf5bb4276f89c6317cb20f9f9fdc601efdd1f99bdb214",
+        "file": "generated-runner-programs/onr_v1_053_ramming-piston-en-6be4aec808fb49e3.webp",
+        "sha256": "6be4aec808fb49e3070c6a0b83435093c5b273cc588c91ecda3d4b74ae67c08e",
+        "byteSize": 544882,
         "layout": {
           "ruleFont": 36,
           "titleFont": 57,
@@ -2989,13 +2990,12 @@
           "bottom": 912.8799999999998,
           "limit": 977,
           "lineCount": 5
-        },
-        "byteSize": 275018
+        }
       },
       "fr": {
-        "file": "generated-runner-programs/onr_v1_053_ramming-piston-fr-2dda3675b3545e73.webp",
-        "sha256": "2dda3675b3545e734564e5af50f2ac8d6b514a875a44c8ed1ec6f62e38790204",
-        "byteSize": 284870
+        "file": "generated-runner-programs/onr_v1_053_ramming-piston-fr-86fe186c0be90ec7.webp",
+        "sha256": "86fe186c0be90ec7e7acd47df9b250c918d24db36299ff8fe0464e4181017b65",
+        "byteSize": 541646
       }
     },
     {
@@ -3528,11 +3528,12 @@
       },
       "artwork": {
         "file": "art/onr_v1_063_signpost.png",
-        "sha256": "8bb741688a66cbcf1a42a289d0ca61c9d4f6f044ab9b501f8075df205d158dfa"
+        "sha256": "ea650b50ddbf420007635a4f8ef22d5cdb37b5b9327fc92556631cac85f04d4b"
       },
       "de": {
-        "file": "generated-runner-programs/onr_v1_063_signpost-de-089a6b6d12539dcc.webp",
-        "sha256": "089a6b6d12539dcc2f207b885b869e86c881a0f682c125afe3a08a5740fe3503",
+        "file": "generated-runner-programs/onr_v1_063_signpost-de-5e1784fd036210f0.webp",
+        "sha256": "5e1784fd036210f0d5ea9ce9d2d3ae08b58fe732bac1099687309f1ecbb73b61",
+        "byteSize": 602866,
         "layout": {
           "ruleFont": 36,
           "titleFont": 57,
@@ -3540,12 +3541,12 @@
           "bottom": 835.4799999999999,
           "limit": 977,
           "lineCount": 4
-        },
-        "byteSize": 304936
+        }
       },
       "en": {
-        "file": "generated-runner-programs/onr_v1_063_signpost-en-4424c58e1dd17d28.webp",
-        "sha256": "4424c58e1dd17d28ef67c4ee1a4181f8c403be3b4a7ea0e0c309f772e933d174",
+        "file": "generated-runner-programs/onr_v1_063_signpost-en-0f4e4466ab8a0daa.webp",
+        "sha256": "0f4e4466ab8a0daad4a40ce94dddd2d47ddec2f7e76a27fd2ed445159054964f",
+        "byteSize": 602946,
         "layout": {
           "ruleFont": 36,
           "titleFont": 57,
@@ -3553,13 +3554,12 @@
           "bottom": 835.4799999999999,
           "limit": 977,
           "lineCount": 4
-        },
-        "byteSize": 304992
+        }
       },
       "fr": {
-        "file": "generated-runner-programs/onr_v1_063_signpost-fr-350a3398ff49bc3b.webp",
-        "sha256": "350a3398ff49bc3bfbb041730f834fa86332e1542f810c08e39074485180d4c4",
-        "byteSize": 309188
+        "file": "generated-runner-programs/onr_v1_063_signpost-fr-4e9275efc1ca44a0.webp",
+        "sha256": "4e9275efc1ca44a0bab2e34368f17bf6a6dc32d9dbc688c05ddd3ee711860708",
+        "byteSize": 603918
       }
     },
     {
