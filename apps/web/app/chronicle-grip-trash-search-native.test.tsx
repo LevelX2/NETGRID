@@ -10,7 +10,7 @@ import { accessibleCreditText, markupAttributes } from "../test-utils/markup";
 import { ChroniclePanel } from "../features/chronicle/ChroniclePanel";
 import { chronicleSequencePresentation } from "../features/chronicle/model/sequence-presentation";
 import { fixture as catalogFixture, play as playCatalog, choose as chooseCatalog } from "../../../tests/maintenance-window/spare-parts-catalogue/fixture";
-import { formatChronicleResultList, withoutRevealedSearchInstallPrimary } from "../features/chronicle/model/result-list";
+import { revealedSearchInstallStandaloneTitle, formatChronicleResultList, withoutRevealedSearchInstallPrimary } from "../features/chronicle/model/result-list";
 import type { ChronicleTranslate } from "./chronicle";
 import de from "../messages/de.json";
 import en from "../messages/en.json";
@@ -21,6 +21,9 @@ it.each([[2,3], [2,1], [0,3], [2,0]])("renders actual grip trash %i and private 
   const opened=apply(f.state,"runner",a=>a.type==="play_event"&&a.source===f.source);
   const count=Math.min(gripCount,stackCount);
   const done=count?applyChoices(opened,"runner",f.selected.map(id=>"card_"+id)):opened;
+  for(const id of f.trashed){expect(opened.runner.heap).toContain(id);expect(opened.runner.grip).not.toContain(id);}
+  for(const id of f.selected)expect(done.runner.grip).toContain(id);
+  expect(opened.runner.credits).toBe(f.state.runner.credits-7);
   for(const side of ["runner","corp","observer"] as const){
     const view=getPlayerView(done,side==="observer"?"corp":side,side==="observer"?{publicTable:true}:{});
     const events=view.publicEvents.filter(e=>e.stateVersionAfter>f.state.stateVersion);
@@ -38,6 +41,15 @@ it.each([[2,3], [2,1], [0,3], [2,0]])("renders actual grip trash %i and private 
       const paid=t("resultList.paid",{amount:7}),trash=t("resultList.gripTrashed",{count:gripCount});
       const found=t("details.searchPrivate",{count}),shuffle=t("details.searchShuffled");
       expect(result.resultLines).toHaveLength(3);
+      if(count){
+        const start=events[0]!,prefix=`${start.historyRevision??0}:${start.eventId}`,pending=t("resultList.searchOpen");
+        expect(revealedSearchInstallStandaloneTitle(start,cards,t)).toBe([title,paid,trash,pending].join(" "));
+        expect(formatChronicleResultList({...lists[0]!,steps:[lists[0]!.steps[0]!] },cards,t).resultLines).toEqual([
+          {key:`${prefix}:search-cost`,text:paid,cardDefinitionIds:[]},
+          {key:`${prefix}:search-grip-trash`,text:trash,cardDefinitionIds:[]},
+          {key:"search:progress",text:pending,cardDefinitionIds:[],pending:true}]);
+        expect(result.resultLines!.map(line=>line.key)).toEqual([`${prefix}:search-cost`,`${prefix}:search-grip-trash`,"search:found"]);
+      }
       for(const token of [paid,trash,found,shuffle])
         expect(result.resultLines!.filter(line=>line.text.includes(token))).toHaveLength(1);
       expect(result.resultLines!.flatMap(line=>line.cardDefinitionIds??[])).toEqual([]);

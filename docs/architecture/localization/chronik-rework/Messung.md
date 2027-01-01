@@ -835,3 +835,36 @@ Modell unverändert138/28298,+79 eigenesB16 und0fremdeModellzeilen seit28219,
 unabhängige Prüfung und Übernahme stehen im privaten Integrationsnachweis;
 keine weitere Familie, breite Prüfung oder Gesamtabnahme. Die Nutzerpause
 und die dokumentierte Empfehlung zur Konsolidierung vor neuen Familien gelten.
+
+### CHR-05a.4 – Gemeinsame Ausgabe bei Suchbeginn und Rückgabe
+
+Ausgangspunkt war `1c36242a12` mit 28.302 Modellzeilen. Die Einzelansicht und
+die gruppierte Chronik verwenden `searchBeginningRows` für Zahlung, Abwurf der
+Quelle, Abwurf aus der Hand und offene Suche. Die Überschrift, der Bezug der
+Zeilenschlüssel zum Ereignis und das Ersetzen der offenen Suche bleiben bei
+den Ansichten. Abgeschlossene einstufige Suchen behalten ihre eigene zeitliche
+Einordnung.
+
+`directStackReturnRows` gibt die zurückgelegten Programme und die erste
+Mischung aus. Die Einzelansicht kann die Rückgabe auch bei beschädigter
+Folgenbindung aus einem unabhängigen Beleg zeigen. Die gebundene Folge
+prüft weiterhin den vollständigen Zusammenhang. Die zweite Mischung bei
+Abschluss hat einen eigenen Zeitpunkt. Ebenso bleiben Aktivierung,
+Installationspreis, verbrauchte und zurückgegebene Reserve unterscheidbar.
+
+Dot und Codex prüften mit Namensfiltern 13 von 54 Fällen in DE/EN/FR.
+Zehn betreffen den Suchbeginn mit belegter Nullzahlung im Heap, Aktivierung
+mit Abwurf der Quelle, zwei bezahlten Suchen oder zwei abgeworfenen Handkarten
+und einem privaten Treffer. Drei betreffen die Gegenprobe mit nativ ausgeführten
+Aktionen ab vorbereiteter Stellung. 226 bleibt installiert, 266 und 267 gehen
+zurück. Die Wiederinstallation von 266 kostet einen reservierten Credit, einer
+fließt zurück. Beide Mischungen, Sichtgrenzen, Replay und die unabhängig
+belegte Rückgabe bei absichtlich beschädigter Primärbindung sind geprüft.
+
+Die vier Entscheidungen beim Suchbeginn und die Ausgabe der Rückgabe samt
+erster Mischung werden jeweils nur einmal formuliert. Die gemeinsamen
+Ergebniszeilen und ihre Verarbeitung benötigen netto 17 zusätzliche
+Modellzeilen (+28/−11, +322 Bytes). Das Modell hat nun 28.319 Zeilen in
+138 Dateien ohne Tests. Seit `ae5d873` sind es 21 Zeilen mehr. Andere
+Produktschichten, Hilfen und Sprachkataloge bleiben unverändert. Tests
++89/−4, Dokumentation getrennt. Die geforderte Gesamtreduktion ist offen.

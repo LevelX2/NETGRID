@@ -11,7 +11,7 @@ import { accessibleCreditText, markupAttributes, markupText } from "../test-util
 import { derek, wordFixture } from "../../../tests/cards/word-on-the-street/fixture";
 import { ChroniclePanel } from "../features/chronicle/ChroniclePanel";
 import { chronicleSequencePresentation } from "../features/chronicle/model/sequence-presentation";
-import { formatChronicleResultList } from "../features/chronicle/model/result-list";
+import { revealedSearchInstallStandaloneTitle, formatChronicleResultList } from "../features/chronicle/model/result-list";
 import type { ChronicleTranslate } from "./chronicle";
 import de from "../messages/de.json";
 import en from "../messages/en.json";
@@ -76,6 +76,13 @@ it.each(["de", "en", "fr"] as const)("renders actual Tool Index activation and i
     expect(list).toHaveLength(1);
     const result = formatChronicleResultList(list[0]!,titles,t);
     expect(result.title).toBe(t("resultList.activated",{source:titles[661]!.title}));
+    const searchOpen=t("resultList.searchOpen"),trashText=t("details.sourceTrashed",{source:titles[661]!.title});
+    const opening=events[0]!,prefix=`${opening.historyRevision??0}:${opening.eventId}`;
+    expect(open.runner.credits).toBe(f.state.runner.credits);
+    expect(revealedSearchInstallStandaloneTitle(opening,titles,t)).toBe([result.title,trashText,searchOpen].join(" "));
+    expect(formatChronicleResultList({...list[0]!,steps:[list[0]!.steps[0]!] },titles,t).resultLines).toEqual([
+      {key:`${prefix}:search-source-trash`,text:trashText,cardDefinitionIds:[]},{key:"search:progress",text:searchOpen,cardDefinitionIds:[],pending:true}]);
+    expect(result.resultLines!.map(line=>line.key)).toEqual([`${prefix}:search-source-trash`,"search:found"]);
     expect(result.resultLines!.filter(l=>l.cardDefinitionIds.includes(223))).toHaveLength(1);
     // Synthetic independent public effect on the actual completion; not a recorded game event.
     const augmented=structuredClone(events);
@@ -128,6 +135,14 @@ it.each(["de", "en", "fr"] as const)("renders two actual paid Short Circuit sear
     const results = lists.map(l => formatChronicleResultList(l, titles, t));
     const paid = t("resultList.paid", {amount: 1});
     const shuffle = t("details.searchShuffled");
+    for (const [i,list] of lists.entries()) {
+      const opening=events[i*2]!,pending=t("resultList.searchOpen");
+      const key=`${opening.historyRevision??0}:${opening.eventId}:search-cost`;
+      expect(revealedSearchInstallStandaloneTitle(opening,titles,t)).toBe([results[i]!.title,paid,pending].join(" "));
+      expect(formatChronicleResultList({...list,steps:[list.steps[0]!] },titles,t).resultLines).toEqual([
+        {key,text:paid,cardDefinitionIds:[]},{key:"search:progress",text:pending,cardDefinitionIds:[],pending:true}]);
+      expect(results[i]!.resultLines!.map(line=>line.key)).toEqual([key,"search:found"]);
+    }
     const badges = results.map(r => r.actionUse!.title);
     expect(new Set(badges).size).toBe(2);
     for (const [i, definition] of [591, secondDefinition].entries()) {

@@ -9,7 +9,7 @@ import { chooseHeapSearch, heapSearchFixture, HEAP_SEARCH_PILOTS, openHeapSearch
 import { accessibleCreditText, markupAttributes, markupText } from "../test-utils/markup";
 import { ChroniclePanel } from "../features/chronicle/ChroniclePanel";
 import { chronicleSequencePresentation } from "../features/chronicle/model/sequence-presentation";
-import { formatChronicleResultList } from "../features/chronicle/model/result-list";
+import { revealedSearchInstallStandaloneTitle, formatChronicleResultList } from "../features/chronicle/model/result-list";
 import type { ChronicleTranslate } from "./chronicle";
 import de from "../messages/de.json";
 import en from "../messages/en.json";
@@ -35,6 +35,16 @@ it.each(["de","en","fr"] as const)("renders public Heap search without Stack or 
       const lists=[...plan.resultLists.listsByAnchor.values()].flat().filter(p=>p.startId===7);
       expect(lists.map(l=>l.steps.map(s=>s.step.part.step))).toEqual([[0,1],[0,1]]);
       const results=lists.map(l=>formatChronicleResultList(l,titles,t));
+      for (const [i,list] of lists.entries()) {
+        const start=events[i*2]!;
+        const pending=t("resultList.heapSearchOpen");
+        const heading=t("resultList.played",{source:titles[pilot.definition]!.title});
+        const key=`${start.historyRevision??0}:${start.eventId}:search-cost`;
+        expect(revealedSearchInstallStandaloneTitle(start,titles,t)).toBe([heading,paid,pending].join(" "));
+        expect(formatChronicleResultList({...list,steps:[list.steps[0]!] },titles,t).resultLines).toEqual([
+          {key,text:paid,cardDefinitionIds:[]},{key:"search:progress",text:pending,cardDefinitionIds:[],pending:true}]);
+        expect(results[i]!.resultLines!.map(line=>line.key)).toEqual([key,"search:found"]);
+      }
       const badges=results.map(r=>r.actionUse!.title);
       expect(new Set(badges).size).toBe(2);
       for(const [i,result] of results.entries()){

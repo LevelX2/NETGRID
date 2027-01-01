@@ -14,7 +14,7 @@ import {publicChronicleCardDefinitionIds} from "../features/chronicle/chronicle-
 import {directHeapRequiredRunFixture,directHeapInstallFixture,directHeapHostTargetPosition,directHeapSubtypePaymentPosition,heapActivationOffers,heapOfferMatches,heapActivationApply} from "../../../packages/engine/src/test-fixtures/direct-heap-install-fixtures";
 import {directNormalInstallFixture} from "../../../packages/engine/src/test-fixtures/direct-stack-install-fixtures";
 import {putCorpRootInRemote,putCorpIceOnServer} from "../../../packages/engine/src/test-fixtures/mechanic-smoke-fixtures";
-import {apply,offer,paid,pick,ready,search} from "../../../tests/chrysalid-matrix/recombinant-source-code/fixture";
+import {apply,offer,paid,pick,play,ready,search} from "../../../tests/chrysalid-matrix/recombinant-source-code/fixture";
 import {ChroniclePanel} from "../features/chronicle/ChroniclePanel";
 import {chronicleDeliveries} from "../features/chronicle/model/chronicle-deliveries";
 import {chronicleSequencePresentation} from "../features/chronicle/model/sequence-presentation";
@@ -198,6 +198,54 @@ it.each(["de","en","fr"] as const)("direct Stack: actual paid remote position 2 
    expect(html).not.toContain(u.card(589));
    expect(html).not.toContain(hidden);
   }
+ }
+},30_000);
+
+// Synthetically prepared position; all three following actions are native.
+it.each(["de","en","fr"] as const)("direct Stack: actual second and third return with two distinct shuffles (%s)",locale=>{
+ const f=ready({installed:3,credits:0}),[remaining,first,second]=f.programs as [string,string,string];
+ expect(f.programs.map(id=>f.s.cardInstances[id]!.definitionId)).toEqual([226,266,267]);
+ const opening=play(f.s,f.source);
+ for(const id of f.programs){
+  const option=opening.pendingChoice!.options.find(o=>o.id===`card_${id}`);
+  expect(option).toBeDefined();expect(option!.selectable).not.toBe(false);
+ }
+ expect(opening.pendingChoice!.options.filter(o=>f.programs.some(id=>o.id===`card_${id}`))).toHaveLength(3);
+ const selection=pick(opening,[first,second]);
+ expect(selection.runner.rig.programs).toEqual([remaining]);
+ expect(selection.runner.stack).toEqual(expect.arrayContaining([first,second]));
+ expect(selection.randomCounter).toBeGreaterThan(opening.randomCounter);
+ const candidate=selection.pendingChoice!.options.find(o=>o.id===`card_${first}`);
+ expect(candidate).toBeDefined();expect(candidate!.selectable).not.toBe(false);
+ const after=pick(selection,[first]);
+ expect(after.runner.rig.programs).toEqual([remaining,first]);
+ expect(after.runner.stack).toContain(second);expect(after.runner.stack).not.toContain(first);
+ expect(after.randomCounter).toBeGreaterThan(selection.randomCounter);
+ expect(after.runner.credits).toBe(0);expect(after.runner.clicks).toBe(f.s.runner.clicks-1);
+ const replay=replayEvents(f.s,after.eventLog.slice(f.s.eventLog.length));
+ expect(replay.ok).toBe(true);expect(replay.actualFinalStateHash).toBe(hashState(after));
+ const u=ui(locale),head=u.heading(1068,"played"),source=u.heading(1068,"source");
+ const returned=[row("direct:uninstalled",u.t("resultList.directReturned",{cards:[266,267].map(u.card).join(", ")}),[266,267]),row("direct:preShuffle",u.t("details.searchShuffled"))];
+ const result=u.result(266,0,[1,1]),full=[...returned,...result];
+ for(const side of sides){
+  const events=project(after,f.s,side),[start,middle,last]=events as [PublicGameEvent,PublicGameEvent,PublicGameEvent];
+  expect(events).toHaveLength(3);
+  expect(readDirectStackInstallReceipt(middle,ownPart(middle))).toMatchObject({phase:"selection",uninstalledDefinitionIds:[266,267],preShuffled:true});
+  expect(readDirectStackInstallReceipt(last,ownPart(last))).toMatchObject({phase:"installed",definitionId:266,creditsPaid:0,reserveSpent:1,reserveReturned:1});
+  u.structured([start],[{title:head,rows:[u.progress("directUninstall")],ordinal:1}],[]);
+  const pending=[...returned,u.progress("searchOpen")];
+  u.structured([start,middle],[{title:head,rows:pending,ordinal:1}],[]);
+  u.direct(middle,side,{title:source,rows:pending});
+  u.panel([start,middle],side,pending,[head],[1],[]);
+  u.structured(events,[{title:head,rows:full,ordinal:1}],[]);
+  u.direct(last,side,{title:source,rows:result});
+  u.panel(events,side,full,[head],[1],[],undefined,project(replay.state,f.s,side));
+  // Controlled damaged primary binding only; local native return proof stays intact.
+  const part=ownPart(middle),broken=mutate(middle,{chronicleParts:[{...part,originStateVersion:part.originStateVersion+1}]});
+  const diags:D[]=[{event:broken,code:"invalid_receipt"}];
+  u.structured([broken],[],diags);
+  u.direct(broken,side,{title:u.t("panel.sequenceInvalid",{eventId:broken.eventId}),rows:returned},"direct-stack-install-invalid");
+  u.panel([broken],side,returned,[u.choiceHeading(side)],[],diags);
  }
 },30_000);
 

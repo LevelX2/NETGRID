@@ -180,16 +180,27 @@ function searchResultText(
   ].join(" · ");
 }
 
+/** Ordered consequences of an already accepted search beginning. The caller
+ * owns the source heading, event keys and the lifetime of the open row. */
+function searchBeginningRows(facts: NonNullable<ReturnType<typeof readRevealedSearchInstallReceipt>>, source: string, sourceTrashed: boolean, t: ChronicleTranslate) {
+  const rows: { key: string; text: string }[] = [];
+  const heap = "searchSourceZone" in facts && facts.searchSourceZone === "heap";
+  if ("paidCredits" in facts && typeof facts.paidCredits === "number" && (facts.paidCredits > 0 || heap))
+    rows.push({key:"search-cost",text:t("resultList.paid",{amount:facts.paidCredits})});
+  if (sourceTrashed) rows.push({key:"search-source-trash",text:t("details.sourceTrashed",{source})});
+  if ("gripTrashedCount" in facts && typeof facts.gripTrashedCount === "number")
+    rows.push({key:"search-grip-trash",text:t("resultList.gripTrashed",{count:facts.gripTrashedCount})});
+  if (facts.phase === "opened") rows.push({key:"search:progress",text:t(heap ? "resultList.heapSearchOpen" : "resultList.searchOpen")});
+  return rows;
+}
+
 export function revealedSearchInstallStandaloneTitle(event: PublicGameEvent, cards: PublicCardPresentationsById | undefined, t: ChronicleTranslate): string | undefined {
   const local = revealedSearchInstallPart(event);
   if (!local || !revealedSearchInstallRenderable(event, cards)) return;
   const {part, facts} = local;
   const source = cardName(facts.sourceDefinitionId,cards,t);
   if (facts.phase === "opened") return [t(!facts.played ? "resultList.activated" : "resultList.played",{source}),
-    ...("paidCredits" in facts && typeof facts.paidCredits === "number" && (facts.paidCredits > 0 || "searchSourceZone" in facts && facts.searchSourceZone === "heap") ? [t("resultList.paid",{amount:facts.paidCredits})] : []),
-    ...(ownsSearchSourceTrash(event) ? [t("details.sourceTrashed",{source})] : []),
-    ...("gripTrashedCount" in facts ? [t("resultList.gripTrashed",{count:facts.gripTrashedCount!})] : []),
-    t("searchSourceZone" in facts && facts.searchSourceZone === "heap" ? "resultList.heapSearchOpen" : "resultList.searchOpen")].join(" ");
+    ...searchBeginningRows(facts, source, ownsSearchSourceTrash(event), t).map(row => row.text)].join(" ");
   const parts: string[] = [];
   if (part.step <= 1) {
     parts.push(searchResultText(facts, cards, t));
@@ -371,6 +382,13 @@ function directHeapRows(event:ChoiceEvent,t:ChronicleTranslate,cards?:PublicCard
   }
   return rows;
 }
+/** Both callers prove the return and pre-search shuffle before formatting. */
+function directStackReturnRows(ids: readonly CardDefinitionId[], t: ChronicleTranslate, cards?: PublicCardPresentationsById): ChronicleResultLine[] {
+  return [
+    {key:"direct:uninstalled",text:t("resultList.directReturned",{cards:ids.map(id=>cardName(id,cards,t)).join(", ")}),cardDefinitionIds:[...ids]},
+    {key:"direct:preShuffle",text:t("details.searchShuffled"),cardDefinitionIds:[]},
+  ];
+}
 /** Local actual payment facts remain independent of accepting a broken primary claim. */
 export function directStackInstallLocalRows(event:ChoiceEvent,t:ChronicleTranslate,cards?:PublicCardPresentationsById):ChronicleResultLine[]{
   if(hasDirectHeapInstallClaim(event))return directHeapRows(event,t,cards);
@@ -379,7 +397,7 @@ export function directStackInstallLocalRows(event:ChoiceEvent,t:ChronicleTransla
   const local={...event,publicPayload:event.ownPayload??event.publicPayload};
   const payment=readDirectStackInstallPayment(local);
   const returned=readDirectStackInstallReturns(local);
-  if(returned){rows.push({key:"direct:uninstalled",text:t("resultList.directReturned",{cards:returned.definitionIds.map(id=>cardName(id,cards,t)).join(", ")}),cardDefinitionIds:[...returned.definitionIds]},{key:"direct:preShuffle",text:t("details.searchShuffled"),cardDefinitionIds:[]});}
+  if(returned)rows.push(...directStackReturnRows(returned.definitionIds,t,cards));
   if(payment?.amount!==undefined&&payment.amount>0)rows.push({key:"direct:localPayment",text:t("resultList.paid",{amount:payment.amount}),cardDefinitionIds:[]});
   if(payment?.reserve)rows.push({key:"direct:localReserve",text:t("resultList.directReserve",payment.reserve),cardDefinitionIds:[]});
   return rows;
@@ -1039,7 +1057,7 @@ export function formatChronicleResultList(plan: ResultListPlan, cards: PublicCar
       else if(facts.phase==="selection"){
         rows.delete("direct:progress");
         const ids=facts.uninstalledDefinitionIds;
-        if(ids&&facts.preShuffled===true){add("direct:uninstalled",t("resultList.directReturned",{cards:ids.map(id=>cardName(id,cards,t)).join(", ")}),ids);add("direct:preShuffle",t("details.searchShuffled"));}
+        if(ids&&facts.preShuffled===true)for(const row of directStackReturnRows(ids,t,cards))rows.set(row.key,row);
         add("direct:progress",t("resultList.searchOpen"),[],true);
       } else if(facts.phase==="memory")add("direct:progress",t("resultList.directMemory"),[],true);
       else if(facts.phase==="target")add("direct:progress",t("resultList.directTarget"),[],true);
@@ -1057,11 +1075,10 @@ export function formatChronicleResultList(plan: ResultListPlan, cards: PublicCar
       if (!facts) throw Error("chronicle_search_install_receipt_invalid");
       const phase = facts.phase;
       if (step.part.step === 0) {
-        if ("paidCredits" in facts && typeof facts.paidCredits === "number" && (facts.paidCredits > 0 || "searchSourceZone" in facts && facts.searchSourceZone === "heap")) add(`${prefix}:search-cost`,t("resultList.paid",{amount:facts.paidCredits}));
-        if (ownsSearchSourceTrash(event)) add(`${prefix}:search-source-trash`,t("details.sourceTrashed",{source}));
-        if ("gripTrashedCount" in facts && typeof facts.gripTrashedCount === "number")
-          add(`${prefix}:search-grip-trash`,t("resultList.gripTrashed",{count:facts.gripTrashedCount}));
-        if (phase === "opened") add("search:progress",t("searchSourceZone" in facts && facts.searchSourceZone === "heap" ? "resultList.heapSearchOpen" : "resultList.searchOpen"),[],true);
+        for (const row of searchBeginningRows(facts, source, ownsSearchSourceTrash(event), t)) {
+          const pending = row.key === "search:progress";
+          add(pending ? row.key : `${prefix}:${row.key}`, row.text, [], pending);
+        }
       }
       if (phase !== "opened") {
         if (step.part.step <= 1) {
