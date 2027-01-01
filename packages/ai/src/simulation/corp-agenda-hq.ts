@@ -25,9 +25,13 @@ export function holdSiteQuote(
   current: AiDecisionInput,
   agenda: string,
   reserved: number,
+  eligible?: readonly string[],
 ) {
   if (input.profileId !== "corp-maestro-v0.1-hard") return;
   return () => {
+    // Keep the chosen central payments when Defense adds this vacant
+    // site to the same window. Unrestricted re-pricing could buy HQ again.
+    const allowed = eligible && new Set(eligible);
     let extra: number | undefined;
     for (const site of current.playerView.servers) {
       if (
@@ -57,7 +61,7 @@ export function holdSiteQuote(
       const risk = assessCorpAgendaWindowRisk(
         current,
         0,
-        undefined,
+        allowed,
         undefined,
         ledger,
         site.id,
@@ -180,7 +184,13 @@ export function compareHolding(
         discount,
         "future_clicks",
         scoreHorizon
-          ? holdSiteQuote(input, facts.current, agenda, end.attack.rez)
+          ? holdSiteQuote(
+              input,
+              facts.current,
+              agenda,
+              end.attack.rez,
+              end.defenseBudget?.eligible,
+            )
           : undefined,
       );
       clocks?.set(end, held.hold.window);

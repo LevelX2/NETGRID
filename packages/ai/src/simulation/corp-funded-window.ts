@@ -1,13 +1,15 @@
 import {
   assessBoundCorpRunnerWindowRisk,
   type AgendaRiskNotes,
+  type CorpAgendaWindowRisk,
 } from "../corp/defense/corp-agenda-window-risk";
 import type {
   AiDecisionInput,
   CorpRunnerWindowRiskProjection,
 } from "@netgrid/shared";
 import {
-  quoteAgendaDefenseSets,
+  agendaDefenseOffers,
+  preservesAgendaAccess,
   type JointBill,
 } from "../corp/defense/corp-agenda-window-alternatives";
 import {
@@ -16,11 +18,44 @@ import {
   terminalThreatCost,
   bestScore,
 } from "./corp-linear-comparison";
-import { forecastScoreWindows } from "./corp-score-windows";
+import { scoresForDefense, type NextScoreReserve } from "./corp-score-windows";
+import type { ScoreSchedule } from "./corp-score-schedule";
 import { visibleInstalledRoot } from "../visible-installed-root";
-import { restrictedRezSource } from "../corp/score/score-alternatives";
+import {
+  restrictedRezSource,
+  scoreBudget,
+} from "../corp/score/score-alternatives";
 
-export type DefenseComparison = ReturnType<typeof compareFundedDefense>;
+// Position scoring consumes this receipt and supplies the common prices
+// below. Keep its boundary independent of the inferred position type.
+type KnownRisk = Extract<CorpAgendaWindowRisk, { knowledge: "known" }>;
+type DefenseBudget = {
+  available: number;
+  required: number;
+  restricted: boolean;
+  eligible: string[];
+  alternatives: {
+    competing: boolean;
+    scoreReserve?: NextScoreReserve;
+    paid: JointBill["items"];
+    rez: number;
+    free: number;
+    servers: KnownRisk["servers"];
+    maximum: number;
+    exposure: number;
+    terminal: boolean;
+    development: number;
+    value: number;
+  }[];
+};
+
+export type DefenseComparison = (
+  input: AiDecisionInput,
+  window: CorpRunnerWindowRiskProjection,
+) =>
+  | { risk: KnownRisk; comparison: DefenseBudget }
+  | { risk: CorpAgendaWindowRisk; comparison: undefined };
+
 export function compareFundedDefense(
   discount: number,
   receipts?: WeakMap<
@@ -28,8 +63,8 @@ export function compareFundedDefense(
     import("../corp/defense/agenda-run-economy").RunEconomy
   >,
   captureRezScenarios = false,
-) {
-  return (input: AiDecisionInput, window: CorpRunnerWindowRiskProjection) => {
+): DefenseComparison {
+  return (input, window) => {
     const notes: AgendaRiskNotes = new WeakMap();
     if (receipts) {
       notes.economy = new WeakMap();
@@ -41,40 +76,35 @@ export function compareFundedDefense(
       const economy = notes.economy?.get(selected);
       if (economy) receipts!.set(window, economy);
     };
-    const risk = assessBoundCorpRunnerWindowRisk(
-      input,
-      window,
-      0,
-      undefined,
-      notes,
-    );
-    const bill = risk.knowledge === "unknown" ? notes.get(risk) : undefined;
-    if (window.complete && bill?.kind === "joint_budget") {
-      const current = {
-        ...input,
-        playerView: {
-          ...window.projectedView,
-          legalActions: [],
-          publicEvents: [],
-        },
-        legalActions: [],
-        eventTail: [],
-      };
-      const result = fundedWindow(
+    if (
+      !window.complete ||
+      restrictedRezSource(window.projectedView) ||
+      window.projectedView.own.corpEndTurnCreditObligation?.creditsDue
+    ) {
+      const risk = assessBoundCorpRunnerWindowRisk(
         input,
         window,
-        current,
-        bill,
-        discount,
-        notes.economy,
+        0,
+        undefined,
+        notes,
       );
-      if (result) {
-        record(result.risk);
-        return result;
-      }
+      record(risk);
+      return { risk, comparison: undefined };
     }
-    record(risk);
-    return { risk, comparison: undefined };
+    const current: AiDecisionInput = {
+      ...input,
+      playerView: {
+        ...window.projectedView,
+        legalActions: [],
+        publicEvents: [],
+      },
+      legalActions: [],
+      eventTail: [],
+    };
+    const { risk, offers } = agendaDefenseOffers(current, notes);
+    const result = offers && fundedWindow(input, window, offers, discount);
+    record(result?.risk ?? risk);
+    return result ?? { risk, comparison: undefined };
   };
 }
 
@@ -82,28 +112,34 @@ export function compareFundedDefense(
 // with an access bound or development schedule from another.
 function fundedWindow(
   input: AiDecisionInput,
-  window: CorpRunnerWindowRiskProjection,
-  current: AiDecisionInput,
-  bill: JointBill,
+  window: Extract<CorpRunnerWindowRiskProjection, { complete: true }>,
+  {
+    basis: bill,
+    sets,
+    ledger,
+  }: NonNullable<ReturnType<typeof agendaDefenseOffers>["offers"]>,
   discount: number,
-  economy?: AgendaRiskNotes["economy"],
 ) {
-  const v = current.playerView;
-  if (
-    !window.complete ||
-    restrictedRezSource(v) ||
-    v.own.corpEndTurnCreditObligation?.creditsDue
-  )
-    return;
-  const sets = quoteAgendaDefenseSets(current, bill, economy);
+  const v = window.projectedView;
   if (sets.kind === "limit") return;
   const installed = v.servers.some((s) =>
     visibleInstalledRoot(s).some((c) => c.type === "agenda"),
   );
+  const budget = installed ? scoreBudget(input, v) : undefined;
+  if (budget?.status === "open") return;
+  const required =
+    bill.kind === "funded" ? bill.risk.jointRezCredits : bill.rez;
   const needed = v.agendaPointsToWin - v.opponent.agendaPoints;
   const choices = [];
+  const deadlines =
+    budget && bill.kind === "funded"
+      ? new WeakMap<ScoreSchedule, NextScoreReserve>()
+      : undefined;
   const seen = new Set<string>();
-  for (const q of sets.rows) {
+  // Prefer a superset for identical bills. A fort that has no agenda
+  // yet must not lose permission to quote its ICE when later requested.
+  for (let i = sets.rows.length - 1; i >= 0; i--) {
+    const q = sets.rows[i]!;
     if (q.kind === "open") return;
     if (q.kind === "unfunded") continue;
     // Distinct permissions can produce an identical invoice. Keep one
@@ -111,18 +147,13 @@ function fundedWindow(
     const key = JSON.stringify([q.selected, q.risk]);
     if (seen.has(key)) continue;
     seen.add(key);
-    const left = bill.available - q.rez;
+    const left = sets.available - q.rez;
     let development = 0;
-    if (installed) {
-      const plans = forecastScoreWindows(
-        input,
-        window,
-        q.rez,
-        undefined,
-        undefined,
-        false,
-        new Set(q.eligible),
-      );
+    let reserve: NextScoreReserve | undefined;
+    if (budget) {
+      const plans = scoresForDefense(input, window, budget, q.risk, ledger, {
+        deadlines,
+      });
       if (!plans) return;
       const best = bestScore(
         plans,
@@ -132,16 +163,35 @@ function fundedWindow(
       );
       if (!best) return;
       development = best.timing + best.potential;
+      reserve = deadlines?.get(best.schedule);
     }
     const value =
       linearResources(left, 0, 0).liquidity -
       linearExposurePrice(needed) * q.exposure -
       (q.terminal ? terminalThreatCost : 0) +
       development;
-    choices.push({ q, value, development });
+    // Liquidity alone cannot release a funded tax. Two defenses may
+    // expose the same points but charge the Runner very different sums.
+    // Reassign a paid reserve only to a protected deadline it blocks.
+    const scoreReserve =
+      bill.kind === "funded" &&
+      reserve &&
+      reserve.credits > sets.available - required
+        ? reserve
+        : undefined;
+    const competing =
+      bill.kind === "joint_budget" ||
+      q.risk === bill.risk ||
+      (!!scoreReserve &&
+        !q.terminal &&
+        q.servers.find((site) => site.serverId === scoreReserve.server)
+          ?.accessProbability.numerator === 0 &&
+        preservesAgendaAccess(bill.risk, q.risk));
+    choices.push({ q, value, development, competing, scoreReserve });
   }
   const winner = choices.sort(
     (a, b) =>
+      Number(b.competing) - Number(a.competing) ||
       b.value - a.value ||
       a.q.maximum - b.q.maximum ||
       a.q.exposure - b.q.exposure ||
@@ -152,18 +202,25 @@ function fundedWindow(
   return {
     risk: winner.q.risk,
     comparison: {
-      available: bill.available,
-      required: bill.rez,
+      available: sets.available,
+      required,
+      restricted: winner.q.eligible.length < sets.sources.length,
       eligible: winner.q.eligible,
-      alternatives: choices.map(({ q, value, development }) => ({
-        paid: q.selected,
-        rez: q.rez,
-        maximum: q.maximum,
-        exposure: q.exposure,
-        terminal: q.terminal,
-        development,
-        value,
-      })),
+      alternatives: choices.map(
+        ({ q, value, development, competing, scoreReserve }) => ({
+          competing,
+          ...(scoreReserve ? { scoreReserve } : {}),
+          paid: q.selected,
+          rez: q.rez,
+          free: sets.available - q.rez,
+          servers: q.servers,
+          maximum: q.maximum,
+          exposure: q.exposure,
+          terminal: q.terminal,
+          development,
+          value,
+        }),
+      ),
     },
   };
 }
