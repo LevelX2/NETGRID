@@ -13,8 +13,11 @@ beauftragten Folgearbeiten bis U54 sind abgenommen. Die
 führt auch die [fünf Folgeaufträge](#verbleibende-optimierungspotenziale)
 als abgenommen. Die folgenden Bestandszahlen beziehen sich auf U54.
 Mit `568dfcbd66` sind U55, U56 und die Abnahmen auf lokalem `main`.
-Die [sieben neuen Aufträge](#dot-aufträge-nach-u56) betreffen die offenen
-Befunde aus P30 bis P32.
+Die [Folgeaufträge nach U56](#dot-aufträge-nach-u56) sind mit
+`d32a0e07a0` auf lokalem `main` dokumentiert. U57 bis U60 und die
+Diagnose P33 sind lokal abgenommen. Offen sind die
+[KI-Planung und die Wartungsvorschau](#weitere-fehler-und-nächste-schritte)
+sowie die Auswertung der Messungen P34 und P35.
 
 ### Was ist geprüft?
 
@@ -112,14 +115,14 @@ aktuellen Zustand erneut.
 Die fünf Aufträge nach U54 sind am 01.01.2027 lokal abgenommen. Die 54
 Anlagen stimmen in Bytezahl und SHA-256. Dot prüfte `97fcfb8f83`.
 Die lokalen Nachprüfungen berücksichtigen die späteren Änderungen bis
-`7c5ccd5a6b`. **Vorrang haben zwei Fehler im Regelablauf, zwei Fehler
-bei den Installationsangaben und die Klärung einer KI-Diagnose.**
+`7c5ccd5a6b`.
 
 #### Dot-Aufträge nach U56
 
-Am 01.01.2027 im Netgrid-Space mit **BEREIT** eingereiht. U57 bis U60
-liefern jeweils einen unabhängig prüfbaren Patch. P33 bis P35 sind
-Prüfaufträge. Die lokale Abnahme steht bei allen sieben aus.
+Die [vier Korrekturen](#lokale-abnahme-von-u57-bis-u60) und die Analyse
+P33 sind am 01.01.2027 lokal abgenommen. Die P3-Messungen P34 und P35
+bleiben separat, damit entfallene Zugriffe pro Suchlauf und pro Kandidat
+nur einmal zählen.
 
 | Auftrag | Priorität | Erwartetes Ergebnis |
 | --- | --- | --- |
@@ -132,52 +135,98 @@ Prüfaufträge. Die lokale Abnahme steht bei allen sieben aus.
 | [RGE-P35](https://chatgpt.com/space/page_987f3405a29481918fc7049f4fa4ae90) | P3 | Erneuten Definitionszugriff je Kandidat bei unveränderter Zahl der Zielsuchen messen. |
 
 Die gemeinsame [GitHub-Basis d9511ef18b](https://github.com/LevelX2/NETGRID/commit/d9511ef18b0a470a63407ce8cf802f344edb0d5b) enthält die geprüften
-Ausgangspfade. Bei P33 die Rückgabe mit der neueren lokalen Korp-Planung
-abgleichen. Der Fehler war auch mit den Meister-Änderungen reproduzierbar.
-Bei P34 und P35 mögliche Einsparungen pro Suchlauf und pro Kandidat
-getrennt bewerten, damit entfallene Zugriffe nur einmal zählen.
+Ausgangspfade. Die lokale Prüfung schließt die neuere Korp-Planung ein.
 
-#### P31 und vier offene Korrekturen
+#### Lokale Abnahme von U57 bis U60
 
-Die [Rückgabe P31](https://chatgpt.com/space/page_5aa2d8dcc8908191ac31f6c252d1c18e) stimmt mit den 44 angegebenen Git-Objekten
-der Auftragsbasis überein. Alle 14 Engine- und drei Webproben bestätigten
-die Ergebnisse lokal, auch nach den Änderungen an Chronik und Ausführung.
-Die Startstellungen sind vorbereitet. Die entscheidenden Aktionen wurden
-regulär ausgeführt. Die Proben belegen das beobachtete Fehlverhalten.
-Für Korrekturen die Erwartungen aus den Regeln ableiten.
+Die [Rückgabe P31](https://chatgpt.com/space/page_5aa2d8dcc8908191ac31f6c252d1c18e)
+hatte vier Fehler belegt. Zur Abnahme stimmten alle 30 Anlagen der vier
+Umsetzungen nach Länge und SHA-256 sowie die vier Zielbäume auf der
+Auftragsbasis. Alle 28 betroffenen Pfade ließen sich auf `d32a0e07a0`
+übernehmen. Die Webtests von U59 und U60 verwenden lokal denselben
+[Arasaka-Aufbau](../../../packages/engine/src/test-fixtures/arasaka-reserve-origin.ts).
 
-1. **Pavit Bharat nach Jenny Jett.** Nach einer abgelehnten Rez-Gelegenheit
-   installiert Jenny Jett tatsächlich neues innerstes ICE. Der Runner
-   nähert sich ihm und passiert es. Der [Schlüssel des Rezfensters](../../../packages/engine/src/game/run/run-rez-window.ts)
-   erfasst weiterhin nur Run und Position. Die frühere Ablehnung sperrt
-   Pavit trotz zweier verfügbarer Credits bis zum Zugriff. Gemäß den
-   [Errata](../../source/Netrunner%20Errata%201.70.md) muss eine echte neue
-   letzte Passage wieder ein Angebot erlauben. Die Bindung an diese
-   Passage prüfen. Bloßer Slottausch, dasselbe Fenster, fremdes Fort und
-   unzureichende Credits bleiben Gegenfälle. Ein zusätzlicher Einbau vor
-   der ersten Rez-Gelegenheit ist weiterhin unbelegt.
-2. **Private Kelp Tank.** Bei zwei Wartungsquellen öffnet die
-   [Wartungsfortsetzung](../../../packages/engine/src/game/turn/normal-maintenance-followup.ts)
-   nach dem ersten akzeptierten Ressourcenabgang die nächste optionale
-   Wahl zu früh. Der [Pflichtabgang](../../../packages/cards/src/specs/chrysalid-matrix/cm_r018_private-kelp-tank.card-spec.ts)
-   erscheint dadurch sogar bei Ablehnung auf dem zweiten Ereignis.
-   Vor der nächsten Wahl genau einmal abrechnen. Keine Annahme,
-   zwei Annahmen und eine einzelne Quelle gegenprüfen. In den geprüften
-   Endzuständen entstanden weder zusätzliche Kosten noch Schaden.
-3. **Arasaka Portable Prototype im Graumarkt.** Die
-   [Zielbindung](../../../packages/engine/src/game/turn/runner-install-context-actions.ts)
-   weist in der Reserve `runner.grip` statt `special.set_aside` aus.
-   Quelle aus dem tatsächlichen Installationsweg ableiten und in nativem,
-   eigenem und nummeriertem Angebot vergleichen. Hand und Heap über Sev
-   waren korrekt. Ohne Agendapunkt fehlt das Angebot wie vorgesehen.
-4. **Kosten in Auswahl und Chronik.** Die Reserveinstallation zahlt
-   neun Credits, einen Agendapunkt und keinen Klick. Angebot und Ereignis
-   enthalten `installAgendaPointCost` bzw. `agendaPointCostPaid`. Auswahl
-   und Verlauf zeigen nur die Credits. Gemeinsame Anzeige in DE, EN und
-   FR für die berechtigten Sichten ergänzen. Eine reine Zonenänderung
-   behebt die fehlende Preisangabe nicht.
+1. **U57 · Pavit Bharat nach Jenny Jett** (`7fdfafc02c`).
+   Nach einer abgelehnten Rez-Gelegenheit kann Jenny Jett neues innerstes
+   ICE installieren. Erst die [tatsächliche Passage](../../../packages/engine/src/game/run/ice-passage-history.ts)
+   erneuert die [Rez- und Passfenster](../../../packages/engine/src/game/run/run-window-pass-key.ts)
+   für dieses Fort. Die Korp erhält erneut genau eine Gelegenheit, Pavit
+   für zwei Credits zu rezzen. Ein bloßer Tausch und eine vorübergehende
+   Begegnung genügen nicht. Andere Fenster behalten ihre Markierungen.
+2. **U58 · Private Kelp Tank** (`e21207bc53`).
+   Die [Wartungsfortsetzung](../../../packages/engine/src/game/turn/normal-maintenance-followup.ts)
+   wartet, bis Pflichtabgänge und laufende Reaktionen erledigt sind.
+   Der Tank geht mit dem auslösenden Ereignis ab, auch wenn die nächste
+   Wahl abgelehnt wird. Geprüft wurden eine und zwei Quellen, alle
+   Kombinationen aus Annahme und Ablehnung sowie der Hardwareabgang
+   mit und ohne Verhinderung durch Umbrella Policy.
+3. **U59 · Arasaka Portable Prototype** (`ac71f207e4`).
+   Der [gemeinsame Angebotsaufbau](../../../packages/engine/src/game/turn/runner-install-context-actions.ts)
+   erhält die Quellzone vom Installationsweg. Graumarkt bindet
+   `special.set_aside`, Hand und Sev binden `runner.grip` bzw.
+   `runner.heap`. Die Reserve kostet neun Credits und einen Agendapunkt
+   ohne Klick. Die Vergleichswege kosten elf Credits, einen Punkt und
+   einen Klick. Ohne Agendapunkt fehlt das Angebot.
+4. **U60 · Kostenanzeige** (`fb64d40f81`).
+   Die [Auswahl](../../../apps/web/app/action-board/costs.ts) liest
+   `installAgendaPointCost`, die [Chronik](../../../apps/web/features/chronicle/model/credit-payment.ts)
+   die tatsächliche Zahlung `agendaPointCostPaid`. Verkauf und
+   punktfreie Installationen zeigen keinen zusätzlichen Preis.
 
-#### P32 · Messung und offene KI-Diagnose
+Auf dem Ausgangsstand schlugen drei Engine- und sechs Webproben wie
+erwartet fehl. Nach der Zusammenführung bestanden 62 ausgewählte
+Engine- und 40 Webtests. Die Prüfungen umfassen native Aktionen, Replay
+und Zustandshash sowie gerenderte Komponenten für beide Seiten in DE,
+EN und FR. Bei Pavit bleibt die einzelne ICE-Rez-Ablehnung im Chronikpanel
+ausgeblendet. Öffentliches Ereignis und Formatierung wurden getrennt
+geprüft. Keine Live-Verbindung und kein Browserlauf.
+
+Importzyklen, Choice-Zugriffe, Paketgrenzen und Sprachabgleich waren
+unauffällig. Die gezielte Typprüfung der 17 Engine-Dateien bestand.
+Der Web-Vergleich mit den Next-Typdeklarationen ergab auf beiden Ständen
+dieselben zwölf TS2345-Diagnosen in sechs unveränderten Dateien. Dort
+werden allgemeine Zeichenketten an Funktionen für `de`, `en` oder `fr`
+übergeben.
+
+#### Weitere Fehler und nächste Schritte
+
+**Wartungsvorschau.** Mit `maintenanceDeparturePosition(2)`, zwei
+überlasteten Zielen und Karte 715 im Spiel scheitert die Ermittlung
+legaler Aktionen bereits auf `d32a0e07a0` und ebenso nach U58.
+Die [Finanzierungsvorschau](../../../packages/engine/src/game/view/maintenance-funding-preparation.ts)
+simuliert eine weitere Reparatur bei noch offener Fortsetzung.
+`captureNormalMaintenanceFollowup` meldet
+`normal_maintenance_followup_already_pending`. Mit einem Ziel besteht
+die Kontrolle. Für die Korrektur den zulässigen Fortgang der Vorschau bei
+offener Wahl klären und gegen reale Zahlungsfolgen prüfen. Belegt ist
+ein vorbereiteter Spielstand. Die Erreichbarkeit ab Spielstart ist offen.
+
+**P33 · Korp-KI nach Edgerunner Temps.** Die fünf Diagnoseproben
+bestanden auch mit der neueren lokalen Planung. Die Soll-Regression
+für eine gebundene Planentscheidung scheitert wie erwartet mit
+`missing_plan_module_coverage`. Nach erstem Einbau, Rez und beiden
+Pässen bleibt genau das [Angebot zum Verzicht](../../../packages/engine/src/game/turn/corp-main-actions.ts)
+`cx.decline_edgerunner_temps_install_actions` als `card_ability.trigger`
+ohne fachliche Zuordnung. Die Planprüfung erfasst in der vorbereiteten
+Version 6 elf von zwölf Angeboten. Mit regulärem Start, beidseitigem
+Behalten, Pflichtziehen und Seed `p33-fixture-0` sind es in Version 8
+neun von zehn (`fnv1a:7ec6fb20`). Eigener Deckkontext, frische oder
+fortgesetzte Planung und der Ausbau des Rigs erklären den Abbruch nicht.
+
+Den freiwilligen Verzicht an die tatsächlich verbleibenden gebundenen
+Aktionen koppeln und in der [Korp-Planung](../ai/corp-plan-contracts.md)
+gegen weitere Installationen bewerten. Der Verzicht verbraucht hier
+beide Restaktionen und senkt die Klicks von vier auf zwei. Danach
+entscheidet die KI wieder. Der zweite Einbau lässt drei Klicks und eine
+gebundene Aktion übrig und öffnet erneut das Zwischenfenster. Beide
+Wege sind reproduzierbar, eine veraltete Aktion wird abgewiesen.
+Ein gewöhnlicher Pass verbraucht diese Restaktionen nicht.
+
+Bei TRQ 18 gegen Bit-Denial Lock (`p33-catalog-5`) meldet hingegen
+der Scheduler in Version 7 null verfügbare Pläne. Diesen Fall nach der
+Korrektur getrennt prüfen. Die gemeinsame Ursache ist noch offen.
+
+#### P32 · Messung und Ausgangsfall für P33
 
 [P32](https://chatgpt.com/space/page_0d482960c1008191b8b53f387da8ef2c) belegt im großen bezahlten Runner-Fenster zehn
 Aufrufe von `restrictedInstallWindowGrant` gegenüber einem beim
@@ -194,15 +243,10 @@ Auch die vier Speichervergleiche zeigen keinen stabilen Vorteil.
 **Bestehende Berechnung beibehalten.** Lokal wurden die Mediane aus
 den Rohdaten nachgerechnet und die Abläufe geprüft.
 
-**KI separat prüfen.** 16 Entscheidungen gelangen in beiden Varianten.
-In `small-closed` diente ein legaler Kontrollzug dem Engine-Vergleich.
-Auch ohne Messänderung ist `missing_plan_module_coverage` reproduzierbar.
-Aus `edgerunnerInstallWindowStart` nach dem ersten Einbau das Asset
-rezzen und beide Seiten passen lassen. In Version 6 sieht die Korp
-zehn Installationen, Zugende und eine Fähigkeit. Die KI findet keinen
-Plan. Vor dem Schließen des Fensters gelingen die Kontrollentscheidungen.
-Als Nächstes eine regulär erreichte Stellung und den verwendeten
-Deckkontext mit der vorbereiteten Probe vergleichen.
+Bei 16 Entscheidungen gelangen beide Varianten. In `small-closed`
+diente ein legaler Kontrollzug dem Engine-Vergleich. Vor dem Schließen
+des Fensters gelingen die KI-Entscheidungen. Der anschließende Abbruch
+ist [unabhängig von der Messänderung belegt](#weitere-fehler-und-nächste-schritte).
 
 #### P30 · Geänderte Pfade und weitere Messkandidaten
 
@@ -2053,8 +2097,8 @@ rekonstruiert. Kein Fehler im regulären Spielablauf bestätigt.
   gehört zum angegriffenen Nebenfort. Nach der Run-Erklärung ohne ICE
   entfällt sie bei nachträglich eingesetztem ICE. Nach der tatsächlichen
   [letzten Passage](../../../packages/engine/src/game/run/windows/after-passing-last-ice-window.ts)
-  blieb sie bei einem künstlich ergänzten ICE erhalten. [P31](#p31-und-vier-offene-korrekturen)
-  belegt einen anderen Ablauf nach der ersten Ablehnung und einer
+  blieb sie bei einem künstlich ergänzten ICE erhalten. [U57](#lokale-abnahme-von-u57-bis-u60)
+  korrigiert die erneute Gelegenheit nach der ersten Ablehnung und einer
   weiteren tatsächlichen Passage.
 - **Archiv und Zugende.** Eine verschobene Archivinstallation oder ein
   verschobener Scrap Eater kann die alte Wahl nicht ausführen.
@@ -3744,7 +3788,7 @@ Still Worth Something bei einer aktiven EBM-Lizenz. Der
 [Kostenfilter](../../../packages/engine/src/mechanics/on-play-installed-card-cost.ts)
 auf `454bcea7ea` entspricht dem korrigierten Stand aus `e3a2d88b14`
 (Blob `ba0ff79d1a`). Damit entfällt ein zweiter Korrekturauftrag.
-[P31](#p31-und-vier-offene-korrekturen) bestätigt die falsche Quellzone beim
+[U59 und U60](#lokale-abnahme-von-u57-bis-u60) beheben die falsche Quellzone beim
 Graumarkt und die unvollständige Anzeige des Preises. Ausführung und
 Zahlung waren korrekt.
 
@@ -3753,7 +3797,7 @@ im Vergleich zur [KI-Bewertung](../../../packages/ai/src/run-target/payoffs.ts).
 U48 behebt den in [P28](#lokale-abnahme-von-p28) bestätigten Abbruch
 der KI bei Scalper mit null erlaubten Zielen. Der getrennte
 Schutzfall mit Infinity Jest bestand.
-Bei der Wartung bestätigt [P31](#p31-und-vier-offene-korrekturen) den
+Bei der Wartung behebt [U58](#lokale-abnahme-von-u57-bis-u60) den
 verspäteten Pflichtabgang von Private Kelp Tank.
 
 Die allgemeinen Zugaktionen aus S2 und die Installationsfolgen aus
