@@ -19,7 +19,7 @@ test("Runner starts a legal HQ run directly from the playmat", async ({
   await page.setViewportSize(desktop);
   await createHumanVsAiGame(page, "v1-0-7-ai-desktop");
   const run = (id: string) =>
-    page.locator(`article[data-server-id="${id}"] .fortHeader.canRun`);
+    page.locator(`article[data-server-id="${id}"] .fortRunButton`);
   for (const id of ["hq", "rd", "archives"]) {
     await expect(run(id)).toBeEnabled();
     await expect(run(id).locator(".fortRunIcon svg")).toBeVisible();

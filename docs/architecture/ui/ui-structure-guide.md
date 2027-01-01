@@ -433,14 +433,13 @@ zum Root des angegriffenen Forts. Die übrige Kopfzeile des schwebenden
 Fensters bleibt zum Verschieben nutzbar.
 Bei verändertem Ziel oder ICE-Index rückt die aktuelle Position ins Bild.
 
-Im aktiven Spiel ist die Fortüberschrift (`FortHeader`) vor einem Run der
-Run-Knopf des Runners. Das Run-Symbol erscheint nur mit einem Angebot. Ein
-einzelnes `start_run`-Angebot für dieses Fort startet den Run direkt,
-einschließlich eines Bonus-Runs. Auf Geräten mit grobem Zeiger verlangt der
-direkte Start einen zweiten Tipp auf dieselbe Überschrift.
-Das Aktionssymbol erscheint nur für einen angebotenen Klickpreis.
-Bei mehreren Angeboten öffnet die Überschrift die Fortauswahl im
-Aktionsbereich. Ohne Angebot wählt sie das Fort aus. Die Fortzuordnung folgt
+Die Fortüberschrift wählt das Fort aus. Nur der eigene Run-Knopf in
+`FortHeader` kann direkt einen Run starten. Er erscheint bei einem
+verfügbaren Angebot und zeigt das Aktionssymbol nur bei einem Klickpreis.
+Bei einem einzelnen Angebot startet der Knopf den Run einschließlich
+eines möglichen Bonus-Runs. Auf Geräten mit grobem Zeiger bestätigt ein
+zweiter Tipp auf denselben Knopf den Start. Bei mehreren Angeboten öffnet
+der Knopf die Fortauswahl im Aktionsbereich. Die Fortzuordnung folgt
 `serverTargetIdForAction`. Die Fortsetzung einer unterbrochenen Zahlung
 bleibt im Aktionsbereich. Korp, Replay und KI-Beobachtung zeigen kein
 Run-Symbol an den Forts.
@@ -454,6 +453,8 @@ Ist keine Agenda bekannt, steht eine Karte mit sichtbaren Entwicklungsmarkern
 vorn. Die Vorschau zeigt deren Anzahl als Zahl am Markersymbol. Verdeckte
 Karten behalten ihre Rückseite. Die Reihenfolge im Dialog bleibt unverändert.
 Die Vorschau selbst ist aus der Fokusreihenfolge ausgenommen.
+Im Archiv steht die Anzahl der abgelegten Karten in der Überschrift.
+Das Vergrößern-Symbol am Stapel und die Vorschaukarten öffnen die Ablage.
 Im Archiv enthält `server.root` weiterhin die sichtbare Ablage. Die Engine
 projiziert installierte Archivkarten separat in `archivesInstalledRoot`
 mit derselben Sichtfilterung wie in anderen Forts. Das nummerierte Angebot

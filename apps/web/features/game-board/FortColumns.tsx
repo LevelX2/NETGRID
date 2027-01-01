@@ -7,6 +7,7 @@ import {
   type CSSProperties,
   type ReactNode,
 } from "react";
+import { Maximize2 } from "lucide-react";
 import { useTranslations, useLocale } from "use-intl/react";
 import { normalizeActionPresentationLocale } from "../../i18n/action-presentation";
 import { localizedServerDisplayLabel } from "../../app/action-board-ui";
@@ -188,9 +189,14 @@ export function FortContents({
           className="button fortExpand"
           aria-haspopup="dialog"
           aria-label={title + " · " + count}
+          title={archive ? title : undefined}
           onClick={open}
         >
-          {archive ? t("archives") + " · " + count : t("installed", { count })}
+          {archive ? (
+            <Maximize2 size={16} aria-hidden="true" />
+          ) : (
+            t("installed", { count })
+          )}
         </button>
       </div>
       {opened && (

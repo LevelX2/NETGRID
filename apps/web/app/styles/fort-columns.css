@@ -212,7 +212,7 @@
   flex-direction: row;
   align-items: stretch;
   gap: 0;
-  min-height: max(44px, calc(66px * var(--lane-card-scale)));
+  min-height: max(56px, calc(66px * var(--lane-card-scale)));
   padding: 0;
   border: 0;
 }
@@ -251,7 +251,7 @@
   position: relative;
   flex: 1 1 0;
   display: grid;
-  grid-template-columns: auto minmax(0, 1fr) auto;
+  grid-template-columns: auto minmax(0, 1fr);
   align-content: center;
   align-items: center;
   gap: 2px 5px;
@@ -289,7 +289,7 @@
   text-overflow: ellipsis;
   white-space: nowrap;
   font-family: "Chakra Petch", Arial, Helvetica, sans-serif;
-  font-size: clamp(12px, 12.5cqi, 26px);
+  font-size: clamp(12px, 11.5cqi, 26px);
   font-weight: 700;
   line-height: 1.1;
 }
@@ -297,7 +297,7 @@
   display: grid;
   place-items: center;
   min-width: 1.05em;
-  padding: 0 0.12em;
+  padding: 0 0.08em;
   grid-row: span 2;
   background: var(--fort);
   color: var(--fort-ink);
@@ -310,7 +310,7 @@
   grid-row: auto;
 }
 .fortNumber ~ .fortName {
-  font-size: clamp(11px, 9cqi, 18px);
+  font-size: clamp(10px, 7.5cqi, 18px);
 }
 .fortDetail {
   grid-column: 1 / -1;
@@ -323,11 +323,33 @@
 .fortNumber ~ .fortDetail {
   grid-column: 2 / -1;
 }
+.fortRunButton {
+  position: relative;
+  flex: none;
+  align-self: center;
+  display: grid;
+  place-items: center;
+  width: clamp(32px, 22cqi, 42px);
+  min-height: 44px;
+  padding: 3px;
+  border: 1px solid var(--fort-run);
+  border-radius: 7px;
+  background: color-mix(in srgb, var(--fort-run) 12%, var(--fort-base));
+  color: var(--fort-run);
+  cursor: pointer;
+}
+.fortColumns:not([data-wide]) .server[data-server-id="archives"] .fortRunButton {
+  margin-top: 10px;
+}
+.fortRunButton:is(:hover, :focus-visible, .confirmRun) {
+  color: var(--text);
+  background: color-mix(in srgb, var(--fort-run) 38%, var(--fort-base));
+  border-color: currentColor;
+}
 .fortRunIcon {
   display: grid;
   justify-items: center;
   gap: 2px;
-  color: var(--fort-run);
 }
 .fortRunIcon svg {
   width: clamp(15px, 12cqi, 24px);
@@ -353,15 +375,10 @@
   color: var(--fort);
 }
 .fortColumns
-  .server:has(.fortHeader.canRun:is(:hover, :focus-visible, .confirmRun)) {
+  .server:has(.fortRunButton:is(:hover, :focus-visible, .confirmRun)) {
   --fort: var(--runner-zone-accent);
 }
 .fortColumns .fortHeader:is(:hover, :focus-visible) {
-  color: var(--text);
-}
-.fortColumns
-  .fortHeader.canRun:is(:hover, :focus-visible, .confirmRun)
-  :is(.fortRunIcon, .fortName) {
   color: var(--text);
 }
 .fortColumns .server .serverBody {
@@ -419,8 +436,11 @@
   justify-content: center;
   pointer-events: none;
 }
+.fortPileLane {
+  --pile-card-width: calc(66px * var(--lane-card-scale) + 25px);
+}
 .fortColumns .server .fortPile .cardSlot {
-  width: calc(74px * var(--lane-card-scale));
+  width: var(--pile-card-width);
   min-width: 0;
   max-width: none;
 }
@@ -436,11 +456,11 @@
     rotate(calc(var(--pile-offset) * 7deg));
 }
 .fortPile.hq .fortPileCard + .fortPileCard {
-  margin-inline-start: calc(-58px * var(--lane-card-scale));
+  margin-inline-start: calc(11px * var(--lane-card-scale) - var(--pile-card-width));
 }
 .fortPile.rd {
   display: grid;
-  padding: 0 8px 8px 0;
+  padding: 0 12px 12px 0;
 }
 .fortPile.rd .fortPileCard {
   grid-area: 1/1;
@@ -651,13 +671,28 @@
 .fortPreview .cardSlot + .cardSlot {
   margin-inline-start: calc(-44px * var(--lane-card-scale));
 }
+.fortPileLane .fortStack {
+  grid-template: auto / minmax(0, 1fr);
+}
+.fortColumns:not([data-wide]) .fortPileLane .fortPreview {
+  container-type: inline-size;
+}
+.fortColumns:not([data-wide]) .fortPileLane .fortPreview:has(.cardSlot + .cardSlot) {
+  --archive-width: calc((100cqi - 6px) / 2.4);
+}
 .fortPileLane .fortPreview {
+  --archive-width: var(--pile-card-width);
+  grid-area: 1 / 1;
   align-items: center;
-  gap: calc(8px * var(--lane-card-scale));
+  overflow: visible;
+}
+.fortPileLane .fortPreview:has(.cardSlot + .cardSlot) {
+  --archive-width: calc(59px * var(--lane-card-scale) + 5px);
+  gap: 4px;
 }
 .fortColumns .fortPileLane .fortPreview .cardSlot {
-  width: calc(58px * var(--lane-card-scale));
-  flex-basis: calc(58px * var(--lane-card-scale));
+  width: var(--archive-width);
+  flex-basis: var(--archive-width);
   margin: 0;
 }
 .fortPileLane .fortPreview .card {
@@ -665,8 +700,21 @@
   min-height: 0;
   aspect-ratio: 5/7;
 }
-.fortPileLane .fortPreviewFacedown {
+.fortColumns .fortPileLane .fortPreview .fortPreviewFacedown {
   rotate: 90deg;
+  margin-inline: calc(0.2 * var(--archive-width));
+}
+.fortPileLane .fortStack .fortExpand.button {
+  grid-area: 1 / 1;
+  place-self: end;
+  position: relative;
+  z-index: 2;
+  width: 30px;
+  height: 30px;
+  min-height: 0;
+  padding: 0;
+  border-color: var(--fort);
+  background: var(--fort-base);
 }
 .fortExpand.button {
   width: 100%;

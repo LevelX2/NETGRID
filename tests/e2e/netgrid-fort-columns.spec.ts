@@ -47,6 +47,7 @@ async function renderFortColumns(page: Page, archives: "visible" | "hidden" | "e
           const [selected, select] = useState(false);
           const [log, setLog] = useState(false);
           const [submitted, setSubmitted] = useState(0);
+          const [collapsed, setCollapsed] = useState(null);
           const [planning, setPlanning] = useState(false);
           const [overlay, setOverlay] = useState("");
           const [advancementCounters, setAdvancementCounters] = useState(3);
@@ -202,8 +203,8 @@ async function renderFortColumns(page: Page, archives: "visible" | "hidden" | "e
                       handCardsStyle={{}}
                       desktopHandEnabled
                       cardDisplayMode="text-card"
-                      boardZoneCollapsedFor={() => false}
-                      toggleBoardZoneCollapsed={noop}
+                      boardZoneCollapsedFor={key => key === collapsed}
+                      toggleBoardZoneCollapsed={key => setCollapsed(key === collapsed ? null : key)}
                       cardActionsFor={card => card.known && card.type === "agenda" ?
                         [1,2].map(amount => ({
                           type:"advance_card", side:"corp", source:card.instanceId, actionId:amount,
@@ -452,7 +453,16 @@ test("Crowded forts stay readable and keep usable run controls", async ({
   }
   const { width, height } = (await run.boundingBox())!;
   expect(height).toBeGreaterThanOrEqual(43);
-  expect(width).toBeGreaterThanOrEqual(60);
+  expect(width).toBeGreaterThanOrEqual(32);
+  const heading = scroller.locator('article[data-server-id="hq"] .fortHeader');
+  expect(width).toBeLessThan((await heading.boundingBox())!.width);
+  for (const selector of [".fortPile.hq", ".fortPile.rd", ".fortPileLane .fortPreview"]) {
+    const card = scroller.locator(selector + " .cardSlot").first();
+    expect((await card.boundingBox())!.width).toBeGreaterThan(60);
+  }
+  const expand = scroller.locator(".fortPileLane .fortExpand");
+  await expect(expand).toHaveText("");
+  await expect(expand).toHaveAccessibleName(/Archiv/);
   const overflowing = await forts.evaluateAll((items) =>
     items.flatMap((fort) => {
       const bounds = fort.getBoundingClientRect();
@@ -667,12 +677,20 @@ test("Fort columns preserve positions, focus and separate installed Archives car
   const plan = page.getByRole("button", { name: "Plan", exact: true });
   await plan.click();
   const start = (id: string) =>
-    row.locator(`[data-server-id="${id}"] .fortHeader`);
+    row.locator(`article[data-server-id="${id}"] .fortRunButton`);
   const resultLabel = page.getByTestId("run-result");
   await expect(row.getByTestId("server-run-action")).toHaveCount(3);
-  await expect(start("archives").locator(".fortRunIcon")).toHaveCount(0);
-  await start("archives").click();
+  await expect(start("archives")).toHaveCount(0);
+  await row.locator('article[data-server-id="archives"] .fortHeader').click();
   await expect(page.getByTestId("run-result")).toHaveText("select-archives");
+  const hq = row.locator('article[data-server-id="hq"]');
+  await hq.locator(".fortName").click();
+  await expect(resultLabel).toHaveText("select-hq");
+  await hq.locator(".zoneCollapseButton").click();
+  await expect(hq.locator(".serverBody")).toHaveCount(0);
+  await hq.locator(".zoneCollapseButton").click();
+  await expect(hq.locator(".serverBody")).toBeVisible();
+  await expect(resultLabel).toHaveText("select-hq");
   await expect(start("hq").locator(".costActionIcon")).toBeVisible();
   await start("hq").click();
   await expect(resultLabel).toHaveText("direct");
@@ -906,16 +924,16 @@ test("Touch screens confirm a direct Run with a second tap", async ({
   await renderFortColumns(page);
   await page.setViewportSize({ width: 390, height: 844 });
   await page.getByRole("button", { name: "Plan", exact: true }).click();
-  const header = (id: string) =>
-    page.locator(`article[data-server-id="${id}"] .fortHeader`);
+  const runButton = (id: string) =>
+    page.locator(`article[data-server-id="${id}"] .fortRunButton`);
   const result = page.getByTestId("run-result");
-  await header("rd").click();
-  await expect(header("rd")).toHaveAccessibleName(/Zum Starten erneut tippen/);
+  await runButton("rd").click();
+  await expect(runButton("rd")).toHaveAccessibleName(/Zum Starten erneut tippen/);
   await expect(result).toHaveText("");
-  await header("hq").click();
-  await expect(header("rd")).not.toHaveAccessibleName(/erneut tippen/);
+  await runButton("hq").click();
+  await expect(runButton("rd")).not.toHaveAccessibleName(/erneut tippen/);
   await expect(result).toHaveText("");
-  await header("hq").click();
+  await runButton("hq").click();
   await expect(result).toHaveText("direct");
   await context.close();
 });
