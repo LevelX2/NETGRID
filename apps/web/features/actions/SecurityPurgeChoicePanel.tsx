@@ -108,6 +108,7 @@ export function SecurityPurgeChoicePanel({
         }`}
       >
         <header className="cardChoiceHeader">
+          <WindowEventIcon kind="trash" side={choice.side} />
           <div>
             <h2 id="security-purge-choice-title">
               <Search size={17} />
@@ -123,7 +124,6 @@ export function SecurityPurgeChoicePanel({
           </div>
           <div className="cardChoiceHeaderControls">
             {inspection.controls}
-            <WindowEventIcon kind="trash" side={choice.side} />
             <span className="cardChoiceCounter">
               {selectedOptionIds.length}/{targetCards.length} ICE
             </span>

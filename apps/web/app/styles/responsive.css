@@ -475,14 +475,7 @@
     padding: 12px;
   }
 
-  .accessRevealHeader {
-    align-items: stretch;
-    flex-direction: column;
-  }
-
-  .accessRevealPanel:not(.exposeReviewPanel) .accessRevealHeader {
-    align-items: start;
-    flex-direction: row;
+  .accessRevealPanel .accessRevealHeader {
     gap: 8px;
   }
 

@@ -188,3 +188,72 @@ test("HQ damage keeps Continue visible and uses desktop width", async ({
   await next.click();
   await expect(page.getByTestId("done")).toHaveText("damage-confirmed");
 });
+
+test("reveal dialogs use the available width and keep confirmation reachable", async ({
+  page,
+}) => {
+  await openCyberDeck(page);
+  const panel = page.locator(".reviewPanel");
+  const cards = panel.locator(".exposeReviewCard");
+  const confirm = panel.locator(".reviewFooter button");
+  for (const [width, height] of [
+    [1440, 900],
+    [1024, 600],
+    [768, 1024],
+    [390, 844],
+    [844, 390],
+    [320, 568],
+  ] as const) {
+    await page.setViewportSize({ width, height });
+    await showDeck(page, {
+      side: "runner",
+      review: "archives",
+      archiveOpen: 3,
+    });
+    await expect(cards).toHaveCount(3);
+    await expect(panel).not.toContainText("Jetzt offen im Archiv");
+    await expect(panel.locator(".windowEventIcon")).toHaveCount(1);
+    await expect(confirm).toBeInViewport({ ratio: 1 });
+    const layout = await panel.evaluate((el) => {
+      const rect = (selector: string) =>
+        el.querySelector(selector)!.getBoundingClientRect();
+      return {
+        iconLeft: rect(".windowEventIcon").right <= rect("h2").left,
+        horizontal: el.scrollWidth - el.clientWidth,
+        vertical: el.scrollHeight - el.clientHeight,
+        rows: new Set(
+          Array.from(
+            el.querySelectorAll(".exposeReviewCard"),
+            (card) => card.getBoundingClientRect().top,
+          ),
+        ).size,
+      };
+    });
+    expect(layout.iconLeft).toBe(true);
+    expect(layout.horizontal).toBe(0);
+    if (width >= 768) expect(layout.rows).toBe(1);
+    if (width >= 768 && height >= 600) expect(layout.vertical).toBe(0);
+    if (width === 390) expect(layout.rows).toBe(2);
+    await confirm.click();
+    await expect(panel).toHaveCount(0);
+    await showDeck(page, {
+      side: "runner",
+      review: "expose",
+      archiveOpen: 12,
+      locale: "fr",
+    });
+    await expect(cards).toHaveCount(12);
+    await expect(cards.last()).toContainText("Remote 12");
+    await expect(confirm).toBeInViewport({ ratio: 1 });
+    await panel.evaluate((el) => {
+      el.scrollTop = el.scrollHeight;
+    });
+    const last = (await cards.last().boundingBox())!;
+    expect(last.y + last.height).toBeLessThanOrEqual(
+      (await confirm.boundingBox())!.y,
+    );
+    await expect(confirm).toBeInViewport({ ratio: 1 });
+    await confirm.click();
+    await expect(panel).toHaveCount(0);
+  }
+});
