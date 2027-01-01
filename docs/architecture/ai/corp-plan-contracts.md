@@ -669,11 +669,30 @@ trennt die Rangfolge, die tatsächlichen Befehle und die erneute Bindung.
 
 Der Simulator kann hier mit `developmentDiscount` zwischen 0 und 1 den
 gewöhnlichen Entwicklungsbonus abstufen. Die [Stellungsrechnung](../../../packages/ai/src/plans/corp-position-value.ts)
-verknüpft Fortschritt und Zugriff je Agenda im selben Runner-Fenster und
-gibt nur Zeitpunkt, Punkte und Zugriff weiter. In der Mehrschrittvorschau
-gehen die gemeinsamen Aktivierungskosten zuerst vom Budget ab. Noch
-fehlende Credits kosten spätere Geldklicks. Beim direkten letzten Einbau
-bleibt die volle gemeinsame Wertungsreserve aus Punkt 4 maßgeblich.
+verknüpft Fortschritt und Zugriff je Agenda im selben Runner-Fenster.
+Im freien Vergleich von Maestro H kommen die [Wertungsauskünfte](../../../packages/ai/src/corp/score/score-alternatives.ts)
+für die Ausgangsstellung und die erreichten Zugenden hinzu. Auch wenn
+eine andere Aktion die Stellung erzeugt hat, zählen dieselben Kosten.
+Beim direkten letzten Einbau bleibt die volle gemeinsame Wertungsreserve
+aus Punkt 4 maßgeblich.
+
+`scoreObjective` beschreibt den Auftrag der konkreten Planinstanz.
+Bei Verwahrung stehen die aktuell gedeckten Schutzkosten und die
+gegebenenfalls bekannte spätere Wertungsreserve getrennt. Bei Entwicklung
+und Wertung bleiben fällige Marker, Kosten einer belegten Folge, erzeugte
+Klicks, der Kontostand vor der Auszahlung und die gebundenen Reserven
+der Folgezüge unterscheidbar. Aus einem unbekannten Betrag folgt keine
+freie Wertung. Bei einem Unterstützer bleibt die Agenda des Auftraggebers
+maßgeblich.
+
+`scoreAlternatives` bindet die Berechnung intern an die sichtbare
+Kopie und ihren tatsächlichen Ort. In `horizon.scoring` stehen die
+Messwerte ohne Instanzkennungen. `access` beschreibt den Zugriff auf
+das Ziel. Die Chance, aus HQ genau diese Karte zu stehlen, ermittelt
+erst der Haltevergleich. Eine gehaltene Agenda benötigt ein belegtes
+gewöhnliches Einbauangebot. Fehlt es oder ist die Sperre im Einbauzug
+unbekannt, bleibt diese Auskunft offen. Der Termin allein verspricht
+weder einen künftigen Einbauplatz noch Schutz bis zur Wertung.
 
 Die [lineare Bewertung](../../../packages/ai/src/simulation/corp-linear-comparison.ts)
 kürzt Zeit- und Punktebeitrag proportional zum bedingten Zugriff auf
@@ -730,6 +749,16 @@ Geldklicks nach Einbehalt. Ein Einbau mit Wertungssperre braucht mindestens
 einen freien Klick im ersten und einen erreichbaren zweiten Zug.
 Die Abwehr und die bedingte Restreserve sind vor der Berechnung des
 verfügbaren Betrags zu berücksichtigen.
+
+Die allgemeine Aussicht und der [einzelne Zeitplan](../../../packages/ai/src/simulation/corp-score-windows.ts)
+nutzen dasselbe Budget aus dem erreichten Runner-Fenster. Maßgeblich
+sind die möglichen Pflichtziehungen nach Bruttomenge, die freien Klicks
+beider Folgezüge, die gemeinsame Abwehrrechnung und der verbleibende
+Einbehalt. Einbehalt trifft nur neu verdientes Geld. Auch bei laufender
+Pfändung bleibt der volle Entwicklungsbedarf in HQ sichtbar. Die Schwelle
+für eine bedingte Auszahlung gehört zur Reserve, solange die Wertung
+das Spiel nicht bereits beendet. Die Auszahlung selbst hilft nie, diese
+Schwelle zu erreichen.
 
 Bei installierten Agenden gibt `shortfall` die fehlenden Klicks an.
 `creditShortfall` nennt den kleinsten zusätzlich benötigten Bestand an
@@ -879,15 +908,19 @@ erhalten. `conditional_reference` benennt den Vergleich unter den bekannten
 Wegen. Die Suche erhält keinen Schätzwert für die verdeckte Karte. Der
 beste bekannte Weg ersetzt die bisherige Wahl in diesem Fall nicht.
 
-Mit zwei verbleibenden Klicks prüft die [Vorschau](../../../packages/ai/src/simulation/corp-projected-plan-check.ts)
+Am letzten Klick prüft die [Vorschau](../../../packages/ai/src/simulation/corp-projected-plan-check.ts)
 den gleichen Einbau nach einem eigenständigen Geldzug mit positivem
-Ertrag. Der Wertungsplan muss Projekt, Ort und Befehl für den erreichten
-Zustand erneut bestätigen. Eine vorrangige Verteidigung sperrt die
-zusätzliche Variante. Die Suche prüft zuerst die regulären Wege. Im
-verbleibenden Budget vergleicht sie den Einbau mit dem bereits besuchten
-Geldklick und anderen erreichten Haltewegen desselben Anfangs. Ohne
-belegten Vorteil erhält der Geldzug keinen Fortschritt aus dem offenen
-Einbau. Nur die nächste tatsächliche Wahl kann die Agenda einbauen.
+Ertrag. Bei Maestro H gilt das auch nach mehreren freien Einnahmen.
+Jeder Schritt muss den frei nutzbaren Bestand erhöhen. Die Finanzierung
+einer bestimmten Operation oder eines gebundenen Empfängers bleibt bei
+ihrem Auftrag. Der Wertungsplan muss Projekt, Ort und Befehl für den
+erreichten Zustand erneut bestätigen. Eine vorrangige Verteidigung
+sperrt die zusätzliche Variante. Die Suche prüft zuerst die regulären
+Wege. Im verbleibenden Budget vergleicht sie den Einbau mit dem bereits
+besuchten Geldklick und anderen erreichten Haltewegen nach genau derselben
+Folge. Dazu kann auch eine belegte Entnahme gehören. Ohne belegten
+Vorteil erhält der Geldzug keinen Fortschritt aus dem offenen Einbau.
+Nur die nächste tatsächliche Wahl kann die Agenda einbauen.
 
 Bei Maestro H umfasst diese Prüfung auch den belegten zweiten Folgezug
 und eine schon vor den Einnahmen vorgeschlagene, gesondert zugelassene

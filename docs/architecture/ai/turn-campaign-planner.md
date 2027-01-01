@@ -1735,8 +1735,8 @@ verwendet für Klicks und freie Credits ihre eigene Skala. Eine direkte
 beschreibt zum Einstieg die Quelle und den möglichen Empfänger. Der
 [Zugplaner](../../../packages/ai/src/plans/corp-position-search.ts) prüft
 die erreichte Stellung nach jedem Befehl. Er kann eine zuvor unbezahlbare
-Geldoperation nach mehreren Schritten neu prüfen. Auch nach einer freien
-Entnahme prüft er das Einbaufenster der konkreten Agenda am letzten Klick.
+Geldoperation nach mehreren Schritten neu prüfen. Auch nach freien
+Einnahmen prüft er das Einbaufenster der konkreten Agenda am letzten Klick.
 
 `cashAfter` enthält den sichtbaren Gesamtbetrag einschließlich
 `restrictedAfter`. Für eine Operation steht nur die Differenz zur Verfügung.
@@ -1748,6 +1748,20 @@ am Runner-Fenster berücksichtigt Verfall und fällige Zahlungen bereits.
 Der Rest nach möglicher Abwehr setzt den gemeinsamen Rez voraus. Erst
 die reale Aktion im Run belegt die Ausgabe. Die zusätzliche Auskunft
 über die Verwendung erzeugt keinen weiteren Wertungsbeitrag.
+
+**Wertung nach freier Einnahme.** Der [Wertungsplan](../../../packages/ai/src/simulation/corp-projected-plan-check.ts)
+bestätigt die konkrete Karte und den Ort in der neu erreichten Stellung.
+Für den Vergleich mit dem Halten braucht der Planer dieselbe vollständige
+Folge bis zum letzten Klick. Nach Grundgeld und einer Operation können
+eine andere Hand und ein anderer Kontostand vorliegen als nach zweimal
+Grundgeld. Der erste Befehl allein identifiziert dieses Fenster nicht.
+Die Haltewege bleiben deshalb an die gemeinsame Schrittfolge gebunden.
+Die Vorschau speichert auch für den Einbau die gesamte Folge.
+
+Wird der Einbau erst nach den regulären Wegen zugelassen, zählt er zum
+bestehenden Suchbudget. Ohne Besuch bleibt der betroffene Einstieg
+unvollständig. Bereits gemessene Enden bleiben vergleichbar. Die offene
+Fortsetzung trägt weder einen Preis noch einen Risikobefund bei.
 
 **Freie Fortsetzung von H.** Nach einer freien Wahl speichert die
 [Prognose](../../../packages/ai/src/plans/corp-free-forecast.ts) für den
