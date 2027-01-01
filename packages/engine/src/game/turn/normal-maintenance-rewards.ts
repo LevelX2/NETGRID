@@ -13,7 +13,7 @@ import { runnerDirectDrawProjectionPayload } from "../../ability-engine/runner-d
 import { selectedChoiceIds } from "../choices/choice-validation";
 import type { TurnBasicExecutionHost } from "./turn-basic-execution";
 
-import { captureNormalMaintenanceFollowup, resumeNormalMaintenanceFollowup } from "./normal-maintenance-followup";
+import { captureNormalMaintenanceFollowup } from "./normal-maintenance-followup";
 
 export const NORMAL_MAINTENANCE_DRAW_SOURCE =
   "maintenance.normal_completion_draw" as const;
@@ -146,7 +146,6 @@ export function resumeNormalMaintenanceRewards(
 ): void {
   resumeCompletionRewards(state, action, "maintenance");
   resumeCompletionRewards(state, action, "installation");
-  resumeNormalMaintenanceFollowup(state, action);
 }
 
 function resumeCompletionRewards(

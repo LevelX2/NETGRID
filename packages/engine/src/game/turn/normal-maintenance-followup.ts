@@ -80,7 +80,17 @@ export function resumeNormalMaintenanceFollowup(
   if (
     state.pendingChoice ||
     state.pendingNormalMaintenanceRewards ||
-    state.pendingRunnerOwnDepartureDamage
+    state.pendingRunnerInstallationRewards ||
+    state.runnerDrawSequence ||
+    state.pendingAddTagContinuation ||
+    state.pendingRunnerDepartureReactions?.length ||
+    state.pendingRunnerHardwareTrashCollateral?.length ||
+    state.pendingRunnerOwnDepartureDamage?.length ||
+    state.pendingRunnerDeparturePayments ||
+    state.pendingRunnerSale ||
+    state.eventModificationWindow ||
+    state.imminentEvent ||
+    state.pendingFirstDamageRewards
   )
     return;
   if (

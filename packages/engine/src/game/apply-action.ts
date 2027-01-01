@@ -84,6 +84,7 @@ import {
   runEndCreditBindingError,
 } from "./economy/run-end-credit-rewards";
 import { resumeNormalMaintenanceRewards } from "./turn/normal-maintenance-rewards";
+import { resumeNormalMaintenanceFollowup } from "./turn/normal-maintenance-followup";
 import { reportFirstDamageOffer, resumeFirstDamageRewards } from "./damage/first-damage-rewards";
 import { resumeNormalAdvanceRewards } from "./turn/normal-advance-rewards";
 import { refreshPrintedSubroutinePaymentChoice } from "./run/printed-subroutine-modes";
@@ -452,6 +453,10 @@ function performLegalActionTransition(
   }
 
   if (!quoteOnly) openTrashedProgramReserveChoice(next, legalAction);
+  // A paid wear choice can cause mandatory installed-card departures. Let
+  // their ordinary journal, prevention and damage continuations finish before
+  // presenting another optional maintenance choice.
+  resumeNormalMaintenanceFollowup(next, legalAction);
   settleActingSide(next);
   settlePublicInstallations(next);
   reportFirstDamageOffer(next, legalAction);
