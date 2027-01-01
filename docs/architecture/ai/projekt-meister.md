@@ -1978,6 +1978,7 @@ zur Wahl stehen und Rangfolge, Gleichstände, Befehl und Zufallsverbrauch
 übereinstimmen. Gemeinsame Fakten pro Stellung wiederverwenden und den
 Mehraufwand in der Suche messen. An den
 [fünf Prüfstellungen aus TRQ 12](#fünf-prüfstellungen-aus-trq-12) und
+den [F&E-Entscheidungen 84 und 114](#zwei-prüfstellungen-zum-dauerhaften-nutzen-von-ice) sowie
 weiteren Deckfamilien prüfen, ob sich die erwarteten Unterschiede und
 Gegenfälle in den Werten zeigen. Bleiben spielerisch verschiedene Wege
 ununterscheidbar, zuerst die fehlende Auskunft oder Vorschau klären.
@@ -2039,6 +2040,122 @@ und gegebenenfalls eine [automatisierte Optimierung](#phase-e--lernen)
 in Betracht. Entwicklungsfälle und ihre Varianten zusammenhalten.
 Die unabhängigen Kontrollpartien bleiben auch bei automatischer
 Feinjustierung von der Auswahl der Gewichte ausgeschlossen.
+
+##### Zwei Prüfstellungen zum dauerhaften Nutzen von ICE
+
+In `match_a9af214c0212a941` spielte Maestro *TRQ 12 – The World Would
+Swing If I Were King*. Die [Variante D](#vier-varianten-für-das-nächste-testspiel)
+ist bei **84 und 114** belegt. Beide Entscheidungen dienen der
+Bewertungsmatrix nach der Modulabnahme. Die Engine bestätigte jeweils
+den alternativen Einbau vor F&E. Die private Strategieauswahl führte
+ihn als bewertete Alternative. Die unten genannten Run-Kosten stammen
+aus der damaligen [Diagnose](../../../packages/ai/src/simulation/corp-run-economy-review.ts)
+(`runEconomy`, Modus `observation`). Sie beschreiben mögliche Angriffe
+mit dem damals sichtbaren Rig. Die Diagnose allein verändert keine Wahl.
+
+**Gespielter Verlauf.** Alle zehn Runs auf F&E gelangen. *Codeknacker*
+brauchte gegen *Zwickmühle* zwei Stärkepunkte und brach die Subroutine
+kostenlos. Neunmal bezahlte *Ganz, ganz leise* beide Stärkepunkte.
+Beim Doppelangriff im selben Zug verbrauchte der erste Run
+(Ereignis 193) beide wiederkehrenden Credits. Beim zweiten (203)
+kamen zwei Credits aus dem normalen Vorrat. Karl de Veres brachte
+beim ersten F&E-Zugriff (91) zusätzlich einen Credit. Brecherkosten,
+Einkommen nach Erfolg, Klick und Kosten beim Zugriff getrennt erfassen.
+
+| Entscheidung und Einbauort | Eigene Credits des Runners für den ersten / zweiten F&E-Run im selben Zug | Wert der untersuchten Zugenden |
+| --- | ---: | ---: |
+| 84 · *Kristallwall* vor dem Archiv, gespielt | 0 / 2 | −327 |
+| 84 · *Kristallwall* vor F&E | 3 / 5 | −327 |
+| 114 · einen Credit nehmen, gespielt | 0 / 2 | −3 |
+| 114 · *Shock.r* vor F&E | 3 / 6 | −3 |
+
+**84 · Wo nützt der Kristallwall mehr?** Nach fünf erfolgreichen
+F&E-Runs hatte die Corp 37 Credits und drei Klicks. Vor dem Archiv war
+der Einbau kostenlos, vor F&E kostete er einen Credit. Für den Rez
+waren jeweils vier Credits nötig. Die verglichenen Zugenden enthalten
+nach dem Einbau zwei Geldklicks. Vor F&E sank die modellierte
+Punktexposition von 8,10 auf 7,65 und der mögliche Höchstverlust von
+15 auf 12. Die [lineare Bewertung](../../../packages/ai/src/simulation/corp-linear-comparison.ts)
+begrenzte beide Expositionen auf die sieben noch zum Runner-Sieg
+fehlenden Punkte. Beide Wege erhielten −91 für die Exposition, −238
+für die Sieggefahr und +2 für verfügbare Mittel. Der Vergleich bei
+Gleichstand meldete Archiv gegen F&E als `not_comparable`. Ein
+geringerer gemeinsamer Abzug allein ändert den Abstand von null nicht.
+
+**Gegenproben zu 84.** An denselben Zugenden Rohwerte, Begrenzung,
+Punktebeiträge und Gleichstand getrennt vergleichen. Die Grenze nur
+diagnostisch weglassen. Bei unveränderten übrigen Beiträgen ergibt das
+0,45 × 13 = 5,85 Punkte zugunsten von F&E. Für zwei F&E-Runs im selben
+Zug ergeben sich aus der Tabelle acht statt zwei eigene Runner-Credits.
+Bleibt der Wall nach dem ersten Run aktiv, zahlt die Corp die vier
+Rezcredits nur einmal. In einer eigenen Variante den Zusatzaufwand
+mit passenden wiederkehrenden Mitteln vollständig abdecken. Bleiben
+auch Folgeaktionen unverändert, entfällt dieser Geldvorteil. Separat
+einen unmittelbar siegbringenden Archivzugriff vorgeben, den der Wall
+verhindert. Dann muss der Archivschutz Vorrang erhalten.
+
+**114 · Was bringt der 42. Credit?** Nach neun erfolgreichen F&E-Runs
+hatte Maestro noch einen Klick und 41 Credits. *Shock.r* vor F&E
+hätte nach dem Einbau 40 Credits gelassen. Ein späterer Rez hätte
+einen weiteren Credit gekostet. Beim Vergleich der Änderungen trug jeweils nur der
+Klick −3 bei. Der Gleichstand ließ den Geldklick bestehen. Erst danach
+installierte der Runner zwei F&E-Interfaces und stahl bei einem Run
+zwei *Weltherrschaften* zum 9:0 (Ereignisse 277 und 279). Diese
+Installationen und die Reihenfolge in F&E waren bei 114 unbekannt.
+Der zusätzliche Preis belegt keinen verhinderten Sieg.
+
+**Gegenproben zu 114.** Zuerst bei 41 Credits prüfen, welchen konkreten
+Abschluss oder welche Abwehr der Geldklick zusätzlich ermöglicht. Dann
+die Mittel so variieren, dass erst dieser Credit eine gebundene Zahlung
+deckt. Separat den Rez unbezahlbar machen oder dem Runner eine
+kostenlose Antwort geben. Jeweils Zugang, Kosten und danach verbleibende
+Aktionen ausweisen. Als Vergleich für begründeten HQ-Schutz bei **57**
+*Wirrwarr* vor HQ und F&E beibehalten. Damals führte HQ mit −90,76
+gegen −110,40 wegen der geringeren bewerteten Gesamtexposition.
+
+**Was ein Rez über den ersten Zugriff hinaus bewirkt.** Einbauort,
+Rezentscheidung und spätere Nutzung getrennt prüfen. Für dieselbe Frist
+ermitteln, was sich mit und ohne das zusätzliche ICE ändert.
+Dabei die [zweite Schutzschicht](#zweite-p2-schutzschicht-vor-fe)
+und [Folgeangriffe auf eine andere Zentrale](#alle-credits-für-den-schutz-von-hq)
+einbeziehen.
+
+- **Corp.** Einbau und tatsächlichen Rez jeweils einmal bezahlen.
+  Bleibt das ICE aktiv, fällt beim nächsten Angriff nur der Preis
+  weiterer Aktivierungen an. Nach einem Diebstahl prüfen, ob der nächste Einbau hinter
+  demselben ICE gegenüber einem Neuaufbau Zeit oder Geld spart. Fehlende Klicks, Zusatzkosten für weitere Schichten,
+  verdrängte Karten und anderweitig benötigte Reserven berücksichtigen.
+  Sofortiges Rezzen mit Abwarten bis zum nächsten legalen Rezfenster
+  vergleichen. Ist der Schutz dann gleich gut finanzierbar, kann das
+  Zurückhalten von Geld und Information wertvoller sein.
+- **Runner.** Pro Begegnung normale und zweckgebundene Credits getrennt
+  fortschreiben. Was beim ersten ICE verbraucht wurde, fehlt vor dem
+  zweiten ICE und beim nächsten Run bis zur tatsächlichen Auffüllung.
+  Einen zweiten Run im selben Zug mit einem Run nach der Auffüllung
+  vergleichen. Verbrauchte Reserven nur insoweit zusätzlich bewerten,
+  wie sie eine spätere Zahlung, einen Verzicht oder Zeitverlust bewirken.
+- **Fort 1 als Gegenprobe.** Bei **98** hätte der *Kristallwall* für
+  vier Credits die Umgehung durch *Hilfe von innen* verbraucht.
+  Beim Weiterlaufen hätte *Datenwall 2.0* für zwei Credits nur einen
+  Stärkepunkt von *Korrosion* verlangt. Nach dem äußeren Verzicht
+  wäre bei **100** auch ein aktivierter *Datenwall 2.0* übersprungen
+  worden.
+  Im [HQ-Finale von TRQ 25](#erdferkel-und-hilfe-von-innen) hätte
+  *Erdferkel* den passenden Brecher gesperrt.
+  Für Fort 1 nach dem Diebstahl mit und ohne zeitnahe Wiederbelegung
+  prüfen. Bleiben beide ICE aktiv und kommt eine dritte Schicht hinzu,
+  muss beim nächsten Run nur noch deren Rez finanziert werden. Beim
+  Aufschub bleiben bis dahin sechs Credits frei. Vergleichen, welche
+  Verwendung dieser Mittel den nächsten Schutz oder die Wertung ändert.
+
+**Prüfziel.** Die Matrix soll den Unterschied zwischen Stopp, teurerem
+Zugriff und unverändertem Zugang auch über mehrere Angriffe ausweisen.
+Die beobachtete Run-Häufigkeit begründet die Gegenprobe. Künftige Runs
+und eine erneute Belegung bleiben bedingt. Zuerst mit Gewicht null
+erfassen, dann gegen die vorhandenen Beiträge für Risiko, Geld und
+Wertungszeit abgleichen. Bereits erfasste Folgen nur einmal zählen.
+Die Varianten sind offene Prüfaufträge. Die Partie allein begründet
+keinen pauschalen Bonus für gerezztes ICE.
 
 ### Voraussetzungen für einen neuen Spielvergleich
 
