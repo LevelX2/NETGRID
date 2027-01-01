@@ -64,12 +64,6 @@ export type PaidStackProgramInstallSelectionResult = {
   shuffleNeeded: true;
 };
 
-export type RevealedStackProgramInstallSelectionResult = {
-  sourceCardId: CardInstanceId;
-  selectedCardId: CardInstanceId;
-  shuffleNeeded: true;
-};
-
 export function resolveSearchToGripSelection(input: {
   choice: ChoiceRequest | undefined;
   selectedCardId: CardInstanceId | undefined;
@@ -331,43 +325,5 @@ export function resolveTemporaryProgramSearchInstallSelection(input: {
     sourceDefinitionId,
     isCardImplementationChoice,
     shuffleNeeded: isCardImplementationChoice || sourceZone === "stack",
-  };
-}
-
-export function resolveRevealedStackProgramInstallSelection(input: {
-  choice: ChoiceRequest | undefined;
-  selectedCardId: CardInstanceId | undefined;
-  currentTopCardIds: readonly CardInstanceId[];
-  isSelectedProgram: boolean;
-}): RevealedStackProgramInstallSelectionResult {
-  const choice = input.choice;
-  const bindings = readChoiceBindings(
-    choice?.source,
-    "v1915.revealed_stack_program_install",
-  );
-  if (!bindings)
-    throw new Error(
-      "Es ist keine Revealed-Stack-Program-Install-Choice offen.",
-    );
-  const { sourceCardId } = bindings;
-  if (!sourceCardId)
-    throw new Error(
-      "Die offengelegte Stack-Quelle ist nicht mehr installiert.",
-    );
-  if (
-    !input.selectedCardId ||
-    !input.currentTopCardIds.includes(input.selectedCardId)
-  )
-    throw new Error(
-      "Das gewaehlte Programm liegt nicht mehr im Reveal-Fenster.",
-    );
-  if (!input.isSelectedProgram)
-    throw new Error(
-      "Der offengelegte Stack-Plan kann nur ein Programm installieren.",
-    );
-  return {
-    sourceCardId,
-    selectedCardId: input.selectedCardId,
-    shuffleNeeded: true,
   };
 }

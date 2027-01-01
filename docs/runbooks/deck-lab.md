@@ -677,7 +677,9 @@ sie die geschlossene alte Datei atomar. Bei einem Konflikt oder Fehler
 bleibt der vorige Stand erhalten. Eine nach einem Abbruch verbliebene
 `.lock`-Sperre erst nach Prüfung der Prozesse und Dateien freigeben.
 Der rollierende Pfad ist kein dauerhafter Beleg für einen bestimmten Lauf.
-Unveränderliche Abnahmesicherungen und Archive werden getrennt verwaltet.
+Auch `adopt`, Selbstspiel und Set-Spielversuche verwenden dieses Ziel.
+Für zusätzliche Kopien gilt der [projektweite Sicherungsvertrag](ai-selfplay-evidence-registry.md#bericht-und-sicherung).
+Nur ein ausdrücklicher Nutzerauftrag erlaubt eine solche Kopie.
 
 Eine Transaktion
 schreibt Messungen, Deckwertungen und die Zuordnung in

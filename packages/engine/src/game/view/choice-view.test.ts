@@ -29,7 +29,6 @@ import {
 } from "@netgrid/shared";
 import {
   buildLookTopStackShowToCorpThenInstallMatchingChoice,
-  buildRevealedStackProgramInstallChoice,
 } from "../hidden-zone/search-choice-builders";
 
 describe("ChoiceView projection", () => {
@@ -430,13 +429,6 @@ describe("ChoiceView projection", () => {
       value: cardId,
     }));
     const choices = [
-      buildRevealedStackProgramInstallChoice({
-        stateVersion: state.stateVersion,
-        sourceCardId,
-        sourceDefinitionId,
-        topCards: [...selectedPrograms, hiddenStackCardId!],
-        options,
-      }),
       buildLookTopStackShowToCorpThenInstallMatchingChoice({
         stateVersion: state.stateVersion,
         sourceCardId,
