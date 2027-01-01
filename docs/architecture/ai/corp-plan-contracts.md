@@ -592,6 +592,13 @@ festen Einstellungen der Variante H. OldBoy bleibt die Vorauswahl. Für den [zwe
    Wertungsmodul bestätigter Einbau gelangt in das verbleibende Suchbudget.
    Ein zweckgebundener Geldzug kann auf diesem Weg keinen anderen
    Empfänger wählen.
+   Bei einem [manuell nutzbaren Vorrat](../../../packages/ai/src/runtime/corp-canonical-credit-facts.ts)
+   kann auch ein Einbau über die Handplanung oder die direkte Wahl
+   den Rez und die erste Entnahme im selben Zug eröffnen. Die Suche
+   prüft die am Einbauort tatsächlich verfügbaren Folgeschritte
+   derselben Karte, sofern noch ein Klick für die Entnahme bleibt.
+   Ein Gleichstand mit Grundgeld in der Wirtschaftsempfehlung sperrt
+   diesen Weg nicht. Erst die Engine bestätigt den Zufluss.
    Im unabhängigen Vergleich prüft die Suche nach jedem bekannten
    Zwischenschritt, welche Zentrale bei einem Zugende jetzt offen wäre.
    Bei gleichem Rang kommt der passende, finanzierbare Schutz zuerst.
@@ -649,7 +656,12 @@ festen Einstellungen der Variante H. OldBoy bleibt die Vorauswahl. Für den [zwe
    entscheiden. Die [freie Prognose](../../../packages/ai/src/plans/corp-free-forecast.ts)
    merkt sich den Zweck, die belegte Wirkung am Zugende, Alternativen
    und Prüfsummen von Kopf, sichtbarer Folgestellung und vorgeschlagenem
-   Geldklick, Einbau oder Entwicklungsmarker. Die [freie Auswahl](../../../packages/ai/src/plans/corp-strategy-choice.ts)
+   Geldklick, Einbau oder Entwicklungsmarker. Bei einer vollständig
+   gemessenen [Auszahlungsfolge](projekt-meister.md#bbs-flüsterkampagne-nach-den-drei-korrekturen)
+   kann der nächste Schritt auch der Rez vor einer Entnahme oder die
+   Entnahme nach dem Rez oder einer vorigen Auszahlung sein. Jeder
+   dieser Schritte muss dieselbe konkrete Quelle nutzen.
+   Die [freie Auswahl](../../../packages/ai/src/plans/corp-strategy-choice.ts)
    prüft den Vorschlag auch dann, wenn die bisherige Planprüfung einen
    anderen Kandidaten empfiehlt. Bei unterschiedlichen gleich bewerteten
    Vorschlägen hat keiner allein wegen seiner Herkunft Vorrang.

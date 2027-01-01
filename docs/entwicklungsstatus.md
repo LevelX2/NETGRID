@@ -87,10 +87,16 @@ the same line falls one click short. In [decision 72](architecture/ai/projekt-me
 the Corp spent 17 credits on HQ. The Runner kept all three programs
 and paid enough to put a two-card R&D access beyond the visible budget
 on the following turn. Passing would have preserved more scoring options.
-No change to the rez decision was justified in this position. The five
-[TRQ 12 positions](architecture/ai/projekt-meister.md#fünf-prüfstellungen-aus-trq-12)
-and both BBS cases remain open. A [local four-way trial](architecture/ai/projekt-meister.md#vier-varianten-für-das-nächste-testspiel)
-for hard Maestro changed one of 22 TRQ decisions. The wall moved from
+No change to the rez decision was justified in this position.
+In the [BBS review](architecture/ai/projekt-meister.md#bbs-flüsterkampagne-nach-den-drei-korrekturen),
+the turn planner now excludes withdrawals from displaced assets.
+Maestro checks for a same-turn payout even when Economy would pass
+on the installation. With plan memory intact, decision 19 now leads
+to two withdrawals and four available credits. The opportunity cost
+of displacing the asset remains open.
+The [local four-way trial](architecture/ai/projekt-meister.md#vier-varianten-für-das-nächste-testspiel)
+for hard Maestro changed one of 22 decisions across the five
+[TRQ 12 positions](architecture/ai/projekt-meister.md#fünf-prüfstellungen-aus-trq-12). The wall moved from
 R&D to HQ. Earlier scoring still needs work.
 The [earlier comparison](architecture/ai/projekt-meister.md#unterbrechungen-der-schlussprüfung)
 remains paused with 51 of 1,280 pairs complete.

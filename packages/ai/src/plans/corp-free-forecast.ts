@@ -138,14 +138,22 @@ export function projectedTie(
     outlook.steps.length < 2
   )
     return;
-  const [first, next] = outlook.steps;
-  if (
-    !["install_card", "gain_credit", "advance_card", "play_operation"].includes(
+  const [first, next, third] = outlook.steps;
+  // Future rez and withdrawal commands may be missing from the shared
+  // remainder. Revalidate each measured step on the same source, one
+  // decision at a time. A rez alone is not evidence of income.
+  const activatePool =
+    first!.type === "install_card" &&
+    next!.type === "rez_card" &&
+    third?.activation === "payout";
+  const collect =
+    (first!.type === "rez_card" || first!.activation === "payout") &&
+    next!.activation === "payout";
+  const ordinary =
+    ["install_card", "gain_credit", "advance_card", "play_operation"].includes(
       first!.type,
-    ) ||
-    !["install_card", "gain_credit", "advance_card"].includes(next!.type)
-  )
-    return;
+    ) && ["install_card", "gain_credit", "advance_card"].includes(next!.type);
+  if (!ordinary && !activatePool && !collect) return;
   const step = forecast.start(action);
   if (
     !step.known ||
@@ -153,7 +161,14 @@ export function projectedTie(
     step.view.stateVersion !== input.playerView.stateVersion + 1
   )
     return;
-  const { source, server } = positionContinuation(outlook)[0]!;
+  const path = positionContinuation(outlook);
+  const { source, server } = path[0]!;
+  const actions = currentLegalActionsById(input);
+  if (
+    ((activatePool || collect) && actions.get(action)!.source !== source) ||
+    (activatePool && path[1]!.source !== source)
+  )
+    return;
   const same = step.continuations.filter(
     (a) =>
       a.type === next!.type &&
@@ -163,7 +178,6 @@ export function projectedTie(
       a.credits === next!.credits,
   );
   if (same.length !== 1 || !outlook.after.attack) return;
-  const actions = currentLegalActionsById(input);
   const describe = ({ binding, option }: Offer): Start => {
     const move = actions.get(binding.action)!;
     return {

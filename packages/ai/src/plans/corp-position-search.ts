@@ -39,6 +39,7 @@ import { hasCorpActionRiskProjection, readCorpActionRiskProjection } from "../co
 import { protectedSaleTargets } from "../corp/defense/corp-ice-liquidation";
 import { economyBalance, operationFundingTargets } from "../corp/economy/economy-alternatives";
 import { creditUse } from "./corp-credit-use";
+import { corpRezHostedCreditPayoutProfile } from "../runtime/corp-canonical-credit-facts";
 import { isRemoteServerId } from "@netgrid/shared";
 import { actionCapacityProjectionForLegalAction } from "../actions/action-capacity-projection";
 import type { AgendaWindowObservation } from "./corp-agenda-observation";
@@ -395,6 +396,20 @@ export function positionOutlooks(
     return a;
   });
   const offers = entries.map((e) => e.option);
+  // A break-even campaign may enter via Hand or a direct command. Its
+  // terms justify looking for a rez, not a payment or a recommendation.
+  // Only fresh native continuations of this exact install can pay out.
+  const manualPools = incomeActions
+    ? new Set(
+        input.playerView.own.gripOrHq.flatMap((card) =>
+          card.known &&
+          card.type === "asset" &&
+          corpRezHostedCreditPayoutProfile(card.definitionId, true)
+            ? [card.instanceId]
+            : [],
+        ),
+      )
+    : undefined;
   // A preparation can take several clicks. Only the projected Engine
   // command and its fresh owner check can confirm the payment.
   const targets =
@@ -913,12 +928,15 @@ export function positionOutlooks(
           same &&
           type === "rez_card" &&
           n.move.type === "install_card" &&
-          !!offers[n.root]!.campaign &&
-          [
-            "ice_sale_preparation",
-            "finite_pool",
-            "repeatable_action_income",
-          ].includes(offers[n.root]!.campaign!.cadence);
+          ((!!offers[n.root]!.campaign &&
+            [
+              "ice_sale_preparation",
+              "finite_pool",
+              "repeatable_action_income",
+            ].includes(offers[n.root]!.campaign!.cadence)) ||
+            (head.payload?.placement === "root" &&
+              view.own.clicks > move.clicks &&
+              manualPools?.has(source)));
         const collect =
           move.activation === "payout" &&
           ((same &&

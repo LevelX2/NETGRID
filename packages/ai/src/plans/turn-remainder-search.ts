@@ -48,6 +48,13 @@ export type TurnRemainderSearchOffer = {
   priorityCoverage: PriorityCoverage;
   dependencyCandidateIds?: string[];
   incompatibleCandidateIds?: string[];
+  /** A bound, directional board change. The reverse order may still be legal. */
+  rootExit?: "recheck" | {
+    instanceIds: readonly string[];
+    serverId: string;
+    removesServer: boolean;
+  };
+  requiresServer?: string;
   commutativeGroupKey?: string;
   commutativityCertified?: boolean;
   rootEligible?: boolean;
@@ -524,9 +531,16 @@ function applyOffer(params: {
     return { ok: false, reasonCode: "insufficient_agenda_points" };
   }
   const sourceId = candidate.sourceCardInstanceId;
+  const { requiresServer } = params.offer;
+  const rootExit = params.offer.rootExit === "recheck" ? undefined : params.offer.rootExit;
   if (
-    sourceId &&
-    params.prefix?.consumedSourceCardInstanceIds.includes(sourceId)
+    params.prefix && requiresServer &&
+    !frame.serverPostures.some((s) => s.serverId === requiresServer)
+  )
+    return { ok: false, reasonCode: "candidate_binding_mismatch" };
+  if (
+    (sourceId && params.prefix?.consumedSourceCardInstanceIds.includes(sourceId)) ||
+    rootExit?.instanceIds.some((id) => params.prefix?.consumedSourceCardInstanceIds.includes(id))
   ) {
     return { ok: false, reasonCode: "source_card_already_consumed" };
   }
@@ -719,6 +733,25 @@ function applyOffer(params: {
     ...development,
     ...(boundary ? { boundary } : {}),
   };
+  if (rootExit) {
+    const { instanceIds, serverId, removesServer } = rootExit;
+    const zone = "server:" + serverId + ":root";
+    if (!development && consumesKnownHandCard && candidate.actionType === "install_card") {
+      delta.knownZoneMoves = delta.knownZoneMoves.map((move) =>
+        move.instanceId === consumedHandCardId ? { ...move, toZoneId: zone } : move,
+      );
+      delta.boardUpdates.push({ instanceId: consumedHandCardId, zoneId: zone, serverId });
+    }
+    delta.knownZoneMoves = [
+      ...delta.knownZoneMoves,
+      ...instanceIds.map((instanceId) => ({
+        instanceId, fromZoneId: zone, toZoneId: "own_discard",
+      })),
+    ];
+    for (const instanceId of instanceIds)
+      delta.boardUpdates.push({ instanceId, zoneId: "own_discard" });
+    if (removesServer) delta.removedServerIds = [serverId];
+  }
   const projectedFrame = applyCertifiedTurnProjectionDelta(frame, delta);
   const reservations = projectedFrame.resourceLedger.reservations;
   if (reservations.length) {
@@ -831,6 +864,7 @@ function applyOffer(params: {
       ],
       consumedSourceCardInstanceIds: [
         ...(params.prefix?.consumedSourceCardInstanceIds ?? []),
+        ...(rootExit?.instanceIds ?? []),
         ...(sourceId && candidateConsumesSourceCard(candidate)
           ? [sourceId]
           : []),
@@ -1312,6 +1346,10 @@ function partitionKeyFor(offer: TurnRemainderSearchOffer): string {
     offer.obligationSignature,
     offer.head.rootPlanInstanceId,
     offer.head.nextMilestoneId,
+    // Losing an installed source and keeping it are different end positions.
+    ...(offer.rootExit === "recheck"
+      ? [offer.head.candidateId]
+      : offer.rootExit?.instanceIds ?? []),
   ].join("|");
 }
 
