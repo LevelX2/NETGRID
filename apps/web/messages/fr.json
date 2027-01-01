@@ -3323,6 +3323,8 @@
       "hostedCreditsHelp": "{label} · {amount, plural, one {# crédit restant} other {# crédits restants}} sur {card}"
     },
     "archives": {
+      "faceup": "Face visible",
+      "facedown": "Face cachée",
       "serviceCounters": "Pions Service : {count}",
       "removeServiceCounter": "Retirer un pion Service (1 action, 1 crédit)",
       "empty": "Vide",

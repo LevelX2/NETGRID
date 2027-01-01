@@ -15,8 +15,6 @@ import { CardView } from "../cards/CardView";
 import type { FieldChoiceCardProps } from "./RunnerBoardStrips";
 import type { CardDisplayMode } from "../settings/settings-model";
 
-const ARCHIVES_STACK_PREVIEW_LIMIT = 18;
-
 export function ArchivesDualStackLane({
   viewerSide,
   visibleCards,
@@ -58,32 +56,6 @@ export function ArchivesDualStackLane({
     "details" | "backs"
   >("details");
   const { boardPercent } = useCardScaleSettings();
-  const hasFieldChoice = visibleCards.some((card) => {
-    const props = fieldChoiceCardProps(card);
-    return Boolean(props.choiceShortcut || props.onSelect);
-  });
-  const shownFaceupCards = hasFieldChoice
-    ? faceupCards
-    : faceupCards.slice(0, ARCHIVES_STACK_PREVIEW_LIMIT);
-  const shownFacedownCards = hasFieldChoice
-    ? facedownCards
-    : facedownCards.slice(0, ARCHIVES_STACK_PREVIEW_LIMIT);
-  const shownFacedownCount =
-    viewerSide === "corp"
-      ? shownFacedownCards.length
-      : Math.min(ARCHIVES_STACK_PREVIEW_LIMIT, facedownCount);
-  const faceupOverflow = Math.max(
-    0,
-    faceupCards.length - shownFaceupCards.length,
-  );
-  const facedownOverflow = Math.max(0, facedownCount - shownFacedownCount);
-  const faceupRowItems = shownFaceupCards.length + (faceupOverflow > 0 ? 1 : 0);
-  const facedownRowItems = shownFacedownCount + (facedownOverflow > 0 ? 1 : 0);
-  const archiveRowStyle = {
-    "--archive-visible-steps": String(
-      Math.max(0, faceupRowItems + facedownRowItems - 1),
-    ),
-  } as CSSProperties;
   const showCorpFacedownBacks =
     viewerSide === "corp" && corpArchivesFacedownView === "backs";
   const archiveCardsStyle = {
@@ -111,122 +83,96 @@ export function ArchivesDualStackLane({
     );
   }
 
+  function renderCard(card: VisibleCard, facedown: boolean) {
+    const back = facedown && showCorpFacedownBacks;
+    return (
+      <CardView
+        key={card.instanceId}
+        card={enrichCard(card)}
+        compact
+        displayMode={displayMode}
+        hiddenSide="corp"
+        installedCorpCard={false}
+        archiveFacedown={facedown}
+        {...(back
+          ? { forceCardBack: "corp" as const }
+          : { inactiveZone: "archives" as const })}
+        selected={
+          selectedContext?.kind === "card" &&
+          selectedContext.id === card.instanceId
+        }
+        actions={cardActionsFor(card)}
+        actionLabelForAction={actionLabelForAction}
+        actionDisabled={actionDisabled}
+        onAction={onAction}
+        onFocus={onFocus}
+        onActionContextSelect={onActionContextSelect}
+        {...fieldChoiceCardProps(card)}
+      />
+    );
+  }
+
   return (
-    <div
-      className="archivesDualStack"
-      style={archiveCardsStyle}
-      data-testid="archives-dual-stack"
-    >
-      <div className="archivesOverlapRow" style={archiveRowStyle}>
-        {shownFaceupCards.map((card) => {
-          const displayCard = enrichCard(card);
-          return (
-            <CardView
-              key={card.instanceId}
-              card={displayCard}
-              compact
-              displayMode={displayMode}
-              hiddenSide="corp"
-              installedCorpCard={false}
-              inactiveZone="archives"
-              selected={
-                selectedContext?.kind === "card" &&
-                selectedContext.id === card.instanceId
-              }
-              actions={cardActionsFor(card)}
-              actionLabelForAction={actionLabelForAction}
-              actionDisabled={actionDisabled}
-              onAction={onAction}
-              onFocus={onFocus}
-              onActionContextSelect={onActionContextSelect}
-              {...fieldChoiceCardProps(card)}
-            />
-          );
-        })}
-        {faceupOverflow > 0 ? (
-          <span className="archivesOverflowBadge">+{faceupOverflow}</span>
-        ) : null}
-        {viewerSide === "corp"
-          ? shownFacedownCards.map((card, index) => {
-              const displayCard = enrichCard(card);
-              const cardView = (
-                <CardView
-                  key={card.instanceId}
-                  card={displayCard}
-                  compact
-                  displayMode={displayMode}
-                  hiddenSide="corp"
-                  installedCorpCard={false}
-                  archiveFacedown
-                  {...(!showCorpFacedownBacks
-                    ? { inactiveZone: "archives" as const }
-                    : {})}
-                  {...(showCorpFacedownBacks
-                    ? { forceCardBack: "corp" as Side }
-                    : {})}
-                  selected={
-                    selectedContext?.kind === "card" &&
-                    selectedContext.id === card.instanceId
-                  }
-                  actions={cardActionsFor(card)}
-                  actionLabelForAction={actionLabelForAction}
-                  actionDisabled={actionDisabled}
-                  onAction={onAction}
-                  onFocus={onFocus}
-                  onActionContextSelect={onActionContextSelect}
-                  {...fieldChoiceCardProps(card)}
-                />
-              );
-              return index === 0 ? (
-                <div className="archivesFacedownStart" key={card.instanceId}>
-                  {cardView}
-                  <button
-                    className="archivesViewToggle"
-                    type="button"
-                    aria-label={t(
-                      showCorpFacedownBacks ? "showDetails" : "showBacks",
-                    )}
-                    aria-pressed={showCorpFacedownBacks}
-                    onClick={() =>
-                      setCorpArchivesFacedownView((current) =>
-                        current === "details" ? "backs" : "details",
-                      )
-                    }
-                    title={t(
-                      showCorpFacedownBacks ? "showDetails" : "showBacks",
-                    )}
-                  >
-                    {showCorpFacedownBacks ? (
-                      <Eye size={12} strokeWidth={2.4} />
-                    ) : (
-                      <Image size={12} strokeWidth={2.4} />
-                    )}
-                  </button>
-                </div>
-              ) : (
-                cardView
-              );
-            })
-          : Array.from({ length: shownFacedownCount }, (_, index) => (
-              <CardView
-                key={`archives-facedown-${index}`}
-                card={{
-                  instanceId: `archives-facedown-${index}`,
-                  known: false,
-                  rezzed: false,
-                }}
-                compact
-                displayMode={displayMode}
-                hiddenSide="corp"
-                installedCorpCard={false}
-                actions={[]}
-                actionDisabled
-              />
-            ))}
-        {facedownOverflow > 0 ? (
-          <span className="archivesOverflowBadge">+{facedownOverflow}</span>
-        ) : null}
-      </div>
+    <div className="archivesDualStack" data-testid="archives-dual-stack">
+      {faceupCards.length > 0 && (
+        <div role="group" aria-label={t("faceup")}>
+          <div className="archiveGroupTitle">
+            {t("faceup")} · {faceupCards.length}
+          </div>
+          <div className="discardCards">
+            {faceupCards.map((card) => renderCard(card, false))}
+          </div>
+        </div>
+      )}
+      {facedownCount > 0 && (
+        <div role="group" aria-label={t("facedown")}>
+          <div className="archiveGroupTitle">
+            {t("facedown")} · {facedownCount}
+            {viewerSide === "corp" && (
+              <button
+                className="archivesViewToggle"
+                type="button"
+                aria-label={t(
+                  showCorpFacedownBacks ? "showDetails" : "showBacks",
+                )}
+                aria-pressed={showCorpFacedownBacks}
+                onClick={() =>
+                  setCorpArchivesFacedownView(
+                    showCorpFacedownBacks ? "details" : "backs",
+                  )
+                }
+                title={t(showCorpFacedownBacks ? "showDetails" : "showBacks")}
+              >
+                {showCorpFacedownBacks ? (
+                  <Eye size={18} />
+                ) : (
+                  <Image size={18} />
+                )}
+              </button>
+            )}
+          </div>
+          <div className="discardCards">
+            {viewerSide === "corp"
+              ? facedownCards.map((card) => renderCard(card, true))
+              : Array.from({ length: facedownCount }, (_, index) => (
+                  <CardView
+                    key={index}
+                    card={{
+                      instanceId: `archives-facedown-${index}`,
+                      known: false,
+                      rezzed: false,
+                    }}
+                    compact
+                    displayMode={displayMode}
+                    hiddenSide="corp"
+                    installedCorpCard={false}
+                    actions={[]}
+                    actionDisabled
+                  />
+                ))}
+          </div>
+        </div>
+      )}
     </div>
   );
 }

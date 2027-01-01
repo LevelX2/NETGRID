@@ -458,6 +458,10 @@ Karten behalten ihre Rückseite. Die Reihenfolge im Dialog bleibt unverändert.
 Die Vorschau selbst ist aus der Fokusreihenfolge ausgenommen.
 Im Archiv steht die Anzahl der abgelegten Karten in der Überschrift.
 Das Vergrößern-Symbol am Stapel und die Vorschaukarten öffnen die Ablage.
+Der Dialog gruppiert alle offenen und verdeckten Karten getrennt mit
+jeweiliger Anzahl. Die Korp kann in der Überschrift der verdeckten Gruppe
+zwischen Details und Rückseiten wechseln. Der Runner sieht dort ausschließlich
+anonyme Rückseiten.
 Im Archiv enthält `server.root` weiterhin die sichtbare Ablage. Die Engine
 projiziert installierte Archivkarten separat in `archivesInstalledRoot`
 mit derselben Sichtfilterung wie in anderen Forts. Das nummerierte Angebot
@@ -495,10 +499,12 @@ Programme, Hardware und Ressourcen haben je einen Schacht mit eigener Farbe,
 die Programme zusätzlich eine MU-Anzeige. Ab 980 Pixel Zeilenbreite stehen
 Stack, Ablage und aus Korp-Sicht die Hand als Stapel neben dem Rig, darunter
 als kompakte Leiste. Die eigene Ablage öffnet sich wie die gegnerische in einem
-Dialog. Die Kartenbreite in der geöffneten Runner-Ablage richtet sich nach
-der verfügbaren Breite, Höhe und Kartenanzahl. Unterhalb von 144 Pixeln
-Kartenbreite scrollt die Ablage vertikal, soweit eine Karte in die Breite
-passt. Die Überschrift kennzeichnet die Ablage für alle Karten gemeinsam.
+Dialog. Beide Ablagedialoge verwenden `useDiscardLayout`. Die Kartenbreite
+richtet sich nach der verfügbaren Breite und Höhe sowie der Kartenanzahl
+je Gruppe. Alle Karten stehen ohne Überlappung im selben Maßstab bis zu
+340 Pixel Breite. Wenn die Karten bei 144 Pixel Breite nicht mehr in die
+Höhe passen, scrollt der Dialog vertikal. Die Überschrift kennzeichnet
+die Ablage für alle Karten gemeinsam.
 Bietet eine Karte darin eine Aktion an, ist der Stapel markiert.
 Das Rig lässt sich nicht einklappen, weil es selbst Platz spart.
 

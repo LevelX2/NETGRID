@@ -3323,6 +3323,8 @@
       "hostedCreditsHelp": "{label} · Noch {amount, plural, one {# Byte} other {# Bytes}} auf {card}"
     },
     "archives": {
+      "faceup": "Offen",
+      "facedown": "Verdeckt",
       "serviceCounters": "Dienstmarker: {count}",
       "removeServiceCounter": "Dienstmarker entfernen (1 Aktion, 1 Credit)",
       "empty": "Leer",

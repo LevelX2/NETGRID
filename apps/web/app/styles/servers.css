@@ -519,59 +519,13 @@
 }
 
 .archivesDualStack {
-  width: fit-content;
-  max-width: 100%;
+  width: 100%;
+  min-width: 0;
 }
 
 .archiveEmptyPlaceholder {
   display: grid;
   place-items: center;
-}
-
-.archivesOverlapRow {
-  --archive-card-width: calc(108px * var(--archive-card-scale, 1));
-  --archive-card-height: calc(151px * var(--archive-card-scale, 1));
-  --archive-card-step: calc(50px * var(--archive-card-scale, 1));
-  --archive-visible-steps: 5;
-  --archive-stack-width: calc(
-    var(--archive-card-width) +
-      (var(--archive-card-step) * var(--archive-visible-steps))
-  );
-  box-sizing: border-box;
-  display: grid;
-  grid-template-columns: repeat(
-    auto-fill,
-    minmax(var(--archive-card-step), var(--archive-card-step))
-  );
-  grid-auto-rows: var(--archive-card-height);
-  gap: calc(8px * var(--archive-card-scale, 1)) 0;
-  align-items: flex-start;
-  width: var(--archive-stack-width);
-  min-width: var(--archive-card-width);
-  max-width: 100%;
-  min-height: var(--archive-card-height);
-  padding-right: calc(var(--archive-card-width) - var(--archive-card-step));
-  overflow-x: visible;
-  overflow-y: visible;
-}
-
-.archivesOverlapRow .cardSlot {
-  width: var(--archive-card-width);
-  max-width: var(--archive-card-width);
-  z-index: 1;
-}
-
-.archivesOverlapRow .cardSlot + .cardSlot {
-  margin-left: 0;
-}
-
-.archivesOverlapRow .card {
-  height: var(--archive-card-height);
-}
-
-.archivesOverlapRow .cardSlot:hover,
-.archivesOverlapRow .cardSlot:focus-within {
-  z-index: 38;
 }
 
 .scoredAgendaOverlay {
@@ -947,10 +901,4 @@
 
 .sideZoneFrame.runner .archivesPileEmpty {
   background: var(--board-runner-lane-bg);
-}
-
-@media (max-width: 720px) {
-  .archivesDualStack {
-    width: 100%;
-  }
 }

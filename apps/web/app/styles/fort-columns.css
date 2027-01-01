@@ -795,10 +795,60 @@
   width: 100%;
   flex-wrap: wrap;
 }
-.fortContents .archiveDetails .archivesDualStack {
-  width: 100%;
-  min-width: 0;
+.fortContents.discardDialog {
+  --discard-gap: clamp(8px, 1vw, 12px);
+  --discard-padding: clamp(8px, 2vw, 16px);
+  --discard-limit: 340px;
+  max-height: 92dvh;
+  scrollbar-gutter: stable;
 }
+
+.fortContents.discardDialog:has(.discardCards) {
+  width: min(94vw, calc(var(--discard-count) * (var(--discard-limit) + var(--discard-gap)) + 40px));
+}
+
+.discardCards {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: var(--discard-gap);
+  padding: var(--discard-padding);
+}
+
+.discardCards .cardSlot {
+  width: min(100%, var(--discard-limit), var(--discard-card-width, 144px));
+}
+
+/* The dialog title identifies the zone for the entire collection. */
+.discardCards .cardInactiveZoneBadge,
+.discardCards .card.inactiveZoneCard::after,
+.discardCards .card.archiveFacedown:not(.hiddenBack)::before {
+  display: none;
+}
+
+.discardCards .card.inactiveZoneCard .cardImage {
+  filter: none;
+}
+
+.discardDialog .discardCards .card {
+  aspect-ratio: 5 / 7;
+}
+
+.discardDialog p {
+  margin: 24px;
+  text-align: center;
+}
+
+.archiveGroupTitle {
+  display: flex;
+  gap: 10px;
+  align-items: center;
+  font-weight: 600;
+  color: var(--muted);
+  padding: 8px var(--discard-padding) 0;
+  border-top: 1px solid var(--line);
+}
+
 .fortBoardHand {
   display: grid;
   gap: 6px;
@@ -823,11 +873,11 @@
   .fortExpand.button {
     min-height: 42px;
   }
-  .fortContents .fortDetails:not(.archiveDetails) > .cardSlot {
+  .fortContents .fortDetails > .cardSlot {
     flex-basis: calc(50% - 6px);
     max-width: calc(50% - 6px);
   }
-  .fortContents .fortDetails:not(.archiveDetails) > .cardSlot > .card {
+  .fortContents .fortDetails > .cardSlot > .card {
     height: auto;
     aspect-ratio: 5/7;
   }

@@ -3323,6 +3323,8 @@
       "hostedCreditsHelp": "{label} · {amount, plural, one {# credit} other {# credits}} left on {card}"
     },
     "archives": {
+      "faceup": "Face up",
+      "facedown": "Face down",
       "serviceCounters": "Service counters: {count}",
       "removeServiceCounter": "Remove Service counter (1 action, 1 credit)",
       "empty": "Empty",

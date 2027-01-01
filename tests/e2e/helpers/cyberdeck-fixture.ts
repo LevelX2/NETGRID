@@ -20,6 +20,8 @@ export type DeckState = {
   heapActing?: boolean;
   emptyHeap?: boolean;
   heapCount?: number;
+  archiveOpen?: number;
+  archiveHidden?: number;
   locale?: "de" | "en" | "fr";
   boardView?: "tall" | "wide";
   ice?: number;
@@ -87,10 +89,15 @@ function script() {
           const runner = { gripOrHq: [], heapOrArchives: heap, stackOrRdCount: 28, maxHandSize: 5,
             handCount: 4, deckCount: 28, discardCards: heap, discardCount: heap.length, rig, scoreArea: [],
             memoryUsed: 5, memoryLimit: 7 };
-          const corp = { gripOrHq: [], heapOrArchives: [], stackOrRdCount: 30, maxHandSize: 5,
-            handCount: 5, deckCount: 30, discardCount: 0, scoreArea: [] };
+          const archive = Array.from({ length: state.archiveOpen ?? 0 }, (_, i) =>
+            card("open-" + i, "operation", "Offen " + i, { owner: "corp" }));
+          const discardCount = archive.length + (state.archiveHidden ?? 0);
+          if (side === "corp") for (let i = 0; i < state.archiveHidden; i++)
+            archive.push(card("secret-" + i, "operation", "Intern " + i, { owner: "corp", rezzed: false }));
+          const corp = { gripOrHq: [], heapOrArchives: archive, stackOrRdCount: 30, maxHandSize: 5,
+            handCount: 5, deckCount: 30, discardCount, scoreArea: [] };
           const view = { side, servers: ["hq", "rd", "archives", "r1", "r2"].map((id) => ({
-              id, label: id, root: [], ice: Array.from({ length: ice }, (_, i) => ({
+              id, label: id, root: id === "archives" ? archive : [], ice: Array.from({ length: ice }, (_, i) => ({
                 instanceId: "ice-" + id + (i || ""), owner: "corp", known: false })) })),
             own: side === "runner" ? runner : corp, opponent: side === "runner" ? corp : runner,
             specialZones: { setAside: spare, removed: [], removedFromGame: [] }, legalActions: actions };
