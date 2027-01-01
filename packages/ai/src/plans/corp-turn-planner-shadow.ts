@@ -3513,6 +3513,20 @@ function boundaryForCandidate(
       uncertainty: [{ code: "next_priority_requires_current_legal_actions" }],
     });
   }
+  if (
+    candidate.semanticActionType === "turn_flow.stop_restricted_action_sequence"
+  ) {
+    const forfeited = candidate.actionCapacityProjection?.preExistingActionCost;
+    if (forfeited === undefined) return undefined;
+    const remaining = Math.max(0, input.playerView.own.clicks - forfeited);
+    return assessTurnObservationBoundary({
+      boundaryKind: "engine_continuation",
+      remainingActionCapacity: { minimum: remaining, maximum: remaining },
+      residualTurnValueBasis: "remaining_capacity",
+      immediateOutcomeCodes: ["corp_restricted_install_grant_relinquished"],
+      uncertainty: [{ code: "post_stop_requires_current_legal_actions" }],
+    });
+  }
   if (head?.moduleId === "corp.complete_turn") {
     return assessTurnObservationBoundary({
       boundaryKind: "engine_continuation",
