@@ -4,6 +4,7 @@ import { dirname, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 import { execFileSync } from "node:child_process";
 import {
+  catalogCards,
   catalogDataLiteralRanges,
   findingFingerprint as fingerprint,
   guardRegressions,
@@ -167,7 +168,8 @@ const watchTokens = [
 
 function wordsFor(value) {
   return value
-    .replace(/['’]/g, "")
+    .normalize("NFD")
+    .replace(/[\u0300-\u036f'’]/g, "")
     .replace(/&/g, " and ")
     .split(/[^A-Za-z0-9]+/)
     .map((word) => word.trim())
@@ -191,6 +193,15 @@ function camelCase(words) {
     )
     .join("");
 }
+
+// Titles that are also ordinary engine vocabulary. Listing one removes its guard.
+const genericTitles = new Set([
+  "Exposure Run",
+  "Gate ICE",
+  "Hidden Information",
+  "Project Agenda",
+  "Simple Agenda",
+]);
 
 function meaningfulToken(token) {
   if (token.length < 5) return false;
@@ -234,12 +245,7 @@ function variantsForWords(words) {
   return variants;
 }
 
-function definitionSlugForId(id) {
-  return id.replace(/^onr_(?:v1|proteus|classic)_\d+_/, "");
-}
-
 function deriveCatalogWatchTokens() {
-  const cards = [];
   const specPaths = execFileSync(
     "git",
     ["ls-files", "packages/cards/src/specs/**/*.card-spec.ts"],
@@ -247,20 +253,19 @@ function deriveCatalogWatchTokens() {
   )
     .split(/\r?\n/)
     .filter(Boolean);
-  for (const path of specPaths) {
-    const text = readFileSync(resolve(repoRoot, path), "utf8");
-    const id = text.match(
-      /cardDefinitionId:\s*cardDefinitionId\("([^"]+)"\)/,
-    )?.[1];
-    const title = text.match(/\btitle:\s*"([^"]+)"/)?.[1];
-    if (id && title) cards.push({ id, title });
-  }
+  const cards = catalogCards(
+    specPaths.map((path) => ({
+      path,
+      text: readFileSync(resolve(repoRoot, path), "utf8"),
+    })),
+  );
 
   const byToken = new Map();
   for (const card of cards) {
+    if (genericTitles.has(card.title)) continue;
     const tokenVariants = new Set([
       ...variantsForWords(wordsFor(card.title)),
-      ...variantsForWords(wordsFor(definitionSlugForId(card.id))),
+      ...variantsForWords(wordsFor(card.slug)),
     ]);
     for (const token of tokenVariants) {
       if (!meaningfulToken(token)) continue;

@@ -3,6 +3,7 @@ import {
   cardSpecImplementations,
 } from "@netgrid/cards/engine";
 import type { CardDefinitionId } from "@netgrid/shared";
+import type { CardRemainingReplacementLongtailImplementation } from "../ability-engine/definition-types";
 import type { CardImplementationDefinition } from "./types";
 
 const implementations: readonly CardImplementationDefinition[] =
@@ -39,6 +40,41 @@ export function cardImplementationForDefinitionId(
   definitionId: CardDefinitionId,
 ): CardImplementationDefinition | undefined {
   return CARD_IMPLEMENTATIONS_BY_DEFINITION_ID[definitionId];
+}
+
+const REPLACEMENT_OWNERS = new Map<
+  CardRemainingReplacementLongtailImplementation["kind"],
+  CardImplementationDefinition[]
+>();
+for (const card of CARD_IMPLEMENTATIONS) {
+  const kind = card.remainingReplacementLongtail?.kind;
+  if (!kind) continue;
+  const owners = REPLACEMENT_OWNERS.get(kind);
+  if (owners) owners.push(card);
+  else REPLACEMENT_OWNERS.set(kind, [card]);
+}
+
+type ReplacementKind = CardRemainingReplacementLongtailImplementation["kind"];
+type ReplacementRule<Kind extends ReplacementKind> = Extract<
+  CardRemainingReplacementLongtailImplementation,
+  { kind: Kind }
+>;
+
+/** For effects that outlive their source card, so the state names no source. */
+export function uniqueReplacementRule<Kind extends ReplacementKind>(
+  kind: Kind,
+): { sourceDefinitionId: CardDefinitionId; rule: ReplacementRule<Kind> } {
+  const owners = REPLACEMENT_OWNERS.get(kind) ?? [];
+  const owner = owners[0];
+  const rule = owner?.remainingReplacementLongtail;
+  if (owners.length !== 1 || !owner || rule?.kind !== kind)
+    throw new Error(
+      `card_implementation_replacement_rule_not_unique:${kind}:${owners.length}`,
+    );
+  return {
+    sourceDefinitionId: owner.cardDefinitionId,
+    rule: rule as ReplacementRule<Kind>,
+  };
 }
 
 export function cardImplementationCounterOwnerDefinitionId(

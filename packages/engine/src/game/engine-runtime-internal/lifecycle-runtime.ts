@@ -32,6 +32,7 @@ import {
   runnerCorpTrashProhibition,
 } from "../install/runner-corp-trash-prohibition";
 import { cardImplementationForDefinitionId } from "../../card-implementations/registry";
+import { runnerDrawTaxCost } from "../../mechanics/runner-draw-tax";
 import {
   queueDamageControlIceTrash,
   queueDamageControlPublicity,
@@ -776,13 +777,15 @@ export function createLifecycleRuntime(
       throw new Error("Es ist bereits eine Choice offen.");
     const sourceCardId =
       sequence.currentDrawTaxSourceIds[sequence.currentDrawTaxSourceIndex];
-    if (!sourceCardId) throw new Error("Die City-Surveillance-Quelle fehlt.");
+    if (!sourceCardId) throw new Error("Die Quelle der Ziehsteuer fehlt.");
+    const cost = runnerDrawTaxCost(state, sourceCardId);
+    const sourceTitle = deps.definitionFor(state, sourceCardId).title;
     const options = [
-      ...(state.runner.credits > 0
+      ...(state.runner.credits >= cost
         ? [
             {
               id: "pay_credit",
-              label: "1 Credit zahlen",
+              label: `${cost} ${cost === 1 ? "Credit" : "Credits"} zahlen`,
               value: "pay_credit",
             },
           ]
@@ -801,7 +804,7 @@ export function createLifecycleRuntime(
         sourceCardId,
         sourceIndex: sequence.currentDrawTaxSourceIndex,
       }),
-      prompt: "City Surveillance: 1 Credit zahlen oder 1 Tag nehmen?",
+      prompt: `${sourceTitle}: ${cost} ${cost === 1 ? "Credit" : "Credits"} zahlen oder 1 Tag nehmen?`,
       presentationKey: "runner_draw_tax",
       kind: "select_option",
       options,
@@ -1089,7 +1092,7 @@ export function createLifecycleRuntime(
     const choice = state.pendingChoice;
     const sequence = state.runnerDrawSequence;
     if (!choice || !sequence)
-      throw new Error("Es ist keine City-Surveillance-Choice offen.");
+      throw new Error("Es ist keine Ziehsteuer-Auswahl offen.");
     if (
       isChoiceSourceOf(choice.source, "runner_draw.resource_control_discard")
     ) {
@@ -1101,9 +1104,9 @@ export function createLifecycleRuntime(
       return;
     }
     if (!isChoiceSourceOf(choice.source, "runner_draw.draw_tax"))
-      throw new Error("Es ist keine City-Surveillance-Choice offen.");
+      throw new Error("Es ist keine Ziehsteuer-Auswahl offen.");
     if (choice.side !== "runner" || legalAction.side !== "runner")
-      throw new Error("Nur der Runner darf City Surveillance aufloesen.");
+      throw new Error("Nur der Runner darf die Ziehsteuer auflösen.");
     const { sequenceId, sourceCardId, sourceIndex } =
       readChoiceBindings(choice.source, "runner_draw.draw_tax") ?? {};
     if (sequenceId !== sequence.sequenceId)
@@ -1115,24 +1118,24 @@ export function createLifecycleRuntime(
       expectedSourceId !== sourceCardId ||
       sourceIndex !== sequence.currentDrawTaxSourceIndex
     )
-      throw new Error("Die City-Surveillance-Quelle ist veraltet.");
+      throw new Error("Die Quelle der Ziehsteuer ist veraltet.");
     const selected = deps.selectedChoiceIds(playerAction.selectedChoices)[0];
     if (!choice.options.some((option) => option.id === selected))
-      throw new Error("Die City-Surveillance-Auswahl ist ungueltig.");
+      throw new Error("Die Auswahl zur Ziehsteuer ist ungültig.");
 
     let creditsPaid = 0;
     let tagsAdded = 0;
     if (selected === "pay_credit") {
-      if (state.runner.credits <= 0)
-        throw new Error("City Surveillance kann nicht bezahlt werden.");
-      deps.spendCredits(state, "runner", 1);
-      sequence.drawTaxCreditsPaid += 1;
-      creditsPaid = 1;
+      creditsPaid = runnerDrawTaxCost(state, sourceCardId);
+      if (state.runner.credits < creditsPaid)
+        throw new Error("Die Ziehsteuer kann nicht bezahlt werden.");
+      deps.spendCredits(state, "runner", creditsPaid);
+      sequence.drawTaxCreditsPaid += creditsPaid;
     } else if (selected === "take_tag") {
       // The draw sequence owns the continuation because the Add-Tag window can
       // span several runner choices before the draw may continue.
     } else {
-      throw new Error("City Surveillance braucht Credit oder Tag.");
+      throw new Error("Die Ziehsteuer braucht Zahlung oder Tag.");
     }
 
     const sourceCount = sequence.currentDrawTaxSourceIds.length;

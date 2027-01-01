@@ -1,4 +1,4 @@
-import { expect, it } from "vitest";
+import { afterEach, expect, it, vi } from "vitest";
 import {
   applyAction,
   getLegalActions,
@@ -13,6 +13,7 @@ import {
 } from "../../../packages/engine/src/game/state/draw-random";
 import { addCorpCardToHqForTest } from "../../../packages/engine/src/test-fixtures/index-test-helpers";
 import { RandomPurposeCode } from "../../../packages/shared/src/index";
+import { varyCardRule } from "../../../packages/engine/src/test-fixtures/card-rule-variant";
 import {
   activateCritical,
   apply,
@@ -22,6 +23,27 @@ import {
   runnerUseCritical,
   setupCritical,
 } from "./fixture";
+
+afterEach(() => vi.restoreAllMocks());
+
+it("discards the printed number of random HQ cards and needs that many", () => {
+  varyCardRule(1002, "scoredAgenda", { randomHqDiscardCount: 2 });
+  const f = setupCritical(2, "two-discards");
+  const afterPay = activateCritical(f.state, "click");
+  expect(afterPay.corp.archives).toEqual(expect.arrayContaining(f.held));
+  expect(afterPay.corp.hq).toEqual([]);
+  expect(afterPay.eventLog.at(-1)?.publicPayload).toMatchObject({
+    criticalPathDiscardedCount: 2,
+  });
+  f.state.corp.rd.push(f.state.corp.hq.pop()!);
+  f.state.cardInstances[f.state.corp.rd.at(-1)!]!.zone = {
+    side: "corp",
+    zone: "rd",
+  };
+  expect(
+    getLegalActions(f.state, "corp").some((a) => a.payload?.criticalPathMode),
+  ).toBe(false);
+});
 
 it.each([
   { mode: "click", payment: 2, clicks: 3 },

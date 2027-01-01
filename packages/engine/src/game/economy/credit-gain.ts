@@ -173,18 +173,36 @@ export function applyCreditGain(
   };
 }
 
+function creditDiversionRule(state: GameState, cardId: CardInstanceId) {
+  const definitionId = state.cardInstances[cardId]?.definitionId;
+  const rule =
+    definitionId === undefined
+      ? undefined
+      : cardImplementationForDefinitionId(definitionId)
+          ?.remainingReplacementLongtail;
+  return rule?.kind === "basic_credit_diversion_to_recurring_credits"
+    ? rule
+    : undefined;
+}
+
+function hostedCreditsForDiversion(
+  state: GameState,
+  cardId: CardInstanceId,
+  divertedCredits: number,
+): number {
+  const rule = creditDiversionRule(state, cardId);
+  if (!rule) throw new Error("credit_diversion_rule_missing");
+  return divertedCredits * rule.hostedCreditsPerDivertedCredit;
+}
+
 function activeInvestmentFirmSourceIds(state: GameState): CardInstanceId[] {
   return (state.corp.servers ?? [])
     .flatMap((server) => server.root)
-    .filter((cardId) => {
-      const instance = state.cardInstances[cardId];
-      return (
-        instance?.rezzed === true &&
-        cardImplementationForDefinitionId(instance.definitionId)
-          ?.remainingReplacementLongtail?.kind ===
-          "basic_credit_diversion_to_recurring_credits"
-      );
-    })
+    .filter(
+      (cardId) =>
+        state.cardInstances[cardId]?.rezzed === true &&
+        creditDiversionRule(state, cardId) !== undefined,
+    )
     .sort();
 }
 
@@ -270,14 +288,20 @@ export function resolveInvestmentFirmCreditGainChoice(
   );
   const creditedAmount = poolAmount - interceptedAmount;
   creditDestination(state, "corp", { kind: "normal_pool" }, creditedAmount);
+  let hostedCreditsAdded = 0;
   if (selectedSourceId) {
     const source = state.cardInstances[selectedSourceId];
     if (!source) throw new Error("Investment-Firm-Quelle fehlt.");
+    hostedCreditsAdded = hostedCreditsForDiversion(
+      state,
+      selectedSourceId,
+      redirectedAmount,
+    );
     source.counters = {
       ...(source.counters ?? {}),
       recurring_credit:
         Math.max(0, Math.floor(source.counters?.recurring_credit ?? 0)) +
-        redirectedAmount * 2,
+        hostedCreditsAdded,
     };
   }
   delete state.pendingChoice;
@@ -287,8 +311,8 @@ export function resolveInvestmentFirmCreditGainChoice(
     investmentFirmCreditGainReplaced: redirectedAmount > 0,
     investmentFirmRedirectedAmount: redirectedAmount,
     investmentFirmSourceCount: pending.investmentFirmSourceIds.length,
-    investmentFirmCreditsAddedPerSource: redirectedAmount * 2,
-    investmentFirmCreditsAddedTotal: redirectedAmount * 2,
+    investmentFirmCreditsAddedPerSource: hostedCreditsAdded,
+    investmentFirmCreditsAddedTotal: hostedCreditsAdded,
     ...(selectedSourceId
       ? { investmentFirmSelectedSourceCardId: selectedSourceId }
       : {}),
@@ -327,7 +351,7 @@ function investmentFirmReplacementOptions(
           sourceIds.length === 1
             ? `redirect_${amount}`
             : `redirect_${amount}_source_${sourceIndex + 1}`,
-        label: `${amount} umleiten; ${amount * 2} auf ${sourceTitle} legen`,
+        label: `${amount} umleiten; ${hostedCreditsForDiversion(state, sourceId, amount)} auf ${sourceTitle} legen`,
         value: sourceId,
         metadata: { amount, sourceTitle },
       });

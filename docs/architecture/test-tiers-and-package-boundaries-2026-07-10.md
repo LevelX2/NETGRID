@@ -1089,6 +1089,18 @@ Regressionen getrennt, einschließlich eines bereits anderweitig abweichenden
 Inventars. Ein negativer Selbsttest darf nicht allein deshalb bestehen, weil
 eine unabhängige Baseline-Abweichung vorliegt.
 
+Die Kennungen entstehen aus Titel und Dateiname aller CardSpecs. Lässt sich
+eine CardSpec nicht lesen, bricht die Prüfung ab. Titel, die zugleich
+gewöhnliche Engine-Begriffe sind, stehen im Skript unter `genericTitles`.
+
+Derselbe Befehl führt `check-single-card-effects.mjs` aus. Es zählt `kind`-Werte
+und oberste Felder der Engine-Definitionen, die genau eine Karte verwendet.
+Der Bestand steht in `scripts/single-card-effects-baseline.json` unter
+`existing` und darf nur kleiner werden. Für einen neuen Einzelfall zuerst
+einen vorhandenen Effekt erweitern. Ist das fachlich nicht sinnvoll, den
+Eintrag mit Begründung unter `justified` ergänzen. `--prune` entfernt
+Einträge, die nicht mehr zutreffen.
+
 ## Abhängigkeitsrichtung
 
 Der [Paketgrenzencheck](../../scripts/check-package-boundaries.mjs) legt fest,
