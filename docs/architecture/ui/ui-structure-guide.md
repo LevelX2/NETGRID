@@ -479,7 +479,9 @@ Replay und Zuschauer übernehmen die gespeicherte Wahl.
 `FortColumns` und `CyberDeck` tragen in der breiten Ansicht `data-wide`. Alle
 Abweichungen stehen in `wide-board.css`: Der Fortname steht links, der
 Root eines zentralen Forts neben dem Stapel, „RIG“ und die Namen der Schächte
-an der Seite. ICE bleibt vor dem Fort. Bei automatischer ICE-Überdeckung
+an der Seite. Die erste Zeile im Fortkopf behält auch ohne Run-Knopf
+ihre Größe. Beim Phasenwechsel bleiben Symbole, Nummern und Beschriftungen
+an derselben Stelle. ICE bleibt vor dem Fort. Bei automatischer ICE-Überdeckung
 liegt es ab der zweiten Karte zu 66 % übereinander; ein fester Prozentwert
 gilt unverändert. Das Rig darf höchstens 34 % der Fensterhöhe einnehmen und
 verkleinert volle Karten lieber, als eine zweite Zeile zu beginnen.

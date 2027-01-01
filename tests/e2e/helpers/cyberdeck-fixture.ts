@@ -26,6 +26,7 @@ export type DeckState = {
   archiveHidden?: number;
   locale?: "de" | "en" | "fr";
   boardView?: "tall" | "wide";
+  runAvailable?: boolean;
   ice?: number;
 };
 
@@ -99,7 +100,12 @@ function script() {
             archive.push(card("secret-" + i, "operation", "Intern " + i, { owner: "corp", rezzed: false }));
           const corp = { gripOrHq: [], heapOrArchives: archive, stackOrRdCount: 30, maxHandSize: 5,
             handCount: 5, deckCount: 30, discardCount, scoreArea: [] };
-          const view = { side, servers: ["hq", "rd", "archives", "r1", "r2"].map((id) => ({
+          const serverIds = ["hq", "rd", "archives", "r1", "r2"];
+          if (state.runAvailable) actions.push(...serverIds.map(serverId => ({
+            actionId: "run-" + serverId, side, type: "start_run", source: "basic_action",
+            label: "Run auf " + serverId, costs: [{clicks: 1}], targetRequirements: [], payload: {serverId}
+          })));
+          const view = { side, servers: serverIds.map((id) => ({
               id, label: id, root: id === "archives" ? archive : [], ice: Array.from({ length: ice }, (_, i) => ({
                 instanceId: "ice-" + id + (i || ""), owner: "corp", known: false })) })),
             own: side === "runner" ? runner : corp, opponent: side === "runner" ? corp : runner,
@@ -149,7 +155,7 @@ function script() {
                         winner={null}
                         cardDetailsById={{}}
                         contextualActions={actions}
-                        servers={{ boardLaneStyle: { "--lane-card-scale": 1 }, activeRunTargetIds: [],
+                        servers={{ showRunActions: true, boardLaneStyle: { "--lane-card-scale": 1 }, activeRunTargetIds: [],
                           activeRunIceId: null, viewedApproachIceId: null, viewedInstalledExposeCardId: null,
                           exposedCardHighlightIds: new Set(), scoreAreaCardsBySide: () => [],
                           onSelectActionContext: noop }}
