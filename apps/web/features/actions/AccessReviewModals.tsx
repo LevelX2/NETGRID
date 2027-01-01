@@ -396,7 +396,6 @@ export function AccessRevealModal({
                       ).title,
                     }
                   : {})}
-                {...(onDamageDismiss ? { onDismiss: onDamageDismiss } : {})}
               />
             ) : (
               <>
@@ -511,6 +510,20 @@ export function AccessRevealModal({
             )}
           </div>
         </div>
+        {damageImpact ? (
+          <div className="accessDamageFooter">
+            <button
+              ref={closeRef}
+              className="button primary accessDamageContinue"
+              onClick={onDamageDismiss}
+              disabled={!onDamageDismiss}
+              type="button"
+            >
+              <Check size={15} />
+              {t("continue")}
+            </button>
+          </div>
+        ) : null}
       </section>
     </div>
   );
@@ -519,11 +532,9 @@ export function AccessRevealModal({
 function AccessDamageStage({
   cue,
   sourceTitle,
-  onDismiss,
 }: {
   cue: DamageImpactCue;
   sourceTitle?: string;
-  onDismiss?: () => void;
 }) {
   const t = useTranslations("Actions.access");
   const damageT = useTranslations("Actions.damage");
@@ -572,15 +583,6 @@ function AccessDamageStage({
           <span>{t("coreDamageAmount", { amount: cue.coreDamageAfter })}</span>
         ) : null}
       </div>
-      <button
-        className="button primary accessDamageContinue"
-        onClick={onDismiss}
-        disabled={!onDismiss}
-        type="button"
-      >
-        <Check size={15} />
-        {t("continue")}
-      </button>
     </div>
   );
 }

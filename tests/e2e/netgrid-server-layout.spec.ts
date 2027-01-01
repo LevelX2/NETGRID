@@ -134,3 +134,57 @@ test("Archives keeps actions beyond eighteen cards reachable", async ({
   await page.getByTestId("card-action-button").first().click();
   await expect(page.getByTestId("done")).toHaveText("use-open-20");
 });
+
+test("HQ damage keeps Continue visible and uses desktop width", async ({
+  page,
+}) => {
+  await openCyberDeck(page);
+  await showDeck(page, { side: "runner", accessDamage: true });
+  const panel = page.locator(".accessRevealPanel");
+  const next = panel.getByRole("button", { name: "Weiter" });
+  await expect(next).toBeFocused();
+  for (const [width, height] of [
+    [1440, 900],
+    [1024, 600],
+    [390, 667],
+    [844, 390],
+  ] as const) {
+    await page.setViewportSize({ width, height });
+    await expect(next).toBeInViewport({ ratio: 1 });
+    const layout = await panel.evaluate((el) => {
+      const card = el
+        .querySelector(".accessRevealCard")!
+        .getBoundingClientRect();
+      const stage = el
+        .querySelector(".accessDamageStage")!
+        .getBoundingClientRect();
+      const button = el
+        .querySelector(".accessDamageContinue")!
+        .getBoundingClientRect();
+      return {
+        beside: card.right <= stage.left,
+        overflow: el.scrollWidth - el.clientWidth,
+        extraHeight: el.scrollHeight - el.clientHeight,
+        inside:
+          button.bottom <= el.getBoundingClientRect().bottom &&
+          button.top >= el.getBoundingClientRect().top,
+      };
+    });
+    expect(layout.inside).toBe(true);
+    expect(await panel.evaluate((el) => el.scrollTop)).toBe(0);
+    expect(layout.overflow).toBe(0);
+    expect(layout.beside).toBe(width > 720);
+    if (height >= 600 && width > 720) expect(layout.extraHeight).toBe(0);
+  }
+  await panel.evaluate((el) => {
+    el.scrollTop = el.scrollHeight;
+  });
+  expect(await panel.evaluate((el) => el.scrollTop)).toBeGreaterThan(0);
+  await expect(next).toBeInViewport({ ratio: 1 });
+  const stats = (await panel.locator(".accessDamageStats").boundingBox())!;
+  expect(stats.y + stats.height).toBeLessThanOrEqual(
+    (await next.boundingBox())!.y,
+  );
+  await next.click();
+  await expect(page.getByTestId("done")).toHaveText("damage-confirmed");
+});
