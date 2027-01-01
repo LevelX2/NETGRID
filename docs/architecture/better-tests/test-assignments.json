@@ -63,7 +63,8 @@
           "reason": "Nur die nach F06 ergänzte privateMaestroReceipt-/SQLite-Prüfung im gemeinsamen play-Helper und im Maestro-Fall; die übrigen abgenommenen Worker-/Hidden-Twin-Fälle bleiben außerhalb."
         }
       ],
-      "orders": ["BT-003"]
+      "orders": ["BT-003"],
+      "currentStatus": "ZUGEORDNETE BT-BEREICHE LOKAL ABGENOMMEN"
     },
     {
       "path": "apps/server/src/ai-failure-site.test.ts",
@@ -3335,7 +3336,8 @@
           "reason": "Nur die nach F73 hinzugekommene Vorbereitungspreis-/HQ-Mehrfachzugriffsprüfung. Die acht von F73 übernommenen aktuellen Deklarationen sind ausgeschlossen."
         }
       ],
-      "orders": ["BT-093"]
+      "orders": ["BT-093"],
+      "currentStatus": "ZUGEORDNETE BT-BEREICHE LOKAL ABGENOMMEN"
     },
     {
       "path": "packages/ai/src/simulation/corp-strategy-choice-routes.native.test.ts",
@@ -3350,7 +3352,8 @@
           "reason": "Nur die nach F73 geänderte sekundäre ICE-Linie samt fortgesetzter Parent-/Wertungsfort-Bindung. Die übrigen sieben F73-Deklarationen sind ausgeschlossen."
         }
       ],
-      "orders": ["BT-093"]
+      "orders": ["BT-093"],
+      "currentStatus": "ZUGEORDNETE BT-BEREICHE LOKAL ABGENOMMEN"
     },
     {
       "path": "packages/ai/src/simulation/last-call-at-rd-historical-window-regressions.test.ts",
@@ -3394,7 +3397,8 @@
         "BT-103",
         "BT-104",
         "BT-105"
-      ]
+      ],
+      "currentStatus": "ZUGEORDNETE BT-BEREICHE LOKAL ABGENOMMEN"
     },
     {
       "path": "packages/ai/src/simulation/rd-express-blink-regressions.test.ts",
@@ -5451,7 +5455,7 @@
       "priority": "P3",
       "statusAtHandoff": "BLOCKIERT",
       "prerequisite": "meister-d",
-      "currentStatus": "GELIEFERT · LOKALE ABNAHME OFFEN",
+      "currentStatus": "LOKAL ABGENOMMEN · MAIN · ARCHIVIERT",
       "currentScopes": [
         {
           "path": "apps/server/src/ai-decision-input-worker.native.test.ts",
@@ -5480,6 +5484,24 @@
         "manifestSha256": "a17138707c43aed3c983e55122f2ce00aa61f33944e0c3f4d5b39493efe1b94d",
         "scopeSha256": "0ce86474fa269bfe41865977489e131da42511cebbf76f078ddcaf299d3fdbed",
         "status": "bereitgestellt_keine_abnahme"
+      },
+      "localAcceptance": {
+        "date": "2027-01-01",
+        "commit": "18201a1aed627a778bd0e5259ecd376c6a9fd2f4",
+        "integrationCommit": "1238fbacbed902228c22791a5ba27771f2bac2ff",
+        "tests": 1,
+        "variants": 1,
+        "changed": false,
+        "scopes": [
+          {
+            "path": "apps/server/src/ai-decision-input-worker.native.test.ts",
+            "finalSha256": "8e2f0a879f36158f65eb2545d9aebb4acb6b11da5cc1e7f2ca79fb771edc9cd3",
+            "gitBlob": "b72d6ef77270029b45ceafbff65481e0aa81aca1"
+          }
+        ],
+        "archiveVerified": true,
+        "archive": "https://chatgpt.com/space/page_6b28008d67c48191b58190902db1f19e",
+        "proofSha256": "28da9456bbb6865bb64d71426ceca6491f9d983a462e27910b827d776a78dca6"
       }
     },
     {
@@ -9871,7 +9893,7 @@
       "priority": "P3",
       "statusAtHandoff": "BLOCKIERT",
       "prerequisite": "meister-d",
-      "currentStatus": "GELIEFERT · LOKALE ABNAHME OFFEN",
+      "currentStatus": "LOKAL ABGENOMMEN · MAIN · ARCHIVIERT",
       "currentScopes": [
         {
           "path": "packages/ai/src/simulation/corp-strategy-choice-review.native.test.ts",
@@ -9918,6 +9940,29 @@
         "manifestSha256": "a17138707c43aed3c983e55122f2ce00aa61f33944e0c3f4d5b39493efe1b94d",
         "scopeSha256": "0ce86474fa269bfe41865977489e131da42511cebbf76f078ddcaf299d3fdbed",
         "status": "bereitgestellt_keine_abnahme"
+      },
+      "localAcceptance": {
+        "date": "2027-01-01",
+        "commit": "18201a1aed627a778bd0e5259ecd376c6a9fd2f4",
+        "integrationCommit": "1238fbacbed902228c22791a5ba27771f2bac2ff",
+        "tests": 2,
+        "variants": 2,
+        "changed": false,
+        "scopes": [
+          {
+            "path": "packages/ai/src/simulation/corp-strategy-choice-review.native.test.ts",
+            "finalSha256": "5e7c6a555961221c68edec38868ef222f35ff917a8201c12c4ce4df17bff73af",
+            "gitBlob": "f7bc2c133125c8871b1a177b637e959ada59d26e"
+          },
+          {
+            "path": "packages/ai/src/simulation/corp-strategy-choice-routes.native.test.ts",
+            "finalSha256": "fd471a4593f07fe0097edecdb24734a22a44dfd1e609781afb5f91ced29749e0",
+            "gitBlob": "f3531d7bde59840558ce723a03be9b0f47441a0b"
+          }
+        ],
+        "archiveVerified": true,
+        "archive": "https://chatgpt.com/space/page_6b28008d67c48191b58190902db1f19e",
+        "proofSha256": "e0e75ee49850bf29b7f5aad406d73c6461286a55eee8473933f9cbde3a9a0127"
       }
     },
     {
@@ -9986,7 +10031,7 @@
       "priority": "P3",
       "statusAtHandoff": "BLOCKIERT",
       "prerequisite": "meister-d",
-      "currentStatus": "GELIEFERT · TEILPATCH · LOKALE ABNAHME OFFEN",
+      "currentStatus": "LOKAL ABGENOMMEN · MAIN · ARCHIVIERT",
       "currentScopes": [
         {
           "path": "packages/ai/src/simulation/meister-money-clicks.native.test.ts",
@@ -10050,6 +10095,24 @@
         "manifestSha256": "a17138707c43aed3c983e55122f2ce00aa61f33944e0c3f4d5b39493efe1b94d",
         "scopeSha256": "0ce86474fa269bfe41865977489e131da42511cebbf76f078ddcaf299d3fdbed",
         "status": "bereitgestellt_keine_abnahme"
+      },
+      "localAcceptance": {
+        "date": "2027-01-01",
+        "commit": "18201a1aed627a778bd0e5259ecd376c6a9fd2f4",
+        "integrationCommit": "1238fbacbed902228c22791a5ba27771f2bac2ff",
+        "tests": 8,
+        "variants": 22,
+        "changed": true,
+        "scopes": [
+          {
+            "path": "packages/ai/src/simulation/meister-money-clicks.native.test.ts",
+            "finalSha256": "7990c3abc759b6cc603c9c9c589b0687facab3b84b66d78e5acc481d30077ff7",
+            "gitBlob": "bc7693bdecf926fbd187472a35fb53b1d4394344"
+          }
+        ],
+        "archiveVerified": true,
+        "archive": "https://chatgpt.com/space/page_6b28008d67c48191b58190902db1f19e",
+        "proofSha256": "df7a3d67d27109d7f641cf7fc18e9f89024d8e9d2d5a797beb0a6d0f9351be5e"
       }
     },
     {
@@ -10059,7 +10122,7 @@
       "priority": "P3",
       "statusAtHandoff": "BLOCKIERT",
       "prerequisite": "meister-d",
-      "currentStatus": "BEREIT · FORTSETZUNG · TEILRÜCKGABE · LOKALE ABNAHME OFFEN",
+      "currentStatus": "LOKAL ABGENOMMEN · MAIN · ARCHIVIERT",
       "currentScopes": [
         {
           "path": "packages/ai/src/simulation/meister-money-clicks.native.test.ts",
@@ -10140,6 +10203,29 @@
         "manifestSha256": "a17138707c43aed3c983e55122f2ce00aa61f33944e0c3f4d5b39493efe1b94d",
         "scopeSha256": "0ce86474fa269bfe41865977489e131da42511cebbf76f078ddcaf299d3fdbed",
         "status": "bereitgestellt_keine_abnahme"
+      },
+      "localAcceptance": {
+        "date": "2027-01-01",
+        "commit": "18201a1aed627a778bd0e5259ecd376c6a9fd2f4",
+        "integrationCommit": "1238fbacbed902228c22791a5ba27771f2bac2ff",
+        "tests": 11,
+        "variants": 15,
+        "changed": true,
+        "scopes": [
+          {
+            "path": "packages/ai/src/simulation/meister-money-clicks.native.test.ts",
+            "finalSha256": "7990c3abc759b6cc603c9c9c589b0687facab3b84b66d78e5acc481d30077ff7",
+            "gitBlob": "bc7693bdecf926fbd187472a35fb53b1d4394344"
+          },
+          {
+            "path": "packages/ai/src/simulation/meister-stock.native.test.ts",
+            "finalSha256": "494bed2e46689991a8049546d3168cc708f44c2b8bc807a62da7a4ee4b956fae",
+            "gitBlob": "7a9a379cb4e66f651fdfa16fb88f1ce0337eb195"
+          }
+        ],
+        "archiveVerified": true,
+        "archive": "https://chatgpt.com/space/page_6b28008d67c48191b58190902db1f19e",
+        "proofSha256": "f3434c94735aaa4f9c754ce56e50d8ce44b94b90a33d200253f4fcf5cc6e324c"
       }
     },
     {
@@ -10149,7 +10235,7 @@
       "priority": "P3",
       "statusAtHandoff": "BLOCKIERT",
       "prerequisite": "meister-d",
-      "currentStatus": "GELIEFERT · LOKALE ABNAHME OFFEN",
+      "currentStatus": "LOKAL ABGENOMMEN · MAIN · ARCHIVIERT",
       "currentScopes": [
         {
           "path": "packages/ai/src/simulation/meister-money-clicks.native.test.ts",
@@ -10203,6 +10289,24 @@
         "manifestSha256": "a17138707c43aed3c983e55122f2ce00aa61f33944e0c3f4d5b39493efe1b94d",
         "scopeSha256": "0ce86474fa269bfe41865977489e131da42511cebbf76f078ddcaf299d3fdbed",
         "status": "bereitgestellt_keine_abnahme"
+      },
+      "localAcceptance": {
+        "date": "2027-01-01",
+        "commit": "18201a1aed627a778bd0e5259ecd376c6a9fd2f4",
+        "integrationCommit": "1238fbacbed902228c22791a5ba27771f2bac2ff",
+        "tests": 6,
+        "variants": 10,
+        "changed": false,
+        "scopes": [
+          {
+            "path": "packages/ai/src/simulation/meister-campaign.native.test.ts",
+            "finalSha256": "e62f155a38f3c2e5428e7f42b0634e1fdb56574721bb6577d5a00b6a1eee04b0",
+            "gitBlob": "0aede13a2be1f129d52360d42dcc49e9993ce60c"
+          }
+        ],
+        "archiveVerified": true,
+        "archive": "https://chatgpt.com/space/page_6b28008d67c48191b58190902db1f19e",
+        "proofSha256": "6f49679440d45dd12bb4c4e5c9e08ddcaf0e121f5d813fc3fc094ed3951ff127"
       }
     },
     {
@@ -10212,7 +10316,7 @@
       "priority": "P3",
       "statusAtHandoff": "BLOCKIERT",
       "prerequisite": "meister-d",
-      "currentStatus": "LOKAL ABGENOMMEN · WORKTREE",
+      "currentStatus": "LOKAL ABGENOMMEN · MAIN",
       "currentScopes": [
         {
           "path": "packages/ai/src/simulation/meister-money-clicks.native.test.ts",
@@ -10288,7 +10392,8 @@
         ],
         "variants": 11,
         "timeoutChecks": 3,
-        "previouslyPassed": 8
+        "previouslyPassed": 8,
+        "mainVerifiedAt": "1238fbacbed902228c22791a5ba27771f2bac2ff"
       }
     },
     {
@@ -10298,7 +10403,7 @@
       "priority": "P3",
       "statusAtHandoff": "BLOCKIERT",
       "prerequisite": "meister-d",
-      "currentStatus": "LOKAL ABGENOMMEN · WORKTREE",
+      "currentStatus": "LOKAL ABGENOMMEN · MAIN",
       "currentScopes": [
         {
           "path": "packages/ai/src/simulation/meister-money-clicks.native.test.ts",
@@ -10364,7 +10469,8 @@
         ],
         "variants": 13,
         "timeoutChecks": 2,
-        "previouslyPassed": 11
+        "previouslyPassed": 11,
+        "mainVerifiedAt": "1238fbacbed902228c22791a5ba27771f2bac2ff"
       }
     },
     {
@@ -10374,7 +10480,7 @@
       "priority": "P3",
       "statusAtHandoff": "BLOCKIERT",
       "prerequisite": "meister-d",
-      "currentStatus": "LOKAL ABGENOMMEN · WORKTREE",
+      "currentStatus": "LOKAL ABGENOMMEN · MAIN",
       "currentScopes": [
         {
           "path": "packages/ai/src/simulation/meister-money-clicks.native.test.ts",
@@ -10435,7 +10541,8 @@
         ],
         "variants": 10,
         "timeoutChecks": 3,
-        "previouslyPassed": 7
+        "previouslyPassed": 7,
+        "mainVerifiedAt": "1238fbacbed902228c22791a5ba27771f2bac2ff"
       }
     },
     {
@@ -10445,7 +10552,7 @@
       "priority": "P3",
       "statusAtHandoff": "BLOCKIERT",
       "prerequisite": "meister-d",
-      "currentStatus": "LOKAL ABGENOMMEN · WORKTREE",
+      "currentStatus": "LOKAL ABGENOMMEN · MAIN",
       "currentScopes": [
         {
           "path": "packages/ai/src/simulation/meister-money-clicks.native.test.ts",
@@ -10518,7 +10625,8 @@
         ],
         "variants": 17,
         "timeoutChecks": 2,
-        "previouslyPassed": 15
+        "previouslyPassed": 15,
+        "mainVerifiedAt": "1238fbacbed902228c22791a5ba27771f2bac2ff"
       }
     },
     {
@@ -10528,7 +10636,7 @@
       "priority": "P3",
       "statusAtHandoff": "BLOCKIERT",
       "prerequisite": "meister-d",
-      "currentStatus": "LOKAL ABGENOMMEN · UNVERÄNDERT",
+      "currentStatus": "LOKAL ABGENOMMEN · MAIN",
       "currentScopes": [
         {
           "path": "packages/ai/src/simulation/meister-money-clicks.native.test.ts",
@@ -10594,7 +10702,8 @@
         ],
         "variants": 23,
         "timeoutChecks": 4,
-        "previouslyPassed": 19
+        "previouslyPassed": 19,
+        "mainVerifiedAt": "1238fbacbed902228c22791a5ba27771f2bac2ff"
       }
     },
     {
@@ -10604,7 +10713,7 @@
       "priority": "P3",
       "statusAtHandoff": "BLOCKIERT",
       "prerequisite": "meister-d",
-      "currentStatus": "LOKAL ABGENOMMEN · WORKTREE",
+      "currentStatus": "LOKAL ABGENOMMEN · MAIN",
       "currentScopes": [
         {
           "path": "packages/ai/src/simulation/meister-money-clicks.native.test.ts",
@@ -10685,7 +10794,8 @@
         ],
         "variants": 19,
         "timeoutChecks": 4,
-        "previouslyPassed": 15
+        "previouslyPassed": 15,
+        "mainVerifiedAt": "1238fbacbed902228c22791a5ba27771f2bac2ff"
       }
     },
     {
@@ -10695,7 +10805,7 @@
       "priority": "P3",
       "statusAtHandoff": "BLOCKIERT",
       "prerequisite": "meister-d",
-      "currentStatus": "LOKAL ABGENOMMEN · WORKTREE",
+      "currentStatus": "LOKAL ABGENOMMEN · MAIN",
       "currentScopes": [
         {
           "path": "packages/ai/src/simulation/meister-money-clicks.native.test.ts",
@@ -10776,7 +10886,8 @@
         ],
         "variants": 19,
         "timeoutChecks": 1,
-        "previouslyPassed": 18
+        "previouslyPassed": 18,
+        "mainVerifiedAt": "1238fbacbed902228c22791a5ba27771f2bac2ff"
       }
     },
     {
@@ -10786,7 +10897,7 @@
       "priority": "P3",
       "statusAtHandoff": "BLOCKIERT",
       "prerequisite": "meister-d",
-      "currentStatus": "LOKAL ABGENOMMEN · WORKTREE",
+      "currentStatus": "LOKAL ABGENOMMEN · MAIN",
       "currentScopes": [
         {
           "path": "packages/ai/src/simulation/meister-money-clicks.native.test.ts",
@@ -10867,7 +10978,8 @@
         ],
         "variants": 12,
         "timeoutChecks": 3,
-        "previouslyPassed": 9
+        "previouslyPassed": 9,
+        "mainVerifiedAt": "1238fbacbed902228c22791a5ba27771f2bac2ff"
       }
     },
     {
@@ -13923,9 +14035,9 @@
     }
   ],
   "currentState": {
-    "observedMain": "ff44d27b8700a639576c650fbec8320af4db82c4",
-    "activeNewPackets": 5,
-    "ready": 1,
+    "observedMain": "1238fbacbed902228c22791a5ba27771f2bac2ff",
+    "activeNewPackets": 0,
+    "ready": 0,
     "blocked": 0,
     "withdrawn": 1,
     "activeNewlyAssignedFiles": 275,
@@ -13934,7 +14046,7 @@
     "additionalBlockedAfterBT122": 0,
     "missingE2EExecutorPackets": 0,
     "originalOpenTQPackets": 2,
-    "activeTestQualityPackets": 7,
+    "activeTestQualityPackets": 3,
     "newerTestPathsOutsideScope": [
       "apps/web/app/chronicle-stack-search-native.test.tsx",
       "apps/web/features/chronicle/data-fort-reclamation.test.tsx",
@@ -13944,18 +14056,26 @@
       "packages/engine/src/index-tests/mechanics/delayed-agenda-installation.test.ts",
       "packages/engine/src/index-tests/mechanics/territory-trash.test.ts"
     ],
-    "note": "BT-098 bis BT-105 lokal abgenommen. Sieben geänderte Pakete im Worktree, BT-102 unverändert. BT-003, BT-093, BT-095 und BT-097 zur lokalen Prüfung geliefert, BT-096 zur Fortsetzung bereit. Bei den TQ-Aufträgen bleiben F44 (07/08) und der Linux-Nachweis F07 offen.",
-    "previousObservedMain": "5c8bb1403f934f832d951df35a32f963b748f24a",
+    "note": "Alle 169 nach BT-141 verbliebenen ursprünglichen BT-Pakete lokal abgenommen und in main. Letzte fünf: BT-003, BT-093, BT-097, BT-096, BT-095; 28 Deklarationen / 50 unterschiedliche Varianten grün, zwei Testdateien geändert, gezielte Typprüfung ohne Diagnose. Jeweils vollständig archiviert. Insgesamt 498 Aufträge abgenommen. Drei Gesamtaufträge bleiben offen: TQ-24-F07 (Linux-HTTP), TQ-27-F44 (nur 07/08) und der zusätzliche BT-171. Keine neuen dauerhaften Tests oder Originalpartien.",
+    "previousObservedMain": "ff44d27b8700a639576c650fbec8320af4db82c4",
     "sourceReconciliationPackets": 0,
-    "observedAt": "2026-12-31",
-    "acceptedNewPackets": 164,
-    "remainingFilesWithUnacceptedScope": 4,
-    "lastAcceptanceCommit": "9737fc97ae2db3d695861a680d1680dea6fd36e9",
-    "lastIntegrationCommit": "754f91e7defe1a66e66a6e37115c5d01c12b6879",
+    "observedAt": "2027-01-01",
+    "acceptedNewPackets": 169,
+    "remainingFilesWithUnacceptedScope": 0,
+    "lastAcceptanceCommit": "18201a1aed627a778bd0e5259ecd376c6a9fd2f4",
+    "lastIntegrationCommit": "1238fbacbed902228c22791a5ba27771f2bac2ff",
     "acceptedOriginalTQPackets": 329,
-    "acceptedTestQualityPackets": 493,
-    "partialReturns": 2,
-    "deliveredPendingLocalReview": 4
+    "acceptedTestQualityPackets": 498,
+    "partialReturns": 0,
+    "deliveredPendingLocalReview": 0,
+    "additionalPacketsOutsideOriginal170": [
+      {
+        "code": "BT-171",
+        "currentStatus": "BLOCKIERT",
+        "url": "https://chatgpt.com/space/page_e5bc7601565c8191820569ce15cd9d9e",
+        "reason": "HQ-Vorbereitungsauftrag und jüngere HQ-Zugriffsvorgeschichte noch nicht als vollständige native Teststellungen gebunden."
+      }
+    ]
   },
   "meisterDRelease": {
     "date": "2026-12-30",
@@ -14293,6 +14413,53 @@
       "overlap": 1,
       "variants": 124,
       "packageTimeoutMs": 30000
+    },
+    {
+      "date": "2027-01-01",
+      "commit": "18201a1aed627a778bd0e5259ecd376c6a9fd2f4",
+      "integrationCommit": "1238fbacbed902228c22791a5ba27771f2bac2ff",
+      "packets": 5,
+      "changedPackets": 2,
+      "unchangedPackets": 3,
+      "distinctFiles": 6,
+      "changedFiles": 2,
+      "tests": 50,
+      "declarations": 28,
+      "variants": 50,
+      "orders": ["BT-003", "BT-093", "BT-097", "BT-096", "BT-095"],
+      "strictTypecheckRoots": 2,
+      "strictTypecheckDiagnostics": 0,
+      "testsExecuted": true,
+      "temporaryCounterCases": 3,
+      "unmodifiedConfirmationCases": 4,
+      "archiveVerified": true,
+      "proofs": [
+        {
+          "code": "BT-003",
+          "sha256": "28da9456bbb6865bb64d71426ceca6491f9d983a462e27910b827d776a78dca6",
+          "bytes": 1453
+        },
+        {
+          "code": "BT-093",
+          "sha256": "e0e75ee49850bf29b7f5aad406d73c6461286a55eee8473933f9cbde3a9a0127",
+          "bytes": 1936
+        },
+        {
+          "code": "BT-097",
+          "sha256": "6f49679440d45dd12bb4c4e5c9e08ddcaf0e121f5d813fc3fc094ed3951ff127",
+          "bytes": 2965
+        },
+        {
+          "code": "BT-096",
+          "sha256": "f3434c94735aaa4f9c754ce56e50d8ce44b94b90a33d200253f4fcf5cc6e324c",
+          "bytes": 4772
+        },
+        {
+          "code": "BT-095",
+          "sha256": "df7a3d67d27109d7f641cf7fc18e9f89024d8e9d2d5a797beb0a6d0f9351be5e",
+          "bytes": 5207
+        }
+      ]
     }
   ],
   "oldTQReview": {

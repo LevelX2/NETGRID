@@ -1,6 +1,6 @@
 # Better Tests
 
-Stand: 31.12.2026 · Laufende Testpflege mit Priorität **P3 – Hintergrund**.
+Stand: 01.01.2027 · Laufende Testpflege mit Priorität **P3 – Hintergrund**.
 
 Diese Seite führt Ziel, Entscheidungen, Arbeitsstand und nächste Schritte der
 NETGRID-Testüberarbeitung. Bei einer Fortsetzung zuerst hier lesen. Die
@@ -118,12 +118,13 @@ Die Bestandsaufnahme vom 30.12.2026 trennt Aufträge, Dateien und ausgeführte
 Varianten. Diese Einheiten sind nicht gegeneinander austauschbar.
 
 Der Statusabgleich vom 01.01.2027 bestätigt **2 offene TQ-Fachpakete**.
-Die verbliebenen Dateien des Vergleichs bleiben dort zugeordnet. Hinzu kommen
-**sechs offene BT-Pakete**: fünf aus dem bisherigen Bestand sowie BT-171.
-Damit sind **acht Testqualitätspakete offen**. Von den ursprünglichen 170 BT-Paketen sind
-164 lokal abgenommen. BT-102 blieb unverändert; die sieben weiteren
-Testüberarbeitungen aus `9737fc97ae` sind inzwischen ebenfalls in `main`.
-Mit 329 abgenommenen TQ-Aufträgen sind **493 Aufträge abgenommen**. F42 und F45 sind nach vollständiger
+Hinzu kommt ausschließlich der zusätzliche Auftrag **BT-171**. Damit sind
+**drei Testqualitätspakete offen**: Linux-HTTP (TQ-24-F07), Windows-Updater
+(TQ-27-F44, nur 07/08) und die noch unvollständigen nativen ICE-Stellungen
+von BT-171. Alle **169** nach dem Wegfall von BT-141 verbliebenen ursprünglichen
+BT-Pakete sind lokal abgenommen und in `main` integriert. BT-102 blieb
+unverändert; auch die sieben Änderungen aus `9737fc97ae` sind in `main`.
+Mit 329 abgenommenen TQ-Aufträgen sind **498 Aufträge abgenommen**. F42 und F45 sind nach vollständiger
 Abnahme jeweils einmal im bestehenden Dot-Archiv. BT-141 entfällt nach der Entfernung seiner beiden
 Testdateien. Er zählt weder als Abnahme noch als ausführbarer Auftrag.
 
@@ -557,11 +558,44 @@ wurde einschließlich CHR-11c.2 abgeglichen. Die 46 Varianten bestanden
 unverändert. Der ursprüngliche Quellbeleg bleibt im Register erhalten.
 
 Von den 169 nach BT-141 verbliebenen Paketen für 275 vorhandene Dateien sind
-164 abgenommen. Die fünf offenen Pakete betreffen vier ursprüngliche Dateien.
-BT-003, BT-093 und BT-097 sind vollständig zur lokalen Prüfung geliefert.
-BT-096 liefert inzwischen einen konsolidierten Restpatch gegen `4d881d8f138f3acf691fc65878598438253dddbb`;
-auch hier steht die lokale Abnahme aus. BT-095 liefert einen Teilpatch für
-eine von acht Deklarationen; die übrigen sieben bleiben fachlich zu prüfen.
+inzwischen alle abgenommen. Die fünf zuletzt offenen Pakete BT-003, BT-093,
+BT-097, BT-096 und BT-095 sind auf aktuellem Stand lokal geprüft, in `main`
+und jeweils genau einmal im bestehenden Dot-Archiv. Das Register bindet
+ihre heutigen Dateien und Einzelbelege an die tatsächlichen Git-Blobs.
+
+| Auftrag | Deklarationen | Unterschiedliche lokale Varianten | Ergebnis |
+| --- | ---: | ---: | --- |
+| BT-003 | 1 | 1 | Private Maestro-/SQLite-Belege unverändert bestätigt. |
+| BT-093 | 2 | 2 | Gebundene native Protokoll-, Fort- und Parent-Prüfungen unverändert bestätigt. |
+| BT-097 | 6 | 10 | Heutige Datei `meister-campaign.native.test.ts` einschließlich jüngerer Vergleichskorrektur erhalten. |
+| BT-096 | 11 | 15 | Konsolidierter Restpatch übernommen; Choice-ID-Felder im Test vor Auswertung typgeprüft. |
+| BT-095 | 8 | 22 | Dots Teilpatch ergänzt und alle sieben Restdeklarationen geschlossen. |
+
+Die **28 bestehenden Deklarationen mit 50 unterschiedlichen Varianten** sind
+grün. Die Änderungen betreffen ausschließlich zwei Testdateien. Feste Credit-,
+Draw- und Umleitungskennungen werden durch die tatsächlich gewählte Option mit
+Typ, Quelle und Menge gebunden; Bestände hängen nicht mehr von der Map-Reihenfolge
+ab. Die heutige 6/12-Credit-Abgrenzung, verdeckter Einbau, Planbindung, reale
+Kosten und Replays bleiben erhalten. Drei weitere Credit-Kennungen im
+BT-095-Rest wurden lokal korrigiert.
+
+Temporäre Gegenproben in drei vorhandenen Fällen bestätigen Umbenennung und
+Umordnung als zulässige Variation; andere reale oder fehlende Angebote lassen
+die ursprünglichen Assertions scheitern. Die Quelldateien wurden bytegenau
+zurückgesetzt. Die gezielte strikte Typprüfung mit den zwei geänderten Dateien
+als Einstiegspunkten fand vier neue Diagnosen im gelieferten Choice-Patch.
+Explizite Array-Prüfungen an den unbekannten ID-Feldern beheben sie; die letzte
+Typprüfung blieb ohne Diagnose. Vier betroffene Fälle wurden anschließend
+erneut grün bestätigt. Diese Wiederholungen sind keine zusätzlichen Varianten.
+Keine neuen dauerhaften Testdeklarationen, Produktänderungen oder Originalpartien.
+
+Die Codeänderungen aus `c747d2ac0e`, `4b88dab8f3` und `18201a1aed` sind über
+`1238fbacbed902228c22791a5ba27771f2bac2ff` in `main`. Die gebundenen Einzelbelege
+liegen lokal unter `docs/Berichte/Better-Tests-Abgleich311/Fuenf-0101/` und sind
+auf jeder Auftragsseite vollständig privat zurückgelesen. Archiv und offene
+Liste sind abgeglichen; eine weitere lokale Gesamtabnahme ist dadurch nicht
+angeordnet.
+
 Der zusätzliche Auftrag [BT-171](https://chatgpt.com/space/page_e5bc7601565c8191820569ce15cd9d9e)
 ist blockiert: HQ-Vorbereitungsauftrag und jüngere HQ-Zugriffsvorgeschichte
 sind noch nicht als vollständige native Teststellungen gebunden. Die gelieferten
@@ -605,7 +639,9 @@ in vier Dateien sind abgeglichen. In BT-097 wurde der Vergleich der
 Kampagnenfortsetzung umbenannt und fachlich geändert. Die sechs zusätzlich
 angelegten Tests in der Meister-Datei und die früheren Abnahmen F06 und F73
 bleiben ausgeschlossen. Die [Abnahme von D](../ai/projekt-meister.md#was-sich-seit-der-modulprüfung-geändert-hat)
-gibt die Testpflege frei. Die 13 Testaufträge bleiben offen.
+gab die Testpflege frei. Die lokale Abnahme dieser 13 Testaufträge ist
+inzwischen vollständig abgeschlossen; die ursprüngliche Quellenbindung bleibt
+für die Zuordnung erhalten.
 
 Der ursprüngliche private Quellpatch rekonstruiert den festen Prüfstand aus dem
 für Dot erreichbaren GitHub-Commit
