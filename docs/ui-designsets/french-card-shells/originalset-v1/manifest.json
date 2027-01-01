@@ -1744,11 +1744,11 @@
       "collectorNumber": "134",
       "title": "Puce MRAM",
       "art": "data/card-assets/runner-hardware/art/onr_v1_134_mram-chip.png",
-      "artSHA256": "5e93b6e4494353dfd18394d1b6889313c939f3f7a7b93ecb00a36c7ba01a3c41",
+      "artSHA256": "d5808d2cb7a3102f3465a231b73820f4e8b57c4a4a48937db0c7a0d1df81dc20",
       "frenchRulesSHA256": "f26fc840addb7f69f953eddd9b95d621d7fdb5f017ed2f662b0bffcce30afaea",
       "printedSpecSHA256": "cef77fb77fb47ab54cec7b9ebdfb9006ab217f960a4e0902e6811104b3a9b44a",
       "file": "onr_v1_134_mram-chip-fr-sans-titre.webp",
-      "sha256": "8687a5c162d9282b36c7da8851e07dbb32a811650bde969c0ea91e3c7b155cf0",
+      "sha256": "8e1569c83f7447c31dfc66121dc4bfc79a87bedf6162af08902894b81b7b7c45",
       "ruleFont": 36
     },
     {
@@ -1783,11 +1783,11 @@
       "collectorNumber": "137",
       "title": "Parraline 5750",
       "art": "data/card-assets/runner-hardware/art/onr_v1_137_parraline-5750.png",
-      "artSHA256": "4c294dcd895e31c5e91af1287926aa9c6059b511712681aeecb496a25d51422e",
+      "artSHA256": "e43ce4e6822095047ae53f19f19ce8a61c24c495a83721c7de607df25fd75d9a",
       "frenchRulesSHA256": "9ecc3b0785aeea3feac3688efc42c95d66485cb94d9d1b56683bb76535190774",
       "printedSpecSHA256": "1b714a2a3db8a22b3fd7474c3a433a2649d0c0e013c72f70e8d1e0736fd8766b",
       "file": "onr_v1_137_parraline-5750-fr-sans-titre.webp",
-      "sha256": "c795a0e1b526c07d304a27315344e6a1f98ad87d68919d6565450adf8178f77e",
+      "sha256": "e0cc15bb18cd1e96c1515340224d379c6b58f7785090d1d6f1b7852959ca65dc",
       "ruleFont": 34.5
     },
     {
@@ -2810,11 +2810,11 @@
       "collectorNumber": "216",
       "title": "Purge de sécurité",
       "art": "data/card-assets/localized/de/art/onr_v1_216_security-purge.png",
-      "artSHA256": "48d278f9d6518f44e70dd45ac9eada626849f8214a9846cc30dd3c059d0f05ae",
+      "artSHA256": "c4884b6ca98c5af7b2ac609b3df7a0f92728060e322dfd60befb8c535e97681a",
       "frenchRulesSHA256": "823a62c5d9feeca0e535754b1af5edcb5ff3a940812e868b4f41332be542f9d7",
       "printedSpecSHA256": "80a32c70db6a4c550b4fdb02042de107461749f3c60e2df1ed24969fe66b88c3",
       "file": "onr_v1_216_security-purge-fr-sans-titre.webp",
-      "sha256": "8a5682dddb301ffc5533f5646f91819c99523eb122330ec6c801fec722c43bb9",
+      "sha256": "5f9742495c912bb23d9f3cb3e0d6170b4d3c2081bc985189e71cd1c68aa56c57",
       "ruleFont": 36
     },
     {
@@ -3902,11 +3902,11 @@
       "collectorNumber": "300",
       "title": "Conseillers de projet",
       "art": "data/card-assets/localized/de/art/onr_v1_300_project-consultants.png",
-      "artSHA256": "7644f239609c66c8d9c529de2f7c3020772033b1d914bb742bf5e86ec365832c",
+      "artSHA256": "71697af1514a4d4f1d1fc99d5a70d15b4d2cea9575a8b48ea31d4f11de3c78b1",
       "frenchRulesSHA256": "bfd3af10a1067e5bb82dd5d64aa5944bcbd8a0ec703d7f7df62d6747ad44add6",
       "printedSpecSHA256": "ca2e574a697f4d6e11b2bc8b8bd2109c10a0e52919d6689188b76f1bc2baa48a",
       "file": "onr_v1_300_project-consultants-fr-sans-titre.webp",
-      "sha256": "a177e7203cfd0cd346ef9b5f6fe83b2f56e69865cd5be7df13e4059f72c5f1fa",
+      "sha256": "03d6f4af0bb434080d0f838fcf5c32466215b2e3a0846a0100db8dab2e7cda6b",
       "ruleFont": 36
     },
     {
@@ -4175,11 +4175,11 @@
       "collectorNumber": "321",
       "title": "Contrat ESA",
       "art": "data/card-assets/localized/de/art/onr_v1_321_esa-contract.png",
-      "artSHA256": "582a79137354e12c926aabc4ba91c18b6de37eecf819fd10cb4cfffa3469ccd4",
+      "artSHA256": "013b5882a4a101ccc4999c13425556174e6f68fc080738798485b748eef1bc05",
       "frenchRulesSHA256": "a673b7c68e85ad6682c66cf62a8a6e5ea857cbb24ae42589f9d53a8ae63cf70f",
       "printedSpecSHA256": "078059016a2e746cf4be879fe6b7e7af723f162514c581578596a0867c9e4ed6",
       "file": "onr_v1_321_esa-contract-fr-sans-titre.webp",
-      "sha256": "b6b8dc581bfe27b0eadb853e8efcc85fe0a0ee18d1c1074651bb542390dc3278",
+      "sha256": "996be5349ac04a93e2b0da33d988c3e726c4af3f640485827e27127aef431ac8",
       "ruleFont": 36
     },
     {
@@ -4396,11 +4396,11 @@
       "collectorNumber": "338",
       "title": "Antenne du HQ de la Rust Belt",
       "art": "data/card-assets/localized/de/art/onr_v1_338_rustbelt-hq-branch.png",
-      "artSHA256": "890069cab7e2d06ea782d94dc66c5197599d5644512809b77d6b297822f1df3b",
+      "artSHA256": "339caa92896ce1458aa0eb2546e130d5021b61ed9f53f878eccf902b925466cc",
       "frenchRulesSHA256": "7aa332279a0ec256ba3d68db69c1d539ef201aed78e4c4e37e799954d56c44c8",
       "printedSpecSHA256": "80eb6ed19ef7f7ca3029420e02019fcc1205224db2dba32c48f53cbff6c3445f",
       "file": "onr_v1_338_rustbelt-hq-branch-fr-sans-titre.webp",
-      "sha256": "69cd81156252281c0c2528ade89c6feed6235b760ee730c8cb5c610551de21cb",
+      "sha256": "ee16b14cbf41f106db47ecb055676e374304b3fb501699b23566b6418fb5f9a5",
       "ruleFont": 36
     },
     {

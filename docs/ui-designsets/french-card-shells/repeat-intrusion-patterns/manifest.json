@@ -105,11 +105,11 @@
       "collectorNumber": "RIP-C008",
       "title": "Technologie de recherche",
       "art": "data/card-assets/repeat-intrusion-patterns/art/repeat_intrusion_patterns_rip-c008.png",
-      "artSHA256": "47e8fa63459beb2e295e201ec273d894e57e8aec0e0ced60ca05e84d830d64c6",
+      "artSHA256": "ab1cdad81a2a70959b5706458a59ae3f26cc29c4ef551a8f0ef5dba873f6daae",
       "frenchRulesSHA256": "136a03309eb9264b98ea5c9786e32b24b5a82b6e3ec2806f1f555003c0dfffec",
       "printedSpecSHA256": "3b9050c77841d57884a5a4ab6a9aab116e1d2560bb5794567fba8289d11660db",
       "file": "repeat_intrusion_patterns_rip-c008-fr-sans-titre.webp",
-      "sha256": "bcc35fb6fc68c6f7902f73ec7ccb1be049590f29c064fc91894ff11c3bd01241",
+      "sha256": "dc618a5235b86358022145ea9b0bd45b5941e78a2b9b4dfa69f1818010d836c3",
       "ruleFont": 36
     },
     {
@@ -352,11 +352,11 @@
       "collectorNumber": "RIP-C027",
       "title": "Grappin magnétique",
       "art": "data/card-assets/repeat-intrusion-patterns/art/repeat_intrusion_patterns_rip-c027.png",
-      "artSHA256": "51061304390f7fa382e6fc1a61157d8148d08dec1575213ea6258acad7530e64",
+      "artSHA256": "b5b69d25078b935f8ef45854343340a801a65cc6f719987914c02bcc9f57aaf5",
       "frenchRulesSHA256": "6190f3a1094474358e1bf9a25da0bd63157db384b8596eb3e3356a7801028feb",
       "printedSpecSHA256": "a6f5ed53b7f195098aab5447188ee24754337e192093e89caa6de4c551c3b929",
       "file": "repeat_intrusion_patterns_rip-c027-fr-sans-titre.webp",
-      "sha256": "ebacfc71c7722f72ec24999ecefe223d1bdce42a1bced0587ae232870a51471e",
+      "sha256": "2dd2f5f9716caf37d44139a22b2e3b5d2aad65f6fb3a11b843effc2f6d400727",
       "ruleFont": 36
     },
     {
@@ -534,11 +534,11 @@
       "collectorNumber": "RIP-C041",
       "title": "Sparticus",
       "art": "data/card-assets/repeat-intrusion-patterns/art/repeat_intrusion_patterns_rip-c041.png",
-      "artSHA256": "d33d96390d3f1ecef69cbb8121e55d5e7697ab5d976abbd86eff891595a130a5",
+      "artSHA256": "28607418c159751cf8c1c52a05ba2c30a4bdb80bd0297895430db5c07a5cd8f5",
       "frenchRulesSHA256": "8f227ba2fb05e4db203f1ec8e770df87a37d81082e551122b7b6c20fa3fd0503",
       "printedSpecSHA256": "0bbefdf703583d395081b1ae0983a3cbd03b7eb5caf4fe9c413cb79c658b3158",
       "file": "repeat_intrusion_patterns_rip-c041-fr-sans-titre.webp",
-      "sha256": "0e3191ab6a1ede6a4453117e4a14838622cdb46772d6232dd081d21dec29cde6",
+      "sha256": "e1c5521d661324aedbc929b4262378610de7c02f7f9a05d97ad73113b1190589",
       "ruleFont": 35.5
     },
     {
@@ -833,11 +833,11 @@
       "collectorNumber": "RIP-C064",
       "title": "Micronoyau",
       "art": "data/card-assets/repeat-intrusion-patterns/art/repeat_intrusion_patterns_rip-c064.png",
-      "artSHA256": "c0ea5590084e8242f9f407b8a2e810735736a49e286233ddecc2308f98334a70",
+      "artSHA256": "e2f55834e6d6f20911bbd0df94b0c9b463bd449aec3be25329eba7d337835706",
       "frenchRulesSHA256": "4aec47ec7d9517097813eb3698e4c1e6e47c10b5ecb32208aace54dba99de0a9",
       "printedSpecSHA256": "c4a0ae3f0f8f974ba2feee8d11f2bf9d05999d773d379825b0f1292b2ecba9f8",
       "file": "repeat_intrusion_patterns_rip-c064-fr-sans-titre.webp",
-      "sha256": "f42475b6c44167db2511f1dd70f9d2a01ea6e90e3b6719aece70b4bcfd8734f0",
+      "sha256": "b5bac6502e9576e113123f91d7668abb0704dad9744baf717c956028dad38492",
       "ruleFont": 36
     },
     {
@@ -1067,11 +1067,11 @@
       "collectorNumber": "RIP-R005",
       "title": "Prototype Code-Net™",
       "art": "data/card-assets/repeat-intrusion-patterns/art/repeat_intrusion_patterns_rip-r005.png",
-      "artSHA256": "87e7b91da439386fa52c5ca79f6db7ce41c90c625d22869fca2d61730aa36f1f",
+      "artSHA256": "a7b63616fd70afea93b96a56d5b6094addb2bf1e48e358dd1ffc9e7834cfb061",
       "frenchRulesSHA256": "1e7ec8cabb90fbaa365469e744ba9e12e38c4b4bfe4a4ecbc5e69c8c72629a70",
       "printedSpecSHA256": "0bc6d70ab79b2aee3878c270108f60bb4a742ebb1cf62417c737983cc3c564ab",
       "file": "repeat_intrusion_patterns_rip-r005-fr-sans-titre.webp",
-      "sha256": "c4917da888b9e7c7fc9312a55f6bcc7ab24202d582537db5104efe5a5575acde",
+      "sha256": "72d76092855a0c8a88db60e3eed8b4750afdbfaa7ec902e65c20f68a274c7ad1",
       "ruleFont": 36
     },
     {
@@ -1509,11 +1509,11 @@
       "collectorNumber": "RIP-R039",
       "title": "Auto-injecteur Celeritine™",
       "art": "data/card-assets/repeat-intrusion-patterns/art/repeat_intrusion_patterns_rip-r039.png",
-      "artSHA256": "e337bd61749fefeb0d5f112e5f5cfd37a85d7b9785aa504f548ecac8d1b8a3ff",
+      "artSHA256": "75aea03257281d904bbf8a4379ca2c7a6a0eea64c7e85e78c5a7a4cc0f4a065e",
       "frenchRulesSHA256": "831f9c6fbcefe16415eb31746a0ae3514071d070088a869d17ce01c506fc1074",
       "printedSpecSHA256": "30eb1b643619c1c91ca79c622e8d582abd1b386312400449777eca57ee13ed42",
       "file": "repeat_intrusion_patterns_rip-r039-fr-sans-titre.webp",
-      "sha256": "bec5ee93089ed4025d486cd4bc488d673a54b9383d1887ab83c695c410d81ee5",
+      "sha256": "af706cf8aebf2b3d83f9c825132841f9891bb112828ba4d4a1b6c5c7d9381654",
       "ruleFont": 36
     },
     {
@@ -1522,11 +1522,11 @@
       "collectorNumber": "RIP-R040",
       "title": "Dérivation d’accès vers le HQ",
       "art": "data/card-assets/repeat-intrusion-patterns/art/repeat_intrusion_patterns_rip-r040.png",
-      "artSHA256": "ae05c29dfe0cd88568d54a317eddb8c65ca98e13caef375741121fb1bf143164",
+      "artSHA256": "1aa2eff78d2ce147a1c95ef5c9be4be5570a70eb2012bec5df46d92de59dcb23",
       "frenchRulesSHA256": "ca595f10b687ea1ae6ff68e4d73035201adb9926e6344f71026beca5f3e22794",
       "printedSpecSHA256": "2b939c22d521cd0fecadf30fcda164877c5a4a7632dd9ac2f8a1e8d00eb11cb6",
       "file": "repeat_intrusion_patterns_rip-r040-fr-sans-titre.webp",
-      "sha256": "5d5d0268361d51d6a4af95865bc9acbe88259ee70cefefbfd3c1c8098236551c",
+      "sha256": "73c984e173b8f56ebb2697deeb307f7030ef0bea15e23cbf38266db02c6c7682",
       "ruleFont": 36
     },
     {
@@ -1561,11 +1561,11 @@
       "collectorNumber": "RIP-R043",
       "title": "Interface vidéo à distance",
       "art": "data/card-assets/repeat-intrusion-patterns/art/repeat_intrusion_patterns_rip-r043.png",
-      "artSHA256": "da4cb0af63f750846b3702b7ca866f2f995173f92452121bc3ef72b651c4abc2",
+      "artSHA256": "3c93ac291fef29f6501478bae7d9cd5add9f603415f0945967c3b5f1abed9d5e",
       "frenchRulesSHA256": "5da68f558627a0896ef9cf464b4829b1106de0ed2a62e1eb827425137eaf70eb",
       "printedSpecSHA256": "f9b34cf986a342bd803ef5b6d6a96a6a00b936de5b67903cd6e26199afbbe6b4",
       "file": "repeat_intrusion_patterns_rip-r043-fr-sans-titre.webp",
-      "sha256": "1f0a53566ce0ab59a903032075ac8aed483afd476e469733cd0da2e2e0f7178e",
+      "sha256": "2f62fac62a355d7879a1fd48eed4dcc3254ecb5bb6eea0a26293ade866d69bee",
       "ruleFont": 36
     },
     {
@@ -1626,11 +1626,11 @@
       "collectorNumber": "RIP-R048",
       "title": "Licence Arasaka",
       "art": "data/card-assets/repeat-intrusion-patterns/art/repeat_intrusion_patterns_rip-r048.png",
-      "artSHA256": "3d9e1abc14ad25d29940272af6b5de1182a9af82f9284d0d3ca4bb9bd09e13ad",
+      "artSHA256": "1a4acd4a01bbceaae28f552c3d42509e1b12505413142a3d8e695932e7e72d63",
       "frenchRulesSHA256": "ce88c6bd88609a93989e2f0f3ae8276210768af00506539ae55d7e8d29d705f3",
       "printedSpecSHA256": "36ded7e0738a388580d8b1564da2dba79caf4903ebb597deb88fabd8d646ea73",
       "file": "repeat_intrusion_patterns_rip-r048-fr-sans-titre.webp",
-      "sha256": "2e3a18a7e72496a3a8ca8370eae3fa4a891622f33747860f31e2679c3e475393",
+      "sha256": "d2bf18fe74ef85a8e634ff64e1397fa198c4c8514b128ac20200cce77492d80f",
       "ruleFont": 30
     },
     {
@@ -1717,12 +1717,12 @@
       "collectorNumber": "RIP-R055",
       "title": "Licence EBM",
       "art": "data/card-assets/repeat-intrusion-patterns/art/repeat_intrusion_patterns_rip-r055.png",
-      "artSHA256": "99291f444a81cc6f1e49cf7215969dfe3bd7d396fd16c37ead9ac24e0e664cdf",
+      "artSHA256": "54757d4c298ffeb4e61b0e536ff919300611f1e0627922c6f37e298d9f2cbf65",
       "frenchRulesSHA256": "8403efe48bf75ca72674ed7546c68e6ee98b09e08d3ff3cfd96bd2ea2cc9b2ca",
       "printedSpecSHA256": "15c9b40e11a359f74111f751d913e93dcfada5077b63b333b7daddebc3815469",
       "file": "repeat_intrusion_patterns_rip-r055-fr-sans-titre.webp",
-      "sha256": "b7aab816f9a18e52207fc2ba83c698e4e9b3f68c0369692ece10af8db925420d",
-      "ruleFont": 33.5
+      "sha256": "b1804d29e10b3bb7db5557b12e333666ce712dfeba1814f51b022993ae3bb1c8",
+      "ruleFont": 35
     },
     {
       "cardDefinitionId": 1264,
@@ -1782,11 +1782,11 @@
       "collectorNumber": "RIP-R060",
       "title": "Informations privilégiées",
       "art": "data/card-assets/repeat-intrusion-patterns/art/repeat_intrusion_patterns_rip-r060.png",
-      "artSHA256": "7ee585076dae1e84fde7cfef67ee534d35c8f623856f9dd7926d379278dc7d39",
+      "artSHA256": "21f5953be4329d90b361cceed9b8cf8c56cad53549e5e6e7fef400827ce97b0d",
       "frenchRulesSHA256": "8862851bd81e75b7c03e275c79c98e6697aea3e8c1ccc6e342257b333c1d96a1",
       "printedSpecSHA256": "6711c9e6b6ced5f6a864105a121983ef4287f07dc0e1a69ae45b67b3d1a2cefd",
       "file": "repeat_intrusion_patterns_rip-r060-fr-sans-titre.webp",
-      "sha256": "5c40035ba9bb209beba88691675fe2dbecea74325534904b7df754a06022d6d9",
+      "sha256": "f54acd6cbf8de301fb686289f5ff5c99b7fa9a04cea36d2724d3b870927ece03",
       "ruleFont": 36
     },
     {
@@ -1834,11 +1834,11 @@
       "collectorNumber": "RIP-R064",
       "title": "Licence Microtech",
       "art": "data/card-assets/repeat-intrusion-patterns/art/repeat_intrusion_patterns_rip-r064.png",
-      "artSHA256": "ecb87587f818f844cf8406860c44a3ed21d1e51ec0483c0fcb07ec07367a2ce6",
+      "artSHA256": "87b8361a9cfa54d65c3fd46ba3f46d9219cbab4f2f307e7e15a7b50786d2c5e8",
       "frenchRulesSHA256": "8627f59b104aeb7c0d66b4049aef45259b4b9dd5939c55e9d78283037fbd6162",
       "printedSpecSHA256": "8b7a0a4a1f99d33c38509690341ed9727acc12e6180397ac8f209f94e3821ecd",
       "file": "repeat_intrusion_patterns_rip-r064-fr-sans-titre.webp",
-      "sha256": "cfb836724421de1f8028bddf4bc2366d4648ebcd8f00f0f759409913a6ed7f8f",
+      "sha256": "6fe15bb04140aac0cc6e309ab95f235eb77a721041daee85ba686b291c1bb8a5",
       "ruleFont": 36
     },
     {

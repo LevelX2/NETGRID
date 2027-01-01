@@ -285,10 +285,10 @@
         "en": "Accounting Firewall"
       },
       "file": "chrysalid_matrix_cm-c023.png",
-      "sha256": "a64b8d55cfbc91a4305e5da6e1235fdbabdcba6175408d27c046bad749fc6d98",
-      "width": 1024,
-      "height": 1536,
-      "prompt": "Use case: stylized-concept. Asset type: one original raster illustration for a NETGRID cyberpunk tabletop card. Evoke late-1990s cyberpunk tabletop editorial painting with brush grain, saturated graphic color planes, a clear sharply readable silhouette, theatrical light–dark contrast, and restrained background detail. Keep the highest quarter a natural continuation of setting and keep the focal forms in the central area for card-frame crop. Single edge-to-edge image only, without lettering, digits, watermarks, logos, card frame, pre-existing artwork, or interface overlays.\nScene: Vertical portrait roughly 2:3 for a narrow wall art window. A colossal corporate accounting firewall appears as a tall armored book spine or industrial double-entry ledger made of stacked graphite and green enamel plates, barring a dark network corridor. Two separate brass credit ingots emerge from paired mechanical payout slots, a clear luminous mint trail to each. Repeat the two openings as bold graphic elements in the lower middle; keep both within the central 45 percent of image width so a narrow crop retains them. Dark petrol steel, verdigris, burnt gold, two sharp pale yellow highlights. Top quarter is the structure continuing upward into smoky darkness; sparse background. Make the twin payments and black wall silhouette unmistakable in miniature."
+      "sha256": "e8ec14ab50de46548662b9c2809cbc8f24f00d0a13471ed8e037d1545760f344",
+      "width": 724,
+      "height": 2172,
+      "prompt": "Use case: illustration-story. ONE original full-bleed illustration only, NETGRID 1996 datafort cyberspace. Extremely tall narrow vertical portrait 1:3. Both sides will be cut off. Stack the whole action VERTICALLY within the central 45 percent of width. Subdued background on the sides and top. No lettering, no digits, logos, watermarks, borders, frame or actual card. Accounting Firewall. A tower of TWO old fashioned ornate brass cash registers stacked one atop the other on a low OPEN rotating turnstile, like an absurd toll booth. A single long curling receipt unspools down from the top register and wraps like a mummy around a tiny indignant cyberpunk runner in a scarlet motorcycle helmet, striding through the gate at the base of the tower. Each register spits bright coins. Both registers and helmet and figure exactly on same central vertical axis. Enormous scale, worm's eye. Tall dark petrol-blue vault, a shaft of acidic mint light from above. Golden dramatic lighting, angular retro airbrushed pulp fantasy, elegant broad silhouettes. Clear at tiny scale."
     },
     {
       "id": "cm-c021",
@@ -600,18 +600,17 @@
     {
       "id": "cm-r016",
       "cardId": "card:cm-r016",
-      "artifactRevisionId": "2192db3e-9528-48ca-92e0-72f60b39ee1c",
-      "artifactHash": "66daff84b52f5cd38a2697665029ad9cd0dc27eced34623fcf3441be6809453e",
+      "source": "card-spec",
       "printingId": "chrysalid_matrix_cm-r016",
       "title": {
         "de": "TENEBRUM™ Runabout",
         "en": "TENEBRUM™ Runabout"
       },
       "file": "chrysalid_matrix_cm-r016.png",
-      "sha256": "abc9b669237822b27898405c216de2fb84880d22ec4fabba640f3acae45c6284",
+      "sha256": "a8b06a5d76daa0fb2f1e65605589d6c1bf39255e9d84f7cd9b3b97403083ff67",
       "width": 1672,
       "height": 941,
-      "prompt": "Use case: stylized-concept. Asset type: original raster illustration for a cyberpunk tabletop card.\nOriginal NETGRID tabletop card illustration, stylized concept art, painterly mid-1990s cyberpunk energy, bold saturated graphic color planes, a clear sharply readable foreground silhouette, theatrical light–dark contrast, sparse spatial background. The image is illustration only, free of any letters, digits, logos, markings, frames, typography, UI, watermark or official game imagery. No human faces unless explicitly requested. Keep the highest quarter a natural continuation of setting; no banner and no key subject there. Essential subject information must survive a crop by the card frame.\nScene: Wide landscape 16:9 runner hardware artwork. An unmistakable compact portable cyberdeck with one carry handle, a sloping graphite shell, three brass-edge keys and a small recessed teal screen, three-quarter angle on a dim transit workbench in the lower middle. Soft magenta rim, warm amber battery slot, smoky plum background, tool shadow and wall details continue to top. Make the gadget portable and immediately recognizable."
+      "prompt": "Use case: illustration-story. One original full bleed illustration for NETGRID, a sardonic 1996 cyberpunk card game. Art only. Widescreen landscape 16:9. The illustration will be cropped on each side and covered by a title across its top fifth. Compose the focal action large and clearly inside the middle 60 percent of width, BELOW the top quarter, with generous surroundings. Continue the natural setting to all edges. No actual title, lettering, digits, symbols of brands, logos, signatures, watermarks, borders, panels, diagrams, card design, modern holographic UI or photographic gloss. Distinct bold shapes and strong contrast legible at thumbnail size. TENEBRUM Runabout, a silent portable deck. Close on an adult motorcycle courier's black leather thighs astride a bike, night rain streaks behind. Sitting balanced on the gas tank a low black compact keyboard computer with soft feline felt paws, tiny green CRT and coiled data cable. A brass coin peeks out from beneath the bright red tongue of the astonished little black mechanical cat face integrated into the keyboard front. Like a hungry stealthy cat holding a coin silently in its mouth. Headlights reflected in dark blue puddles, sharp chartreuse highlights, almost monochrome. No rider face, emphasis on deck and coin. Nocturnal pastel and scratched ink illustration, charmingly odd, big key shapes."
     },
     {
       "id": "cm-r018",

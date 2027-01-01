@@ -2042,11 +2042,12 @@
       },
       "artwork": {
         "file": "art/onr_proteus_101_all-hands.png",
-        "sha256": "0b00dbd0e82abc152de1876730ce80b5aae20173bcd8ab9719f2552ebb7d5043"
+        "sha256": "36de8ec0088a551c87fa59791e378b0a636317b5629927311ba1fba9418bb4ae"
       },
       "de": {
-        "file": "generated-runner-preps/onr_proteus_101_all-hands-de-b911e6eb21328f3b.webp",
-        "sha256": "b911e6eb21328f3bbeada1c0cf7aa940d4668a4dd4b9519ef9e48861c70e80a2",
+        "file": "generated-runner-preps/onr_proteus_101_all-hands-de-a0069fae0287539c.webp",
+        "sha256": "a0069fae0287539c8472479c31274cd7d4d640780bef94f8dd8d67e447eb455d",
+        "byteSize": 500050,
         "layout": {
           "ruleFont": 36,
           "titleFont": 57,
@@ -2054,12 +2055,12 @@
           "bottom": 875.4400000000002,
           "limit": 977,
           "lineCount": 5
-        },
-        "byteSize": 519818
+        }
       },
       "en": {
-        "file": "generated-runner-preps/onr_proteus_101_all-hands-en-5f898594c6dc5386.webp",
-        "sha256": "5f898594c6dc5386ab9d0bca9c751342e0f7d423ccc50fd7a84f63ac0236218d",
+        "file": "generated-runner-preps/onr_proteus_101_all-hands-en-1194b0037a1b786c.webp",
+        "sha256": "1194b0037a1b786cc7766f94438d23556b1e332882695b1afa7982078db3f730",
+        "byteSize": 496214,
         "layout": {
           "ruleFont": 36,
           "titleFont": 57,
@@ -2067,13 +2068,12 @@
           "bottom": 832.2400000000001,
           "limit": 977,
           "lineCount": 4
-        },
-        "byteSize": 516816
+        }
       },
       "fr": {
-        "file": "generated-runner-preps/onr_proteus_101_all-hands-fr-094f97f61966c3d6.webp",
-        "sha256": "094f97f61966c3d6f515a2afdadce2ed951dc3efe947658ba2ab60d8977975f3",
-        "byteSize": 512116
+        "file": "generated-runner-preps/onr_proteus_101_all-hands-fr-3bfa750a1300c326.webp",
+        "sha256": "3bfa750a1300c3261fa55e1a76ca593fb5138a074923021d1a3b41df605b9021",
+        "byteSize": 500338
       }
     },
     {
@@ -2089,11 +2089,12 @@
       },
       "artwork": {
         "file": "art/onr_proteus_102_blackmail.png",
-        "sha256": "a2d6a13160ddd881a0eec7956feee5aa00e8bf9a7a5034b6459c525e5f6dbb62"
+        "sha256": "7b6a772220554686436c2a84b4b4dff76483a04be45600a0a92194d0983a999a"
       },
       "de": {
-        "file": "generated-runner-preps/onr_proteus_102_blackmail-de-a7d2666986ce646c.webp",
-        "sha256": "a7d2666986ce646cfc11825c8f486bcb8f146a4efb68598aee6f46dd0e087c79",
+        "file": "generated-runner-preps/onr_proteus_102_blackmail-de-11360af6db682862.webp",
+        "sha256": "11360af6db682862374b2da72d8883579be639e700ba37957e184c7159432c5b",
+        "byteSize": 631836,
         "layout": {
           "ruleFont": 36,
           "titleFont": 57,
@@ -2101,12 +2102,12 @@
           "bottom": 789.0400000000001,
           "limit": 977,
           "lineCount": 3
-        },
-        "byteSize": 546690
+        }
       },
       "en": {
-        "file": "generated-runner-preps/onr_proteus_102_blackmail-en-a519c72c024e2f39.webp",
-        "sha256": "a519c72c024e2f39a5fc0df3d0cb6b9ee6b3eeb7db145c80ff853ef2c21503cd",
+        "file": "generated-runner-preps/onr_proteus_102_blackmail-en-babda217b0d19fc7.webp",
+        "sha256": "babda217b0d19fc71e9af0f6e3a173ab5643ff562f96ebd4a36b2de50e40a197",
+        "byteSize": 634298,
         "layout": {
           "ruleFont": 36,
           "titleFont": 57,
@@ -2114,13 +2115,12 @@
           "bottom": 789.0400000000001,
           "limit": 977,
           "lineCount": 3
-        },
-        "byteSize": 548410
+        }
       },
       "fr": {
-        "file": "generated-runner-preps/onr_proteus_102_blackmail-fr-034be6ba1850ba28.webp",
-        "sha256": "034be6ba1850ba2840a1d88121b34979d281f612df1a65dd7941aff6e286f1fd",
-        "byteSize": 538864
+        "file": "generated-runner-preps/onr_proteus_102_blackmail-fr-5b544079bea845f6.webp",
+        "sha256": "5b544079bea845f64ed768daf63dcc11bfebfc0c2379059efcdb0d4e1fba445b",
+        "byteSize": 633168
       }
     },
     {

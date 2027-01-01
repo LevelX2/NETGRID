@@ -717,12 +717,12 @@
       "printingId": "maintenance_window_mw-c56",
       "collectorNumber": "MW-C56",
       "title": "Budget des opérations de terrain",
-      "art": "docs/ui-designsets/maintenance-window-studio/art/mw-c56-1996.png",
-      "artSHA256": "9c9fe541d561458169657d06fd05621d5c2e68a9a82452524cd3dbb7fd4bbc4c",
+      "art": "docs/ui-designsets/maintenance-window-studio/art/mw-c56-ddb027248f8b.png",
+      "artSHA256": "ddb027248f8b865875d9ed462d2ca8503dbea1a7f14f8e7cb1bb1faa258798e0",
       "frenchRulesSHA256": "173ca3a613e5b70867b7cb7b8c3ecf8944897f4769fc9311e970cf5a440a583b",
       "printedSpecSHA256": "6a7e2995ab81b1a267ecd6fca6d0c30ca064b259b49389787a99d7d0a301b107",
       "file": "maintenance_window_mw-c56-fr-sans-titre.webp",
-      "sha256": "1772a2ee0abc16c0b96f13865e7d68bbd45dc27970ceb68ce77e3f1e44ccef3b",
+      "sha256": "95544f849c604589dd8919b0876c74f9192e7ee4fcab6b04458336df0944e405",
       "ruleFont": 36
     },
     {
@@ -1211,12 +1211,12 @@
       "printingId": "mw_r11_buffer_core",
       "collectorNumber": "MW-R11",
       "title": "Aster B-3",
-      "art": "docs/ui-designsets/maintenance-window-studio/art/mw-r11-1996.png",
-      "artSHA256": "d33ab8d4a0cd541681e3c757436c4d2cf3f8456b80c59f086b9f4cebf96d8163",
+      "art": "docs/ui-designsets/maintenance-window-studio/art/mw-r11-20d8e8c6b4b5.png",
+      "artSHA256": "20d8e8c6b4b579c39d70a95b452efdd994820be7edf95a4fbea821440523e708",
       "frenchRulesSHA256": "b8efe09976419219b39c409733ca1c16ba93a08bb1dccd18a3021d17c3ff24e9",
       "printedSpecSHA256": "e048341cc945a78be371a80b3735d6cba97ff6614379ab5249298c83cef64af6",
       "file": "mw_r11_buffer_core-fr-sans-titre.webp",
-      "sha256": "5769d9aac81576ad1d5c5549e43320e9af0d47432493707571e96866d8a66d53",
+      "sha256": "cee60bd32ee4c954621eeca9408e4afb744205f0630d2523b9a4d4f23c44f1ce",
       "ruleFont": 36
     },
     {
@@ -1380,12 +1380,12 @@
       "printingId": "mw_r24_cashout",
       "collectorNumber": "MW-R24",
       "title": "Encaissement",
-      "art": "docs/ui-designsets/maintenance-window-studio/art/mw-r24-1996.png",
-      "artSHA256": "2c100f4269a4ec7e8772d43c0cd68fc7dac5203f61c93d9a273540f414721a94",
+      "art": "docs/ui-designsets/maintenance-window-studio/art/mw-r24-e26b9f24f785.png",
+      "artSHA256": "e26b9f24f7853489d680fe1978dc586410af7913c6e589b1532dd1ab826b71ba",
       "frenchRulesSHA256": "49371bef58ece2a5c7e18538ab60374e31a71053530ec4d98cd84aac1ab889f7",
       "printedSpecSHA256": "06525a733523d9ff0f5c07a307d153c0a32dd7be450b7081c16b0938f40157c6",
       "file": "mw_r24_cashout-fr-sans-titre.webp",
-      "sha256": "60bacd61677b38fd76fa09ffbfe747ca09a74e6125c156c3ba28594376614022",
+      "sha256": "4adf84047958a9ea2e108643e551db8e68c8119d13cb60af2f6236f767ff2c84",
       "ruleFont": 33.5
     },
     {
@@ -1952,12 +1952,12 @@
       "printingId": "maintenance_window_mw-r68",
       "collectorNumber": "MW-R68",
       "title": "Adaptateur de test non étalonné",
-      "art": "docs/ui-designsets/maintenance-window-studio/art/uncalibrated-test-adapter-b9b299aa.png",
-      "artSHA256": "5c51e1ecaaac890a9f673e2e2ab2d57b4782f033f747bd0e1b9a55587be9f7d2",
+      "art": "docs/ui-designsets/maintenance-window-studio/art/mw-r68-e5d7a79cd706.png",
+      "artSHA256": "e5d7a79cd706082ee6d9f1963b67637c0eca5968101bfc7067668fc8577c9d0b",
       "frenchRulesSHA256": "20882c664927e614479724ffc6472c430ea905c9489faae209ecd1ac40ea1d95",
       "printedSpecSHA256": "9304d9f22e745ae28a2aea25ac729674ebb0f27dd79d877c3769691baf199500",
       "file": "maintenance_window_mw-r68-fr-sans-titre.webp",
-      "sha256": "09f74b975b89599b9cb790772e31d2d13a62e151ab019a7ebee904174f9a9b46",
+      "sha256": "684d59ba095822ce36bf01c9143cd95f8bef267effee85dd70774645cced5d74",
       "ruleFont": 33
     },
     {

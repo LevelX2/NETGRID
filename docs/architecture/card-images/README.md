@@ -48,8 +48,8 @@ selected inventories illustrate the difference.
 
 | Index | Contents | Bindings |
 | --- | --- | ---: |
-| `assets-game-v10` | 976 printings × 3 languages and 2 language-neutral system identities | 2,930 |
-| `assets-production-v10` | 976 illustrations and 3 crop sources | 979 |
+| `assets-game-v12` | 976 printings × 3 languages and 2 language-neutral system identities | 2,930 |
+| `assets-production-v12` | 976 illustrations and 3 crop sources | 979 |
 
 Three English card faces also supply crops for production (MW-C71, MW-C74
 and MW-R73). The two inventories share those paths and contain 3,906 distinct
