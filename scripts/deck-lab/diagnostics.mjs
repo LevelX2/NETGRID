@@ -12,7 +12,15 @@ import {
 } from "node:fs";
 import { setPriority, constants } from "node:os";
 import { check, digest } from "./plan.mjs";
-import { reports, home, audit, now, tx } from "./store.mjs";
+import {
+  reports,
+  home,
+  audit,
+  now,
+  tx,
+  storageMode,
+  hasAttemptBuilds,
+} from "./store.mjs";
 import { triage, thresholds } from "./stalls.mjs";
 import { capture } from "./trace.mjs";
 import { caseFiles, overview } from "./diagnostic-report.mjs";
@@ -246,6 +254,11 @@ export async function diagnostics(j, cmd, v = {}, play = capture) {
       throw e;
     }
     const games = tx(j.db, () => audit(j));
+    if (cmd !== "scan")
+      check(
+        storageMode(j.db) !== "session" && !hasAttemptBuilds(j.db),
+        "lab_diagnostic_requires_pinned_job",
+      );
     check(
       cmd === "scan" || !games.some(({ g }) => g.pauses),
       "lab_already_archived",
@@ -254,6 +267,16 @@ export async function diagnostics(j, cmd, v = {}, play = capture) {
     const scan = triage(games, thresholds(cmd === "finding" ? {} : options));
     const dir = join(reports, j.id, "Diagnosen");
     mkdirSync(dir, { recursive: true });
+    // A read-only scan must not create a diagnostic hold on a regular series.
+    if (cmd === "scan" && ["session", "archived"].includes(storageMode(j.db))) {
+      return {
+        id: j.id,
+        games: scan.games,
+        counts: scan.counts,
+        created: [],
+        ...overview(dir, j, scan, []),
+      };
+    }
     db = new DatabaseSync(join(j.dir, "diagnostics.sqlite"));
     prepare(db);
     db.exec(

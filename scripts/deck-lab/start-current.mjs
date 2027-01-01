@@ -1,7 +1,16 @@
 import { existsSync, readFileSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { check, digest, plan, bundle } from "./plan.mjs";
-import { createJobFiles, storageMode, tx, run, job, now } from "./store.mjs";
+import {
+  createJobFiles,
+  storageMode,
+  tx,
+  run,
+  job,
+  now,
+  guardRetries,
+  registerArchive,
+} from "./store.mjs";
 
 export function unstarted(j) {
   return (
@@ -42,11 +51,7 @@ export async function currentSnapshot(j, initialRevision, source) {
   };
 }
 
-// Publication changes only the queue pointer. Old files, attempts and results survive.
-export async function refreshUnstarted(j, capture) {
-  if (j.p.cfg.purpose === "diagnostic" || !unstarted(j)) return j;
-  binding(j);
-  const { p, bytes, validate } = await capture(j);
+function sameInputs(j, p) {
   const { revision: oldRevision, ...oldCfg } = j.p.cfg;
   const { revision: newRevision, ...newCfg } = p.cfg;
   check(
@@ -62,23 +67,75 @@ export async function refreshUnstarted(j, capture) {
       p.formatRevision === j.p.formatRevision,
     "lab_refresh_inputs_changed",
   );
+}
+
+// Keep the plan and all previous observations on resume. Only the next
+// attempts receive the newly captured program and its actual build.
+export async function prepareSeries(j, capture) {
+  if (
+    j.p.cfg.purpose === "diagnostic" ||
+    !["queued", "running"].includes(run(j).state)
+  )
+    return j;
+  if (unstarted(j)) return refreshUnstarted(j, capture);
+  check(j.p.matchIdVersion === 2, "lab_legacy_retry_locked");
+  binding(j);
+  const { p, bytes, validate } = await capture(j);
+  sameInputs(j, p);
+  validate();
+  return tx(j.db, () => {
+    binding(j);
+    if (!["queued", "running"].includes(run(j).state)) return j;
+    guardRetries(
+      j,
+      j.db
+        .prepare(
+          `SELECT n FROM cases c WHERE state IN ('open','running')
+      AND EXISTS(SELECT 1 FROM attempts a WHERE a.n=c.n)`,
+        )
+        .all()
+        .map((row) => row.n),
+    );
+    validate();
+    return bind(j, p, bytes);
+  });
+}
+
+function bind(j, p, bytes) {
+  j.execution = {
+    revision: p.cfg.revision,
+    buildNumber: p.buildNumber,
+    simulator: digest(bytes),
+    program: bytes.toString("utf8"),
+  };
+  return j;
+}
+
+// Publication changes only the queue pointer. Old files, attempts and results survive.
+export async function refreshUnstarted(j, capture) {
+  if (j.p.cfg.purpose === "diagnostic" || !unstarted(j)) return j;
+  binding(j);
+  const { p, bytes, validate } = await capture(j);
+  sameInputs(j, p);
   validate();
   return tx(j.db, () => {
     binding(j);
     if (!unstarted(j)) return j; // A concurrent pause or stop has priority.
     const mode = storageMode(j.db);
     const file = join(j.dir, "game.mjs");
-    if (mode === "planned") {
+    if (mode === "planned" || mode === "session") {
       check(!existsSync(file), "lab_unexpected_runtime");
     } else {
-      check(digest(readFileSync(file)) === j.package, "lab_runtime_changed");
-      if (digest(p) === j.hash && digest(bytes) === j.package) return j;
+      if (existsSync(file))
+        check(digest(readFileSync(file)) === j.package, "lab_runtime_changed");
+      if (
+        existsSync(file) &&
+        digest(p) === j.hash &&
+        digest(bytes) === j.package
+      )
+        return bind(j, p, bytes);
     }
-    const dir = createJobFiles(
-      p,
-      bytes,
-      mode === "planned" || mode === "slim" ? "slim" : "frozen",
-    );
+    const dir = createJobFiles(p, bytes, "session");
     const hash = digest(p),
       pkg = digest(bytes);
     writeFileSync(
@@ -88,13 +145,13 @@ export async function refreshUnstarted(j, capture) {
           at: now(),
           previous: {
             dir: j.dir,
-            revision: oldRevision,
+            revision: j.p.cfg.revision,
             matchIdVersion: j.p.matchIdVersion,
             hash: j.hash,
             package: j.package,
           },
           current: {
-            revision: newRevision,
+            revision: p.cfg.revision,
             matchIdVersion: p.matchIdVersion,
             hash,
             package: pkg,
@@ -115,7 +172,8 @@ export async function refreshUnstarted(j, capture) {
           .run(dir, hash, pkg, j.id, j.dir, j.hash, j.package).changes === 1,
         "lab_job_changed",
       );
+      registerArchive(j.queueDb, p);
     });
-    return job(j.queueDb, j.id);
+    return bind(job(j.queueDb, j.id), p, bytes);
   });
 }

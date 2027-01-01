@@ -20,7 +20,7 @@ import {
   measurementVersion,
 } from "../../packages/ai/src/deck-performance.ts";
 import { createJobDirectory } from "../netgrid-work.mjs";
-import { check, digest, slot, primary, validId } from "./plan.mjs";
+import { check, digest, slot, primary, root, validId } from "./plan.mjs";
 
 const testDir = process.env.NETGRID_LAB_TEST_DIR;
 export const home = testDir
@@ -71,17 +71,17 @@ export function enqueue(q, p, bytes, deferRuntime = false) {
       deferRuntime && p.cfg.purpose !== "diagnostic" ? "planned" : "frozen",
     );
     q.prepare("insert into jobs values(?,?,?,?)").run(id, dir, hash, pkg);
-    if (deferRuntime && p.cfg.purpose === "selfplay") {
-      q.exec(`CREATE TABLE IF NOT EXISTS lab_archive_queue(
-        id TEXT PRIMARY KEY REFERENCES jobs(id), games INTEGER NOT NULL,
-        archived_at TEXT, error TEXT) STRICT`);
-      q.prepare("INSERT INTO lab_archive_queue(id,games) VALUES(?,?)").run(
-        id,
-        p.size * p.cfg.stages.at(-1),
-      );
-    }
+    if (deferRuntime && p.cfg.purpose !== "diagnostic") registerArchive(q, p);
     return { id, dir, hash, package: pkg };
   });
+}
+export function registerArchive(q, p) {
+  q.exec(`CREATE TABLE IF NOT EXISTS lab_archive_queue(
+        id TEXT PRIMARY KEY REFERENCES jobs(id), games INTEGER NOT NULL,
+        archived_at TEXT, error TEXT) STRICT`);
+  q.prepare(
+    "INSERT INTO lab_archive_queue(id,games) VALUES(?,?) ON CONFLICT(id) DO NOTHING",
+  ).run(p.cfg.id, p.size * p.cfg.stages.at(-1));
 }
 // Complete immutable files before exposing their directory in the queue.
 export function storageMode(db) {
@@ -95,7 +95,7 @@ export function storageMode(db) {
     return "legacy";
   const mode = db.prepare("SELECT mode FROM lab_storage").get()?.mode;
   check(
-    ["planned", "frozen", "slim", "archived"].includes(mode),
+    ["planned", "frozen", "slim", "session", "archived"].includes(mode),
     "lab_storage_invalid",
   );
   return mode;
@@ -120,7 +120,7 @@ export function createJobFiles(p, bytes, mode = "frozen") {
   const dir = testDir
     ? mkdtempSync(join(home, "job-"))
     : createJobDirectory("Selfplay");
-  if (mode !== "planned")
+  if (!["planned", "session"].includes(mode))
     writeFileSync(join(dir, "game.mjs"), bytes, { flag: "wx" });
   writeFileSync(join(dir, "plan.json"), JSON.stringify(p, null, 2), {
     flag: "wx",
@@ -174,6 +174,28 @@ export function run(j) {
 export function stage(j) {
   return j.p.cfg.stages[run(j).stage];
 }
+export function hasAttemptBuilds(db) {
+  return !!db
+    .prepare(
+      "SELECT 1 FROM sqlite_schema WHERE type='table' AND name='lab_attempt_builds'",
+    )
+    .get();
+}
+
+// Before the first current-main session all attempts belonged to the plan.
+export function attemptBuilds(j) {
+  const builds = new Map();
+  if (hasAttemptBuilds(j.db)) {
+    for (const row of j.db
+      .prepare(
+        "SELECT attempt,revision,build_number AS buildNumber,simulator FROM lab_attempt_builds ORDER BY attempt",
+      )
+      .iterate())
+      builds.set(row.attempt, row);
+  }
+  return builds;
+}
+
 export function status(j) {
   const { db, p, id } = j;
   const current = run(j),
@@ -198,8 +220,8 @@ export function status(j) {
   const open = total - verified - failed;
   const storage = storageMode(db);
   const archiveError =
-    (storage === "slim" || storage === "archived") &&
-    p.cfg.purpose === "selfplay" &&
+    ["slim", "session", "archived"].includes(storage) &&
+    p.cfg.purpose !== "diagnostic" &&
     hasArchiveQueue(j.queueDb)
       ? (j.queueDb
           .prepare("SELECT error FROM lab_archive_queue WHERE id=?")
@@ -224,6 +246,13 @@ export function status(j) {
       "select count(*) attempts,avg((julianday(ended)-julianday(started))*86400) meanSeconds from attempts where error is null and ended is not null",
     )
     .get();
+  const latest =
+    hasAttemptBuilds(db) &&
+    db
+      .prepare(
+        "SELECT revision,build_number AS buildNumber FROM lab_attempt_builds ORDER BY attempt DESC LIMIT 1",
+      )
+      .get();
   return {
     id,
     ...current,
@@ -245,7 +274,8 @@ export function status(j) {
     completeBlocks,
     balancedGames: completeBlocks * p.size,
     nextStopAfterBlock: limit,
-    revision: p.cfg.revision,
+    revision: latest ? latest.revision : p.cfg.revision,
+    buildNumber: latest ? latest.buildNumber : p.buildNumber,
     dir: j.dir,
     etaMinutes:
       stats.attempts >= p.size
@@ -258,6 +288,53 @@ export function status(j) {
       .get(),
   };
 }
+// An earlier separate follow-up can have closed a locally failed case.
+// Check across revisions, including old v1 identities with the same seed.
+export function checkRetry(j, n, registry) {
+  const x = slot(j.p, n);
+  check(j.p.matchIdVersion === 2, "lab_legacy_retry_locked");
+  // These five historical series contain the 55 completed games without
+  // transferable measurements and the manually stopped long case.
+  check(
+    ![
+      "zufall-07-normal-b12470",
+      "zufall-08-normal-b12472",
+      "zufall-09-normal-b12478",
+      "zufall-10-normal-b12478",
+      "zufall-11-normal-b12478",
+    ].includes(j.id),
+    "lab_historical_retry_locked",
+  );
+  if (registry) {
+    check(
+      !registry
+        .prepare(
+          `SELECT 1 FROM deck_performance_games
+      WHERE result->>'$.status'='finished'
+      AND (result->>'$.matchId'=? OR result->>'$.seed'=?) LIMIT 1`,
+        )
+        .get(x.matchId, x.seed),
+      "lab_already_measured",
+    );
+  }
+}
+
+export function guardRetries(j, numbers) {
+  if (!numbers.length) return;
+  const db =
+    root === primary && !testDir
+      ? new DatabaseSync(
+          join(primary, "data/local/ai-selfplay-evidence.sqlite"),
+          { readOnly: true, timeout: 10000 },
+        )
+      : null;
+  try {
+    for (const n of numbers) checkRetry(j, n, db);
+  } finally {
+    db?.close();
+  }
+}
+
 export function control(j, cmd, args = {}) {
   const { db, p } = j;
   return tx(db, () => {
@@ -294,6 +371,11 @@ export function control(j, cmd, args = {}) {
       ["review", "blocked"].includes(state) &&
       args.case
     ) {
+      const failed = db
+        .prepare("SELECT n FROM cases WHERE name=? AND state='failed'")
+        .get(args.case);
+      check(failed, "lab_not_failed");
+      guardRetries(j, [failed.n]);
       const r = db
         .prepare(
           "update cases set state='open' where name=? and state='failed'",
@@ -375,14 +457,20 @@ export function verify(p, x, m) {
   );
   return g;
 }
-export function accept({ db, p }, x, m) {
+export function accept({ db, p, execution }, x, m) {
   const g = verify(p, x, m);
   check(
     storePerformance(
       db,
       g,
-      origin(p),
-      storageMode(db) === "slim" ? "job" : undefined,
+      execution
+        ? {
+            ...origin(p),
+            revision: execution.revision,
+            buildNumber: execution.buildNumber,
+          }
+        : origin(p),
+      ["slim", "session"].includes(storageMode(db)) ? "job" : undefined,
     ),
     "lab_unexpected_duplicate",
   );
@@ -416,18 +504,26 @@ export function audit(j) {
   check(p.measurementVersion === measurementVersion, "lab_measurement_version");
   const rows = db
     .prepare(
-      `select c.*,g.sample,g.result,g.players,g.turns,g.metrics,g.revision,g.source,g.purpose from cases c left join deck_performance_games g on c.game=g.id where c.block<=? order by c.n`,
+      `select c.*,g.sample,g.result,g.players,g.turns,g.metrics,g.revision,g.source,g.purpose,
+        (select max(a.id) from attempts a where a.n=c.n) as attempt
+        from cases c left join deck_performance_games g on c.game=g.id where c.block<=? order by c.n`,
     )
     .all(limit);
   check(rows.length === limit * p.size, "lab_case_count");
   const games = [];
+  const builds = attemptBuilds(j);
+  const registeredBuild =
+    builds.size &&
+    db.prepare(
+      "SELECT build_number FROM deck_performance_builds WHERE revision=?",
+    );
   const mode = storageMode(db),
-    slim = mode === "slim",
+    slim = mode === "slim" || mode === "session",
     archived = mode === "archived";
   if (archived)
     check(
       run(j).state === "completed" &&
-        p.cfg.purpose === "selfplay" &&
+        p.cfg.purpose !== "diagnostic" &&
         limit === p.cfg.stages.at(-1),
       "lab_archive_state",
     );
@@ -446,11 +542,19 @@ export function audit(j) {
       );
       continue;
     }
+    const build = builds.get(row.attempt);
+    if (mode === "session" || (archived && builds.size))
+      check(build, "lab_attempt_build_missing");
+    if (build)
+      check(
+        registeredBuild.get(build.revision)?.build_number === build.buildNumber,
+        "lab_attempt_build_changed",
+      );
     check(
       row.result &&
         row.source === "simulation" &&
         row.purpose === p.cfg.purpose &&
-        row.revision === p.cfg.revision,
+        row.revision === (build ? build.revision : p.cfg.revision),
       "lab_missing_result",
     );
     const g = {
@@ -479,6 +583,8 @@ export function audit(j) {
     validateGame(p, x, g, archived);
     games.push({
       x,
+      revision: row.revision,
+      buildNumber: build ? build.buildNumber : p.buildNumber,
       g,
       metrics,
       slim,
@@ -530,8 +636,8 @@ export function appendVerified(dest, append, p, selected) {
   const lookup = dest.prepare(
     "select result,players from deck_performance_games where source='simulation' and revision=? and result->>'$.matchId'=?",
   );
-  for (const { g, slim } of selected) {
-    for (const row of lookup.all(p.cfg.revision, g.matchId)) {
+  for (const { g, slim, revision, buildNumber } of selected) {
+    for (const row of lookup.all(revision, g.matchId)) {
       const other = JSON.parse(row.result);
       const players = JSON.parse(row.players);
       const same = sides.every((s) =>
@@ -548,7 +654,14 @@ export function appendVerified(dest, append, p, selected) {
       )
         check(other.finalHash === g.finalHash, "lab_hash_conflict");
     }
-    if (append(g, origin(p), slim ? "registry" : undefined)) inserted++;
+    if (
+      append(
+        g,
+        { ...origin(p), revision, buildNumber },
+        slim ? "registry" : undefined,
+      )
+    )
+      inserted++;
   }
   return { inserted, alreadyPresent: selected.length - inserted };
 }

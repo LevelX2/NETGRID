@@ -24,7 +24,15 @@ export function verifyRegistry(db, j, rows) {
     FROM deck_performance_lab l JOIN deck_performance_games g
     ON g.id=l.game AND g.sample=l.sample
     JOIN deck_performance_builds b ON b.revision=g.revision WHERE l.sample=?`);
-  for (const { sample, game, checksum, g, metrics } of rows) {
+  for (const {
+    sample,
+    game,
+    checksum,
+    g,
+    metrics,
+    revision,
+    buildNumber,
+  } of rows) {
     const row = get.get(sample);
     const { players, turns, pauses, ...result } = g;
     check(
@@ -34,8 +42,8 @@ export function verifyRegistry(db, j, rows) {
         row.id === game &&
         row.source === "simulation" &&
         row.purpose === j.p.cfg.purpose &&
-        row.revision === j.p.cfg.revision &&
-        row.build_number === j.p.buildNumber &&
+        row.revision === revision &&
+        row.build_number === buildNumber &&
         row.checksum === checksum &&
         row.result === JSON.stringify(result) &&
         row.players === JSON.stringify(players) &&
@@ -92,15 +100,17 @@ export function archive(j, registry, expect, legacyReceipt) {
     const s = status(j),
       mode = storageMode(db);
     check(
-      (["slim", "archived"].includes(mode) ||
+      (["slim", "session", "archived"].includes(mode) ||
         (mode === "legacy" && legacyReceipt !== undefined)) &&
-        j.p.cfg.purpose === "selfplay" &&
+        (j.p.cfg.purpose === "selfplay" ||
+          (j.p.cfg.purpose === "reference" &&
+            ["session", "archived"].includes(mode))) &&
         s.state === "completed" &&
         !s.error &&
-        !s.failures &&
+        (!s.failures || mode === "session" || mode === "archived") &&
         !s.failed &&
         !s.open &&
-        s.verified === s.attempts &&
+        s.verified === s.attempts - s.failures &&
         s.verified === j.p.size * j.p.cfg.stages.at(-1) &&
         !db.prepare("SELECT 1 FROM attempts WHERE ended IS NULL").get() &&
         !existsSync(join(j.dir, "diagnostics.sqlite")) &&
@@ -126,7 +136,11 @@ export function archive(j, registry, expect, legacyReceipt) {
       j.package,
       rows.map((r) => [r.game, r.checksum, r.metrics]),
     ]);
-    const file = runtime(j);
+    const file =
+      mode === "session" ||
+      (mode === "archived" && !existsSync(join(j.dir, "game.mjs")))
+        ? { file: null, bytes: 0 }
+        : runtime(j);
     if (expect !== undefined) {
       check(expect === fingerprint, "lab_archive_changed");
       if (mode !== "archived") {
@@ -147,6 +161,11 @@ export function archive(j, registry, expect, legacyReceipt) {
             ).changes === 1,
             "lab_archive_write",
           );
+        }
+        if (mode === "session") {
+          // All cases now have confirmed measurements. Retain the issue code
+          // and attempt provenance, not the detailed failure payload.
+          db.exec("UPDATE attempts SET details=NULL WHERE error IS NOT NULL");
         }
         if (mode === "legacy") initializeStorage(db, "archived");
         else db.exec("UPDATE lab_storage SET mode='archived'");
@@ -169,7 +188,7 @@ export function archive(j, registry, expect, legacyReceipt) {
     verifyRegistry(registry, j, audit(j));
     if (legacyReceipt !== undefined)
       check(legacyReceipt === retainedDigest(db), "lab_archive_legacy_changed");
-    unlinkSync(runtime(j).file);
+    if (preview.file) unlinkSync(runtime(j).file);
   }
   return { ...preview, archived: expect !== undefined };
 }
@@ -255,7 +274,7 @@ export function archiveDue(q, registry, parent) {
       if (
         s.state !== "completed" ||
         s.error ||
-        s.failures ||
+        (s.failures && !["session", "archived"].includes(s.storage)) ||
         existsSync(join(dir, "diagnostics.sqlite"))
       )
         continue;

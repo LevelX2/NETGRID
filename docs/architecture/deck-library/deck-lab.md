@@ -28,9 +28,9 @@ Spiel nutzt, findet eine [englische Lesehilfe](../../wiki/Deck-building.md#read-
    Fingerabdruck. Der Start prüft diesen gegen den aufgelösten Plan und
    den gebündelten Simulator. Ein Block enthält jede vorgesehene Paarung
    einmal. Etappenziele zählen die Blöcke seit Serienbeginn.
-2. **Serie binden.** Vor dem ersten Versuch prüft ein frischer Prozess
-   den lokalen Stand von `main`. Die [Startprüfung](#main-prüfung-vor-dem-serienstart)
-   darf eine unbegonnene Serie nur bei gleichen Spieleingaben aktualisieren.
+2. **Serie starten oder fortsetzen.** Ein frischer Prozess prüft den
+   lokalen Stand von `main` und die [Spieleingaben](#main-prüfung-vor-dem-serienstart).
+   Das gilt auch für weitere Etappen und gezielte Fehlernachspiele.
 3. **Partie spielen.** Der [Dispatcher](../../../scripts/deck-lab/dispatch.mjs)
    vergibt unter einer SQLite-Sperre jeweils eine Partie an einen eigenen
    Worker. Die KI wählt aus den legalen Angeboten der Rules Engine.
@@ -66,23 +66,21 @@ KI-Profile, Revision und Build, Zeitangaben, Spielausgang, Punkte, Endhash,
 Replaystatus und Messkennzahlen. Die Prüfsumme bindet die ursprüngliche
 Messung. Die Zuordnung schützt vor einer zweiten Wertung desselben Starts.
 
-Neue reguläre Aufträge im Hauptcheckout legen den Simulator erst bei der
-Startprüfung ab. Bis zur Übernahme bleiben die Zugmessungen im Auftrag
+Reguläre Aufträge im Hauptcheckout verwenden den Simulator nur im
+Arbeitsspeicher. Bis zur Übernahme bleiben die Zugmessungen im Auftrag
 verlustfrei komprimiert. Die zentrale Datenbank speichert bei Selbstspielen
 ohne Replay nur die Kennzahlen und den Prüfnachweis zum Ergebnis.
 Replaybestätigte Messungen behalten komprimierte Zugzähler für den
 Referenzexport. Diese Zähler sind kein vollständiger Aktionsverlauf.
 
 Die [automatische Archivierung](../../runbooks/deck-lab.md#serien-archivieren)
-beginnt für neu eingereihte, fehlerfreie Selbstspielserien nach vollständigem
-Abgleich mit der zentralen Messdatenbank. Eine zusätzliche Sicherung ist
-für die Archivierung entbehrlich. Dann entfallen der Simulator und die
-Zugdetails im Auftrag. Kennzahlen und zusammengefasste Pausen bleiben erhalten.
+beginnt nach vollständigem Abgleich neuer regulärer Serien mit der zentralen
+Messdatenbank. Ein behobener Fehlstart zählt nach dem bestätigten Nachspiel
+als erledigt. Ohne zusätzliche Sicherung entfallen lokale Zugdetails und
+Fehlerdetails. Kennzahlen und zusammengefasste Pausen bleiben erhalten.
 Berichte und Vergleiche bleiben möglich. Wer später neue Kenngrößen aus
 den einzelnen Zügen berechnen will, braucht dafür noch vorhandene Zugdaten.
-Die Archivierung lässt offene Fehler, Diagnosen und die Referenzmatrix
-unangetastet. Weder die Replayprüfung beim Spiel noch die Bedingungen für
-gezielte Fehlernachläufe verlangen eine dauerhafte Kopie jedes Simulators.
+Offene Fehler, gesonderte Diagnosen und Altbestände bleiben geschützt.
 
 ## Betrieb und Fehlerbehebung
 
@@ -95,8 +93,9 @@ Der Dispatcher arbeitet die freigegebenen Serien ab. Er erzeugt keinen Nachschub
 Ein Fall ist für die Betreuung erledigt, wenn der Fix fachlich geprüft
 und integriert ist, das noch offene Original mit denselben Eingaben
 regulär endet, das Replay stimmt und die fehlende Messung genau einmal
-zugeordnet ist. Ein separates Nachspiel kann das Original bereits abdecken,
-obwohl dessen alter Auftrag weiterhin `review` meldet. Deshalb vor
+zugeordnet ist. `retry` schließt den Fall direkt in der ursprünglichen
+Serie. Ein früherer separater Nachlauf kann einen alten Fall bereits
+abdecken, obwohl dessen Auftrag weiterhin `review` meldet. Deshalb vor
 jeder Wiederholung über alle Builds und Nachläufe nach der ursprünglichen
 Match-ID suchen. **Erfolgreiche Partien bleiben erhalten.** Fehlen nur
 Zugdaten, zuerst vorhandene Belege suchen. Für gesperrte Altfälle gelten
@@ -115,13 +114,13 @@ einmalige Übernahme ab.
 Der [Planer](../../../scripts/deck-lab/plan.mjs) löst beim Einreihen die Revision,
 die beiden KI-Profile und die Decklisten auf. Das Labor prüft den Fingerabdruck
 aus Plan und gebündeltem Simulator gegen die Vorschau. Die lokale Auftragsablage
-enthält den aufgelösten Plan, den ausführbaren Simulator und eine eigene
-SQLite-Datei. Damit kann sich der Hauptcheckout während eines Laufs ändern.
-Sobald ein erster Spielversuch vorliegt, bleibt dieser Stand auch bei Pause,
-Wiederaufnahme, weiteren Etappen und gezielten Wiederholungen gebunden.
-Bei einem freigegebenen Wechsel die laufende Partie zu Ende spielen lassen und
-die Restfälle gemäß [Wechselverfahren](../../runbooks/deck-lab.md#main-prüfung-vor-dem-serienstart)
-getrennt behandeln. Der ursprüngliche Simulator bleibt erhalten.
+enthält den aufgelösten Plan und eine eigene SQLite-Datei. Ein laufender
+Serienprozess gibt jedem Spiel seinen einmal gebündelten Programmstand.
+Er endet mit Abschluss, Pause oder Unterbrechung. Die nächste Vergabe
+verwendet wieder den aktuellen lokalen Stand. Pro Versuch speichert
+`lab_attempt_builds` Commit, Buildnummer und Simulatorprüfsumme. Ältere
+Versuche vor der Umstellung gehören zum damals fest gebundenen Plan.
+Bericht und Messabgleich lesen die tatsächliche Spielrevision je Fall.
 
 ## Main-Prüfung vor dem Serienstart
 
@@ -132,9 +131,10 @@ Dadurch verwenden auch spätere Serien eines langlebigen Dispatchers frische
 Module. Ein Remote-Abgleich oder Pull gehört nicht zu dieser Prüfung.
 
 Die [Startprüfung](../../../scripts/deck-lab/start-current.mjs) aktualisiert
-ausschließlich reguläre Serien in `queued`, Etappe 0, ohne bisherigen
-Versuch, gespeicherte Messung oder bereits bearbeiteten Fall. Sie bindet
-Plan und neu gebündelten Simulator an den aktuellen sauberen `main`-Stand.
+bei vollständig unbegonnenen regulären Serien auch den Plan. Bei begonnener
+Serie bleibt der Plan einschließlich aller Fallkennungen erhalten. Für
+weitere offene Starts wird der Simulator auf dem aktuellen sauberen
+`main` gebaut. Die Prüfung umfasst in beiden Fällen dieselben Eingaben.
 Decksnapshots und ihre Reihenfolge, Profile, Regeln, Format, Seeds,
 Etappen und Limits müssen vollständig übereinstimmen. Änderungen dieser
 Eingaben sperren den Start. Reine Diagnosen und Ausführung in einem
@@ -152,8 +152,9 @@ Schmutzige Laufzeitquellen, ein Main-Wechsel während der Vorbereitung,
 abweichende Eingaben oder eine fehlgeschlagene Veröffentlichung erlauben
 keinen Start mit dem alten Paket. Der betroffene Auftrag wird mit einer
 Diagnose gesperrt. Andere ausführbare Aufträge bleiben unabhängig.
-Laufende und bereits begonnene Serien sowie alle erfolgreichen Partien
-werden durch die Startprüfung unverändert erhalten.
+Bereits gespeicherte Erfolge bleiben erhalten. Eine laufende Partie
+wechselt ihren Build niemals. Bei einem korrigierten Fehler prüft das
+Labor ein Replay und übernimmt das Ergebnis einmalig in den Originalfall.
 
 Die [Tests der Startprüfung](../../../scripts/deck-lab/start-current.test.mjs)
 decken auch gleichzeitige Steuerbefehle, geänderte Decks und einen
@@ -195,10 +196,10 @@ Messungen und dem je Auftrag gespeicherten Stand der Untersuchungen.
 Die [Bedienung](../../runbooks/deck-lab.md#stillstände-und-diagnose-nachspiele)
 beschreibt die Schwellen und die begrenzte automatische Auswahl.
 
-Der [Diagnose-Worker](../../../scripts/deck-lab/capture-worker.mjs) setzt
-vor dem Laden des originalen Simulatorpakets den Beobachter
-`diagnosticAppliedActionCapture`. Damit lassen sich auch frühere Serien
-mit diesem Beobachter auf ihrem eingefrorenen Stand nachspielen. Die
+Für gesondert gebundene Diagnosen mit eigenem Simulatorpaket setzt der
+[Diagnose-Worker](../../../scripts/deck-lab/capture-worker.mjs) den Beobachter
+`diagnosticAppliedActionCapture`. Reguläre Serien mit flüchtigem Simulator
+bieten ausschließlich die Auswertung der Messungen über `scan` an. Die
 Konfiguration für die Spielentscheidungen bleibt gleich. Erfasst werden
 die tatsächlich angewandten Aktionen mit beiden vollständigen Zuständen
 und der jeweiligen Entscheidungssicht. Verworfenes ist nur insoweit

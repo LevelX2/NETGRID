@@ -6,15 +6,7 @@ import { rollBackup } from "./rolling-backup.mjs";
 import { workDirectories } from "../netgrid-work.mjs";
 import { check, digest, primary } from "./plan.mjs";
 import { archiveAfterSync, verifyRegistry } from "./archive.mjs";
-import {
-  storageMode,
-  audit,
-  job,
-  status,
-  tx,
-  home,
-  appendVerified,
-} from "./store.mjs";
+import { audit, job, status, tx, home, appendVerified } from "./store.mjs";
 import {
   measurementVersion,
   standardPerformanceDeck,
@@ -53,8 +45,11 @@ export function reviewedJobs(q, ids) {
           (s.state === "review" ? s.failed > 0 : s.failed === 0),
         "lab_unfinished",
       );
-      const sealed = storageMode(j.db) === "archived";
-      if (!sealed || existsSync(join(j.dir, "game.mjs")))
+      const sealed = s.storage === "archived";
+      if (
+        (!sealed && s.storage !== "session") ||
+        existsSync(join(j.dir, "game.mjs"))
+      )
         check(
           digest(readFileSync(join(j.dir, "game.mjs"))) === j.package,
           "lab_runtime_changed",

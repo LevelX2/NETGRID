@@ -99,19 +99,20 @@ Ein Start bedeutet, dass der Auftrag dauerhaft eingetragen und die Verarbeitung 
 
 ### Main-Prüfung vor dem Serienstart
 
-Vor jedem tatsächlichen Serienstart im Hauptcheckout prüft der Dispatcher
-den aktuellen lokalen `main`-Stand in einem frischen Serienprozess. Eine
-reguläre Serie wird bei Bedarf darauf aktualisiert, solange sie in `queued`
-in Etappe 0 steht und weder Spielversuche noch bearbeitete Fälle oder
-gespeicherte Messungen enthält. Decks und Reihenfolge, Regeln, Format,
-Profile, Seeds, Etappen und Limits bleiben gleich. Bereits begonnene Serien,
-laufende Partien und alle erfolgreichen Spiele behalten ihren gebundenen
-Stand. Diagnosen und isolierte Worktree-Läufe bleiben ausdrücklich gebunden.
+Bei Start, Wiederaufnahme, Etappenwechsel und Fehlernachspiel prüft ein
+frischer Serienprozess den sauberen lokalen `main`. Er lädt den Simulator
+nur in den Arbeitsspeicher. Ein laufender Serienprozess bleibt auf seinem
+Stand. Der nächste Prozess bindet den dann aktuellen Commit. Die Prüfung
+führt keinen Pull aus. Decks und Reihenfolge, Regeln, Format, Profile,
+Seeds, Etappen und Limits müssen übereinstimmen.
 
-Bei einer Aktualisierung bleiben ID und Warteschlangenposition erhalten.
-Das neue Arbeitsverzeichnis enthält Plan, Simulator und Datenbank sowie
-`refresh.json` mit der bisherigen Bindung. Die alte Ablage wird erhalten.
-Die Startprüfung führt keinen Pull und keinen Remote-Abgleich aus.
+Nur bei vollständig unbegonnenen regulären Aufträgen wird der Plan bei
+Bedarf erneuert. ID und Position bleiben gleich. `refresh.json` verweist
+auf die bisherige Ablage. Bei Fortsetzung bleibt die Datenbank mit den
+bisherigen Ergebnissen erhalten. In `lab_attempt_builds` stehen Revision,
+Buildnummer und Simulatorprüfsumme je neuem Versuch. Maßgeblich für die
+Wertung ist der jeweilige Versuch. Der Status zeigt den letzten Stand.
+Gesonderte Diagnosen und isolierte Worktree-Läufe bleiben gebunden.
 Schmutzige Laufzeitquellen (`lab_refresh_source_dirty`), ein Standwechsel
 während der Vorbereitung (`lab_refresh_main_changed`) oder abweichende
 Eingaben (`lab_refresh_inputs_changed`) sperren den betroffenen Auftrag
@@ -119,8 +120,10 @@ sichtbar vor seinem ersten Versuch. Ursache prüfen und erst danach
 gezielt `resume` verwenden. Bei `lab_job_changed` den Auftrag neu lesen;
 der Steuerbefehl bezog sich auf eine inzwischen ersetzte Ablage.
 
-Ein schon laufender Dispatcher lädt neuen Steuerungscode nicht nach.
-Bei einem Versionswechsel deshalb zuerst IDs und Zustände der wartenden
+Der Dispatcher lädt `series.mjs` für jede Vergabe frisch. Änderungen
+am Serienprozess greifen daher beim nächsten Start. Nur Änderungen am
+bereits geladenen Steuerprozess selbst erfordern einen Wechsel. Dann
+zuerst IDs und Zustände der wartenden
 Serien sichern und ausschließlich die ausführbaren, unbegonnenen Serien
 pausieren. Ohne andere Freigabe die laufende Etappe zu Ende laufen lassen.
 Für den am 23.12.2026 ausdrücklich priorisierten Wechsel auf möglichst neue
@@ -206,7 +209,7 @@ Bei paralleler Betreuung nur noch nicht übernommene Aufgaben bearbeiten.
    oder unvollständige Rückgaben auf derselben Auftragsseite konkret zur
    Nacharbeit geben. Blockierte Pakete halten unabhängige Schritte nicht auf.
 2. **Nur noch offene Originalfehlstarts nachspielen.** Den
-   [gebundenen Nachlauf](#fehlerkorrektur-durch-dot-und-gezielte-nachspiele)
+   [Einzelaufruf in der Originalserie](#fehlerkorrektur-durch-dot-und-gezielte-nachspiele)
    mit unveränderten Eingaben auf dem korrigierten Stand verwenden. Bereits
    erfolgreiche Starts über alle Builds hinweg erhalten; keine Gesamtserie
    und keine erneute vollständige Fehlerliste nach jedem Fix starten.
@@ -437,11 +440,11 @@ Anstelle von `field` sind die beiden Arrays `runner` und `corp` mit aktiven Stan
 }
 ```
 
-Änderungen an einem Referenzdeck werden gegen die gebundene Version und den Listenhash geprüft. Ein Vergleich verwendet dieselbe `seedSet`-Kennung, dieselbe Platzreihenfolge und eine neue Lauf-ID. Für unabhängige Gegenproben auch die Seedgruppe ändern. Jeder Fall hat die Form `b1-r1-c1`. Seed, Simulationsseed und Match-ID hängen von Seedgruppe und Platz ab. Neue Revisionen oder geänderte Listen begründen eigene Reihen. Für die spätere Interpretation alle abweichenden Einstellungen im Vergleich beachten.
+Änderungen an einem Referenzdeck werden gegen die gebundene Version und den Listenhash geprüft. Ein Vergleich verwendet dieselbe `seedSet`-Kennung, dieselbe Platzreihenfolge und eine neue Lauf-ID. Für unabhängige Gegenproben auch die Seedgruppe ändern. Jeder Fall hat die Form `b1-r1-c1`. Seed, Simulationsseed und Match-ID hängen von Seedgruppe und Platz ab. Für einen absichtlichen Bot-Vergleich oder eine geänderte Liste eine eigene Reihe anlegen. Ein korrigierter Fehlstart bleibt in seiner ursprünglichen Reihe. Für die spätere Interpretation alle abweichenden Einstellungen im Vergleich beachten.
 
 Neue Pläne binden `matchIdVersion: 2` im Plan-Hash. Die Match-ID wird separat aus Seedgruppe und Platz abgeleitet. Der Partie-Seed und der Simulationsseed bleiben bei gleicher Belegung unverändert. Die geänderte Match-ID beeinflusst den StateHash.
 
-Bereits registrierte Pläne ohne Versionsfeld behalten nach Prüfung des Plan-Hashs ihr bisheriges Verfahren für Fortsetzung, Wiederholung und Auswertung. In diesen eingefrorenen Reihen enthält die Match-ID weiterhin den Seed. Für eine Reihe mit getrennten Kennungen einen neuen Plan und eine neue Lauf-ID verwenden.
+Bei registrierten Plänen ohne Versionsfeld bleibt die alte Match-ID mit Seed für die Auswertung erhalten. Begonnene v1-Pläne sind für weitere Starts gesperrt. Die Umstellung unbegonnener Pläne beschreibt die [Startprüfung](#main-prüfung-vor-dem-serienstart).
 
 ## Abholen und Fehler bearbeiten
 
@@ -452,13 +455,15 @@ stehen für den geprüften Auftrag und Fall.
 | Befehl nach `corepack pnpm --silent deck:lab` | Wirkung |
 | --- | --- |
 | `report ID` | Vorhandene Messungen auswerten. |
-| `collect ID` | Etappe prüfen. Kann für jeden ungeprüften Spielfehler eine Gegenprobe auf dem gebundenen Stand starten. Nur einsetzen, wenn alle betroffenen Gegenproben zulässig sind. |
-| `retry ID --case FALL` | Einen freigegebenen Fehlfall auf dem ursprünglichen Simulator erneut einreihen. Für einen Fix auf neuem Build den [separaten Nachlauf](#fehlerkorrektur-durch-dot-und-gezielte-nachspiele) verwenden. |
+| `collect ID` | Im Hauptcheckout prüfen und Befunde lesen, ohne Partien auszuführen. |
+| `retry ID --case FALL` | Nur einen noch offenen, freigegebenen Fehlstart auf aktuellem lokalem `main` in der ursprünglichen Serie einreihen. |
 | `advance ID --to 20` | Das nächste geplante Etappenziel freigeben, hier beispielhaft 20 Blöcke. |
 
 - Ein einzelner KI-Laufzeitfehler, ein Zeit- oder Aktionslimit wird gespeichert. Das Labor rechnet die übrigen Fälle und die nächsten Aufträge weiter. Es gibt keinen Ersatzseed und keine Wertung als Niederlage. Bei Replayabweichung, falscher Zuordnung, beschädigter Datei oder fehlender Messung wird der betroffene Auftrag angehalten.
-- `collect` prüft einen ruhenden Lauf gegen den vollständigen Etappenplan und die SQLite-Daten. Für den letzten ungeprüften Spielfehler jedes noch fehlgeschlagenen Falls führt es einmal eine isolierte Gegenprobe mit demselben Simulator und denselben Startwerten durch. Das kann Zeit beanspruchen. Das Ergebnis lautet `reproduced`, `not_reproduced` oder `different_error`. Bei einem Timeout bestätigt dies nur das erneute Erreichen der Zeitgrenze. Ein unterbrochener Prozess oder ein Speicherfehler wird als Betriebsproblem geprüft, ohne ihn zum Spielfehler zu erklären.
-- Bei der Abholung die Ausgabe `issues` mit Fall, Decks, Fehlertyp, gegebenenfalls Seite, zuständigem KI-Modul und Zustandsversion auswerten. Die Gegenprobe verändert keine Wertung. Auch bei `not_reproduced` fehlt weiterhin eine gültige Beobachtung, sofern weder ein freigegebener Wiederholungsversuch noch ein separat gebundener Nachlauf erfolgreich war. Bei einem bestätigten Programmfehler Ursache am ursprünglichen Fall untersuchen, Korrektur im eigenen Worktree prüfen und den geänderten Stand getrennt messen. Der Hintergrundprozess ändert keinen Code.
+- `collect` prüft den ruhenden Lauf gegen Etappenplan und Datenbank. Die
+  Ausgabe `issues` nennt Fälle, Decks, Fehler und den jeweiligen Build.
+  Gegenproben mit dem alten Simulator gehören nicht zur regulären Abholung.
+  Vor einem Nachspiel Ursache prüfen und Korrektur lokal integrieren.
 - `pause ID`, `resume ID` und `stop ID` steuern einzelne Aufträge. `compare ID BASIS` liefert die Profile gemeinsamer gültiger Fälle in Argumentreihenfolge sowie die Zahl einseitig vorhandener Spiele und die Einstellungen beider Reihen.
 
 ### Fehlerkorrektur durch Dot und gezielte Nachspiele
@@ -482,8 +487,10 @@ stehen für den geprüften Auftrag und Fall.
    weiterhin offenen Fehlstart isoliert bis zur ursprünglichen Fehlerstelle
    rekonstruieren. Vorhandene Belege zuerst nutzen. Vor Freigabe auf der
    Auftragsseite Erfolge über alle Builds und Nachläufe ausschließen und
-   die Grenze je Fall angeben. Originalcommit, Simulator, Generator und
-   Eingaben unverändert binden. Bei KI-Partien höchstens die protokollierte
+   die Grenze je Fall angeben. Originalcommit, Generator und Eingaben
+   unverändert binden. Bei flüchtigem Simulator das Paket aus dem Commit
+   bilden und die Prüfsumme des Fehlversuchs vergleichen. Bei Abweichung
+   keine Rekonstruktion beginnen. Bei KI-Partien höchstens die protokollierte
    Aktionszahl erreichen und den Zustandshash vergleichen. Den auslösenden
    Entscheidungsaufruf dort beobachten, ohne die Folgeaktion anzuwenden.
    Beim Aktionslimit endet die Diagnose vor einem weiteren Aufruf. Bei
@@ -496,15 +503,13 @@ stehen für den geprüften Auftrag und Fall.
    bestehen. Die Freigabe für die Diagnose ändert den lokalen Nachlauf
    nach geprüftem Fix nicht.
 
-3. **Lokal nachspielen.** Nach Prüfung und Übernahme des Patches nur noch
-   offene Originalstarts einzeln mit unveränderten Eingaben prüfen. Das
-   normale `retry` benutzt den eingefrorenen Simulator des alten Auftrags.
-   Für einen neuen Build einen separat gebundenen Nachlauf verwenden.
-   Vorher und nachher Eingabe, Simulator, Revision, Ergebnis und gegebenenfalls
-   Fehlerstelle dokumentieren. Eine neue Fehlerstelle getrennt beurteilen.
-   Das unveränderte Worker-Rohresultat vor der Validierung dauerhaft sichern,
-   damit auch ein Bindungsfehler als Diagnose erhalten bleibt. Ein solches
-   Resultat wird erst nach bestandener Validierung gewertet.
+3. **Lokal nachspielen.** Nach Prüfung und Integration nur den offenen
+   Originalfall über `corepack pnpm --silent deck:lab retry ID --case FALL`
+   einreihen. Vorher über alle Builds und Nachläufe Erfolge, offene Belege
+   und Sperren prüfen. Keine Parallelserie anlegen. Der Start prüft nochmals
+   die zentrale Wertung und die ursprünglichen Eingaben. Das Nachspiel
+   verlangt ein Replay. Neue Fehler bleiben mit der tatsächlichen Revision
+   beim Originalfall. `status ID` und `collect ID` nach Abschluss prüfen.
 4. **Einmalig werten.** Ein reguläres Ende mit passender Einzelmessung,
    Zügen beider Seiten, gültigem Replay und übereinstimmendem Endzustand
    kann die fehlende Beobachtung ersetzen. Vor einer Übernahme über
@@ -548,22 +553,27 @@ Befund und den noch fehlenden Nachweis auf derselben Seite festhalten.
 
 ## Ablage und Übernahme
 
-Index und Sperre liegen lokal unter `data/local/deck-lab/` des Hauptcheckouts. Jeder Auftrag erhält ein [eigenes Arbeitsverzeichnis](netgrid-cleanup.md#lokale-arbeitsverzeichnisse-für-entwicklungsjobs) unter `Selfplay`. Darin liegen der aufgelöste Plan und `lab.sqlite`. Neue reguläre Aufträge im Hauptcheckout speichern zuerst nur den Fingerabdruck des gebündelten Simulators. Die Startprüfung schreibt die Datei vor dem ersten Versuch. Der Simulator benötigt bei der Wiederaufnahme die gebundene Node-Version. Die App auf den Standardports bleibt unberührt. Arbeitspfade und Berichte erhalten, solange sie für Wiederaufnahme oder Nachweise gebraucht werden.
+Index und Sperre liegen unter `data/local/deck-lab/`. Jeder Auftrag hat ein
+[eigenes Arbeitsverzeichnis](netgrid-cleanup.md#lokale-arbeitsverzeichnisse-für-entwicklungsjobs)
+unter `Selfplay` mit Plan und `lab.sqlite`. Reguläre Serien benötigen keine
+dauerhafte Simulatordatei. Die App auf den Standardports bleibt unberührt.
 
 Bei neuen kompakten Serien erscheinen am Etappenende und auf Anforderung mit `report ID`, bei älteren Serien zusätzlich nach jedem Block unter `docs/Berichte/Decklabor/<ID>/` im Hauptcheckout eigenständige HTML- und JSON-Berichte. Sie unterscheiden vollständige Blöcke von sämtlichen gültigen Beobachtungen. Die [fünf Kennzahlen](../architecture/deck-library/deck-performance.md) werden mit den bestehenden Rechenregeln gebildet. Die JSON-Datei enthält zusätzlich Stichprobenstreuungen der bestimmbaren Einzelwerte, Spielenden, längste Pausen und einzelne Fälle. Fehlende Werte bleiben offen. Die Messdaten ersetzen kein privates Spieljournal.
 
 ### Serien archivieren
 
 `status ID` zeigt unter `storage` die Ablage. `planned` wartet auf die
-erste Startprüfung, `slim` enthält komprimierte Zugmessungen, `archived`
-die dauerhaften Einzelwerte und Pausen. `legacy` bezeichnet bisherige
-Serien, `frozen` die separat gebundenen. Diese beiden bleiben erhalten.
+erste Startprüfung, `session` speichert komprimierte Zugmessungen und
+verwendet einen flüchtigen Simulator. `archived` behält die dauerhaften
+Einzelwerte und Pausen. `legacy`, `slim` und `frozen` kennzeichnen ältere
+oder separat gebundene Aufträge.
 
 Die [Archivierung](../../scripts/deck-lab/archive.mjs) folgt direkt auf
-den [Laborabgleich](#automatischer-abgleich), auch wenn bereits alle
-Messungen vorlagen. Nur neu im Hauptcheckout eingereihte Selbstspielserien
-werden in `lab_archive_queue` vorgemerkt. Referenzserien, Diagnosen, Serien
-mit Fehlversuchen, offene Fälle und blockierte Übernahmen sind geschützt.
+den [Laborabgleich](#automatischer-abgleich). Neu gestartete reguläre
+Serien werden in `lab_archive_queue` vorgemerkt. Erfolgreich nachgeholte
+Fehlstarts zählen zum Abschluss. Nach bestätigter Übernahme entfallen
+ausführliche Fehlerdetails. Fall, Fehlercode und tatsächliche Builds
+bleiben erhalten. Offene Fälle und gesonderte Diagnosen sind geschützt.
 
 Vor dem Verdichten müssen Plan, Build, Ergebnis, Prüfsummen und die
 Kennzahlen beider Seiten für jede einzelne Partie mit der zentralen
@@ -580,16 +590,14 @@ automatische Warteschlange. Die übrigen Altserien bleiben geschützt.
 
 Für die gezielte Prüfung und Fortsetzung gelten dieselben Grenzen.
 
-1. `corepack pnpm --silent deck:lab archive-plan ID` prüft Plan, Simulator,
-   alle Ergebnisse, Prüfsummen, beide Deckwertungen und Zuordnungen gegen
-   Datenbank und Sicherung. Die Vorschau nennt Pfad, Dateigröße und Fingerabdruck.
+1. `corepack pnpm --silent deck:lab archive-plan ID` prüft Plan,
+   Einzelmessungen und Kennzahlen gegen die zentrale Datenbank. Ohne
+   dauerhaften Simulator meldet die Vorschau `file: null` und null Bytes.
 2. `corepack pnpm --silent deck:lab archive ID --expect FINGERABDRUCK`
    führt die Archivierung für die geprüfte Serie aus. Nach erneuter Prüfung
    ersetzt eine Transaktion die lokalen Zugdetails durch gebundene Pausenwerte.
-   Erst nach erfolgreichem Rücklesen und Verdichten der SQLite-Datei
-   entfällt die geprüfte `game.mjs` dieser Serie.
-   Bleibt bei einer Unterbrechung der Simulator liegen, die Vorschau erneut
-   prüfen. Bei einem Fehler der Verdichtung bleibt das Archiv auswertbar.
+   Bei älteren freigegebenen Serien mit Programmdatei folgt deren
+   Entfernung erst nach Rücklesen und Verdichten der Datenbank.
 3. `sync` prüft archivierte Messungen gegen die zentrale Zuordnung.
    Bei Abweichung die Sicherung prüfen. Kein neuer Import aus Summenwerten
    und kein Nachspiel. `report`, `compare` und `scan` lesen die Kennzahlen.
@@ -606,7 +614,7 @@ Vergleiche weiterhin die ausgewogenen Blöcke im Laborbericht maßgeblich.
 
 `corepack pnpm --silent deck:lab sync` holt den Abgleich für alle ruhenden
 Etappen mit Status `completed`, `stage` oder `review` nach. Der Befehl startet
-keine Spiele. Vor einer Übernahme prüft er Plan, Simulator, Datenbank, Fehlversuche, Zuordnung
+keine Spiele. Vor einer Übernahme prüft er Plan, Spielrevisionen, Datenbank, Fehlversuche, Zuordnung
 der Partien, Replaystatus, Messwerte und Prüfsummen. Vor neuen Einträgen
 aktualisiert er die einzige rollierende Vollsicherung der Registry unter
 `Backups/AI-Evidence/deck-lab-rolling.sqlite`. Sie enthält den Stand vor
@@ -716,6 +724,10 @@ Ohne Limit bleibt `collect` auf die Fehlerprüfung beschränkt. `scan` und
 `diagnose` akzeptieren optional `--input <Datei>` mit ganzzahligen, streng
 ansteigenden Schwellen, etwa `{"notice":3,"review":4,"debug":7,"urgent":10}`.
 Die Parameter gelten für diesen Aufruf.
+
+Reguläre Serien mit flüchtigem Simulator unterstützen `scan` anhand der
+gespeicherten Messungen. `diagnose` setzt einen gesondert gebundenen
+Auftrag voraus. Ein Scan erzeugt keine Diagnosesperre für neue Serien.
 
 Die Warteschlange wird bei jedem Aufruf aus den gültigen Fällen einschließlich
 Teilblöcken und den bereits bearbeiteten Diagnosen gebildet. Zuerst zählt die

@@ -5,13 +5,22 @@ import { randomUUID } from "node:crypto";
 import { summarize } from "../../packages/ai/src/deck-performance-profiles.ts";
 import { sides } from "../../packages/ai/src/deck-performance.ts";
 import { slot, check } from "./plan.mjs";
-import { status, run, now, reports, audit, tx } from "./store.mjs";
+import {
+  status,
+  run,
+  now,
+  reports,
+  audit,
+  tx,
+  attemptBuilds,
+} from "./store.mjs";
 
 const label = (p, x) => [
   p.decks.runner[x.r].snapshot.name,
   p.decks.corp[x.c].snapshot.name,
 ];
 function failures(j) {
+  const builds = attemptBuilds(j);
   return j.db
     .prepare(
       `select a.id,a.n,c.name,c.state,a.error,a.details,a.started,a.ended,a.checked from attempts a join cases c using(n) where a.error is not null order by a.id`,
@@ -21,8 +30,12 @@ function failures(j) {
       const x = slot(j.p, row.n);
       check(x.key === row.name && row.ended, "lab_failure_binding");
       const details = row.details ? JSON.parse(row.details) : {};
+      const build = builds.get(row.id);
       return {
         ...row,
+        revision: build ? build.revision : j.p.cfg.revision,
+        buildNumber: build ? build.buildNumber : j.p.buildNumber,
+        simulator: build ? build.simulator : j.package,
         details,
         block: x.b,
         decks: label(j.p, x),
@@ -213,7 +226,7 @@ function html(d) {
     failed +
     " offene Fehlfälle · " +
     balancedGames +
-    " Spiele in vollständigen Blöcken</p><p>Revision " +
+    " Spiele in vollständigen Blöcken</p><p>Letzte Revision " +
     escape(d.status.revision) +
     " · " +
     escape(d.at) +
@@ -280,12 +293,22 @@ export function report(j, state) {
     at,
     status: { ...s, report: null, state: state ?? s.state },
     conditions: j.p.cfg,
-    failures: failures(j),
+    failures: failures(j).map((f) =>
+      s.storage === "session"
+        ? { ...f, details: { owner: f.details.owner } }
+        : f,
+    ),
     stalls: triage(games),
     all: profiles(games),
     balanced: profiles(balanced(j, games)),
-    cases: games.map(({ x, g, metrics }) => ({
+    cases: games.map(({ x, g, metrics, revision, buildNumber }) => ({
       case: x.key,
+      revision,
+      buildNumber,
+      seed: x.seed,
+      simulationRngSeed: x.simulationRngSeed,
+      matchId: x.matchId,
+      points: g.points,
       decks: label(j.p, x),
       winner: g.winner,
       reason: g.reason,

@@ -112,7 +112,7 @@ test("current snapshot uses the real planner and bundle and rejects a commit cha
   j.db.close();
 });
 
-test("running, attempted, successful, later-stage, paused and diagnostic series keep their frozen state", async () => {
+test("first-start plan replacement excludes begun, paused and diagnostic series", async () => {
   const setups = [
     (j) => j.db.exec("update run set state='running'"),
     (j) =>
@@ -293,7 +293,7 @@ test("production series entry blocks an unstarted job outside primary main witho
   j.db.close();
 });
 
-test("fresh series process resumes a begun series on its frozen worker without main rebinding", async () => {
+test("a begun series outside primary main cannot resume with its old worker", async () => {
   const { field, ...opts } = ref;
   const p = plan({
     ...opts,
@@ -310,14 +310,10 @@ test("fresh series process resumes a begun series on its frozen worker without m
     "insert into attempts(n,started,ended,error) values(0,'start','end','interrupted')",
   );
   await freshSeries(j.id);
-  assert.equal(status(j).state, "review");
-  assert.equal(status(j).attempts, 2);
-  assert.equal(status(j).failed, 1);
-  assert.equal(
-    j.db.prepare("select error from attempts order by id desc limit 1").get()
-      .error,
-    "action_limit",
-  );
+  assert.equal(status(j).state, "blocked");
+  assert.equal(status(j).error, "lab_refresh_main_required");
+  assert.equal(status(j).attempts, 1);
+  assert.equal(status(j).failed, 0);
   assert.equal(
     q.prepare("select dir from jobs where id=?").get(j.id).dir,
     j.dir,

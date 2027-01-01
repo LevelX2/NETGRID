@@ -26,8 +26,10 @@ const reason = (e) =>
     : e?.code || "lab_internal_error";
 export function simulate(file, settings, seconds) {
   return new Promise((ok, no) => {
-    const w = new Worker(file, {
-      execArgv: [],
+    const memory = typeof file === "object" && typeof file.program === "string";
+    const w = new Worker(memory ? file.program : file, {
+      eval: memory,
+      execArgv: memory ? ["--input-type=module"] : [],
       workerData: settings,
       stdout: true,
       stderr: true,
@@ -104,22 +106,41 @@ function take(j) {
       .get(stage(j));
     if (!row) return;
     const x = slot(p, row.n);
+    const retry = !!db
+      .prepare("SELECT 1 FROM attempts WHERE n=? AND error IS NOT NULL")
+      .get(row.n);
     db.prepare("update cases set state='running' where n=?").run(x.n);
     const at = now();
     db.prepare("update run set heartbeat=?").run(at);
     const id = db
       .prepare("insert into attempts(n,started) values(?,?)")
       .run(x.n, at).lastInsertRowid;
-    return { x, id };
+    if (j.execution) {
+      const { revision, buildNumber, simulator } = j.execution;
+      db.exec(`CREATE TABLE IF NOT EXISTS lab_attempt_builds(
+        attempt INTEGER PRIMARY KEY REFERENCES attempts(id),
+        revision TEXT NOT NULL, build_number TEXT NOT NULL, simulator TEXT NOT NULL
+      ) STRICT`);
+      db.prepare("INSERT INTO lab_attempt_builds VALUES(?,?,?,?)").run(
+        id,
+        revision,
+        String(buildNumber),
+        simulator,
+      );
+    }
+    return { x, id, retry };
   });
 }
-export function save(j, { x, id }, m) {
+export function save(j, { x, id, retry }, m) {
   const { db } = j;
   const problem = errorInfo(m);
   const fatal =
     m.replayErrors > 0 ||
     (!problem &&
-      (m.replayOk === false || m.errors || m.measurements?.length !== 1));
+      (m.replayOk === false ||
+        (retry && j.execution && m.replayOk !== true) ||
+        m.errors ||
+        m.measurements?.length !== 1));
   const issue = fatal
     ? {
         error:
@@ -183,19 +204,26 @@ export async function execute(j, play = simulate) {
   const file = join(dir, "game.mjs");
   let heartbeat, heartbeatError;
   try {
-    // A concurrent pause or stop may have won the race with first materialization.
-    if (mode === "planned") {
+    // Pausing and stopping never require a simulator or a clean checkout.
+    if (["paused", "stopping", "pausing"].includes(run(j).state)) {
       tx(db, () => {
-        const { state } = run(j);
-        check(["paused", "stopping"].includes(state), "lab_runtime_not_bound");
-        if (state === "stopping") finish(j);
+        if (run(j).state !== "paused") finish(j);
       });
       return;
     }
-    check(
-      p.node === process.version && digest(readFileSync(file)) === j.package,
-      "lab_runtime_changed",
-    );
+    if (!j.execution) {
+      check(
+        root !== primary ||
+          process.env.NETGRID_LAB_TEST_DIR ||
+          p.cfg.purpose === "diagnostic",
+        "lab_runtime_not_bound",
+      );
+      check(!["planned", "session"].includes(mode), "lab_runtime_not_bound");
+      check(
+        p.node === process.version && digest(readFileSync(file)) === j.package,
+        "lab_runtime_changed",
+      );
+    }
     recover(j);
     audit(j);
     heartbeat = setInterval(() => {
@@ -217,11 +245,14 @@ export async function execute(j, play = simulate) {
       );
       const work = take(j);
       if (!work) break;
-      check(digest(readFileSync(file)) === j.package, "lab_runtime_changed");
-      const m = await play(file, config(p, work.x), p.cfg.timeoutSeconds);
+      if (!j.execution)
+        check(digest(readFileSync(file)) === j.package, "lab_runtime_changed");
+      const settings = config(p, work.x);
+      if (work.retry && j.execution) settings.replayPolicy = "always";
+      const m = await play(j.execution ?? file, settings, p.cfg.timeoutSeconds);
       save(j, work, m);
       if (
-        mode !== "slim" &&
+        !["slim", "session"].includes(mode) &&
         (work.x.n + 1) % p.size === 0 &&
         work.x.n + 1 < stage(j) * p.size
       )
@@ -315,6 +346,12 @@ export async function drain(
 // Reproduction is a separate observation. Never turn a diagnostic replay into a scored retry.
 export async function inspectFailures(j, play = simulate) {
   const { db, p } = j;
+  // Collecting a report must never launch a second game on the main checkout.
+  if (
+    (root === primary && !process.env.NETGRID_LAB_TEST_DIR) ||
+    ["session", "archived"].includes(storageMode(db))
+  )
+    return;
   const file = join(j.dir, "game.mjs");
   check(
     ["completed", "stage", "stopped", "review", "blocked", "paused"].includes(

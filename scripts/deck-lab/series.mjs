@@ -11,13 +11,12 @@ try {
   sourceError = e;
 }
 const { queue, job, run } = await import("./store.mjs");
-const { refreshUnstarted, currentSnapshot } =
-  await import("./start-current.mjs");
+const { prepareSeries, currentSnapshot } = await import("./start-current.mjs");
 const { execute, block } = await import("./dispatch.mjs");
 const q = queue();
 let j = job(q, process.argv[2]);
 try {
-  const next = await refreshUnstarted(j, (original) => {
+  const next = await prepareSeries(j, (original) => {
     if (sourceError) throw sourceError;
     return currentSnapshot(original, initialRevision, mainSource);
   });
@@ -41,7 +40,7 @@ try {
     }
   }
 } catch (e) {
-  if (run(j).state === "queued")
+  if (["queued", "running"].includes(run(j).state))
     block(
       j,
       /^lab_[a-z0-9_]+$/.test(e?.message) ? e.message : "lab_refresh_failed",
