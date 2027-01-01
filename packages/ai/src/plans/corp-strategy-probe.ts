@@ -1,4 +1,5 @@
 import type { AiDecisionInput } from "@netgrid/shared";
+import { hasVirusDrawRescue } from "../corp/virus-pressure/virus-pressure-signals";
 import type { CorpCentralDefenseAllocation } from "../corp/defense/corp-central-defense-allocation";
 import type { CorpDefenseSignal } from "./corp-defense-contracts";
 import type { CorpScoreProjectSignal } from "./corp-score-contracts";
@@ -349,9 +350,7 @@ function tacticalPriority(
       if (s?.critical && s.stateVersion === base.version)
         return {
           ...base,
-          reason: s.removesMandatoryDrawShortfall || s.drawRoute
-            ? "virus_draw"
-            : "virus_pressure",
+          reason: hasVirusDrawRescue(s) ? "virus_draw" : "virus_pressure",
         } as const;
       break;
     }

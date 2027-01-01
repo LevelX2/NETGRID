@@ -1,6 +1,8 @@
+import { decisionDerivedValue } from "../../decision-derived-cache";
 import { visibleInstalledRoot } from "../../visible-installed-root";
 import { visibleBugPreventsRez } from "../../runtime/visible-bug-rez-lock";
 import {
+  type AiDecisionInput,
   type AiPlayerView,
   CARD_VIRUS_COUNTER_TYPES,
   PURGEABLE_RUNNER_VIRUS_COUNTER_TYPES,
@@ -69,6 +71,14 @@ function summarize(groups: readonly PurgeCounterGroup[]) {
 }
 
 export const EMPTY_PURGE_COUNTERS = summarize([]);
+
+const BOARD = Symbol("corp-purge-board");
+
+export function corpPurgeBoard(input: AiDecisionInput) {
+  return decisionDerivedValue(input, BOARD, () =>
+    buildCorpPurgeBoardFacts(input.playerView),
+  );
+}
 
 /** Scope facts for the same visible board, before any hypothetical purge. */
 export function buildCorpPurgeBoardFacts(view: AiPlayerView) {

@@ -14,10 +14,16 @@ type Offer = Pick<
   | "rootActivation"
   | "economyEffect"
   | "punishment"
+  | "virusPressure"
 >;
 type EndOffer = Pick<
   Offer,
-  "role" | "provider" | "rootActivation" | "economyEffect" | "punishment"
+  | "role"
+  | "provider"
+  | "rootActivation"
+  | "economyEffect"
+  | "punishment"
+  | "virusPressure"
 > & {
   outlook?: Pick<
     NonNullable<Offer["outlook"]>,
@@ -572,6 +578,10 @@ export function compareLinearEndings(
       return false;
     return (
       (roles.has(o.role) && roles.has(o.provider)) ||
+      (o.role === "purge" &&
+        (o.provider === "purge" || o.provider === "economy") &&
+        !!o.virusPressure?.responses.length &&
+        o.outlook?.steps?.at(-1)?.virusPressure?.shortfall === 0) ||
       (o.role === "ambush" && o.provider === "economy") ||
       (o.role === "punish" &&
         o.provider === "economy" &&

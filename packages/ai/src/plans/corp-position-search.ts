@@ -1,3 +1,7 @@
+import {
+  openVirusDeadline,
+  type projectedVirusWindow,
+} from "../corp/virus-pressure/virus-outlook";
 import { hasPunishSource, punishWindow } from "../corp/punish/punish-outlook";
 import {
   prepareAmbushReview,
@@ -60,6 +64,7 @@ type Move = Pick<
   clicksAfter: number;
   inactiveRoot?: true;
   ambushSetup?: true;
+  virusPressure?: ReturnType<typeof projectedVirusWindow>["window"];
   punishment?:
     | { status: "game_over" | "out_of_time" | "source_lost" | "unknown" }
     | { status: "reviewed"; window: ReturnType<typeof punishWindow> };
@@ -93,6 +98,9 @@ type InspectPosition = (
   compareWithHold?: (review: InstallReview) => void,
 ) => string | null;
 export type PlanCheck = InspectPosition & {
+  virus?: (
+    ...position: Parameters<InspectPosition>
+  ) => ReturnType<typeof projectedVirusWindow>;
   punish?: (
     ...position: Parameters<InspectPosition>
   ) => ReturnType<typeof punishWindow>;
@@ -347,6 +355,10 @@ export function positionOutlooks(
   }
   const opening = earlyDefense && c.position.turnSerial <= 4;
   const trackPunish = fairComparison && collection === "competition";
+  const trackVirus =
+    fairComparison &&
+    collection === "competition" &&
+    entries.some((e) => e.option.virusPressure);
   const hadPunish = trackPunish && !!input.playerView.corpPunishRouteQuoteSet;
   const reviewAmbush =
     fairComparison && collection === "competition"
@@ -628,6 +640,15 @@ export function positionOutlooks(
     );
     // The effect of another owner's action is checked at its real prefix,
     // before spending the next click. Never promise a command after game end.
+    const virusPressure =
+      trackVirus &&
+      !q.terminal &&
+      planCheck?.virus &&
+      view.timingPoint === "corp_action.main" &&
+      view.activeSide === "corp" &&
+      !view.pendingChoice
+        ? planCheck.virus(head.actionId, n.path, view)
+        : undefined;
     const source = trackPunish && hasPunishSource(view);
     const punishment: Move["punishment"] =
       !source && !hadPunish
@@ -653,6 +674,7 @@ export function positionOutlooks(
       {
         type: n.move.type,
         ...(inactiveRoot ? { inactiveRoot: true as const } : {}),
+        ...(virusPressure ? { virusPressure: virusPressure.window } : {}),
         ...(punishment ? { punishment } : {}),
         // Keep the first setup step even if a later agenda displaces it.
         ...(preparesAmbush(after) && !n.steps.some((s) => s.ambushSetup)
@@ -787,6 +809,24 @@ export function positionOutlooks(
     const options = (noContinuationValue ? [] : continuations)
       .flatMap((move) => {
         const { source, type, server } = move;
+        // A later removal is a fresh Engine offer. A previously unaffordable
+        // activation may have appeared after a credit, even at zero clicks.
+        const forfeiture = type === "forgo_action";
+        const removal =
+          type === "purge_virus_counters" ||
+          type === "purge_runner_virus_counters" ||
+          (type === "activated_card_ability" && !move.activation);
+        const effect =
+          removal && virusPressure
+            ? virusPressure.review(move.matches)
+            : undefined;
+        if ((removal && !effect) || (forfeiture && !trackVirus)) {
+          skipped(move, "no_current_virus_route");
+          return [];
+        }
+        const urgentRemoval =
+          effect &&
+          (effect.rescuesDraw || (effect.mode === "one" && effect.opensScore));
         // A second new_remote opens another fort. The original owner
         // offered one construction site, not a second background project.
         if (
@@ -1030,40 +1070,48 @@ export function positionOutlooks(
             (card) => card.instanceId === source && card.type === "asset",
           );
         const rank =
-          type === "score_agenda" && agenda
+          forfeiture || urgentRemoval || (type === "score_agenda" && agenda)
             ? 0
-            : accelerate ? 0.5
-            : directFort || dueAdvance
-              ? 1
-              : preparedOperation || ordinaryIncome
-                ? 1.5
-                : type === "advance_card" && agenda
-                  ? 2
-                  : setup || collect || sell
-                    ? 2.5
-                    : transferFirst || pairedCentral || renewedCover
-                      ? 2.75
-                      : build || place
-                        ? 3.5
-                        : (offered >= 0 || fundedTarget || fortAsset) &&
-                            type !== "gain_credit"
-                          ? 3
-                          : type === "gain_credit"
-                            ? 4
-                            : null;
-        const provider = build || renewedCover
-          ? ("defense" as const)
-          : place || accelerate
-            ? ("score" as const)
-            : preparedOperation || ordinaryIncome || (fortAsset && offered < 0)
-              ? ("economy" as const)
-              : offered >= 0
-                ? entries[offered]!.option.provider
-                : fundedTarget && fundedTarget.kind === "score"
-                  ? ("score" as const)
-                  : fundedTarget && fundedTarget.kind === "defense"
-                    ? ("defense" as const)
-                    : undefined;
+            : effect
+              ? 3
+              : accelerate
+                ? 0.5
+                : directFort || dueAdvance
+                  ? 1
+                  : preparedOperation || ordinaryIncome
+                    ? 1.5
+                    : type === "advance_card" && agenda
+                      ? 2
+                      : setup || collect || sell
+                        ? 2.5
+                        : transferFirst || pairedCentral || renewedCover
+                          ? 2.75
+                          : build || place
+                            ? 3.5
+                            : (offered >= 0 || fundedTarget || fortAsset) &&
+                                type !== "gain_credit"
+                              ? 3
+                              : type === "gain_credit"
+                                ? 4
+                                : null;
+        const provider =
+          effect || forfeiture
+            ? ("purge" as const)
+            : build || renewedCover
+              ? ("defense" as const)
+              : place || accelerate
+                ? ("score" as const)
+                : preparedOperation ||
+                    ordinaryIncome ||
+                    (fortAsset && offered < 0)
+                  ? ("economy" as const)
+                  : offered >= 0
+                    ? entries[offered]!.option.provider
+                    : fundedTarget && fundedTarget.kind === "score"
+                      ? ("score" as const)
+                      : fundedTarget && fundedTarget.kind === "defense"
+                        ? ("defense" as const)
+                        : undefined;
         // A projected receipt for the shared background project uses
         // its per-turn allowance even when a sibling targets another fort.
         const support =
@@ -1454,13 +1502,17 @@ export function positionOutlooks(
       measurableEnd &&
       (stop === "game_over" || (stop === "turn_complete" && after.attack))
     ) {
-      const firstConditional = firstAssessments
-        .get(b)
-        ?.steps.some((s) => s.ambushSetup);
+      const priorEnd = firstAssessments.get(b);
+      const firstConditional =
+        priorEnd &&
+        (priorEnd.steps.some((s) => s.ambushSetup) ||
+          openVirusDeadline(priorEnd.steps));
       if (
         fairComparison &&
         (!measurableEnd.has(n.root) ||
-          (firstConditional && !steps.some((s) => s.ambushSetup)))
+          (firstConditional &&
+            !steps.some((s) => s.ambushSetup) &&
+            !openVirusDeadline(steps)))
       ) {
         const first = {
           ...b,
@@ -1478,7 +1530,8 @@ export function positionOutlooks(
     }
     // A later optional trap must not hide a measured sibling of the same
     // opening click. Compare like endpoints within each class.
-    const conditional = steps.some((s) => s.ambushSetup);
+    const conditional =
+      steps.some((s) => s.ambushSetup) || openVirusDeadline(steps);
     const score =
       (stop === "game_over" || (stop === "turn_complete" && after.attack)
         ? 100000
@@ -1490,7 +1543,8 @@ export function positionOutlooks(
     const preferred =
       measured &&
       previouslyMeasured &&
-      conditional !== b.steps.some((s) => s.ambushSetup)
+      conditional !==
+        (b.steps.some((s) => s.ambushSetup) || openVirusDeadline(b.steps))
         ? !conditional
         : score > quality[n.root]!;
     if (observation) {

@@ -92,6 +92,7 @@ export function mainSelectiveVirusRemovalActions(
       {
         cardId: source,
         selectiveVirusRemovalMode: "main",
+        selectiveVirusDrawRelief: availableDrawRelief(state, rule.maximum),
         selectiveVirusRemovalPressure: virusRemovalPressure(
           state,
           rule.maximum,
@@ -172,10 +173,10 @@ export function validateSelectiveVirusRemovalPlay(
     cost.credits !==
       (start ? rule.turnStartCredits : fixedPlayCostCredits(definition)) +
         surcharge ||
+    action.payload.selectiveVirusDrawRelief !==
+      availableDrawRelief(state, rule.maximum) ||
     (start
-      ? action.payload.selectiveVirusRemovalMode !== "turn_start" ||
-        action.payload.selectiveVirusDrawRelief !==
-          availableDrawRelief(state, rule.maximum)
+      ? action.payload.selectiveVirusRemovalMode !== "turn_start"
       : action.payload.selectiveVirusRemovalMode !== "main" ||
         action.payload.selectiveVirusRemovalPressure !==
           virusRemovalPressure(state, rule.maximum))

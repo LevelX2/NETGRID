@@ -9,12 +9,34 @@ import { isBoundSingleVirusRemoval } from "../../actions/corp-virus-hand-mode-fa
 import { actionMatchesCurrentDecision } from "../../actions/current-legal-action";
 import type { AiDecisionInput } from "@netgrid/shared";
 import type { CorpVirusPressureSignal } from "./virus-pressure-types";
+import { selectiveDrawRescue } from "../defense/selective-virus-removal";
+import { actionClickCost, actionCreditCost } from "../../runtime/action-cost";
 import { createCorpPurgeImpactEvaluator } from "./corp-purge-impact";
 
+// Legacy urgency is local to the recommendation. Maestro consumes the draw facts.
+const DRAW_RESCUE_IMPACT = 16000;
+
+// A reduction printed on a target cannot certify the continuation.
+export function hasVirusDrawRescue(signal: CorpVirusPressureSignal) {
+  return !!(
+    signal.removesMandatoryDrawShortfall ||
+    signal.drawRoute ||
+    signal.selectiveDrawRescue
+  );
+}
+
+export function virusPressureAdmitted(signal: CorpVirusPressureSignal) {
+  return (
+    signal.purgeUseful &&
+    (signal.virusCounters > 0 || signal.selectiveDrawRescue === true)
+  );
+}
+
 export function virusPressureReason(signal: CorpVirusPressureSignal) {
-  if (!signal.virusCounters) return "no_counters";
   if (signal.evidenceCode === "virus_removal_spends_mandatory_payment")
     return signal.evidenceCode;
+  if (signal.selectiveDrawRescue) return "select_draw_rescue";
+  if (!signal.virusCounters) return "no_counters";
   if (!signal.purgeUseful) return "no_purge_benefit";
   if (signal.opensScore) return "opens_agenda_score";
   if (signal.fundingNeedId) return "fund_draw_rescue";
@@ -92,7 +114,7 @@ export function buildCorpVirusPressureSignals(
           !opensScore?.wins &&
           !preservesGeneralCreditPayment(general, general - cost, due);
         const value = drawRescue
-          ? 16000
+          ? DRAW_RESCUE_IMPACT
           : opensScore
             ? opensScore.points * 1000
             : reduction &&
@@ -133,6 +155,33 @@ export function buildCorpVirusPressureSignals(
           },
         ];
       }
+      if (selectiveDrawRescue(input, action)) {
+        const general = corpGeneralCredits(input.playerView.own);
+        const due = currentCorpCreditObligation(input);
+        const payable =
+          due === undefined ||
+          preservesGeneralCreditPayment(
+            general,
+            general - actionCreditCost(action),
+            due,
+          );
+        return [
+          {
+            pressureId: `visible-selective-removal:${action.actionId}`,
+            actionId: action.actionId,
+            stateVersion,
+            actionCost: actionClickCost(action),
+            virusCounters: 0, // No individual marker has been selected yet.
+            impactValue: payable ? DRAW_RESCUE_IMPACT : 0,
+            critical: payable,
+            purgeUseful: payable,
+            ...(payable ? { selectiveDrawRescue: true as const } : {}),
+            evidenceCode: payable
+              ? "selective_virus_draw_rescue"
+              : "virus_removal_spends_mandatory_payment",
+          },
+        ];
+      }
       const impact = assessPurge(action);
       if (!impact) return [];
       const {
@@ -140,7 +189,9 @@ export function buildCorpVirusPressureSignals(
         recurringActionLoss,
         clickCost,
         value,
+        minimumClicks,
         removesMandatoryDrawShortfall,
+        ...counters
       } = impact;
       return [
         {
@@ -148,9 +199,8 @@ export function buildCorpVirusPressureSignals(
           actionId: action.actionId,
           stateVersion,
           actionCost: clickCost,
-          ...(impact.minimumClicks !== undefined
-            ? { minimumClicks: impact.minimumClicks }
-            : {}),
+          ...(minimumClicks !== undefined ? { minimumClicks } : {}),
+          scope: { ...counters, activeCounterTotal, recurringActionLoss },
           virusCounters: activeCounterTotal,
           impactValue: value,
           critical:
@@ -189,7 +239,7 @@ export function buildCorpVirusPressureSignals(
       stateVersion,
       actionCost: proof.fundingClicks,
       virusCounters: proof.removals,
-      impactValue: 16000,
+      impactValue: DRAW_RESCUE_IMPACT,
       critical: true,
       purgeUseful: true,
       drawRoute: proof,
