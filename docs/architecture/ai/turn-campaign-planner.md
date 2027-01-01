@@ -1801,6 +1801,15 @@ bestehenden Suchbudget. Ohne Besuch bleibt der betroffene Einstieg
 unvollständig. Bereits gemessene Enden bleiben vergleichbar. Die offene
 Fortsetzung trägt weder einen Preis noch einen Risikobefund bei.
 
+**Wertung nach freiem ICE-Einbau.** Im strategischen Vergleich prüft
+die Suche [jede neu mögliche Agenda am erreichten Fort](corp-plan-contracts.md#bindung-von-schutz-und-wertungsziel).
+Ein früherer Geldauftrag ist dafür keine Voraussetzung. Die zusätzliche
+Kopie erhält den regulären Einbaurang. Bei gleichem Rang bleibt die
+Reihenfolge der bisherigen Angebote erhalten. Die Wertung prüft auch
+weitere Kopien einzeln. Für zusätzliche Wege gilt das verbleibende
+Besuchsbudget. Eine bewertete Folge bindet den nächsten freien Klick
+nicht. Siehe die [Gegenprobe zum Korridor](projekt-meister.md#gemeinsame-gegenprobe-zum-korridor).
+
 **Gemeinsame Abwehr je Zugende.** Der [Vergleich der Schutzvarianten](corp-plan-contracts.md#bezahlbare-schutzvarianten)
 liefert auch bei voller Deckung die Kosten des Verzichts für jeden
 betroffenen Ort. Ob eine Auswahl die zulässigen ICE einschränkt, steht

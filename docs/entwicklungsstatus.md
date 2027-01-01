@@ -75,9 +75,11 @@ keeps free actions, payments and mandatory discards visible at zero clicks.
 Maestro measures the Runner window after one discard when every legal
 choice leaves equivalent protection. Both bots check whether a restricted
 installation is executable before giving up the remaining actions.
-All ten modules still need
-[joint verification](architecture/ai/projekt-meister.md#gemeinsame-abnahme-aller-zehn-module)
-before further optimization.
+[Joint verification of all ten modules](architecture/ai/projekt-meister.md#gemeinsame-abnahme-aller-zehn-module)
+is in progress. After installing ICE, Maestro can now consider installing
+[an agenda in that fort](architecture/ai/projekt-meister.md#gemeinsame-gegenprobe-zum-korridor)
+even without a prior funding request. Immediate scoring after taking a
+credit and the two BBS cases remain open.
 The [earlier comparison](architecture/ai/projekt-meister.md#unterbrechungen-der-schlussprüfung)
 remains paused with 51 of 1,280 pairs complete.
 

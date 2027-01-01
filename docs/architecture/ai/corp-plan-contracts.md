@@ -3620,6 +3620,18 @@ installierten Root desselben Forts nachweisbar sein. Ein erneuter
 Einbauauftrag wäre widersprüchlich. Ein früheres `new_remote` in der
 Bedarfskennung ist keine Ortsangabe für den Folgeschritt.
 
+Bei freier Wahl kann ein ICE ein Fort für eine Agenda vorbereiten,
+auch wenn zuvor kein Geldauftrag für die Agenda vorlag.
+[Die Suche](../../../packages/ai/src/plans/corp-agenda-after-ice.ts)
+ordnet das eingebaute ICE über seine Instanz dem tatsächlich erreichten
+Fort zu. Bei `new_remote` muss dieses Fort neu entstanden sein. Die
+Wertung erhält die konkrete HQ-Kopie nur dann zur Prüfung, wenn der
+Platz nachweislich frei ist, ein Klick bleibt und die Engine den
+Einbau in der aktuellen Stellung anbietet. Die Wertung prüft
+die Stellung nach dem Einbau des ICE einschließlich zwischenzeitlicher
+Einnahmen. Die Verteidigung bleibt für den Schutz zuständig.
+Ein gebundener Auftrag behält seine Kopie und seinen Ort.
+
 Bei einer Wertung mit Fortwahl bezeichnet `selectedServerId` das Ziel
 des Effekts. Es kann vom Wertungsort abweichen. Zielprojektion und
 kanonischer Aufruf binden dieses Feld der aktuellen LegalAction, damit
