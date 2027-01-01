@@ -13,7 +13,9 @@ die Auszahlung und den Schutz nach der Wertung gemeinsam prüfen.
 Die [Reihenfolge der Korrekturen](#was-vor-der-freigabe-fehlt) bestimmt
 die nächste Abnahme. Nach der Freigabe folgt die
 [mehrzügige Siegplanung mit First Blood](#zusammenarbeit-mit-first-blood).
-Sie bestimmt, welche Fortschritte die [Bewertungsmatrix](#bewertungsmatrix-nach-der-modulabnahme)
+Dafür zuerst die [KI-Hints](#was-kartenhinweise-deckanalyse-und-spielplanung-entscheiden)
+an ausgewählten Kartenfamilien prüfen. Die Siegplanung bestimmt,
+welche Fortschritte die [Bewertungsmatrix](#bewertungsmatrix-nach-der-modulabnahme)
 erfassen muss. Die [neue Reihenfolge](#umsetzungsplan-für-maestro) gilt
 für die weitere Entwicklung. Der lokale [TRQ-Versuch](#vier-varianten-für-das-nächste-testspiel)
 läuft davon unabhängig.
@@ -857,15 +859,25 @@ zeigte, dass lokale Punkte und Ränge den Preis der vorgelegten Wege
 nicht bestimmten. Sie ließ offen, welche Wege die Vorauswahl
 ausschloss und ob unterwegs ein Ziel oder eine Fachauskunft verloren
 ging. Deshalb beginnt die Prüfung bei der Entstehung der Alternativen.
+Das [Erfolgskriterium für neue Decks](#erfolgskriterium-für-neue-decks)
+verbindet die sechs Schritte.
 
 | Reihenfolge | Ergebnis, bevor es weitergeht |
 | --- | --- |
 | 1. [Gemeinsame Abnahme abschließen](#gemeinsame-abnahme-aller-zehn-module) | Alle zehn Module liefern auf demselben Stand die ausführbaren Alternativen und ihre Folgen, auch über Zugwechsel, bei konkurrierenden Plänen und nach neuer Information. |
-| 2. [Deckstrategie und mehrzügige Siegplanung konkretisieren](#zusammenarbeit-mit-first-blood) | Maestro kann aus dem eigenen Deck mehrere Wege zum Sieg ableiten, ihre Fristen und Engpässe vergleichen und begründen, wann er den Plan fortsetzt oder wechselt. |
-| 3. Fehlende Informationen zunächst neutral erfassen | Für dieselben Angebote die Folgen für jeden aussichtsreichen Siegweg mit Gewicht null ausweisen. Die freie Wahl muss bei reiner Erfassung gleich bleiben. |
-| 4. [Bewertungsmatrix vervollständigen](#bewertungsmatrix-nach-der-modulabnahme) | Die wesentlichen Unterschiede für den eigenen Abschluss und die Gefahr eines gegnerischen Siegs sind messbar. Lücken und Überschneidungen sind benannt. Jede Wirkung zählt einmal. |
-| 5. [Gewichte abstimmen](#strategische-bewertung-an-gegenfällen-prüfen) | Moderate Ausgangswerte über mehrere Deckstrategien und Gegenfälle prüfen. Die erste veränderte Wahl und ihre tatsächliche Folge erklären. |
-| 6. Suche und Ausführung optimieren | Bei gleicher Bewertung zeigen, welche spielbaren Wege die Suche erreicht und welche Folge tatsächlich ausgeführt wird. Suchgrenze, neue Information, zulässige Neuplanung und verlorene Bindung auseinanderhalten. Antwortzeiten am neuen Stand prüfen. |
+| 2. Syntax und Qualität der [KI-Hints](#was-kartenhinweise-deckanalyse-und-spielplanung-entscheiden) festlegen | Die vorhandenen Hinweise und ihre Verwendung sind erfasst. Für allgemeine Karteneigenschaften gibt es ein gemeinsames, prüfbares Vokabular. Die Hinweise bleiben beim Deckwechsel gleich. Mechanisch ableitbare Angaben kommen aus den Kartenregeln. |
+| 3. An ausgewählten Kartenfamilien erproben | [Weltherrschaft, Projektberater und Silberstreif-Protokoll](#trq-12-als-beispiel-für-die-siegplanung) prüfen Beschleunigung und einen zweiten Anlauf. [Sirene, Erdferkel und Walls](#von-den-ki-hints-zur-deckstrategie-am-beispiel-der-sirene) prüfen Umleitung und dauerhaften Schutz. Die [Braindance-Kampagne](#zwei-braindance-kampagnen) prüft, wie lange eine Investition Erträge bringt. Für jede Familie ist belegt, wann ein Partner hilft und wann sein Vorteil entfällt. |
+| 4. [First Blood mit der mehrzügigen Siegplanung verbinden](#vom-eigenen-deck-zum-nächsten-klick) | First Blood begründet aus der eigenen Liste mögliche Siegwege, Partner, Ersatz und Engpässe. Maestro prüft die verfügbaren Mittel und Fristen in der Partie. Er kann erklären, weshalb er einen Weg vorbereitet, fortsetzt, wechselt oder aufgibt. |
+| 5. [Bewertungsmatrix vervollständigen](#bewertungsmatrix-nach-der-modulabnahme) | Die Folgen für den eigenen Abschluss und die gegnerische Sieggefahr sind für dieselben Angebote vergleichbar. Fehlende Merkmale zuerst mit Gewicht null erfassen. Dabei bleibt die Wahl gleich. Lücken benennen und jede Wirkung nur einmal zählen. |
+| 6. [Gewichte mit Spielanalysen und Selbstspiel abstimmen](#strategische-bewertung-an-gegenfällen-prüfen) | Moderate Ausgangswerte über mehrere Deckfamilien und Gegenfälle prüfen. Die erste veränderte Entscheidung und ihre Folgen am Brett erklären. An unabhängigen Starts prüfen, ob sich die Verbesserung überträgt. |
+
+**Suche und Ausführung getrennt prüfen.** Bei festen Gewichten feststellen,
+welche spielbaren Wege die Suche erreicht und welche Folge Maestro
+tatsächlich ausführt. Suchgrenze, neue Information, zulässige Neuplanung
+und verlorene Bindung auseinanderhalten. Antwortzeiten mitmessen.
+So bleibt bei einer Fehlentscheidung nachvollziehbar, ob Kartenwissen,
+Deckanalyse, Planung, Suche, Bewertung oder Ausführung die Ursache war.
+Ein [späteres Lernverfahren](#phase-e--lernen) kann auf diesen Befunden aufbauen.
 
 Erst bei belegter Wirkung in Entwicklungsstellungen über [Umfang und Zweck eines Spielvergleichs](#wann-lohnt-sich-eine-größere-serie) entscheiden. Eine große Serie setzt einen eigenen Auftrag voraus.
 Der [lokale Versuch A bis D](#vier-varianten-für-das-nächste-testspiel)
@@ -878,6 +890,31 @@ und Gegenproben bleiben nutzbar. Die Arbeitsfolge oben gilt ab jetzt.
 Die [parallelen Fachfragen](#parallele-fachfragen-der-corp-bots) behalten
 ihre eigenen Aufträge. Dieser Plan erteilt keine Freigabe zur Umsetzung,
 Integration oder Simulation.
+
+### Erfolgskriterium für neue Decks
+
+**Maestro soll ein neu zusammengestelltes Corp-Deck aus unterstützten
+Karten sinnvoll spielen können, ohne dass jemand für diese Liste eine
+Spielanweisung hinterlegt.** Die drei Kartenfamilien aus Schritt 3
+dienen der Entwicklung. Für den Nachweis neue Listen zurückhalten,
+die bei der Auswahl der Hinweise und Gewichte unbenutzt bleiben.
+Deckname, Listen-ID, redaktionelle Anleitung und eigens hinterlegte
+Eröffnungen oder Kartenprioritäten dürfen die Lösung nicht vorgeben.
+
+| Prüfung | Woran die Übertragung erkennbar ist |
+| --- | --- |
+| Liste verstehen | First Blood nennt einen durch die Karten belegten Siegweg, die dafür benötigten Funktionen und fehlende Voraussetzungen. Bei mehreren plausiblen Wegen bleibt die Wahl offen. Eine bloße Umbenennung ändert den Befund nicht. |
+| Plan ausführen | Aus der jeweiligen Corp-Sicht lässt sich der Weg vom Deckbefund über konkrete Vorbereitungen bis zur ersten erreichbaren Wertung oder einem begründeten Planwechsel verfolgen. Maestro nutzt legale Angebote und kann die gewählte Folge rechtzeitig bezahlen. |
+| Auf Veränderungen reagieren | Bei gleichen Kartenhinweisen einen wichtigen Partner in der Liste durch eine funktionale Alternative ersetzen und separat ohne Ersatz entfernen. Danach bei unveränderter Liste nur die Spielsituation ändern, etwa durch einen sichtbaren Brecher. Festhalten, welche Voraussetzung weiter gilt, welche entfällt und ob die Reaktion dazu passt. |
+
+Für jede Prüfliste vorab festhalten, welche Entscheidungen den Plan
+erkennen lassen und welche Gegenbeispiele ihn widerlegen würden.
+Diese Erwartungen bleiben außerhalb der Bot-Eingabe. Wird eine Liste
+für Nacharbeit verwendet, zählt sie künftig zur Entwicklung.
+Eine einzelne gewonnene Partie genügt als Nachweis ebenso wenig wie
+ein korrekt erkanntes Deckprofil ohne passende Spielzüge. Für Aussagen
+zur Spielstärke gelten die [Voraussetzungen für einen neuen Spielvergleich](#voraussetzungen-für-einen-neuen-spielvergleich).
+Die [Schlussgruppe](#umfang-und-trennung-der-schlussgruppe) bleibt unberührt.
 
 ### Bestandsaufnahme der zehn Module
 
