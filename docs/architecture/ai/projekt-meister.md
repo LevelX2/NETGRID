@@ -1457,7 +1457,9 @@ sind, das Modul als abgenommen führen.
 geht die Arbeit an der Bewertung weiter.** Alle Fälle auf demselben
 Entwicklungsstand prüfen. Sicht, Vorgeschichte, Plangedächtnis und
 Zufallsstand festhalten. Jeweils nur die untersuchte Voraussetzung
-ändern. Die [Schlussgruppe](#umfang-und-trennung-der-schlussgruppe)
+ändern. Den [Vergleichsstand nach sieben Modulen](#vergleichsstand-nach-sieben-modulen)
+an denselben fünf Fallgruppen erneut prüfen.
+Die [Schlussgruppe](#umfang-und-trennung-der-schlussgruppe)
 bleibt unberührt.
 
 - **Angebote und Einfluss der Vorauswahl.** Von den aktuellen
@@ -3828,9 +3830,61 @@ Die [lokale Analyse-API](../../runbooks/maintenance-control-plane.md)
 lieferte für `match_8543370b40f659fb` alle 142 Corp-Entscheidungen.
 Die Nummern unten sind die damaligen `decisionIndex`-Werte. Der genaue
 Code-Stand des laufenden Bots ist offen. Die Engine bestätigte die
-ausdrücklich genannten Gegenwege ab dem gespeicherten Zustand. Ob der
-aktuelle Maestro sie frei wählt und wie der Runner antwortet, bleibt
-zu prüfen. Alle Fälle gehören zum selben Ursprung.
+ausdrücklich genannten Gegenwege ab dem gespeicherten Zustand. Alle
+Fälle gehören zum selben Ursprung. Die Folgen möglicher anderer
+Runner-Antworten bleiben offen.
+
+#### Vergleichsstand nach sieben Modulen
+
+**Auf `2b44d12079` traf Maestro in allen fünf Fallgruppen wieder
+dieselben Entscheidungen wie in der Partie.** Damals waren die Module
+bis einschließlich Bestrafungsplanung einzeln abgenommen. Der Vergleich
+gilt für die nachgestellten Stellungen. Er misst weder die Spielstärke
+noch die Wirkung der späteren Moduländerungen.
+
+| Fall und Entscheidungsindex | Beobachtung auf `2b44d12079` |
+| --- | --- |
+| Austausch der Kampagne · 33 | Maestro ersetzte die BBS mit zehn Credits durch *City Surveillance*. Der Verlust blieb ohne Preis (`unpriced_asset_loss`). |
+| Fortbau · 42, 58, 63, 68 | Zweimal *Keeper* und zweimal *Quandary* kamen jeweils vor ein neues Fort. Bei 63 und 68 erhielten Neubau und Ausbau von Fort 1 je +2. Ein freier Credit mehr entschied für den Neubau (`free_credits`). |
+| Auszahlung · 108, 109, 117 | Maestro nahm zweimal Grundgeld. In der Vorschau für Fort 1 fehlte die Folge aus Einbau, Rez und Entnahme. Im separat geprüften Abwurffenster 117 wählte er wieder die zweite BBS. |
+| Agenda-Stau · 88 bis 138 | Alle 25 Klickentscheidungen stimmten überein. Von 430 direkten Agendaeinbauten erhielten **0** einen Preis. Bei 185 griff der Vorrang (`priority`), bei 245 fehlte die Projektbewertung (`missing_project_quote`). |
+| Einsatz des ICE · 132–133, 138–139 | Nach *Filter* vor Fort 2 zog Maestro für HQ. Nach dem Datenwall vor Fort 3 legte er *Bioweapons Engineering* in Fort 1. In den gesonderten Rez-Fenstern 78, 86 und 142 verzichtete er wieder auf die Aktivierung des Datenwalls in Fort 1. |
+
+**Einfluss der Vorgeschichte bei 133.** Mit dem Plangedächtnis und der
+beobachteten Aktion aus 132 sperrte P2 alle 20 Agendaeinbauten. Beim
+Neustart ohne beides erhielten 16 einen Preis, für vier fehlte die
+Projektbewertung. Maestro zog in beiden Fällen für HQ. Die Gegenprobe
+zeigt, dass sich der Vergleich trotz gleicher Wahl ändern kann. Welcher
+Teil der Vorgeschichte die Sperre auslöst, ist damit noch offen.
+
+**Aufbau für die Wiederholung.** Die gespeicherten Prüfpunkte enthalten
+bereits die Bindung der damaligen Wahl. Die interaktive Zugvorschau fehlt.
+Deshalb für jede Hauptentscheidung die validierte Corp-Sicht mit
+[`corpVisibleBoardCompanion`](../../../packages/ai/src/evaluation/decision-checkpoints/corp-visible-board-companion.test-support.ts)
+als eigene Stellung aufbauen. Das Profil `corp-maestro-v0.1-hard` mit
+der nativen Vorschau der jeweiligen Prüffassung verwenden. Im Hauptvergleich
+das Plangedächtnis des unmittelbar vorherigen Corp-Schritts samt laufender
+Bindung wiederherstellen und die beobachtete Aktion mitgeben. Die
+Aktions-IDs und Kosten stimmten mit der Aufzeichnung überein. Die Engine
+führte die gewählten Hauptaktionen aus. Das Replay der nachgestellten
+Schritte bestätigte jeweils den StateHash.
+
+Zusätzlich die Klickpaare 63–64, 68–69, 108–109, 132–133 und 138–139
+mit fortgeschriebenem Plangedächtnis prüfen. Auch der zweite Klick
+stimmte jeweils überein. Nach dem dritten Fort nahm Maestro einen Credit,
+nach dem vierten zog er. Reaktionen und Abwurf wurden separat anhand
+der gespeicherten Eingaben geprüft. Die verdeckten Karten und die
+Zuggeschichte des Originals werden im Stellungsaufbau nur teilweise
+abgebildet. Aus den Einzelprüfungen ergibt sich kein neuer Partieverlauf.
+
+**Nach der zehnten Einzelabnahme** den neuen Commit und die Ergebnisse
+neben diesem Stand festhalten. Für den Agenda-Stau dieselben 25 Klicks
+verwenden, mit den Indizes 88–90, 94–96, 100–102, 107–109, 113–115,
+119–121, 126–128, 132–134 und 138. Je Klick die Wahl, den ersten
+abweichenden Planungsschritt und die Zahl der bewerteten oder aus
+dem jeweiligen Grund ausgeschlossenen Einbauten vergleichen. Bei 133
+beide Varianten wiederholen. Nach einem abweichenden ersten Klick die
+neue Folge getrennt von der historischen Folgestellung ausweisen.
 
 #### Einbauort und Verlust einer Einnahmequelle
 
