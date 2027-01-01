@@ -217,27 +217,6 @@ export function createLookupRuntimeServices(): import("./lookup-runtime-port").L
     return [...targets];
   }
 
-  function runnerInstalledCardCountByDefinition(
-    state: GameState,
-    definitionId: CardDefinitionId,
-  ): number {
-    return runnerInstalledCardIds(state).reduce(
-      (count, cardId) =>
-        definitionFor(state, cardId).id === definitionId ? count + 1 : count,
-      0,
-    );
-  }
-
-  function installedVirusCounterTotalForDefinition(
-    state: GameState,
-    definitionId: CardDefinitionId,
-  ): number {
-    return runnerInstalledCardIds(state).reduce((sum, cardId) => {
-      if (definitionFor(state, cardId).id !== definitionId) return sum;
-      return sum + cardCounter(state, cardId, "virus");
-    }, 0);
-  }
-
   function virusCounterImplementationForDefinition(
     definitionId: CardDefinitionId,
   ): CardVirusCounterImplementation | undefined {
@@ -296,25 +275,6 @@ export function createLookupRuntimeServices(): import("./lookup-runtime-port").L
     );
   }
 
-  function mustInstallInsideSubsidiaryDataFort(
-    definition: CardDefinition,
-  ): boolean {
-    return hasInstallCapabilityKindForDefinition(
-      definition.id,
-      "install_only_inside_subsidiary_data_fort",
-    );
-  }
-
-  function fortCapacityModifiersForCard(
-    state: GameState,
-    cardId: CardInstanceId,
-  ) {
-    return (
-      cardImplementationForDefinitionId(definitionFor(state, cardId).id)
-        ?.fortCapacityModifiers ?? []
-    );
-  }
-
   function leavePlayCleanupImplementationsForCard(
     state: GameState,
     cardId: CardInstanceId,
@@ -347,8 +307,6 @@ export function createLookupRuntimeServices(): import("./lookup-runtime-port").L
     visibleVirusCounterTargetIds,
     hasInstalledRunnerApDamageReducerHardware,
     runnerHasInstalledCardDefinition: hasInstalledCardDefinition,
-    runnerInstalledCardCountByDefinition,
-    installedVirusCounterTotalForDefinition,
     virusCounterImplementationForDefinition,
     virusCounterImplementationForCard,
     corpUtilityImplementationForCard,
@@ -356,8 +314,6 @@ export function createLookupRuntimeServices(): import("./lookup-runtime-port").L
     cardInstallCapabilitiesForDefinition,
     hasInstallCapabilityKindForDefinition,
     rootInstallRezzesOnInstall,
-    mustInstallInsideSubsidiaryDataFort,
-    fortCapacityModifiersForCard,
     leavePlayCleanupImplementationsForCard,
   };
 }

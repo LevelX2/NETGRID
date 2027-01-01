@@ -126,7 +126,6 @@ export function createCardLifecycleRuntimeHosts(
   | "rezCardHost"
   | "resolveRunnerTargetedEventImplementation"
   | "resolvePostOnPlayGenericFollowups"
-  | "resolveRunnerGripHeapStackShuffleDrawEvent"
   | "shuffleGripTrashAndStackThenDrawForCardImplementation"
   | "startRunnerProgramTrashBeforeInstallChoice"
   | "resolveRunnerProgramTrashBeforeInstallChoice"
@@ -595,60 +594,6 @@ export function createCardLifecycleRuntimeHosts(
         runnerTagsAfter: state.runner.tags,
       };
     }
-  }
-
-  function resolveRunnerGripHeapStackShuffleDrawEvent(
-    state: GameState,
-    legalAction: LegalAction,
-  ): void {
-    const cardId = String(legalAction.payload?.cardId);
-    const sourceDefinitionId = mustInstance(
-      state.cardInstances,
-      cardId,
-    ).definitionId;
-    removeFromAllZones(state, cardId);
-    const specialZones = ensureSpecialZones(state);
-    specialZones.removedFromGame.push(cardId);
-    specialZones.removedFromGame.sort();
-    state.cardInstances[cardId] = {
-      ...mustInstance(state.cardInstances, cardId),
-      faceup: true,
-      zone: {
-        side: "special",
-        zone: "removed_from_game",
-        visibility: "public",
-      },
-    };
-
-    const allIds = [
-      ...state.runner.grip,
-      ...state.runner.heap,
-      ...state.runner.stack,
-    ].filter((id) => id !== cardId);
-    state.runner.grip = [];
-    state.runner.heap = [];
-    state.runner.stack = shuffleStateIds(state, allIds, [
-      30,
-      sourceDefinitionId,
-      state.stateVersion + 1,
-    ]);
-    for (const id of state.runner.stack) {
-      state.cardInstances[id] = {
-        ...mustInstance(state.cardInstances, id),
-        zone: { side: "runner", zone: "stack" },
-      };
-    }
-    const drawSummary = deps.drawRunnerCards(state, 5);
-    legalAction.payload = {
-      ...(legalAction.payload ?? {}),
-      cardId,
-      hiddenZoneBarrier: true,
-      hiddenZoneAction: "p3_47_shuffle_grip_heap_stack_then_draw",
-      specialZone: "removed_from_game",
-      specialZoneVisibility: "public",
-      specialZoneReason: sourceDefinitionId,
-    };
-    deps.applyRunnerDrawSummaryPayload(state, legalAction, drawSummary);
   }
 
   function shuffleGripTrashAndStackThenDrawForCardImplementation(
@@ -1163,7 +1108,6 @@ export function createCardLifecycleRuntimeHosts(
     rezCardHost,
     resolveRunnerTargetedEventImplementation,
     resolvePostOnPlayGenericFollowups,
-    resolveRunnerGripHeapStackShuffleDrawEvent,
     shuffleGripTrashAndStackThenDrawForCardImplementation,
     startRunnerProgramTrashBeforeInstallChoice,
     resolveRunnerProgramTrashBeforeInstallChoice,

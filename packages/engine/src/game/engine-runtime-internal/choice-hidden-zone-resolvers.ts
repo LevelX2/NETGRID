@@ -305,17 +305,6 @@ export function createChoiceHiddenZoneResolvers(
     );
   }
 
-  function runnerHasInstalledDefinition(
-    state: GameState,
-    definitionId: CardDefinitionId,
-  ): boolean {
-    return [
-      ...state.runner.rig.programs,
-      ...state.runner.rig.hardware,
-      ...state.runner.rig.resources,
-    ].some((cardId) => definitionFor(state, cardId).id === definitionId);
-  }
-
   function trashOlderRegionUpgradesInServer(
     state: GameState,
     server: CorpServer,
@@ -386,7 +375,6 @@ export function createChoiceHiddenZoneResolvers(
     resolveRunnerPrivateLookChoice,
     startPostAccessInstalledProgramChoice,
     v1915InstalledRevealHelperIds,
-    runnerHasInstalledDefinition,
     trashOlderRegionUpgradesInServer,
     appendRegionReplacementTrashEffect,
   };

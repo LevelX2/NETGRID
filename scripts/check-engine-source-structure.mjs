@@ -222,6 +222,13 @@ if (runtimePortBindingsAnyCount > 0)
   findings.push(
     `${runtimePath("runtime-port-bindings.ts")} contains ${runtimePortBindingsAnyCount} any type nodes`,
   );
+for (const name of unusedRuntimePortBindings(
+  runtimePortBindingsSource,
+  engineSourcesImporting("runtime-port-bindings"),
+))
+  findings.push(
+    `${runtimePath("runtime-port-bindings.ts")} exports ${name} without a consumer`,
+  );
 for (const fileName of runtimePortContractFiles) {
   const file = path.join(runtimeRoot, fileName);
   const source = parseSource(file, readFileSync(file, "utf8"));
@@ -500,6 +507,60 @@ function signature(entries) {
   return entries.slice().sort().join("|");
 }
 
+/** Tests count as consumers: they read a binding to reach the composed engine. */
+function engineSourcesImporting(moduleName) {
+  const pending = [engineRoot];
+  const sources = [];
+  while (pending.length > 0) {
+    const directory = pending.pop();
+    for (const entry of readdirSync(directory, { withFileTypes: true })) {
+      const file = path.join(directory, entry.name);
+      if (entry.isDirectory()) pending.push(file);
+      else if (entry.name.endsWith(".ts")) {
+        const text = readFileSync(file, "utf8");
+        if (text.includes(`${moduleName}"`))
+          sources.push(parseSource(file, text));
+      }
+    }
+  }
+  return sources;
+}
+
+function unusedRuntimePortBindings(bindings, consumers) {
+  const used = new Set();
+  for (const source of consumers) {
+    const namespaces = new Set();
+    for (const statement of source.statements) {
+      if (
+        !ts.isImportDeclaration(statement) ||
+        !ts.isStringLiteral(statement.moduleSpecifier) ||
+        !statement.moduleSpecifier.text.endsWith("/runtime-port-bindings")
+      )
+        continue;
+      const named = statement.importClause?.namedBindings;
+      if (named && ts.isNamespaceImport(named)) namespaces.add(named.name.text);
+      else if (named)
+        for (const element of named.elements)
+          used.add((element.propertyName ?? element.name).text);
+    }
+    const visit = (node) => {
+      if (
+        ts.isPropertyAccessExpression(node) &&
+        ts.isIdentifier(node.expression) &&
+        namespaces.has(node.expression.text)
+      )
+        used.add(node.name.text);
+      ts.forEachChild(node, visit);
+    };
+    visit(source);
+  }
+  return bindings.statements
+    .filter(ts.isVariableStatement)
+    .flatMap((statement) => statement.declarationList.declarations)
+    .map((declaration) => declaration.name.getText(bindings))
+    .filter((name) => !used.has(name));
+}
+
 function runSelfTest() {
   const graph = new Map([
     ["a", new Set(["b"])],
@@ -594,6 +655,24 @@ function runSelfTest() {
   )
     throw new Error(
       "engine source structure self-test failed: declarative contracts",
+    );
+
+  const unusedBindings = unusedRuntimePortBindings(
+    parseSource(
+      "runtime-port-bindings.ts",
+      "export let named: () => void; export let viaNamespace: () => void; export let unused: () => void;",
+    ),
+    [
+      parseSource("a.ts", 'import { named } from "./runtime-port-bindings";'),
+      parseSource(
+        "b.ts",
+        'import * as ports from "./runtime-port-bindings"; ports.viaNamespace();',
+      ),
+    ],
+  );
+  if (signature(unusedBindings) !== "unused")
+    throw new Error(
+      "engine source structure self-test failed: unused runtime port binding",
     );
 
   console.log("ENGINE_SOURCE_STRUCTURE_SELFTEST OK");

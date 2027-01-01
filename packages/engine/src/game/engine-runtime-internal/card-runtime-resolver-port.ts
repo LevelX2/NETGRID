@@ -52,9 +52,6 @@ export type CardRuntimeResolverPort = {
   variableRezForDefinition: (
     definition: CardDefinition,
   ) => CardVariableRezImplementation | undefined;
-  runnerEventLongtailKindForDefinition: (
-    definition: CardDefinition,
-  ) => CardRunnerEventLongtailImplementation["kind"] | undefined;
   hiddenReplacementLongtailForDefinition: (
     definition: CardDefinition,
   ) => CardHiddenReplacementLongtailImplementation | undefined;

@@ -20,7 +20,6 @@ import type {
   GameState,
   LegalAction,
   RunState,
-  ServerId,
 } from "@netgrid/shared";
 import { readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
@@ -314,7 +313,6 @@ function host(calls: string[] = []): GameCardImplementationRuntimeDepsHost {
         publicPayload: { trashed: true },
       }),
       trashCorpInstalledCardToArchives: () => ({ publicPayload: {} }),
-      installedAdvanceableCorpCardTargetCount: () => 0,
       moveAdvancementCounterOptionCount: () => 0,
       doubleChosenIceStrengthUntilEndOfTurn: () => ({
         publicPayload: { iceStrengthAfter: 1 },
@@ -464,7 +462,6 @@ describe("game card implementation runtime deps root", () => {
         "rezzedIceTargetCount",
         "unrezzedIceTargetCount",
         "rezzedBlackIceTargetCount",
-        "corpHqCardCount",
         "runnerValuPakInstallableProgramCount",
         "startPayRezCostToTrashRezzedIceChoice",
         "startTrashUnrezzedIceChoice",
@@ -478,7 +475,6 @@ describe("game card implementation runtime deps root", () => {
         "shuffleSourceIntoCorpRd",
         "trashCorpInstalledCardToArchives",
         "trashCorpInstalledCardsInSourceServer",
-        "installedAdvanceableCorpCardTargetCount",
         "moveAdvancementCounterOptionCount",
         "gainRunnerEventAgendaPoint",
         "scoreSourceAsAgenda",
@@ -645,10 +641,8 @@ describe("game card implementation runtime deps root", () => {
     const f = enterJuniper(juniperSetup(2));
     const result = deps.addCurrentEncounterAdditionalSubroutine(
       f.state,
-      action(),
       f.ice,
       1026,
-      "Juniper Samurai",
       { subroutineKind: "end_the_run_unless_runner_pays", amount: 2 },
     );
     expect(f.state.run!.encounterAdditionalSubroutines).toHaveLength(2);
@@ -668,10 +662,8 @@ describe("game card implementation runtime deps root", () => {
     expect(() =>
       deps.addCurrentEncounterAdditionalSubroutine(
         f.state,
-        action(),
         "foreign",
         1026,
-        "Juniper Samurai",
         { subroutineKind: "end_the_run" },
       ),
     ).toThrow("encounter_self_strength_binding_invalid");

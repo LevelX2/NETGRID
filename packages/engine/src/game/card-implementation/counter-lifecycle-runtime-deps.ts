@@ -54,11 +54,20 @@ export function createCounterLifecycleCardImplementationRuntimeDeps(
     runnerTrashedTransactionsThisTurn: (state) =>
       state.runnerTurnFlags?.trashedTransactionsThisTurn === true,
     runnerInstalledResourceLastTurn,
-    runnerMadeSuccessfulRunOnServerThisTurn: (state, server) =>
-      server === "any_data_fort"
-        ? state.runnerTurnFlags?.successfulRunThisTurn === true &&
-          state.runnerTurnFlags?.lastSuccessfulRunServerId !== undefined
-        : server === "hq" && host.lifecycle.hasSuccessfulHqRunThisTurn(state),
+    runnerMadeSuccessfulRunOnServerThisTurn: (state, server) => {
+      switch (server) {
+        case "hq":
+          return host.lifecycle.hasSuccessfulHqRunThisTurn(state);
+        case "rd":
+          return state.runnerTurnFlags?.successfulRdRunThisTurn === true;
+        case "archives":
+          return (
+            state.runnerTurnRunHistory?.current?.includes("archives") === true
+          );
+        case "any_data_fort":
+          return state.runnerTurnFlags?.successfulRunThisTurn === true;
+      }
+    },
     runnerLiberatedAgendaSubtypeThisTurn: (state, subtype) =>
       host.lifecycle.runnerLiberatedAgendaSubtypeThisTurn(state, subtype),
     corpScoredAgendaSubtypeLastTurn: (state, subtype) =>

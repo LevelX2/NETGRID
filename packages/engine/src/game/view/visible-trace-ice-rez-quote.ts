@@ -1,8 +1,9 @@
-import type {
-  GameState,
-  LegalAction,
-  VisibleCard,
-  VisibleCorpTraceIceRezQuote,
+import {
+  traceSuccessEndsRun,
+  type GameState,
+  type LegalAction,
+  type VisibleCard,
+  type VisibleCorpTraceIceRezQuote,
 } from "@netgrid/shared";
 import { projectInstalledCorpIceRezCost } from "../payment";
 import { visibleCorpCard } from "./card-view";
@@ -117,9 +118,7 @@ export function visibleCorpTraceIceRezQuotes(
     const subroutine = effective.subroutines[0]!;
     if (
       subroutine.type !== "initiate_trace" ||
-      (subroutine.traceSuccessEffect?.type !== "end_run_and_run_lock" &&
-        subroutine.traceSuccessEffect?.type !==
-          "end_run_trash_hardware_and_unpreventable_meat_damage") ||
+      !traceSuccessEndsRun(subroutine.traceSuccessEffect) ||
       subroutine.traceLimit === undefined
     )
       return [];

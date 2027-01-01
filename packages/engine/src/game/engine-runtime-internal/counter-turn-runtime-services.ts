@@ -135,7 +135,6 @@ export function readIncubatorStartCounterRule(
 export function createCounterTurnRuntimeServices(
   runtime: Pick<
     import("./lookup-runtime-port").LookupRuntimePort,
-    | "installedVirusCounterTotalForDefinition"
     | "virusCounterImplementationForCard"
   >,
 ): CounterTurnRuntimePort {

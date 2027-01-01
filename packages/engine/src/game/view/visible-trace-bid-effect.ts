@@ -1,8 +1,9 @@
-import { bindChoiceSource } from "@netgrid/shared";
-import type {
-  GameState,
-  LegalAction,
-  VisibleTraceState,
+import {
+  bindChoiceSource,
+  traceSuccessLocksRuns,
+  type GameState,
+  type LegalAction,
+  type VisibleTraceState,
 } from "@netgrid/shared";
 import { visibleTraceAutoSuccessSource } from "./visible-trace-auto-success-source";
 import { visibleRunnerMaximumTraceStrength } from "./visible-trace-ice-rez-quote";
@@ -20,8 +21,7 @@ export function visibleCurrentRunLockBidQuote(
   if (
     trace?.status !== "corp_bid" ||
     trace.traceRulesProfile !== "modern_open" ||
-    trace.successEffect.type !== "end_run_and_run_lock" ||
-    trace.successEffect.amount <= 0 ||
+    !traceSuccessLocksRuns(trace.successEffect) ||
     trace.subroutineIndex === undefined ||
     !run ||
     run.phase !== "encounter_ice" ||

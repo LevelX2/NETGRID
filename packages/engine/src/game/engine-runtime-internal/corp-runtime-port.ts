@@ -87,11 +87,6 @@ export type CorpRuntimePort = TurnCorpRuntimePort & {
     legalAction: LegalAction,
     playerAction: PlayerAction,
   ) => void;
-  advancementPlacementLegalActions: (
-    state: GameState,
-    cardId: CardInstanceId,
-    definition: CardDefinition,
-  ) => LegalAction[];
   resolveAgendaCounterOperation: (
     state: GameState,
     legalAction: LegalAction,

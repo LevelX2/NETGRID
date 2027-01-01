@@ -22,6 +22,7 @@ import {
   planningCardByDefinitionId,
 } from "@netgrid/cards/planning";
 import {
+  traceSuccessEndsRun,
   type VisibleCard,
   type VisibleEffectiveIceRunQuote,
   type VisibleEffectiveSubroutine,
@@ -1388,10 +1389,7 @@ function catalogMechanicsContradictDirectSubroutines(
           readVisiblePrintedModeFamily(subroutine)?.family ?? "",
         )) ||
       (subroutine.type === "initiate_trace" &&
-        subroutine.traceSuccessEffect !== undefined &&
-        (subroutine.traceSuccessEffect.type === "end_run_and_run_lock" ||
-          subroutine.traceSuccessEffect.type ===
-            "end_run_trash_program_and_run_lock")),
+        traceSuccessEndsRun(subroutine.traceSuccessEffect)),
   );
   return mechanics.includes("end_the_run") && !directCanEndRun;
 }

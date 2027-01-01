@@ -30,10 +30,6 @@ export type ChoiceResolverRuntimePort = {
     legalAction?: LegalAction,
   ) => boolean;
   v1915InstalledRevealHelperIds: (state: GameState) => CardDefinitionId[];
-  runnerHasInstalledDefinition: (
-    state: GameState,
-    definitionId: CardDefinitionId,
-  ) => boolean;
   trashOlderRegionUpgradesInServer: (
     state: GameState,
     server: CorpServer,

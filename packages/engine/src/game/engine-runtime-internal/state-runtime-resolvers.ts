@@ -45,10 +45,8 @@ import { validatedEncounterTemporaryTraceCreditRemainder } from "../trace/encoun
 import { selectedChoiceIds } from "../choices/choice-validation";
 import {
   definitionFor,
-  mustInstance,
   mustRun,
   mustServer,
-  runnerInstalledCardIds,
 } from "../state/card-server-lookup";
 import { drawCorpCards } from "../state/draw-random";
 import { spendCredits } from "../state/economy-mutation";
@@ -63,7 +61,6 @@ import {
   ensureCorpTurnFlags,
   ensureRunnerTurnFlags,
   setCardCounter,
-  spendCardCounter,
 } from "../state/turn-flags-counters";
 import {
   RESTRICTED_ACTION_GRANT_KEYS,
@@ -891,20 +888,6 @@ export function createStateRuntimeResolvers(
     };
   }
 
-  function spendVisibleCardCounter(
-    state: GameState,
-    cardId: CardInstanceId,
-    counterType: CounterType,
-    amount: number,
-  ): VisibleCounterPayload {
-    spendCardCounter(state, cardId, counterType, amount);
-    return {
-      counterType,
-      removedCounterAmount: amount,
-      remainingCounters: cardCounter(state, cardId, counterType),
-    };
-  }
-
   function totalCounters(state: GameState, counterType: CounterType): number {
     const cardCounterTotal = Object.keys(state.cardInstances).reduce(
       (sum, cardId) =>
@@ -1648,7 +1631,6 @@ export function createStateRuntimeResolvers(
     preventOneVirusCounterWithCounterPrevention,
     resolveVirusCounterPreventionChoice,
     addVisibleCardCounter,
-    spendVisibleCardCounter,
     totalCounters,
     installedVirusCounterPurgePreserveSourceIds,
     virusCounterPurgePreserveTargets,
