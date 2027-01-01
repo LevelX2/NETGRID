@@ -272,6 +272,10 @@ export {
   type RevealedSearchInstallReceiptPhase,
   type RevealedSearchInstallReceipt,
   type DirectStackInstallReceipt,
+  type DirectHeapInstallReceipt,
+  type DirectHeapInstallPayment,
+  type DirectStackInstallHost,
+  type DirectHeapInstallLocalFacts,
   type RunnerGripReturnMovement,
   type RunnerGripReturnReceipt,
   type RunnerGripReturnLocalFacts,
@@ -291,7 +295,7 @@ export {
   type ChronicleReceipt,
 } from "./chronicle-sequence";
 export { readCompletionDrawReceipt } from "./completion-draw-receipt";
-export { readRunnerGripReturnReceipt, readRunnerGripReturnLocal, readRunnerGripReturnIndependentFacts, runnerGripReturnOwnFields, stripRunnerGripReturnPrimary, readCorpArchivesRecoveryReceipt, readCorpArchivesRecoveryLocal, readCorpArchivesRecoveryIndependentFacts, readTemporaryProgramInstallReceipt, readTemporaryProgramInstallLocal, readTemporaryProgramInstallIndependentFacts, readDirectStackInstallReturns, readDirectStackInstallSourceTrash, readDirectStackInstallPayment, readDirectStackInstallReceipt, readAgendaPurgeReceipt, readChosenExposureReceipt, readRevealedStackInstallReceipt, readStackInspectionReceipt, readRevealedSearchInstallReceipt, readDiscardPriceHqReceipt, chronicleReceiptPresentationRole, readTurnStartTagRollReceipts, isTurnStartTagRollEffect, readTurnStartTagRollResult } from "./chronicle-receipt";
+export { readRunnerGripReturnReceipt, readRunnerGripReturnLocal, readRunnerGripReturnIndependentFacts, runnerGripReturnOwnFields, stripRunnerGripReturnPrimary, readCorpArchivesRecoveryReceipt, readCorpArchivesRecoveryLocal, readCorpArchivesRecoveryIndependentFacts, readTemporaryProgramInstallReceipt, readTemporaryProgramInstallLocal, readTemporaryProgramInstallIndependentFacts, readDirectStackInstallReturns, readDirectStackInstallSourceTrash, readDirectStackInstallPayment, readDirectStackInstallReceipt, readDirectStackInstallIndependentFacts, hasDirectHeapInstallPrimary, stripDirectStackInstallPrimary, readAgendaPurgeReceipt, readChosenExposureReceipt, readRevealedStackInstallReceipt, readStackInspectionReceipt, readRevealedSearchInstallReceipt, readDiscardPriceHqReceipt, chronicleReceiptPresentationRole, readTurnStartTagRollReceipts, isTurnStartTagRollEffect, readTurnStartTagRollResult } from "./chronicle-receipt";
 export { isValidDrawInstallReceipt, isValidCreditGainReceipt, isValidWithdrawalReceipt, isValidDrawReplacementReceipt, drawReplacementTrashEffect } from "./chronicle-receipt";
 export {
   projectChronicleSequences,

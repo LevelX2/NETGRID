@@ -58,6 +58,7 @@ export function executeCardImplementationLifecycleEffects(
     { kind: "card_effect_immediate_lifecycle" }
   >,
   output?: ChronicleOutputContext,
+  insideOtherAction=false,
 ): void {
   if (lifecycle === "on_rez" && !continuation) {
     const refill = refillBasicAdvanceCreditBank(state, cardId);
@@ -98,7 +99,7 @@ export function executeCardImplementationLifecycleEffects(
     if (!deps.queueRequiredInstallRun)
       throw Error("required_install_run_runtime_missing");
     deps.queueRequiredInstallRun(state, cardId, definition.id, legalAction);
-    if (!legalAction || legalAction.type !== "install_card") {
+    if (!legalAction || legalAction.type !== "install_card" || insideOtherAction) {
       const published = [
         {
           effectId: `required_install_run:${cardId}:${state.stateVersion + 1}`,

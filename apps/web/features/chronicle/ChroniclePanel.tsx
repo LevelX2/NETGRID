@@ -44,7 +44,7 @@ import {
   chronicleRunGroupLabel,
 } from "./model/grouping";
 import { encounterTax, runStartFunding } from "./model/run-credit-payment";
-import { formatChronicleResultList, formatExposureReaction, stackInspectionLocalActionUse, revealedStackInstallLocalActionUse, chosenExposureLocalActionUse, agendaPurgeLocalActionUse, agendaPurgePaymentRows, directStackInstallLocalActionUse, directStackInstallLocalRows, temporaryProgramInstallLocalActionUse, temporaryProgramInstallLocalRows, corpArchivesRecoveryLocalActionUse, corpArchivesRecoveryLocalRows, corpArchivesRecoveryLocalSource, runnerGripReturnLocalActionUse, runnerGripReturnLocalRows, runnerGripReturnLocalSource, type chronicleResultListPresentation } from "./model/result-list";
+import { formatChronicleResultList, formatExposureReaction, stackInspectionLocalActionUse, revealedStackInstallLocalActionUse, chosenExposureLocalActionUse, agendaPurgeLocalActionUse, agendaPurgePaymentRows, directStackInstallLocalActionUse, directStackInstallLocalRows, directStackInstallLocalSource, temporaryProgramInstallLocalActionUse, temporaryProgramInstallLocalRows, corpArchivesRecoveryLocalActionUse, corpArchivesRecoveryLocalRows, corpArchivesRecoveryLocalSource, runnerGripReturnLocalActionUse, runnerGripReturnLocalRows, runnerGripReturnLocalSource, type chronicleResultListPresentation } from "./model/result-list";
 import { chronicleSequencePresentation } from "./model/sequence-presentation";
 import { chronicleTurnWindows, turnStartSuccessor, windowTurns } from "./model/turn-windows";
 import { chronicleDeliveries } from "./model/chronicle-deliveries";
@@ -722,7 +722,8 @@ function chronicleEntriesWithRunGroups(
     });
     if(event.directStackInstallPrimaryHandled&&!listClaims?.directStackInstallPrimary){
       const payment=directStackInstallLocalRows(event,translate,cards);
-      if(payment.length){eventItem.resultLines=[...(eventItem.resultLines??[]),...payment];eventItem.hasProjectedOutcome=true;}
+      if(payment.length)eventItem.resultLines=[...(eventItem.resultLines??[]),...payment];
+      if(payment.length||directStackInstallLocalSource(event)!==undefined)eventItem.hasProjectedOutcome=true;
     }
     if (event.runnerGripReturnPrimaryHandled && !listClaims?.runnerGripReturnPrimary) {
       const rows = runnerGripReturnLocalRows(event, translate, cards);

@@ -12,7 +12,7 @@ import {
   type PublicGameEvent,
 } from "@netgrid/shared";
 import { discardPriceHqFacts, discardPriceHqTitles, isCompletedDiscardPriceHqReview } from "./chronicle-discard-price-hq";
-import { chronicleResultListPresentation, hasRevealedSearchInstallClaim, revealedSearchInstallRenderable, hasStackInspectionPrimary, hasStackInspectionClaim, stackInspectionRenderable, revealedStackInstallRenderable, hasChosenExposureClaim, chosenExposurePart, hasAgendaPurgeClaim, agendaPurgePart, hasDirectStackInstallClaim, directStackInstallPart, hasTemporaryProgramInstallClaim, temporaryProgramInstallPart, hasCorpArchivesRecoveryClaim, corpArchivesRecoveryPart, hasRunnerGripReturnClaim, runnerGripReturnPart } from "./result-list";
+import { chronicleResultListPresentation, hasRevealedSearchInstallClaim, revealedSearchInstallRenderable, hasStackInspectionPrimary, hasStackInspectionClaim, stackInspectionRenderable, revealedStackInstallRenderable, hasChosenExposureClaim, chosenExposurePart, hasAgendaPurgeClaim, agendaPurgePart, hasDirectStackInstallClaim, directStackInstallPart, hasTemporaryProgramInstallClaim, temporaryProgramInstallPart, hasCorpArchivesRecoveryEventClaim, corpArchivesRecoveryPart, hasRunnerGripReturnClaim, runnerGripReturnPart } from "./result-list";
 import { hasRevealedStackInstallClaim, type ChoiceEvent } from "./resolved-choices";
 import { turnStartTagRollReceipts, turnStartTagRollRejectedClaims, turnStartTagRollConflictAt, turnStartTagRollReceivedPresentation } from "./chronicle-turn-start-order";
 import type { PublicCardPresentationsById } from "../../cards/public-card-presentation";
@@ -126,7 +126,7 @@ export function chronicleSequencePresentation(events: readonly PublicGameEvent[]
     const hasAgendaPurge = hasAgendaPurgeClaim(event);
     const hasDirectStack=hasDirectStackInstallClaim(event);
     const hasTemporaryProgram=hasTemporaryProgramInstallClaim(event);
-    const hasArchivesRecovery=hasCorpArchivesRecoveryClaim(p);
+    const hasArchivesRecovery=hasCorpArchivesRecoveryEventClaim(event);
     const hasGripReturn = hasRunnerGripReturnClaim(event);
     if (!hasSearch && !hasHq && !hasInspection && !hasStackReveal && !hasChosenExposure && !hasAgendaPurge && !hasDirectStack && !hasTemporaryProgram && !hasArchivesRecovery && !hasGripReturn && !gain && !withdrawal && !p.chronicleParts && !p.crashEverettChoiceOpened && p.crashEverettDisposition === undefined && !hasRoll) continue;
     const order = byEventId.get(eventId)?.map(step => step.part.receipt.kind) ?? [];

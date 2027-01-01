@@ -433,7 +433,7 @@ export function payActivatedCardImplementationCosts(
     legalAction.runnerGripReturnPaid = { credits: creditCost, clicks };
     publicPayload.normalCreditsSpent = creditCost;
   }
-  if (side === "runner" && ability.effects.some(e=>e.kind==="search_stack_install" && e.installCost==="normal")) {
+  if (side === "runner" && ability.effects.some(e=>e.kind==="search_stack_install" && e.installCost==="normal" || e.kind==="install_faceup_heap_program")) {
     publicPayload.directStackInstallPaidCredits=creditCost;
     publicPayload.directStackInstallPaidClicks=clicks;
   }

@@ -36,14 +36,51 @@ Journal bleibt vollständig; es wird nicht durch die sichtbare Chronik ersetzt.
 
 | Gegenstand | Belegter Stand |
 | --- | --- |
-| Produktstand | Gemeinsame Suche, Stack-Inspektionsliste, öffentliche Stackvorlage und gewählte Mehrfachaufdeckung einschließlich Fortvorwahl, tatsächliche HQ-Breach-Aufdeckung und beide Scope-Parameter einschließlich echter Heap-Grant-Quelle sowie öffentliche Agenda-Vorlage mit tatsächlicher Installations-/Rez-/Trashfolge und direkte Stack→Rig-Programminstallation mit gebundenem Heap-Grant, MU, Preis und Reserve sowie temporäre Stack-/Heap-Programminstallation mit eigenständiger späterer Zugendrückgabe sind lokal unabhängig abgenommen. Vorhandene native/Shared-Belege und dieselbe Ergebnisliste führen die tatsächlichen Folgen. Auch der bestehende Korp-Archives→HQ-Owner ist mit vier Profilen an denselben Native-/Shared-/Ergebnislistenpfad angeschlossen und lokal unabhängig abgenommen. Auch die unmittelbare Runner-Rücknahme Heap beziehungsweise Hosted-Top nach Grip ist auf derselben Pipeline lokal unabhängig abgenommen. Weitere Familien und Gesamtabnahme bleiben offen |
+| Produktstand | Gemeinsame Suche, Stack-Inspektionsliste, öffentliche Stackvorlage und gewählte Mehrfachaufdeckung einschließlich Fortvorwahl, tatsächliche HQ-Breach-Aufdeckung und beide Scope-Parameter einschließlich echter Heap-Grant-Quelle sowie öffentliche Agenda-Vorlage mit tatsächlicher Installations-/Rez-/Trashfolge und direkte Stack→Rig-Programminstallation mit gebundenem Heap-Grant, MU, Preis und Reserve sowie temporäre Stack-/Heap-Programminstallation mit eigenständiger späterer Zugendrückgabe sind lokal unabhängig abgenommen. Vorhandene native/Shared-Belege und dieselbe Ergebnisliste führen die tatsächlichen Folgen. Auch der bestehende Korp-Archives→HQ-Owner ist mit vier Profilen an denselben Native-/Shared-/Ergebnislistenpfad angeschlossen und lokal unabhängig abgenommen. Auch die unmittelbare Runner-Rücknahme Heap beziehungsweise Hosted-Top nach Grip ist auf derselben Pipeline lokal unabhängig abgenommen. CHR-06b.16 ergänzt die atomare öffentliche Heap→Rig-Installation als geschlossenes Profil des gemeinsamen direkten Installationsbelegs. Die atomare öffentliche Heap→Rig-Installation ist lokal unabhängig abgenommen. Aktuelle main-Abgleiche und tatsächliche Übernahmebelege führt das Wiederaufnahmejournal. Weitere Familien und Gesamtabnahme bleiben offen |
 | Eigener Arbeitsbereich | `codex/chronik-rework` in `C:/Users/Lui/.codex/worktrees/chronik-rework/NETGRID`; main entwickelt sich durch andere Threads weiter |
 | Gesamtgoal | Das persistente Gesamtgoal wurde vom Nutzer gelöscht. Die weitere Umsetzung erfolgt über den ausdrücklich neu beauftragten Dot-Paketzyklus; kein paralleles lokales Umsetzungsgoal |
-| Gesonderter Paketzyklus | Vom Nutzer erneut beauftragt: P2-Paket an Dot, alle 30 Minuten Rückgabe prüfen, unabhängig lokal abnehmen, nach main übernehmen und normal pushen, danach die nächste abnehmbare Einheit einreihen. Tatsächlicher Zeitplan- und Auftragsstatus im privaten Wiederaufnahmejournal und im Space |
-| Letzte vollständig abgenommene sichtbare Chronikfunktion | CHR-06b.15 N1: atomare Runner-Rücknahme Heap beziehungsweise Hosted-Top nach Grip, Quelle und tatsächliche Zahlung einschließlich Null über denselben Native-/Shared-/Ergebnislistenpfad. Eingang, frische A-Sicherung, drei Produktreviews, Paketabschluss und aktueller main-Abgleich unabhängig bestanden. Lokal 38 Native-/Sharedfälle einschließlich 16 unveränderter Root-Gegenproben sowie 43 Webfälle; nach main-Abgleich erneut grün, zusätzlich sechs Präsentations-Grenzfälle. Vier unveränderte Native-Nachbarfälle quellengebunden wiederverwendet. [Nachweise und Grenzen](Messung.md#chr-06b15-n1--unabhängige-belegquellen). |
-| Aktuelles Arbeitspaket | CHR-06b.15 N1 ist unabhängig abgenommen und über 5ae2b855a5560ce8d5ed6e42e32cae95404697f8 nach main und auf beide bestehenden Upstreams übernommen. Nächste einzelne produktive P2 im Entwurf: [CHR-06b.16 · atomare öffentliche Heap→Rig-Installation](https://chatgpt.com/space/page_fc882ae143008191a6106c35dc64306d). Der bestehende direkte Installationsvertrag erhält einen geschlossenen atomaren Profilparameter statt einer neuen Karten-Receiptfamilie; vorhandene Rig-/Host-/Ziel-/Zahlungsvarianten bleiben zusammen. Ausführung erst nach geprüftem BEREIT auf Seite und Liste; tatsächliche feste Cloudbasis und Übergabestatus führen der Auftrag und das private Journal. Weitere Familien und Gesamtabnahme bleiben offen. |
-| Produktumfang | CHR-06b.15 N1 allein: 138 Modell-TS/TSX-Dateien ohne Tests, 28.159 → 28.197 physische Zeilen (+38 eigen; +5 gegenüber A). Nach aktuellem main-Abgleich 138/28.219, zusätzlich +22 aus fremden Main-Änderungen; +2542 gegenüber Ursprung 25.677. Eigenes Produkt: 25 Pfade +436/−104; Tests/Fixtures: sechs Pfade +752/−10. Dokumentation getrennt. Keine Gesamtreduktion; [Messung](Messung.md). |
+| Gesonderter Paketzyklus | Auf Nutzerwunsch am geprüften Integrationspunkt pausiert. Das bestehende 30-Minuten-Heartbeat ist PAUSED; kein weiteres Dot-Paket und keine weitere Umsetzung bis zu neuem Nutzerfokus. |
+| Letzte vollständig abgenommene sichtbare Chronikfunktion | CHR-06b.16 A: atomare öffentliche Heap→Rig-Installation im bestehenden direkten Installationsbeleg. Tatsächliche Quell-RFG, Aktivierung, Installationszahlung einschließlich Null, Host- und Zielplatzierung stehen einmal im gemeinsamen Ergebnislistenpfad; unabhängige Folgen bleiben erhalten. Drei Produktreviews und Paketabschluss unabhängig bestanden. Nach den aktuellen main-Abgleichen dieselben 40 Native-/Shared- und 41 Webfälle erneut grün; strikte 17/12 Einstiege mit 2462/2739 Dateien ohne Diagnose. [Nachweise und Grenzen](Messung.md). |
+| Aktuelles Arbeitspaket | [CHR-06b.16 A](https://chatgpt.com/space/page_fc882ae143008191a6106c35dc64306d) ist lokal unabhängig abgenommen; eigener Produktcommit 1b3995c50bcd8692ec016da52fccf932c38933b6. Nach dem ersten main-Abgleich wurde auch main 81fdbaffdd57df5cdb27084662df3b1ebd090b0f mit weiterem Such-/Choice-Delta konfliktfrei zuerst im eigenen Arbeitsbranch integriert und mit denselben engen Fällen geprüft. Aktueller Abschlussreview, tatsächliche Übernahme und Upstreambestätigung führen privates Wiederaufnahmejournal und Space. Danach Nutzerpause ohne Folgeauftrag; weitere Familien und Gesamtabnahme bleiben offen. |
+| Produktumfang | Nach main-Abgleich: 138 Modell-TS/TSX-Dateien ohne Tests, 28298 physische Zeilen. Seit 28.219: +79 eigenes CHR-06b.16 und 0 fremder Main-Anteil; +2621 gegenüber Ursprung 25.677. Eigenes Produkt: 26 Pfade +587/−130; Tests/Fixtures: vier Pfade +844/−6. Dokumentation getrennt. Keine Gesamtreduktion; [Messung](Messung.md). |
 | Gesamtabdeckung | Offen; zusätzliche Familien, Pilot-Gesamtabnahmen, Bediennachweise, Modusrückbau und Abschlussaudit dürfen nicht aus Einzelpaketen abgeleitet werden |
+
+
+**Architektur-Gegenprüfung am Pausenpunkt (01.01.2027).** Der aktuelle
+Heap-Anschluss verwendet den Fähigkeitseffekt und Rabattparameter, keine
+Karten-ID oder einen Titel. Bestehende Installationsowner, neutraler
+Sammler und Ergebnisliste werden tatsächlich wiederverwendet. Das
+atomare Heap-Profil unterscheidet sich fachlich von unterbrechbaren
+Stack-Installationen; spätere Rückgaben und andere Bewegungen brauchen
+weiter eigene geschlossene Verträge. Der Heap-Resolver erfasst hier
+Fähigkeiten mit genau einem Effekt, keine beliebige Effektkomposition.
+
+Die unabhängige rein lesende Gegenprüfung bestätigt zugleich offene
+Architekturschulden: Panel und Einzelereignisformatter wählen Familien,
+Aktionsmarken, Restfolgen und Diagnosen parallel aus
+([Panel](../../../../apps/web/features/chronicle/ChroniclePanel.tsx),
+[Formatter](../../../../apps/web/features/chronicle/model/event.ts)).
+Starke native Eigentumsmarker und schwache Localansprüche werden über
+[resolved-choices](../../../../apps/web/features/chronicle/model/resolved-choices.ts)
+und [result-list](../../../../apps/web/features/chronicle/model/result-list.ts)
+verteilt abgegrenzt. Die atomare Local-/Part-Bindung ist trotz gemeinsamer
+Fakthelfer in zwei Readern nahezu parallel
+([Shared-Reader](../../../../packages/shared/src/chronicle-receipt.ts)).
+Das sind keine bestätigten B16-Produktblocker, aber zusätzlicher
+Konsolidierungsbedarf; eine gemeinsame Pipeline allein erreicht noch
+keine durchgängig gemeinsame Präsentationsorchestrierung oder Codeverkleinerung.
+
+Vor einer weiteren Familie wird eine begrenzte Konsolidierung des bestehenden
+Präsentations-/Claim-Pfads empfohlen: ein gemeinsames fertig ausgewertetes
+Präsentationsergebnis und einmalige Eigentumsauflösung bei unverändert
+strengen fachlichen Lesern. Ein kleiner atomarer Bindungskern ist danach
+zu prüfen. Keine offene Universalquittung, neue Feldregistry oder
+Kartenselektoren. Erfolg an unveränderten unabhängigen Sollbildern,
+weniger doppelten Entscheidungen und tatsächlicher Produktzeilenreduktion
+messen. Diese Empfehlung ist dokumentiert; während der Nutzerpause erfolgt
+keine Umsetzung und kein Folgeauftrag. Gesamtabdeckung, Legacy-/Modusrückbau
+und Abschlussaudit bleiben offen. Modell 138/28298, +2621 gegenüber Ursprung:
+die erhoffte deutliche Gesamtreduktion ist bisher nicht erreicht.
 
 CHR-01 bis CHR-03 haben Bestand, Messbasis, strukturierte Zug-/Runzuordnung,
 Lieferabgleich, öffentliche Bindungen und Sicht-/Transportproben geschaffen.
@@ -626,14 +663,18 @@ weniger übertragene Daten noch kürzere Laufzeit.
 - Abgenommenen Paketstand lokal committen und mit seinem geprüften Baum
   sichern. Prüfergebnis, Scope, Grenzen und nächste Handlung müssen ohne
   Ursprungsdialog nachvollziehbar sein.
-- Der Nutzer hat den Dot-Zyklus erneut beauftragt: Dot setzt die jeweilige
-  kleine P2-Einheit um. Codex prüft alle 30 Minuten auf Rückgabe, testet
-  gezielt, nimmt unabhängig ab, übernimmt lokal nach main, pusht normal
-  origin/main und reiht genau eine nächste ausführbare P2-Einheit ein.
-  Der benötigte geprüfte Cloud-Ausgangsstand wird auf dem eigenen
-  Chronikbranch am bestehenden origin bereitgestellt. Eine
-  Dot-Lieferung ist noch keine lokale Abnahme. Ungeprüfte Kandidaten
-  werden weder übernommen noch als Fortschritt gezählt.
+- Der zuvor beauftragte Dot-Zyklus ist auf Nutzerwunsch pausiert.
+  Erst nach einem neuen ausdrücklichen Nutzerauftrag gilt wieder das
+  vereinbarte Verfahren: Dot setzt eine kleine P2-Einheit um; Codex
+  prüft alle 30 Minuten auf Rückgabe, testet gezielt, nimmt unabhängig
+  ab, übernimmt lokal nach main, pusht normal auf beide bestehenden
+  Upstreams und reiht genau eine nächste ausführbare P2-Einheit ein.
+  Der geprüfte Cloud-Ausgangsstand wird dann auf dem eigenen Chronikbranch
+  bereitgestellt. Eine Dot-Lieferung ist keine lokale Abnahme; ungeprüfte
+  Kandidaten werden weder übernommen noch als Fortschritt gezählt.
+  Als einziger noch beauftragter Abschluss vor der Pause verbleiben die
+  geprüfte B16-Übernahme nach main, die normale Sicherung beider Upstreams
+  und der Abschlussstatus. Kein Folgeauftrag und keine weitere Umsetzung.
 - Vor Integration prüfen, ob der Commit bereits in main enthalten ist.
   Sonst aktuellen main im eigenen Worktree abgleichen, beide Absichten
   erhalten und nur betroffene Zusammenführungspfade gezielt nachprüfen.
@@ -643,11 +684,11 @@ weniger übertragene Daten noch kürzere Laufzeit.
   Folgeauftragsrechte. Ein Nutzerstopp hat Vorrang.
 
 Das gelöschte Gesamtgoal wird nicht als lokaler Direktauftrag fortgeführt.
-Es gilt der erneut beauftragte Dot-Zyklus mit der oben genannten lokalen
-Abnahme und Integration durch Codex. Dot erhält nur die jeweilige
-Einheit; PRs und Veröffentlichungen außerhalb der genannten normalen
-GitHub-Sicherung bleiben ausgeschlossen. Die Worktree- und Reviewregeln
-gelten weiter.
+Auch der Dot-Zyklus bleibt bis zu neuem ausdrücklichem Nutzerauftrag
+pausiert; allein der oben beschriebene B16-Abschluss bleibt beauftragt.
+Bei einer späteren Fortsetzung erhält Dot nur die jeweilige Einheit.
+PRs und Veröffentlichungen außerhalb der ausdrücklich beauftragten normalen
+GitHub-Sicherung bleiben ausgeschlossen. Worktree- und Reviewregeln gelten weiter.
 
 ## Offene Entscheidungen und Abschluss
 

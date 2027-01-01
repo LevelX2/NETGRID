@@ -1010,3 +1010,48 @@ vorhandene Aliasquarantäne bleibt unabhängig vom Ergebnisanspruch
 wirksam; tatsächliche Archives-Identitäten stammen weiter aus ihrem
 Shared-Leser. Native Runner-Marker und -Parts behalten ihre Diagnose. Aus der atomaren
 Rücknahme entsteht keine neue Such- oder Auswahlhistorie.
+
+### Atomare öffentliche Heap→Rig-Programminstallation (CHR-06b.16)
+
+Der vorhandene aktivierte Fähigkeitseffekt für offene Heap-Programme
+verwendet denselben `directStackInstall`-Beleg, mit geschlossenem
+Profil `heap_discount` und ausschließlich abgeschlossenem Schritt 0.
+Die LegalAction bindet die aktuelle physische Quelle, das offene
+Heap-Programm, Host, Zielparameter und bestehende Preis-/Zahlungsoption.
+Der Aktivierungsowner prüft Aktion, Seite, Version, Quelle und das
+erneuert ermittelte gebundene Angebot vor der Zahlung. Der native
+Installationsowner führt den tatsächlichen Rabatt (zwei Credits,
+Minimum null); die durch das Entfernen der Quelle freigewordene MU
+zählt. Keine neue MU-Auswahl, Suche, Mischung oder Nullwahl. Eine
+öffentliche Installationsidentität ist physisch gebunden und kein
+nachträglich interpretierter Listenindex.
+
+Die Aktivierung meldet den tatsächlichen Quellenabgang nach RFG und
+verbrauchten Klick am Kosten-/Mutationsowner. Das Ergebnis des inneren
+Installationszahlers führt echte Zahlung einschließlich null, getrennt
+von tatsächlichen Aktivierungskosten und späteren Creditgewinnen.
+Gehostete Credits enthalten gegebenenfalls wiederkehrende Anteile;
+diese werden nicht zusätzlich summiert. Öffentliche Zahlungsquellendefinitionen
+stammen aus tatsächlichem gehostetem Verbrauch. Die physische Installation
+wird vor OnInstall erfasst, einschließlich öffentlicher Position des
+Hosts und unabhängiger ICE-/Subtypebindung. Host oder Ziel kann
+ausdrücklich null sein; fehlende oder illtypisierte Werte sind davon
+zu unterscheiden. Quellen-/Hostabgang und tatsächliche OnInstall-Folgen
+bleiben separat, auch eine noch offene Pflichtaktion. Keine private
+Instanz- oder Zahlungsquellenkennung im öffentlichen Receipt.
+
+Die bestehenden Stackprofile behalten ihre Such-, Choice-, Shuffle- und
+Fortsetzungsverträge. Shared prüft den atomaren eigenen Beleg und bindet
+unabhängige einzelne Folgen jeweils an ihren tatsächlichen Local- oder
+Part-Zeugen; fehlende/illtypisierte innere Angaben verdrängen keinen
+gültigen anderen Zeugen, echte gebundene Widersprüche betreffen nur die
+eigene Folge. Die Primärquittung bleibt bei Defekt diagnostiziert und wird
+nicht rekonstruiert. Die vorhandene Ergebnisliste kann Quell-RFG,
+tatsächlich bezahlte Installation, Platzierung und Aktionsmarke genau
+einmal darstellen. Die gemeinsame Claim-Erkennung bindet das
+Originalereignis, auch wenn bereits projiziert; fremde ungebundene
+Locals werden nicht zur Autorität für andere Fakten. Die öffentliche
+Referenzsammlung bewahrt gebundene öffentliche Identitäten und unabhängige
+Effekte, nicht private oder fremde Aliaswerte. Kein eigener Kartenowner,
+neues Receipt-Kind, Such-/Shuffle- oder Historien-Fallback. Geltungsumfang
+und geprüfte Grenzen: [Messung](Messung.md).

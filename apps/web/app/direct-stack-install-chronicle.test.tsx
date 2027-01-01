@@ -6,6 +6,12 @@ import {IntlProvider} from "use-intl/react";
 import {renderToStaticMarkup} from "react-dom/server";
 import {parseFragment,type DefaultTreeAdapterTypes} from "parse5";
 import {expect,it} from "vitest";
+import {fixture as recoverySetup,install as installRecovery,putInHeap,activation,submit,runnerDeck as recoveryRunnerDeck} from "../../../tests/cards/acquisition-removal/fixture";
+import {runnerGripReturnFixture} from "../../../packages/engine/src/test-fixtures/runner-grip-return";
+import {temporaryProgramInstall} from "../../../packages/engine/src/test-fixtures/temporary-program-install";
+import {corpArchivesRecoveryFixture} from "../../../packages/engine/src/test-fixtures/corp-archives-recovery";
+import {publicChronicleCardDefinitionIds} from "../features/chronicle/chronicle-public-card-ids";
+import {directHeapRequiredRunFixture,directHeapInstallFixture,directHeapHostTargetPosition,directHeapSubtypePaymentPosition,heapActivationOffers,heapOfferMatches,heapActivationApply} from "../../../packages/engine/src/test-fixtures/direct-heap-install-fixtures";
 import {directNormalInstallFixture} from "../../../packages/engine/src/test-fixtures/direct-stack-install-fixtures";
 import {apply,offer,paid,pick,ready,search} from "../../../tests/chrysalid-matrix/recombinant-source-code/fixture";
 import {ChroniclePanel} from "../features/chronicle/ChroniclePanel";
@@ -26,7 +32,7 @@ const messages={de,en,fr},sides=["runner","corp","observer"] as const,modes=["si
 type Locale=keyof typeof messages;
 type Side=typeof sides[number];
 type Row={key:string,text:string,cardDefinitionIds:number[],pending?:true};
-type D={event:PublicGameEvent,code:"invalid_part"|"invalid_receipt"|"duplicate_receipt"|"step_gap"|"missing_start"};
+type D={event:PublicGameEvent,code:"invalid_part"|"invalid_receipt"|"duplicate_receipt"|"step_gap"|"missing_start"|"binding_mismatch"};
 type L={title:string,rows:Row[],ordinal?:number};
 const row=(key:string,text:string,ids:number[]=[],pending=false):Row=>({key,text,cardDefinitionIds:ids,...(pending&&{pending:true})});
 function badges(html:string):string[]{
@@ -49,7 +55,7 @@ function ui(locale:Locale){
  const action=(n:number)=>({label:String(n),title:badge(n),clicks:1,start:n,end:n});
  const heading=(source:number,kind:"played"|"activated"|"source")=>t("resultList."+kind,{source:card(source)});
  const choiceHeading=(side:Side)=>t("event.choiceResolved",{subject:t(side==="runner"?"actor.you":"actor.runner")});
- const render=(events:PublicGameEvent[],side:Side,detailMode:typeof modes[number])=>renderToStaticMarkup(<IntlProvider locale={locale} messages={messages[locale]} timeZone="UTC"><ChroniclePanel events={events} side={side} cardDetailsById={{}} cardPresentationsById={cards} displayMode="text-card" detailMode={detailMode} cardLanguage={locale} onFocusCard={()=>{}} /></IntlProvider>);
+ const render=(events:PublicGameEvent[],side:Side,detailMode:typeof modes[number],catalog=cards)=>renderToStaticMarkup(<IntlProvider locale={locale} messages={messages[locale]} timeZone="UTC"><ChroniclePanel events={events} side={side} cardDetailsById={{}} cardPresentationsById={catalog} displayMode="text-card" detailMode={detailMode} cardLanguage={locale} onFocusCard={()=>{}} /></IntlProvider>);
  const diagnosticText=(d:D)=>t(d.code==="step_gap"?"panel.sequenceGap":d.code==="missing_start"?"panel.sequenceStartMissing":"panel.sequenceInvalid",{eventId:d.event.eventId});
  function structured(events:PublicGameEvent[],expected:L[],diags:D[]){
   const p=chronicleSequencePresentation(events,cards,locale);
@@ -201,7 +207,7 @@ it.each(["de","en","fr"] as const)("direct Stack: exact negative claims, local e
   for(const e of [mutate(selection,{runnerRecombinedSourceDefinitionId:1072}),mutate(selection,{runnerRecombinedUninstalledDefinitionIds:"266,226"}),mutate(selection,{runnerRecombinedUninstalledCount:1}),mutate(selection,{targets:{...selection.publicPayload.targets,runnerRecombinedUninstalledDefinitionIds:"266,226"}})])
    broken(e,["invalid_receipt"],[],[]);
   const selectionPart=ownPart(selection);
-  if(selectionPart.receipt.kind!=="directStackInstall"||selectionPart.receipt.phase!=="selection"||!selection.publicPayload.directStackInstallLocal)throw Error("actual_return_receipt_required");
+  if(selectionPart.receipt.kind!=="directStackInstall"||selectionPart.receipt.phase!=="selection"||selection.publicPayload.directStackInstallLocal?.installCost!=="two_reserved_credits")throw Error("actual_return_receipt_required");
   broken(mutate(selection,{chronicleParts:[{...selectionPart,receipt:{...selectionPart.receipt,uninstalledDefinitionIds:[266,226]}}]}),["invalid_receipt"],u.returned,[u.choiceHeading(side)]);
   broken(mutate(selection,{directStackInstallLocal:{...selection.publicPayload.directStackInstallLocal,uninstalledDefinitionIds:[266,226]}}),["invalid_receipt"],[],[]);
   const normalOpening=project(normalMemory.opened,normalMemory.s,side).at(-1)!;
@@ -256,3 +262,447 @@ it.each(["de","en","fr"] as const)("direct Stack: exact negative claims, local e
   u.panel([opening,selection,valid],side,full,[effectTitle,effectTitle,head],[1],[]);
  }
 },30_000);
+
+// Actual offered atomary activation (the starting fixture prepares the Heap).
+// Expected rows are fixed independently of the current native receipt/formatter.
+it.each(["de","en","fr"] as const)("direct Heap: actual atomic source, payment, and installation (%s)",locale=>{
+ const u=ui(locale);
+ const prepared=recoverySetup();prepared.runner.clicks=4;
+ const f=installRecovery(prepared,662);
+ const target=putInHeap(f.state,223),initial=structuredClone(f.state);
+ const action=activation(f.state,f.id)!;
+ expect(action.payload?.targetCardId).toBe(target);
+ const result=submit(f.state,action);if(!result.ok)throw Error(result.error.message);
+ expect(result.state.runner.credits).toBe(initial.runner.credits-5);
+ expect(result.state.runner.clicks).toBe(initial.runner.clicks-1);
+ expect(result.state.cardInstances[f.id]!.zone.zone).toBe("removed_from_game");
+ expect(result.state.runner.rig.programs).toContain(target);
+ const replay=replayEvents(initial,result.state.eventLog.slice(initial.eventLog.length));expect(replay.ok).toBe(true);
+ expect(replay.actualFinalStateHash).toBe(hashState(result.state));
+ const rows=[
+  row("direct:sourceRemoved",locale==="de"?"Quelle aus dem Spiel entfernt":locale==="en"?"Source removed from the game":"Source retirée de la partie"),
+  row("direct:installPayment",u.t("details.installCost",{total:5})),
+  row("direct:installed",locale==="de"?u.card(223)+" aus der Ablage ohne zusätzliche Aktion installiert":locale==="en"?u.card(223)+" installed from the heap without an additional action":u.card(223)+" installé depuis le tas sans action supplémentaire",[223]),
+ ];
+ for(const side of sides){
+  const events=project(result.state,initial,side),replayed=project(replay.state,initial,side);
+  expect(events).toHaveLength(1);expect(events).toEqual(replayed);
+  const event=events[0]!,expected={title:u.heading(662,"activated"),rows,ordinal:2};
+  u.structured(events,[expected],[]);
+  u.direct(event,side,expected);
+  u.panel(events,side,rows,[u.t("details.hostedAdded",{amount:3,source:u.card(223)}),expected.title],[2],[],undefined,replayed);
+  expect(new Set(publicChronicleCardDefinitionIds(event))).toEqual(new Set([662,223]));
+ }
+},60_000);
+
+const heapWire=(event:PublicGameEvent):PublicGameEvent=>JSON.parse(JSON.stringify(event));
+function repeatedHeapActivations(){
+ const prepared=recoverySetup();prepared.runner.clicks=4;
+ const f=installRecovery(prepared,662),recover=putInHeap(f.state,662),cloak=putInHeap(f.state,223);
+ const initial=structuredClone(f.state);
+ const use=(state:GameState,source:string,target:string)=>{
+  const offer=getLegalActions(state,"runner").find(a=>a.type==="activated_card_ability"&&a.source===source&&a.payload?.targetCardId===target);
+  expect(offer).toBeDefined();
+  const result=submit(state,offer!);if(!result.ok)throw Error(result.error.message);return result.state;
+ };
+ const first=use(initial,f.id,recover),second=use(first,recover,cloak);
+ expect(first.cardInstances[f.id]!.zone.zone).toBe("removed_from_game");
+ expect(first.runner.rig.programs).toContain(recover);
+ expect(second.cardInstances[recover]!.zone.zone).toBe("removed_from_game");
+ expect(second.runner.rig.programs).toContain(cloak);
+ expect(first.runner.credits).toBe(initial.runner.credits);
+ expect(second.runner.credits).toBe(initial.runner.credits-5);
+ expect(second.runner.clicks).toBe(initial.runner.clicks-2);
+ return {initial,first,second,source:f.id,recover,cloak};
+}
+type HeapExpected={id:number,price:number,ordinal:number,host?:{definitionId:number,zone:"programs"|"hardware",position:number},target?:{kind:"ice",server:"hq"|"rd",position:number,definitionId?:number}|{kind:"subtype",subtype:string},hostedPayment?:{definitionId:number,amount:number,pool:number,recurring?:number}};
+function heapRows(u:ReturnType<typeof ui>,p:HeapExpected){
+ return [
+  row("direct:sourceRemoved",u.t("resultList.directSourceRemoved")),
+  row("direct:installPayment",u.t("details.installCost",{total:p.price})),
+  ...(p.hostedPayment?[row("direct:installPaymentBreakdown",[
+    ...(p.hostedPayment.pool>0?[u.t("details.paymentPool",{amount:p.hostedPayment.pool})]:[]),
+    u.t("details.paymentHosted",{amount:p.hostedPayment.amount,sources:u.card(p.hostedPayment.definitionId)}),
+    ...(p.hostedPayment.recurring?[u.t("details.paymentRecurringShare",{amount:p.hostedPayment.recurring})]:[]),
+  ].join(" "),[p.hostedPayment.definitionId])]:[]),
+  row("direct:installed",u.t("resultList.directHeapInstalled",{program:u.card(p.id)}),[p.id]),
+  ...(p.host?[row("direct:host",u.t("resultList.directHostedAt",{host:u.card(p.host.definitionId),zone:p.host.zone,position:p.host.position}),[p.host.definitionId])]:[]),
+  ...(p.target?.kind==="subtype"?[row("direct:target",u.t("details.installedProgramSubtype",{subtype:u.t(`details.subtype_${p.target.subtype}`)}))]:p.target?[row("direct:target",u.t("resultList.directTargetAt",{target:u.t("details.installedPosition",{server:u.t(`server.${p.target.server}`),area:"ice",position:p.target.position})+(p.target.definitionId===undefined?"":" ("+u.card(p.target.definitionId)+")")}),p.target.definitionId===undefined?[]:[p.target.definitionId])]:[]),
+ ];
+}
+it.each(["de","en","fr"] as const)("direct Heap: two actual uses, same-definition zero, cropped completion, delivery and replay (%s)",locale=>{
+ const u=ui(locale),f=repeatedHeapActivations();
+ const replay=replayEvents(f.initial,f.second.eventLog.slice(f.initial.eventLog.length));expect(replay.ok).toBe(true);
+ expect(replay.actualFinalStateHash).toBe(hashState(f.second));
+ const first=heapRows(u,{id:662,price:0,ordinal:2}),second=heapRows(u,{id:223,price:5,ordinal:3});
+ const heading=u.heading(662,"activated"),effect=u.t("details.hostedAdded",{source:u.card(223),amount:3});
+ const a={title:heading,rows:first,ordinal:2},b={title:heading,rows:second,ordinal:3};
+ for(const side of sides){
+  const events=project(f.second,f.initial,side),playedReplay=project(replay.state,f.initial,side);
+  expect(events).toHaveLength(2);expect(events).toEqual(playedReplay);
+  const [zero,paid]=events as [PublicGameEvent,PublicGameEvent];
+  u.structured(events,[a,b],[]);u.panel(events,side,[...second,...first],[effect,heading,heading],[3,2],[],undefined,playedReplay);
+  u.direct(zero,side,a);u.direct(paid,side,b);
+  u.structured(events.map(heapWire),[a,b],[]);
+  u.panel(events.map(heapWire),side,[...second,...first],[effect,heading,heading],[3,2],[]);
+  u.structured([paid],[b],[]);u.panel([paid],side,second,[effect,heading],[3],[]);
+  const repeat=[zero,paid,heapWire(paid)];expect(chronicleDeliveries(repeat)).toMatchObject({events});
+  u.panel(repeat,side,[...second,...first],[effect,heading,heading],[3,2],[]);
+  const revision={...paid,historyRevision:1};
+  u.panel([zero,revision],side,[...second,...first],[effect,heading,heading],[3,2],[]);
+  u.panel([zero,paid,revision],side,[],[],[],[],"ambiguous_history");
+  u.panel([zero,paid,mutate(paid,{installCostPaid:6})],side,[],[],[],[],"conflicting_delivery");
+  expect(new Set(publicChronicleCardDefinitionIds(zero))).toEqual(new Set([662]));
+  expect(new Set(publicChronicleCardDefinitionIds(paid))).toEqual(new Set([662,223]));
+  // Missing presentation metadata does not invent a title or remove a
+  // proven public definition reference (same-definition physical copies).
+  const partial={...u.cards};delete partial[662];
+  const unknownHead=u.t("resultList.activated",{source:u.t("card.unknown")}),
+    unknownRows=[...first.slice(0,2),row("direct:installed",u.t("resultList.directHeapInstalled",{program:u.t("card.unknown")}),[662])];
+  const partialItem=formatChronicleEvent(zero,side,{translate:u.t,cardPresentationsById:partial});
+  expect({title:partialItem.title,rows:partialItem.resultLines,actionUse:partialItem.actionUse?.start}).toEqual({title:unknownHead,rows:unknownRows,actionUse:2});
+  for(const mode of modes){
+   const html=u.render([zero],side,mode,partial);
+   // The Panel can obtain the real public localized title from its existing
+   // catalog lookup in DE/FR; EN with no supplied title stays unknown.
+   expect(markupElementTexts(html,"li",undefined,true)).toEqual((locale==="en"?unknownRows:first).map(r=>r.text));
+   expect(markupElementTexts(html,"strong",undefined,true)).toEqual([locale==="en"?unknownHead:heading]);
+   expect(badges(html)).toEqual([u.t("actionUse.single",{start:2})]);
+   expect(markupAttributes(html,"p","data-chronicle-diagnostic")).toEqual([]);
+  }
+  for(const event of events){
+   const evidence=JSON.stringify([event.publicPayload.chronicleParts,event.publicPayload.directStackInstallLocal]);
+   for(const id of [f.source,f.recover,f.cloak])expect(evidence).not.toContain(id);
+  }
+ }
+ // Native concealed Heap twin: change only the unoffered facedown
+ // program definition in the deliberately prepared second start position.
+ const native=directHeapInstallFixture(),twin=structuredClone(native.before);
+ twin.cardInstances[native.hidden]!.definitionId=247;
+ expect(native.before.cardInstances[native.hidden]!.definitionId).toBe(35);
+ expect(twin.cardInstances[native.hidden]!.faceup).toBe(false);
+ const offered=heapActivationOffers(twin,native.source,native.target)[0]!;
+ expect(offered).toBeDefined();
+ expect(heapActivationOffers(twin,native.source,native.hidden)).toEqual([]);
+ const played=heapActivationApply(twin,offered);
+ for(const side of sides){
+  const a=project(native.after,native.before,side),b=project(played,twin,side);
+  expect(a).toEqual(b);
+  expect(publicChronicleCardDefinitionIds(b[0]!)).not.toContain(247);
+  expect(publicChronicleCardDefinitionIds(a[0]!)).not.toContain(35);
+  u.panel(b,side,heapRows(u,{id:223,price:5,ordinal:1}),[effect,heading],[1],[],undefined,a);
+ }
+},60_000);
+
+it.each(["de","en","fr"] as const)("direct Heap: copied wire defects retain independent real payment, movement, RFG and badges (%s)",locale=>{
+ const u=ui(locale),f=repeatedHeapActivations();
+ for(const side of sides){
+  const events=project(f.second,f.initial,side);
+  for(const [event,p] of [[events[0]!,{id:662,price:0,ordinal:2}],[events[1]!,{id:223,price:5,ordinal:3}]] as const){
+   const rows=heapRows(u,p),subject=u.t(side==="runner"?"actor.you":"actor.runner"),
+     actionTitle=u.t("event.abilityUsed",{subject,card:u.card(662)});
+   const nativeEffects=p.id===223?[u.t("details.hostedAdded",{amount:3,source:u.card(223)})]:[];
+   const fullIds=new Set([662,p.id]);
+   function broken(e:PublicGameEvent,codes:D["code"][],expected:Row[],ord:number|null=p.ordinal,heads=[...nativeEffects,actionTitle],description?:string){
+    const diags=codes.map(code=>({event:e,code}));
+    u.structured([e],[],diags);
+    u.direct(e,side,{title:u.t("panel.sequenceInvalid",{eventId:e.eventId}),rows:expected,...(ord===null?{}:{ordinal:ord})},"direct-stack-install-invalid");
+    if(description!==undefined)expect(formatChronicleEvent(e,side,{translate:u.t,cardPresentationsById:u.cards}).description).toBe(description);
+    u.panel([e],side,expected,heads,ord===null?[]:[ord],diags);
+   }
+   for(const witness of ["local","part"] as const){
+    for(const field of ["creditsPaid","definitionId","sourceRemoved","paidClicks","payment"] as const){
+     const copy=heapWire(event),payload=copy.publicPayload as unknown as {
+      directStackInstallLocal:{receipt:Record<string,unknown>},chronicleParts:{receipt:Record<string,unknown>}[]
+     };
+     delete (witness==="local"?payload.directStackInstallLocal.receipt:payload.chronicleParts[0]!.receipt)[field];
+     broken(copy,witness==="local"?["invalid_receipt"]:["invalid_part","invalid_receipt"],rows,p.ordinal,[...nativeEffects,actionTitle],actionTitle);
+     expect(new Set(publicChronicleCardDefinitionIds(copy))).toEqual(fullIds);
+    }
+   }
+   const missingLocal=heapWire(event);delete missingLocal.publicPayload.directStackInstallLocal;
+   broken(missingLocal,["invalid_receipt"],rows,p.ordinal,[...nativeEffects,actionTitle],actionTitle);
+   const missingPart=mutate(event,{chronicleParts:[]});
+   broken(missingPart,["invalid_part"],rows,p.ordinal,[...nativeEffects,actionTitle],actionTitle);
+   const missingBoth=mutate(missingLocal,{chronicleParts:[]});
+   broken(missingBoth,["invalid_part"],[],null,nativeEffects);
+   expect(new Set(publicChronicleCardDefinitionIds(missingBoth))).toEqual(new Set(p.id===223?[223]:[]));
+   const wrongPayment=mutate(event,{installCostPaid:p.price+1});
+   broken(wrongPayment,["invalid_receipt"],[rows[0]!,rows[2]!]);
+   const wrongIdentity=mutate(event,{installedCardDefinitionId:596});
+   broken(wrongIdentity,["invalid_receipt"],rows.slice(0,2));
+   expect(publicChronicleCardDefinitionIds(wrongIdentity)).not.toContain(596);
+   const duplicate=mutate(event,{chronicleParts:[ownPart(event),ownPart(event)]});
+   broken(duplicate,["duplicate_receipt","invalid_receipt"],rows);
+   const incorrectBadge=mutate(event,{turnActionOrdinalEnd:p.ordinal+3});
+   broken(incorrectBadge,["invalid_receipt"],rows,null);
+   // Distinct public effects of the same kind/value must not be collapsed
+   // just because their shared direct-install primary is damaged.
+   const extras=[...event.publicPayload.resolvedEffects??[],
+    ...[10,11].map(effectId=>({effectId,kind:"add_hosted_credits" as const,side:"corp" as const,visibility:"public" as const,sourceDefinitionId:223,amount:2,reason:"synthetic independent"})),
+    ...[12,13].map(effectId=>({effectId,kind:"trash_card" as const,side:"corp" as const,visibility:"public" as const,sourceDefinitionId:223,cardDefinitionId:491,amount:1,reason:"synthetic independent"})),
+    ...[14,15].map(effectId=>({effectId,kind:"lose_credits" as const,side:"corp" as const,visibility:"public" as const,sourceDefinitionId:223,amount:1,reason:"synthetic independent"}))];
+   const withEffects=mutate(missingPart,{resolvedEffects:extras,creditChanges:[...event.publicPayload.creditChanges??[],{side:"corp",before:5,after:3}]});
+   const paidEffect=u.t("effect.creditsLost",{subject:u.t(side==="corp"?"actor.you":"actor.corp"),source:u.card(223),amount:1});
+   const movedEffect=u.t("effect.namedCardTrashedBySource",{subject:u.t(side==="corp"?"actor.you":"actor.corp"),source:u.card(223),card:u.card(491)});
+   const addEffect=u.t("details.hostedAdded",{source:u.card(223),amount:2});
+   broken(withEffects,["invalid_part"],rows,p.ordinal,[paidEffect,paidEffect,movedEffect,movedEffect,addEffect,addEffect,...nativeEffects,actionTitle]);
+   expect(new Set(publicChronicleCardDefinitionIds(withEffects))).toEqual(new Set([662,p.id,223,491]));
+  }
+ }
+},60_000);
+
+// Positive other-family controls and only copied, synthetic foreign Local
+// carriers. No new native action or private candidate is claimed here.
+it.each(["de","en","fr"] as const)("direct Heap: foreign Local carriers cannot steal or disclose a valid other-family result (%s)",locale=>{
+ const u=ui(locale),f=repeatedHeapActivations(),grip=runnerGripReturnFixture(377),archives=corpArchivesRecoveryFixture(1008),temporary=temporaryProgramInstall("heap",213,false,false);
+ const heap=heapRows(u,{id:662,price:0,ordinal:2}),heapHead=u.heading(662,"activated");
+ for(const side of sides){
+  const current=project(f.first,f.initial,side)[0]!;
+  for(const foreign of ["grip","archives","temporary"] as const){
+   const event=heapWire(current);
+   Object.assign(event.publicPayload,foreign==="grip"?
+    {runnerGripReturnLocal:{receipt:{paidCredits:999,returnedDefinitionId:596}},returnedDefinitionId:596}:
+    foreign==="archives"?
+    {corpArchivesRecoveryLocal:{receipt:{paidCredits:999,revealedDefinitionIds:[596]}},archivesRevealDefinitionIds:"596"}:
+    {temporaryProgramInstallLocal:{receipt:{definitionId:596}},returnedCardDefinitionIds:"596"});
+   u.structured([event],[{title:heapHead,rows:heap,ordinal:2}],[]);
+   u.direct(event,side,{title:heapHead,rows:heap,ordinal:2});
+   u.panel([event],side,heap,[heapHead],[2],[]);
+   expect(new Set(publicChronicleCardDefinitionIds(event))).toEqual(new Set([662]));
+   const projected=chronicleSequencePresentation([event],u.cards,locale).present(event);
+   expect(new Set(publicChronicleCardDefinitionIds(projected))).toEqual(new Set([662]));
+   for(const mode of modes)expect(u.render([event],side,mode)).not.toContain(u.card(596));
+   // Neither atom witness exists, but its actual native marker still owns
+   // the diagnostic. A malformed unrelated Local cannot steal it.
+   const missing=heapWire(event);delete missing.publicPayload.directStackInstallLocal;
+   missing.publicPayload.chronicleParts=[];
+   const diags:D[]=[{event:missing,code:"invalid_part"}];
+   u.structured([missing],[],diags);
+   u.direct(missing,side,{title:u.t("panel.sequenceInvalid",{eventId:missing.eventId}),rows:[]},"direct-stack-install-invalid");
+   u.panel([missing],side,[],[],[],diags);
+   expect(publicChronicleCardDefinitionIds(missing)).toEqual([]);
+  }
+  // Foreign atom-shaped Local on true Grip and Archives opening. The
+  // independently valid source/action/payment and movement remain owned.
+  for(const [native,expected,heading,ids] of [
+   [project(grip.after,grip.before,side)[0]!,[
+     row("gripReturn:paid",u.t("resultList.paid",{amount:1})),
+     row("gripReturn:moved",u.t("resultList.runnerGripReturned",{card:u.card(281),zone:"heap"}),[281]),
+    ],u.heading(377,"activated"),[377,281]],
+   [project(archives.opened,archives.before,side)[0]!,[
+     row("archivesRecovery:paid",u.t("resultList.paid",{amount:1})),
+     row("archivesRecovery:progress",u.t("resultList.archivesRecoverySelect",{filter:"ice"}),[],true),
+    ],u.heading(1008,"activated"),[1008]],
+  ] as const){
+   const event=heapWire(native);
+   Object.assign(event.publicPayload,{directStackInstallLocal:{installCost:"heap_discount",receipt:{kind:"directStackInstall",definitionId:596}},installedProgramDefinitionId:596});
+   u.structured([event],[{title:heading,rows:[...expected],ordinal:1}],[]);
+   u.direct(event,side,{title:heading,rows:[...expected],ordinal:1});
+   u.panel([event],side,[...expected],[heading],[1],[]);
+   expect(new Set(publicChronicleCardDefinitionIds(event))).toEqual(new Set(ids));
+   const projected=chronicleSequencePresentation([event],u.cards,locale).present(event);
+   expect(new Set(publicChronicleCardDefinitionIds(projected))).toEqual(new Set(ids));
+   for(const mode of modes)expect(u.render([event],side,mode)).not.toContain(u.card(596));
+  }
+  // Actual Temporary Heap completion, including its genuine shuffle and
+  // open return obligation, is not a permanent direct Heap installation.
+  const te=project(temporary.installed,temporary.before,side),last=heapWire(te.at(-1)!);
+  Object.assign(last.publicPayload,{directStackInstallLocal:{installCost:"heap_discount",receipt:{kind:"directStackInstall",definitionId:596}},
+    targetIceDefinitionId:596});
+  const tempRows=[
+   row("temporary:paid",u.t("resultList.paid",{amount:3})),
+   row("temporary:installed",u.t("resultList.temporaryInstalled",{program:u.card(213),origin:u.t("details.temporaryInstallFromHeap")}),[213]),
+   row("temporary:shuffle",u.t("details.searchShuffled")),
+   row("temporary:laterReturn",u.t("details.returnsAtTurnEnd")),
+  ];
+  const tempHead=u.heading(322,"played"),tempEvents=[...te.slice(0,-1),last];
+  u.structured(tempEvents,[{title:tempHead,rows:tempRows,ordinal:1}],[]);
+  u.panel(tempEvents,side,tempRows,[tempHead],[1],[]);
+  expect(new Set(publicChronicleCardDefinitionIds(last))).toEqual(new Set([322,213]));
+  expect(new Set(publicChronicleCardDefinitionIds(chronicleSequencePresentation(tempEvents,u.cards,locale).present(last)))).toEqual(new Set([322,213]));
+  for(const mode of modes)expect(u.render(tempEvents,side,mode)).not.toContain(u.card(596));
+  // Same Local slot overwritten on a genuine old Stack completion:
+  // old primary is actually damaged, not a basis for a Heap reconstruction.
+  const stackCase=nativeCases.find(c=>c.target==="publicIce")!;
+  const stackEvent=project(stackCase.states.at(-1)!,stackCase.initial,side).at(-1)!;
+  const stackRows=u.result(stackCase.id,stackCase.price,stackCase.reserve,stackCase.target);
+  const stackHead=u.heading(stackCase.source,"source");
+  u.direct(stackEvent,side,{title:stackHead,rows:stackRows});
+  const badStack=heapWire(stackEvent);
+  Object.assign(badStack.publicPayload,{directStackInstallLocal:{installCost:"heap_discount",receipt:{kind:"directStackInstall",definitionId:596}},
+    targetIceDefinitionId:596,resolvedEffects:[...(stackEvent.publicPayload.resolvedEffects??[]),
+      {effectId:50,kind:"add_hosted_credits",visibility:"public",side:"corp",sourceDefinitionId:223,amount:2,reason:"synthetic independent"}]});
+  const stackDiags:D[]=[{event:badStack,code:"invalid_receipt"}];
+  u.structured([badStack],[],stackDiags);
+  u.direct(badStack,side,{title:u.t("panel.sequenceInvalid",{eventId:badStack.eventId}),rows:[]},"direct-stack-install-invalid");
+  u.panel([badStack],side,[],[u.t("details.hostedAdded",{source:u.card(223),amount:2})],[],stackDiags);
+  expect(new Set(publicChronicleCardDefinitionIds(badStack))).toEqual(new Set([223]));
+  expect(new Set(publicChronicleCardDefinitionIds(chronicleSequencePresentation([badStack],u.cards,locale).present(badStack)))).toEqual(new Set([223]));
+  for(const mode of modes)expect(u.render([badStack],side,mode)).not.toContain(u.card(596));
+  // A malformed bare Local without a genuine family marker is never a
+  // disclosure authority, even when a nested value is a real catalog ID.
+  const unbound:PublicGameEvent={...current,type:"gain_credit",publicPayload:{actor:"runner",actionType:"gain_credit"}};
+  Object.assign(unbound.publicPayload,{directStackInstallLocal:{sourceDefinitionId:596,receipt:{payment:{sourceDefinitionIds:[588]}}}});
+  expect(publicChronicleCardDefinitionIds(unbound)).toEqual([]);
+ }
+},60_000);
+
+// Real offered host and target are independent dimensions. The expected
+// price, physical slot, subtype and payment are prescribed by these chosen
+// native alternatives, never recovered from the presented receipt.
+it.each(["de","en","fr"] as const)("direct Heap: hosted source, actual host slots, visible/private ICE and subtype/payment variants (%s)",locale=>{
+ const u=ui(locale),heading=u.heading(662,"activated"),hosted=directHeapHostTargetPosition(),subtypes=directHeapSubtypePaymentPosition();
+ function check(before:GameState,after:GameState,p:HeapExpected,ids:number[],hiddenIce=false){
+  const rows=heapRows(u,p),expected={title:heading,rows,ordinal:1};
+  const replay=replayEvents(before,after.eventLog.slice(before.eventLog.length));expect(replay.ok).toBe(true);
+  expect(replay.actualFinalStateHash).toBe(hashState(after));
+  for(const side of sides){
+   const events=project(after,before,side),rs=project(replay.state,before,side);
+   expect(events).toHaveLength(1);expect(events).toEqual(rs);const e=events[0]!;
+   u.structured(events,[expected],[]);u.direct(e,side,expected);
+   u.panel(events,side,rows,[heading],[1],[],undefined,rs);
+   expect(new Set(publicChronicleCardDefinitionIds(e))).toEqual(new Set(ids));
+   if(p.host?.position===1&&p.target?.kind==="ice"&&p.target.definitionId!==undefined){
+    const actionTitle=u.t("event.abilityUsed",{subject:u.t(side==="runner"?"actor.you":"actor.runner"),card:u.card(662)});
+    for(const witness of ["local","part"] as const)for(const field of ["host","target"] as const){
+     const damaged=heapWire(e),data=damaged.publicPayload as unknown as {directStackInstallLocal:{receipt:Record<string,unknown>},chronicleParts:{receipt:Record<string,unknown>}[]};
+     delete (witness==="local"?data.directStackInstallLocal.receipt:data.chronicleParts[0]!.receipt)[field];
+     const diags:D[]=witness==="local"?[{event:damaged,code:"invalid_receipt"}]:[{event:damaged,code:"invalid_part"},{event:damaged,code:"invalid_receipt"}];
+     u.structured([damaged],[],diags);
+     u.direct(damaged,side,{title:u.t("panel.sequenceInvalid",{eventId:damaged.eventId}),rows,ordinal:1},"direct-stack-install-invalid");
+     u.panel([damaged],side,rows,[actionTitle],[1],diags);
+     expect(new Set(publicChronicleCardDefinitionIds(damaged))).toEqual(new Set(ids));
+    }
+    // A type-valid explicit absent placement disputes just that dimension.
+    for(const field of ["host","target"] as const){
+     const disputed=heapWire(e),local=disputed.publicPayload.directStackInstallLocal!;
+     if(local.installCost!=="heap_discount")throw Error("actual heap local missing");
+     local.receipt[field]=null;
+     const expectedRows=rows.filter(r=>r.key!==`direct:${field}`);
+     const diags:D[]=[{event:disputed,code:"invalid_receipt"}];
+     u.structured([disputed],[],diags);
+     u.direct(disputed,side,{title:u.t("panel.sequenceInvalid",{eventId:disputed.eventId}),rows:expectedRows,ordinal:1},"direct-stack-install-invalid");
+     u.panel([disputed],side,expectedRows,[actionTitle],[1],diags);
+    }
+   }
+   if(p.hostedPayment){
+    const disputed=mutate(e,{runnerInstallPaymentSourceDefinitionIds:"596"}),expectedRows=rows.filter(r=>r.key!=="direct:installPaymentBreakdown");
+    const actionTitle=u.t("event.abilityUsed",{subject:u.t(side==="runner"?"actor.you":"actor.runner"),card:u.card(662)}),diags:D[]=[{event:disputed,code:"invalid_receipt"}];
+    u.structured([disputed],[],diags);
+    u.direct(disputed,side,{title:u.t("panel.sequenceInvalid",{eventId:disputed.eventId}),rows:expectedRows,ordinal:1},"direct-stack-install-invalid");
+    u.panel([disputed],side,expectedRows,[actionTitle],[1],diags);
+    expect(publicChronicleCardDefinitionIds(disputed)).not.toContain(596);
+   }
+   if(hiddenIce){
+    // Concealed actual ICE remains just its public Fort/slot. A fabricated
+    // targetIceDefinitionId is not a native atom publication, even equal
+    // to the actual hidden definition, and never enters either collector.
+    for(const location of ["flat","targets","amounts"] as const){
+     const bad=heapWire(e),alias={targetIceDefinitionId:469};
+     Object.assign(bad.publicPayload,location==="flat"?alias:{[location]:{...bad.publicPayload[location],...alias}});
+     const diags:D[]=[{event:bad,code:"invalid_receipt"}],actionTitle=u.t("event.abilityUsed",{subject:u.t(side==="runner"?"actor.you":"actor.runner"),card:u.card(662)});
+     u.structured([bad],[],diags);
+     u.direct(bad,side,{title:u.t("panel.sequenceInvalid",{eventId:bad.eventId}),rows,ordinal:1},"direct-stack-install-invalid");
+     u.panel([bad],side,rows,[actionTitle],[1],diags);
+     expect(new Set(publicChronicleCardDefinitionIds(bad))).toEqual(new Set(ids));
+     expect(new Set(publicChronicleCardDefinitionIds(chronicleSequencePresentation([bad],u.cards,locale).present(bad)))).toEqual(new Set(ids));
+     for(const mode of modes)expect(u.render([bad],side,mode)).not.toContain(u.card(469));
+    }
+   }
+  }
+ }
+ for(const [host,position] of [[hosted.host,1],[hosted.host2,2]] as const){
+  for(const [ice,server,definitionId] of [[hosted.ice,"rd",465],[hosted.hiddenIce,"hq",undefined]] as const){
+   const action=heapActivationOffers(hosted.before,hosted.source,hosted.target).find(a=>heapOfferMatches(a,{host,ice}));
+   expect(action).toBeDefined();
+   const after=heapActivationApply(hosted.before,action!);
+   expect(after.cardInstances[hosted.target]!.hostedOn).toBe(host);
+   expect(after.cardInstances[hosted.source]!.zone.zone).toBe("removed_from_game");
+   expect(after.runner.credits).toBe(hosted.before.runner.credits-7);
+   check(hosted.before,after,{id:138,price:7,ordinal:1,host:{definitionId:245,zone:"programs",position},target:{kind:"ice",server,position:1,...(definitionId!==undefined&&{definitionId})}},[662,138,245,...(definitionId!==undefined?[definitionId]:[])],definitionId===undefined);
+  }
+ }
+ // The installed hardware Daemon is a separate public host zone.
+ const hardware=installRecovery(recoverySetup("runner",{...recoveryRunnerDeck,cards:[...recoveryRunnerDeck.cards,{id:197,quantity:3},{id:150,quantity:3}]}),197),
+   hsource=installRecovery(hardware.state,662),htarget=putInHeap(hsource.state,150);
+ hsource.state.runner.clicks=4;
+ const ha=heapActivationOffers(hsource.state,hsource.id,htarget).find(a=>heapOfferMatches(a,{host:hardware.id,subtype:"wall"}))!;
+ expect(ha).toBeDefined();
+ const hafter=heapActivationApply(hsource.state,ha);
+ expect(hafter.cardInstances[htarget]!.hostedOn).toBe(hardware.id);
+ expect(hafter.runner.credits).toBe(hsource.state.runner.credits-8);
+ check(hsource.state,hafter,{id:150,price:8,ordinal:1,host:{definitionId:197,zone:"hardware",position:1},target:{kind:"subtype",subtype:"wall"}},[662,150,197]);
+ const offers=heapActivationOffers(subtypes.before,subtypes.source,subtypes.target);
+ expect(offers).toHaveLength(18);
+ for(const subtype of ["wall","code_gate","sentry"] as const)for(const pay of [0,1,2])for(const hostedInstall of [false,true]){
+  const action=offers.find(a=>heapOfferMatches(a,{subtype,payment:pay})&&
+    String(a.payload?.heapInstallActionId).split(".").includes(subtypes.host)===hostedInstall);
+  expect(action).toBeDefined();
+  const after=heapActivationApply(subtypes.before,action!);
+  expect(after.cardInstances[subtypes.target]!.hostedOn).toBe(hostedInstall?subtypes.host:undefined);
+  expect(after.runner.credits).toBe(subtypes.before.runner.credits-(8-pay));
+  check(subtypes.before,after,{id:150,price:8,ordinal:1,target:{kind:"subtype",subtype},...(hostedInstall&&{host:{definitionId:245,zone:"programs",position:1} as const}),...(pay>0&&{hostedPayment:{definitionId:287,amount:pay,pool:8-pay}})},[662,150,...(hostedInstall?[245]:[]),...(pay>0?[287]:[])]);
+ }
+},60_000);
+
+// Actual OnInstall restriction remains a separate public pending result.
+// No Run has been played merely by recovering the program.
+it.each(["de","en","fr"] as const)("direct Heap: actual mandatory OnInstall Run remains a separate pending effect (%s)",locale=>{
+ const u=ui(locale),f=directHeapRequiredRunFixture(),rows=heapRows(u,{id:1178,price:0,ordinal:1}),heading=u.heading(662,"activated");
+ const replay=replayEvents(f.before,f.after.eventLog.slice(f.before.eventLog.length));expect(replay.ok).toBe(true);
+ expect(replay.actualFinalStateHash).toBe(hashState(f.after));
+ expect(f.after.runner.rig.programs).toContain(f.target);
+ expect(f.after.run).toBeUndefined();
+ expect(getLegalActions(f.after,"runner").some(a=>a.type==="start_run")).toBe(true);
+ for(const side of sides){
+  const events=project(f.after,f.before,side),rs=project(replay.state,f.before,side);
+  expect(events).toHaveLength(1);expect(events).toEqual(rs);const event=events[0]!;
+  const subject=u.t(side==="runner"?"actor.you":"actor.runner"),
+    pending=u.t("event.requiredInstallRunPending",{subject,card:u.card(1178)});
+  expect(event.publicPayload.resolvedEffects?.filter(e=>e.kind==="required_install_run_pending"&&e.sourceDefinitionId===1178)).toHaveLength(1);
+  u.structured(events,[{title:heading,rows,ordinal:1}],[]);u.direct(event,side,{title:heading,rows,ordinal:1});
+  u.panel(events,side,rows,[pending,heading],[1],[],undefined,rs);
+  const damaged=mutate(event,{chronicleParts:[]}),diags:D[]=[{event:damaged,code:"invalid_part"}];
+  u.structured([damaged],[],diags);
+  u.direct(damaged,side,{title:u.t("panel.sequenceInvalid",{eventId:damaged.eventId}),rows,ordinal:1},"direct-stack-install-invalid");
+  u.panel([damaged],side,rows,[pending,u.t("event.abilityUsed",{subject,card:u.card(662)})],[1],diags);
+  expect(new Set(publicChronicleCardDefinitionIds(damaged))).toEqual(new Set([662,1178]));
+ }
+ // Another actual installation is free despite a net +1 Credit; the
+ // independent public gain must not turn into a negative installation price.
+ const g=installRecovery(recoverySetup("runner",{...recoveryRunnerDeck,cards:[...recoveryRunnerDeck.cards,{id:1182,quantity:3}]}),662),gain=putInHeap(g.state,1182);
+ g.state.runner.clicks=4;
+ const gained=heapActivationApply(g.state,heapActivationOffers(g.state,g.id,gain)[0]!);
+ expect(gained.runner.credits-g.state.runner.credits).toBe(1);
+ const gainRows=heapRows(u,{id:1182,price:0,ordinal:1});
+ const gainReplay=replayEvents(g.state,gained.eventLog.slice(g.state.eventLog.length));expect(gainReplay.ok).toBe(true);
+ expect(gainReplay.actualFinalStateHash).toBe(hashState(gained));
+ for(const side of sides){
+  const events=project(gained,g.state,side),rs=project(gainReplay.state,g.state,side);
+  expect(events).toHaveLength(1);expect(events).toEqual(rs);const e=events[0]!;
+  const subject=u.t(side==="runner"?"actor.you":"actor.runner"),gainText=u.t("effect.creditsGained",{subject,source:u.card(1182),amount:1});
+  u.structured(events,[{title:heading,rows:gainRows,ordinal:1}],[]);u.direct(e,side,{title:heading,rows:gainRows,ordinal:1});
+  u.panel(events,side,gainRows,[gainText,heading],[1],[],undefined,rs);
+  expect(new Set(publicChronicleCardDefinitionIds(e))).toEqual(new Set([662,1182]));
+ }
+},60_000);
+
+// One narrowly bound reviewer counterprobe: a genuinely emitted strong
+// atom marker does not become a Grip Return merely because its own action
+// coordinates are corrupted along with a synthetic foreign Local.
+it("direct Heap: incompatible strong marker retains its own diagnostic despite weak foreign Local",()=>{
+ const u=ui("de"),f=repeatedHeapActivations(),native=project(f.first,f.initial,"runner")[0]!;
+ for(const corruption of ["actor","version"] as const){
+  const bad=heapWire(native);
+  if(corruption==="actor")bad.publicPayload.actor="corp";
+  else bad.stateVersionAfter++;
+  Object.assign(bad.publicPayload,{runnerGripReturnLocal:{receipt:{paidCredits:999,returnedDefinitionId:596}},returnedDefinitionId:596});
+  const diags:D[]=corruption==="actor"?[{event:bad,code:"invalid_receipt"}]:[{event:bad,code:"binding_mismatch"},{event:bad,code:"invalid_receipt"}];
+  u.direct(bad,"runner",{title:u.t("panel.sequenceInvalid",{eventId:bad.eventId}),rows:[]},"direct-stack-install-invalid");
+  u.structured([bad],[],diags);
+  u.panel([bad],"runner",[],[],[],diags);
+  expect(publicChronicleCardDefinitionIds(bad)).toEqual([]);
+  expect(publicChronicleCardDefinitionIds(chronicleSequencePresentation([bad],u.cards,"de").present(bad))).toEqual([]);
+ }
+},60_000);

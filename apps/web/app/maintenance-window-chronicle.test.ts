@@ -424,9 +424,15 @@ describe("Maintenance Window ability chronicle", () => {
           installedProgramDefinitionId: 223,
         });
         const ctx = context(locale);
-        const text = formatChronicleEvent(event, side, ctx).title;
-        expect(text).toContain(ctx.cardPresentationsById[662]!.title);
-        expect(text).toContain(ctx.cardPresentationsById[223]!.title);
+        const item = formatChronicleEvent(event, side, ctx);
+        expect(item.title).toBe(ctx.translate("resultList.activated", { source: ctx.cardPresentationsById[662]!.title }));
+        expect(item.resultLines).toEqual([
+          { key: "direct:sourceRemoved", text: ctx.translate("resultList.directSourceRemoved"), cardDefinitionIds: [] },
+          { key: "direct:installPayment", text: ctx.translate("details.installCost", { total: 5 }), cardDefinitionIds: [] },
+          { key: "direct:installed", text: ctx.translate("resultList.directHeapInstalled", { program: ctx.cardPresentationsById[223]!.title }), cardDefinitionIds: [223] },
+        ]);
+        expect(item.actionUse).toMatchObject({ clicks: 1, start: 1, end: 1 });
+        expect(item.diagnostic).toBeUndefined();
       }
   });
   it.each([exchange.identity.cardDefinitionId, 675])(
