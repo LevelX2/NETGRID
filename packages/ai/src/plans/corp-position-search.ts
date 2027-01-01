@@ -808,7 +808,7 @@ export function positionOutlooks(
     const receiptPath =
       fairComparison &&
       collection === "competition" &&
-      view.own.clicks === 1 &&
+      view.own.clicks > 0 &&
       !entries[n.root]!.operation &&
       !entries[n.root]!.recipient &&
       rootOffer.economyEffect?.kind === "receipt" &&
@@ -826,6 +826,19 @@ export function positionOutlooks(
               : before.cash)
         );
       });
+    const { binding } = entries[n.root]!;
+    const freeIncome =
+      collection === "competition" &&
+      binding.need === null &&
+      binding.root === binding.plan &&
+      balance.general > before.cash &&
+      (fairComparison
+        ? receiptPath
+        : view.own.clicks === 1 &&
+          !n.path.length &&
+          (head.type === "gain_credit" || head.type === "play_operation") &&
+          rootOffer.role === "economy" &&
+          rootOffer.provider === "economy");
     const options = (noContinuationValue ? [] : continuations)
       .flatMap((move) => {
         const { source, type, server } = move;
@@ -1081,11 +1094,22 @@ export function positionOutlooks(
           view.own.gripOrHq.some(
             (card) => card.instanceId === source && card.type === "ice",
           );
+        // A receipt can pay for a complete score even when the initial
+        // position had no funding order. With actions left after the
+        // install, let Score review the normal branch and its successors.
+        const incomeInstall =
+          freeIncome &&
+          type === "install_card" &&
+          move.clicks === 1 &&
+          view.own.gripOrHq.some(
+            (c) => c.instanceId === source && c.type === "agenda",
+          );
         const preparedScore =
           fairComparison &&
           collection === "competition" &&
           !!planCheck &&
-          freeAgendaAfterIce(input, entry, head, n.path, view, move);
+          ((incomeInstall && view.own.clicks > move.clicks) ||
+            freeAgendaAfterIce(input, entry, head, n.path, view, move));
         // A newly discovered sibling shares the ordinary installation
         // rank. Preserve the existing queue order among earlier offers.
         const additionalAgenda =
@@ -1154,30 +1178,11 @@ export function positionOutlooks(
         const slots = support ? entries[offered]!.remoteSlots : undefined;
         if (planCheck && support && slots === undefined)
           throw Error("corp_position:missing_remote_budget");
-        // The current score owner can admit an installation only after a
-        // receipt. Ask again for the actual projected last click. This does
-        // not let a delegated payment switch to another beneficiary.
-        // A contested first-click install can reappear with better
-        // financing. Its original approval does not carry over.
-        const afterFreeIncome =
-          collection === "competition" &&
-          (fairComparison
-            ? receiptPath
-            : !n.path.length &&
-              (head.type === "gain_credit" || head.type === "play_operation") &&
-              rootOffer.role === "economy" &&
-              rootOffer.provider === "economy") &&
-          entries[n.root]!.binding.need === null &&
-          entries[n.root]!.binding.root === entries[n.root]!.binding.plan &&
-          balance.general > before.cash &&
-          view.own.clicks === 1 &&
-          type === "install_card" &&
-          move.clicks === 1 &&
-          view.own.gripOrHq.some(
-            (c) => c.instanceId === source && c.type === "agenda",
-          );
+        // Last-click installs still compete with holding the same card
+        // after this exact income path, including contested installations.
+        const lastIncomeInstall = incomeInstall && view.own.clicks === 1;
         const offeredAgenda =
-          afterFreeIncome &&
+          lastIncomeInstall &&
           fairComparison &&
           offered >= 0 &&
           provider === "score" &&
@@ -1202,7 +1207,7 @@ export function positionOutlooks(
           recipient.site === head.payload?.serverId;
         const newAgenda =
           staged ||
-          (afterFreeIncome &&
+          (lastIncomeInstall &&
             (rank === null ||
               (offeredAgenda && entries[offered]!.recipient?.contested)));
         if (newAgenda || (rank === null && project?.move === move)) {

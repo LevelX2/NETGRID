@@ -12,9 +12,10 @@ Die [Gegenprobe zum Korridor](#gemeinsame-gegenprobe-zum-korridor)
 bestätigt die Korrektur der Suche nach einem freien ICE-Einbau.
 Der [Vergleich nach zehn Einzelabnahmen](#vergleich-nach-zehn-einzelabnahmen)
 zeigt zwei geänderte Einbauorte und offene Fragen zur Folgeentscheidung.
-Als Nächstes die [sofortige Wertung nach einem Geldklick](#ein-credit-zur-sofortigen-wertung)
-klären. Die beiden BBS-Fälle und die übrigen gemeinsamen Gegenproben
-bleiben offen.
+Nach einem [freien Geldklick](#sofortige-wertung-nach-freiem-einkommen)
+erreicht die sofortige Wertung auch ohne Zeitdruck auf HQ den Vergleich.
+Offen bleiben insbesondere die weiteren [Prüfstellungen aus Golden Loop](#drei-prüfstellungen-aus-golden-loop)
+und die beiden [BBS-Fälle](#zusätzliche-prüfungen-für-modulübergreifende-zugfolgen).
 
 Auf die [Bestandsaufnahme](#bestandsaufnahme-der-zehn-module) folgten
 [Hand und Agenden](#einzelabnahme-von-hand-und-agenden),
@@ -1623,8 +1624,9 @@ folgenden Gegenproben auf dem gemeinsamen Stand aller zehn Module
 wiederholen. Je Fall die erste Abweichung zur aufgezeichneten Planung,
 die bewerteten Alternativen und die ausgeführte Folge festhalten.
 
-1. **Sehr hoch · Sofortige Wertung.** Bei [Entscheidungen 74 und 80](#ein-credit-zur-sofortigen-wertung)
-   zuerst prüfen, ob eine sichtbare Agenda vor der nächsten Runner-Aktion
+1. **Sofortige Wertung · [geprüft und korrigiert](#sofortige-wertung-nach-freiem-einkommen).**
+   Bei [Entscheidungen 74 und 80](#ein-credit-zur-sofortigen-wertung)
+   prüfen, ob eine sichtbare Agenda vor der nächsten Runner-Aktion
    vollständig wertbar ist. Geldklick, Einbau, Entwicklung und kostenlose
    Wertung in beiden Stellungen bis zum Punkt nachweisen. Den Druck auf
    HQ getrennt variieren. Die Folge muss bei gedeckten Kosten und Klicks
@@ -4622,11 +4624,81 @@ in der Finanzierungsprüfung. Bei unterstelltem Zeitdruck wechselte die
 freie Wahl bei 74 zu Grundgeld mit Aussicht auf sofortige Wertung.
 Bei 80 blieb dieser Weg auch ohne den Zeitdruck an dieser einen Stelle
 erhalten. Die isolierte Aussage zum Geldauftrag lässt sich daher nur
-für 74 auf die freie Wahl übertragen. Als Nächstes den Zugang zur
-sofortigen Wertung nach freiem Einkommen prüfen, die übrigen Quellen
-des Wegs bei 80 ermitteln und den zusätzlichen Marker als Gegenfall
-prüfen. Der Korridor betraf die Übergabe nach ICE. Ein Eingriff in
-die Zeitdruckbewertung ergibt sich daraus nicht.
+für 74 auf die freie Wahl übertragen.
+
+#### Sofortige Wertung nach freiem Einkommen
+
+**Auf `57f52ad0db` vergleicht Maestro bei 74 den Geldklick bis zur
+Wertung und spielt die Folge selbst.** Die Nachstellung verwendet die
+gespeicherte Corp-Sicht, das Plangedächtnis der vorhergehenden
+Entscheidung und die beobachtete Aktion. Die aktuelle Engine liefert
+die Vorschau. Die Aktions-IDs und Kosten stimmen mit dem jeweiligen
+historischen Ausgangspunkt überein.
+
+**Wo der Weg verloren ging.** Bei 74 reichte ein Grundcredit für die
+einzige noch erforderliche Entwicklung. Erst der Geldeingang machte
+den Abschluss vor dem nächsten Run bezahlbar. Die [Suche](../../../packages/ai/src/plans/corp-position-search.ts)
+fragte die Wertung nach einer freien Einnahme erst beim letzten Klick
+erneut nach einem zuvor fehlenden Einbau. Bei zwei verbleibenden Klicks
+schied der Einbau bereits vor dieser Prüfung aus
+(`no_continuation_rank`). Ein weiterer Geldklick ließ zu wenig Zeit.
+
+Bei 80 gab es zwei Finanzierungsziele. Die Gegenprobe ohne Zeitdruck
+in der Finanzierungsprüfung entfernte das Ziel für den Neubau.
+Fort 1 galt in der Wertungsplanung als erneut schutzbedürftig
+(`corp_recently_compromised_score_remote_requires_reprotection`).
+Das Finanzierungsziel für dieses Fort blieb erhalten. Der Geldklick
+für die Agenda erreichte damit auch in dieser Gegenprobe die Auswahl.
+
+**Korrektur und Gegenentwurf.** [Nach einer freien Einnahme](turn-campaign-planner.md#fachgrößen-im-freien-vergleich-von-maestro)
+prüft der Wertungsplan den Einbau jetzt auch dann, wenn noch Zeit für
+weitere Aktionen bleibt. Die Wirtschaft beschreibt die Quelle.
+Für den verfügbaren Betrag zählt die Stellung nach der Einnahme.
+Jeder Schritt erfordert ein aktuelles Angebot der Engine.
+Ein separater Versuch im Speicher gab dem Grundcredit dieselbe Rolle
+wie einer Geldoperation im Nachweis des sofortigen Abschlusses. Auch
+so erzielte Maestro den Punkt. Der feste Auftrag sperrte aber den
+freien Vergleich (`bound_score`). Deshalb bleiben Zeitdruck,
+Auftragsvergabe, Vorränge, Bewertungsgewichte und Suchbudget unverändert.
+
+| Nachgestellte Entscheidung | Einstieg und Vergleich | Ausführung ab dem Geldklick |
+| --- | --- | --- |
+| 74 mit fünf Runner-Credits | Freies Einkommen verdrängt die Empfehlung *Niederlassung Chicago*. | *KI-Sicherheitsdirektoren* in Fort 1 einbauen, einmal entwickeln und mit null Klicks kostenlos werten. |
+| 80 mit neun Runner-Credits | Der Geldauftrag für die Agenda bleibt die Empfehlung. | Dieselbe Folge wie bei 74. |
+
+Beide Vorschauen erreichen bei Besuch 30 von höchstens 48 die Wertung.
+Beide Ausführungen enden vor der nächsten Runner-Aktion bei 4:4, fünf
+Handkarten, null Credits und null Klicks. Das gilt auch bei getrennt
+verändertem Druck auf HQ. Mit zwölf Runner-Credits bei 74 entsteht
+Zeitdruck, mit null bei 80 entfällt er. Als kontrollierte
+Gegenwege bestätigte die Engine in beiden Ausgangsstellungen zusätzlich
+den Neubau nach Grundgeld und den Einbau in Fort 1 vor dem Geldklick.
+
+Mit **einem Klick weniger**, **einem zusätzlich benötigten Marker**
+oder **Pfändung des ersten Credits** erreicht die Geldfolge in beiden
+Stellungen keine Wertung. Für den Marker tauschen Corp und Runner
+zwei Agenden mit gleichem Punktwert in ihren Punktebereichen. Die Engine
+verlangt daraufhin zwei Marker für die gleiche Kopie im selben Fort.
+Bei 80 bleibt der Geldklick in allen drei Gegenfällen die erste Wahl.
+Erst die vollständige Vorschau und die tatsächlichen Angebote
+unterscheiden den erzielbaren Punkt von der bloßen Einnahme.
+Replay und StateHash stimmen für die nachgestellten Schritte.
+
+Die [unabhängigen Teststellungen](../../../packages/ai/src/simulation/meister-score-after-income.native.test.ts)
+prüfen den Preis des erreichten Endes, die gebundene Karte, den Ort,
+beide Angebotsreihenfolgen, die freie Ausführung und Oldboys bisherige
+Auswahl. Mit den angrenzenden Prüfungen bestanden 116 gezielte Tests.
+Die Typprüfung der fünf betroffenen Dateien und ihrer Abhängigkeiten
+sowie `check:ai` bestanden ebenfalls.
+
+**Kontrolle an [neun Stellungen mit drei Klicks](#vergleich-nach-zehn-einzelabnahmen)
+aus Manhunt.** Bei 88, 94, 100, 107, 113, 119 und 126 galt weiterhin
+der Vorrang. Bei 132 und 138 prüfte die Wertung nach Grundgeld 20 und
+25 Einbauangebote. Keines erhielt eine Freigabe. Es fehlte jeweils
+ein zugelassenes Wertungsprojekt oder der nötige Schutz. In allen neun
+Fällen blieben die Wahl und die Ausschlussgründe der direkten Einbauten
+gegenüber `51efa2103a` gleich. Die Spielstärke über ganze Partien bleibt
+offen.
 
 #### Beschleunigung beim Behalten der Agenda
 

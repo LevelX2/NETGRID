@@ -1773,8 +1773,9 @@ verwendet für Klicks und freie Credits ihre eigene Skala. Eine direkte
 beschreibt zum Einstieg die Quelle und den möglichen Empfänger. Der
 [Zugplaner](../../../packages/ai/src/plans/corp-position-search.ts) prüft
 die erreichte Stellung nach jedem Befehl. Er kann eine zuvor unbezahlbare
-Geldoperation nach mehreren Schritten neu prüfen. Auch nach freien
-Einnahmen prüft er das Einbaufenster der konkreten Agenda am letzten Klick.
+Geldoperation nach mehreren Schritten neu prüfen. Nach freien Einnahmen
+prüft er auch den Einbau einer konkreten Agenda mit den verbleibenden
+Klicks.
 
 `cashAfter` enthält den sichtbaren Gesamtbetrag einschließlich
 `restrictedAfter`. Für eine Operation steht nur die Differenz zur Verfügung.
@@ -1789,6 +1790,14 @@ die reale Aktion im Run belegt die Ausgabe. Die zusätzliche Auskunft
 
 **Wertung nach freier Einnahme.** Der [Wertungsplan](../../../packages/ai/src/simulation/corp-projected-plan-check.ts)
 bestätigt die konkrete Karte und den Ort in der neu erreichten Stellung.
+Jede Einnahme auf diesem Weg muss die frei verwendbaren Credits
+tatsächlich erhöhen. Eine zweckgebundene Zahlung oder Vorbereitung
+behält ihren Empfänger. Bleiben nach dem Einbau Klicks übrig, erhält
+ein neu zugelassener Einbau den üblichen Rang. Die Vorschau verfolgt
+mögliche Entwicklungen und die kostenlose Wertung als eigene Schritte.
+Erst das erreichte Ende belegt die Punkte. Die [Stellungen 74 und 80](projekt-meister.md#sofortige-wertung-nach-freiem-einkommen)
+prüfen freie und beauftragte Einnahmen nebeneinander.
+
 Für den Vergleich mit dem Halten braucht der Planer dieselbe vollständige
 Folge bis zum letzten Klick. Nach Grundgeld und einer Operation können
 eine andere Hand und ein anderer Kontostand vorliegen als nach zweimal
