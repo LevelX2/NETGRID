@@ -10,7 +10,7 @@ const stylesheet = readFileSync(css, "utf8").replace(
   (_, src: string) => readFileSync(new URL(src, css), "utf8"),
 );
 
-async function renderFortColumns(page: Page) {
+async function renderFortColumns(page: Page, archives: "visible" | "hidden" | "empty" = "visible") {
   const result = await build({
     stdin: {
       resolveDir: fileURLToPath(web),
@@ -68,6 +68,7 @@ async function renderFortColumns(page: Page) {
                   rezzed: true,
                 }
               : { instanceId: id, owner: "corp", known: false };
+          const archives = ${JSON.stringify(archives)};
           const servers = [
             "hq",
             "rd",
@@ -99,7 +100,7 @@ async function renderFortColumns(page: Page) {
                         card("Lastregler"),
                       ]
                     : id === "archives"
-                      ? [card("Ablagekarte")]
+                      ? archives === "visible" ? [card("Ablagekarte")] : []
                       : [],
             archivesInstalledRoot:
               id === "archives" ? [card("Sicherheitszone")] : undefined,
@@ -127,11 +128,11 @@ async function renderFortColumns(page: Page) {
               : undefined,
             own: {
               gripOrHq: Array(12).fill({}),
-              heapOrArchives: [{}],
+              heapOrArchives: archives === "empty" ? [] : [{}],
               stackOrRdCount: 32,
               maxHandSize: 5,
             },
-            opponent: { handCount: 5, maxHandSize: 5, deckCount: 32, discardCount: 1 },
+            opponent: { handCount: 5, maxHandSize: 5, deckCount: 32, discardCount: archives === "empty" ? 0 : 1 },
             run: planning ? undefined : atHq ? {
               phase: "access",
               attackedServerId: "hq",
@@ -471,6 +472,37 @@ test("Crowded forts stay readable and keep usable run controls", async ({
   expect(overflowing).toEqual([]);
   await run.click();
   await expect(page.getByTestId("run-result")).toHaveText("direct");
+});
+
+test("Archives preview shows the top discard and opens the full pile from either side", async ({ page }) => {
+  await renderFortColumns(page);
+  const archive = page.locator('article[data-server-id="archives"]');
+  const top = archive.locator(".fortPreview .card");
+  for (const side of ["Runner", "Corp"]) {
+    if (side === "Corp") await page.getByRole("button", { name: side, exact: true }).click();
+    await top.hover();
+    await expect(page.getByRole("tooltip")).toContainText("Ablagekarte");
+    await top.click();
+    await expect(page.getByRole("dialog").getByText("Ablagekarte", { exact: true })).toBeVisible();
+    await expect(page.getByRole("tooltip")).toHaveCount(0);
+    await page.keyboard.press("Escape");
+  }
+});
+
+test("Archives preview keeps hidden discards private and empty piles blank", async ({ page }) => {
+  await renderFortColumns(page, "hidden");
+  const archive = page.locator('article[data-server-id="archives"]');
+  const back = archive.locator(".fortPreview .card");
+  await expect(back).toHaveAttribute("data-known", "false");
+  await back.hover();
+  await expect(back).not.toHaveAttribute("aria-describedby");
+  await back.click();
+  await expect(page.getByRole("dialog")).toBeVisible();
+  await expect(page.getByRole("dialog").getByTestId("known-card")).toHaveCount(0);
+  await page.keyboard.press("Escape");
+  await renderFortColumns(page, "empty");
+  await expect(archive).toBeVisible();
+  await expect(archive.locator(".fortPreview")).toHaveCount(0);
 });
 
 test("Fort columns preserve positions, focus and separate installed Archives cards", async ({

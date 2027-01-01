@@ -224,7 +224,7 @@ for (const width of [1400, 390]) {
     await expect(heap).not.toHaveAttribute("data-offered");
     await show(page, width, 844, { side: "runner", heapActing: true });
     await expect(heap).toHaveAttribute("data-offered", "");
-    await heap.click();
+    await heap.getByText("Ablage", { exact: true }).click();
     const dialog = page.getByRole("dialog");
     await expect(dialog.getByTestId("known-card")).toHaveCount(2);
     await dialog.getByTestId("card-action-marker").click();
@@ -272,9 +272,17 @@ for (const side of ["runner", "corp"] as const) {
     expect(pile.y + pile.height).toBeLessThanOrEqual(
       control.y + control.height,
     );
+    await page.mouse.move(pile.x + pile.width / 2, pile.y + pile.height / 2);
+    await expect(page.getByRole("tooltip")).toContainText("Schnellzugriff");
     await page.mouse.click(pile.x + pile.width / 2, pile.y + pile.height / 2);
+    await expect(page.getByRole("tooltip")).toHaveCount(0);
     await expect(page.getByRole("dialog")).toBeVisible();
     expect(await page.locator("button button").count()).toBe(0);
+    await page.keyboard.press("Escape");
+    await show(page, 1400, 900, { side, emptyHeap: true });
+    await expect(page.locator('[data-runner-pile="heap"] .card')).toHaveCount(0);
+    await heap.hover();
+    await expect(page.getByRole("tooltip")).toHaveCount(0);
     expect(errors).toEqual([]);
   });
 }
@@ -301,7 +309,7 @@ for (const width of [1400, 390]) {
     await expect(details.getByTestId("hidden-card")).toHaveCount(4);
     await expect(details.getByTestId("known-card")).toHaveCount(0);
     expect(await boxes()).toEqual(before);
-    await strip.locator('button[aria-haspopup="dialog"]').click();
+    await strip.locator('button[aria-haspopup="dialog"]').getByText("Ablage", { exact: true }).click();
     await expect(
       page.getByRole("dialog").getByTestId("known-card"),
     ).toHaveCount(2);

@@ -171,6 +171,9 @@
   background: none;
   color: var(--deck);
 }
+.runnerPileCards:not([inert]) .card {
+  pointer-events: auto;
+}
 .runnerPileCards .cardSlot {
   width: 100%;
 }

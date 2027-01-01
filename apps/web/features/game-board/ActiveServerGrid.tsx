@@ -365,7 +365,7 @@ export function ActiveServerGrid({
                 );
               });
             };
-            const archivePreview = () => {
+            const archivePreview = (open: () => void) => {
               const { faceupCards, facedownCount } =
                 splitArchiveCardsForDisplay(
                   view.side,
@@ -380,6 +380,7 @@ export function ActiveServerGrid({
                   {top && (
                     <CardView
                       card={enrichCard(top)}
+                      onOpenPile={open}
                       compact
                       displayMode={cardDisplayMode}
                       hiddenSide="corp"
@@ -397,6 +398,7 @@ export function ActiveServerGrid({
                       displayMode={cardDisplayMode}
                       hiddenSide="corp"
                       slotClassName="fortPreviewFacedown"
+                      onOpenPile={open}
                     />
                   )}
                 </>
@@ -462,7 +464,7 @@ export function ActiveServerGrid({
                     label={zoneLabel}
                     count={discardCount}
                     archive
-                    preview={archivePreview()}
+                    preview={archivePreview}
                     style={serverLaneStyle}
                     autoChoice={
                       discardChoice && !installedChoice

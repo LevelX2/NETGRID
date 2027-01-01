@@ -18,6 +18,7 @@ export type DeckState = {
   modules?: boolean;
   acting?: string[];
   heapActing?: boolean;
+  emptyHeap?: boolean;
   locale?: "de" | "en" | "fr";
   boardView?: "tall" | "wide";
   ice?: number;
@@ -76,13 +77,13 @@ function script() {
           ];
           const spare = modules ? [card("spare", "program", "Ersatzklinge",
             { programReserve: { sourceCardId: "collector" } })] : [];
-          const heap = [card("heap-0", "event", "Kaltstart"), card("heap-1", "event", "Schnellzugriff")];
+          const heap = state.emptyHeap ? [] : [card("heap-0", "event", "Kaltstart"), card("heap-1", "event", "Schnellzugriff")];
           const action = (id) => ({ actionId: "use-" + id, side, type: "use_ability", source: id,
             label: "Fähigkeit nutzen", costs: [], targetRequirements: [], payload: { cardId: id, cardInstanceId: id } });
           const ids = [...acting, ...(heapActing ? ["heap-0"] : [])];
           const actions = ids.map(action);
           const runner = { gripOrHq: [], heapOrArchives: heap, stackOrRdCount: 28, maxHandSize: 5,
-            handCount: 4, deckCount: 28, discardCards: heap, discardCount: 2, rig, scoreArea: [],
+            handCount: 4, deckCount: 28, discardCards: heap, discardCount: heap.length, rig, scoreArea: [],
             memoryUsed: 5, memoryLimit: 7 };
           const corp = { gripOrHq: [], heapOrArchives: [], stackOrRdCount: 30, maxHandSize: 5,
             handCount: 5, deckCount: 30, discardCount: 0, scoreArea: [] };

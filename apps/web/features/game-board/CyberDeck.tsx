@@ -40,22 +40,24 @@ export function CyberDeck({
   );
 }
 
-// Purely visual. It lies over the control that carries name and exact count,
+// The preview lies over the control that carries name and exact count,
 // never inside it, because a card contains a button of its own.
 export function RunnerPileCards({
   zone,
   count,
   top,
+  onOpenPile,
   displayMode,
 }: {
   zone: "stack" | "grip" | "heap";
   count: number;
   top?: DisplayVisibleCard | undefined;
+  onOpenPile?: (() => void) | undefined;
   displayMode: CardDisplayMode;
 }) {
   return (
     <span
-      inert
+      inert={!onOpenPile}
       data-runner-pile={zone}
       className={`runnerPileCards${count > 1 ? " stacked" : ""}`}
       aria-hidden="true"
@@ -72,6 +74,7 @@ export function RunnerPileCards({
           }
           compact
           displayMode={displayMode}
+          {...(onOpenPile && { onOpenPile })}
           {...(top ? {} : { hiddenSide: "runner" as const })}
         />
       ) : null}
@@ -114,6 +117,10 @@ export function RunnerHeapControl({
   const zoneCardsStyle: CSSProperties = useZoneCardStyle();
   const label = t("runnerHeapAria", { count: t("cardCount", { count }) });
   const top = cards.at(-1);
+  const openHeap = () => {
+    dialog.current!.showModal();
+    setOpen(true);
+  };
   // The cards are behind one more click here, so say that one can be used.
   const offered =
     !actionDisabled && cards.some((card) => actionsFor(card).length);
@@ -127,10 +134,7 @@ export function RunnerHeapControl({
         aria-haspopup="dialog"
         data-runner-zone="heap"
         data-offered={offered ? "" : undefined}
-        onClick={() => {
-          dialog.current!.showModal();
-          setOpen(true);
-        }}
+        onClick={openHeap}
       >
         <ZoneIdentityIcon side="runner" kind="heap" label={t("heap")} />
         <span>{t("heap")}</span>
@@ -141,6 +145,7 @@ export function RunnerHeapControl({
         zone="heap"
         count={count}
         top={top && enrichCard(top)}
+        onOpenPile={top?.known && count > 0 ? openHeap : undefined}
         displayMode={displayMode}
       />
       <dialog

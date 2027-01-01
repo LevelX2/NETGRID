@@ -641,6 +641,13 @@
   pointer-events: none;
   overflow: hidden;
 }
+.fortPreview:not([inert]) .cardSlot {
+  position: relative;
+  z-index: 1;
+}
+.fortPreview:not([inert]) .card {
+  pointer-events: auto;
+}
 .fortPreview .cardSlot + .cardSlot {
   margin-inline-start: calc(-44px * var(--lane-card-scale));
 }

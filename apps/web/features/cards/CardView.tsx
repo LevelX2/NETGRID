@@ -159,6 +159,7 @@ export function CardView({
   trashAction,
   paymentSupportShortcuts = [],
   onCardPointerDown,
+  onOpenPile,
   onFocus,
   onSelect,
   onActionContextSelect,
@@ -201,6 +202,7 @@ export function CardView({
   trashAction?: LegalAction;
   paymentSupportShortcuts?: PaymentSupportShortcut[];
   onCardPointerDown?: React.PointerEventHandler<HTMLButtonElement>;
+  onOpenPile?(): void;
   onFocus?(card: DisplayVisibleCard, hiddenSide?: Side): void;
   onSelect?(card: DisplayVisibleCard, hiddenSide?: Side): void;
   onActionContextSelect?(card: DisplayVisibleCard, hiddenSide?: Side): void;
@@ -442,7 +444,7 @@ export function CardView({
     !showCardActions &&
     (showImageTooltip || hasTooltipTextContent);
   const canPinTooltip =
-    tooltipAvailable && (!onSelect || allowTooltipPinOnSelect);
+    tooltipAvailable && !onOpenPile && (!onSelect || allowTooltipPinOnSelect);
   const tooltipEnabled =
     tooltipAvailable && (!suppressCardTooltip || tooltipPinnedVisible);
   const showTooltip =
@@ -1072,6 +1074,7 @@ export function CardView({
       ) : null}
       <button
         ref={cardRef}
+        tabIndex={onOpenPile ? -1 : undefined}
         type="button"
         className={`card${card.known ? typeClass : " hidden"}${hiddenBackClass}${concealedRunnerResourceClass}${archiveFacedownClass}${inactiveZoneClass}${modeClass}${visualImageUrl ? " withImage" : ""}${preview ? " preview" : ""}${tapped ? " tappedCard" : ""}${installedState === "unrezzed" ? " unrezzedInstalled" : ""}${installedState === "rezzed" ? " rezzedInstalled" : ""}${effectiveModifierBadges.length > 0 ? " hasModifierBadges" : ""}${hasCardActions ? " hasActions" : ""}${playableHandHighlight ? " playableHandCard" : ""}${selected ? " selectedActionSource" : ""}${choiceSelected ? " choiceSelected" : ""}${discardShortcut?.selected ? " discardSelected" : ""}${viewMarkerActive ? " viewMarkerActive" : ""}`}
         aria-current={runPositionActive ? "step" : undefined}
@@ -1080,6 +1083,12 @@ export function CardView({
         onDragStart={onCardPointerDown ? (event) => event.preventDefault() : undefined}
         style={cardStyle}
         onClick={() => {
+          if (onOpenPile) {
+            hover.close();
+            setTooltipFocusVisible(false);
+            onOpenPile();
+            return;
+          }
           if (showCardActions) setSuppressCardTooltip(true);
           updateTooltipPlacement();
           if (onSelect) onSelect(card, hiddenSide);

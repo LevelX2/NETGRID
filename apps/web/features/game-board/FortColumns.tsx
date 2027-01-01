@@ -150,7 +150,7 @@ export function FortContents({
   label: string;
   count: number;
   children: ReactNode;
-  preview?: ReactNode;
+  preview?: ReactNode | ((open: () => void) => ReactNode);
   autoChoice: string | number | undefined;
   archive?: boolean;
   style: CSSProperties;
@@ -160,6 +160,7 @@ export function FortContents({
   const trigger = useRef<HTMLButtonElement>(null);
   const [opened, setOpened] = useState(false);
   const title = t("title", { fort: label });
+  const open = () => setOpened(true);
   useEffect(() => {
     setOpened(autoChoice !== undefined);
   }, [autoChoice]);
@@ -177,8 +178,8 @@ export function FortContents({
     <>
       <div className="fortStack">
         {preview && (
-          <div inert className="fortPreview" aria-hidden="true">
-            {preview}
+          <div inert={!archive} className="fortPreview" aria-hidden="true">
+            {typeof preview === "function" ? preview(open) : preview}
           </div>
         )}
         <button
@@ -187,7 +188,7 @@ export function FortContents({
           className="button fortExpand"
           aria-haspopup="dialog"
           aria-label={title + " · " + count}
-          onClick={() => setOpened(true)}
+          onClick={open}
         >
           {archive ? t("archives") + " · " + count : t("installed", { count })}
         </button>
