@@ -665,6 +665,10 @@ aktualisiert er die einzige rollierende Vollsicherung der Registry unter
 der jeweiligen Übernahme. Der tägliche Lauf aktualisiert dieselbe Datei
 auch ohne neue Laborergebnisse mit dem aktuellen Stand.
 
+Die [verlustfreie Komprimierung](ai-selfplay-evidence-registry.md#verlustfreie-speicherung-und-sicherung)
+erfolgt beim Schreiben in die Registry. Beide SQLite-Dateien enthalten
+dieselben Speicherformate. Keine separate tägliche Umstellung ausführen.
+
 Für eine manuelle Aktualisierung dient `node scripts/deck-lab/rolling-backup.mjs`.
 Die SQLite-Online-Sicherung wird im Zielverzeichnis separat erstellt und auf
 Integrität, Fremdschlüssel, Registry-Schema und rückläufige Zeilenzahlen

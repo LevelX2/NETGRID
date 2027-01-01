@@ -1,3 +1,4 @@
+import { readPerformanceTurns } from "../../packages/ai/src/deck-performance-storage.ts";
 import test from "node:test";
 import assert from "node:assert/strict";
 import { readFileSync, mkdtempSync } from "node:fs";
@@ -937,8 +938,13 @@ test("slim storage defers workers, keeps metrics and release data and archives o
     assert.equal(syncReviewed(registry, batches)[0].inserted, 0);
     assert.deepEqual(
       read(registry).map((r) => JSON.parse(r.turns).storage),
-      ["lab-summary-1", "lab-gzip-1"],
+      ["lab-gzip-1", "lab-gzip-1"],
     );
+    assert.deepEqual(
+      read(registry).map((r) => readPerformanceTurns(r.turns)),
+      before.map((r) => r.g.turns),
+    );
+    assert.equal(JSON.parse(read(registry)[0].turns).localOnly, true);
     assert.deepEqual(
       read(registry).map((r) => JSON.parse(r.metrics)),
       before.map((r) => JSON.parse(JSON.stringify(r.metrics))),

@@ -56,6 +56,13 @@ test("failed validation leaves last checked backup untouched and releases the lo
   const { db, dir } = setup(t);
   const target = await rollBackup(db, dir);
   const prev = readFileSync(target);
+  await assert.rejects(
+    rollBackup(db, dir, () => {
+      throw Error("contents_changed");
+    }),
+    /contents_changed/,
+  );
+  assert.deepEqual(readFileSync(target), prev);
   db.exec("pragma foreign_keys=off; insert into games values (9)");
   await assert.rejects(rollBackup(db, dir), /lab_backup_invalid/);
   assert.deepEqual(readFileSync(target), prev);

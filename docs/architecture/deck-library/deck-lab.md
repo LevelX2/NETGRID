@@ -68,10 +68,9 @@ Messung. Die Zuordnung schützt vor einer zweiten Wertung desselben Starts.
 
 Reguläre Aufträge im Hauptcheckout verwenden den Simulator nur im
 Arbeitsspeicher. Bis zur Übernahme bleiben die Zugmessungen im Auftrag
-verlustfrei komprimiert. Die zentrale Datenbank speichert bei Selbstspielen
-ohne Replay nur die Kennzahlen und den Prüfnachweis zum Ergebnis.
-Replaybestätigte Messungen behalten komprimierte Zugzähler für den
-Referenzexport. Diese Zähler sind kein vollständiger Aktionsverlauf.
+verlustfrei komprimiert. Die [zentrale Datenbank](../../runbooks/ai-selfplay-evidence-registry.md#verlustfreie-speicherung-und-sicherung)
+behält die Zugzähler neuer Messungen ebenfalls verlustfrei komprimiert.
+Selbstspiele ohne Replay bleiben vom Referenzexport ausgeschlossen. Diese Zähler sind kein vollständiger Aktionsverlauf.
 
 Die [automatische Archivierung](../../runbooks/deck-lab.md#serien-archivieren)
 verdichtet die bestätigten Partien schon nach dem Abgleich einer Etappe.

@@ -200,6 +200,14 @@ export function releaseSelection(db) {
       digest([result, players, turns]) === row.checksum,
       "lab_measurement_changed",
     );
+    if (stored?.localOnly)
+      check(
+        row.purpose === "selfplay" &&
+          result.replayOk === null &&
+          stored.binding ===
+            digest([result, players, JSON.parse(row.metrics), row.checksum]),
+        "lab_measurement_changed",
+      );
     if (row.purpose === "selfplay" && result.replayOk === null) {
       skipped++;
       continue;
