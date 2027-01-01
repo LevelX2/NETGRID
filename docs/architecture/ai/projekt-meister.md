@@ -1583,6 +1583,53 @@ mit denselben Abhängigkeiten.
    Eine schon bei der Planung absehbar unmögliche Folge bleibt ein
    Fehler, selbst wenn die Neuplanung einen legalen Zug findet.
 
+#### Prüfplan für Agendaeinbau nach dem ICE
+
+**Offen für die gemeinsame Abnahme.** Am [Korridor vor Fort 1](#agendaeinbau-nach-dem-korridor)
+prüfen, ob Maestro nach einem ICE-Einbau die jetzt möglichen Agendawege
+vergleicht. Die Folge muss auch dann auffindbar sein, wenn sich mit dem
+Geldbestand der zuständige Plan ändert. Die freie Wahl zwischen Fort,
+HQ und anderen Zielen bleibt bei Maestro.
+
+1. **Ausgangsstand sichern.** Auf demselben Stand aller zehn Module die
+   Creditreihe von vier bis zehn bei zwei Klicks wiederholen. Danach
+   getrennt einen und drei Klicks, den Neubau und den Wegfall des
+   sichtbaren Brechers prüfen. Jeweils nur eine Voraussetzung ändern.
+   Freie Wahl, vorgegebenen ersten Einbau und Entscheidung im erreichten
+   Zustand getrennt ausweisen. Bei der Neuplanung das verwendete
+   Plangedächtnis angeben.
+2. **Ersten Verlust lokalisieren.** Für jede Kopie und jeden Ort die
+   legalen Aktionen, den Schutzbedarf, den Finanzierungsauftrag, die
+   Bindung an die Agenda und die tatsächlich geprüften Fortsetzungen
+   gegenüberstellen. Festhalten, ob ein Weg an einer Regel, am fehlenden
+   Auftrag, am Rang, am Suchbudget oder erst am Preis scheitert. Angebote
+   umkehren und in einer getrennten Diagnose nur die Zuordnung des
+   Geldauftrags entfernen. Die Stellung und die verfügbare Summe bleiben
+   dabei gleich.
+3. **Übergabe prüfen und bei bestätigter Lücke korrigieren.** Nach dem
+   Einbau das konkrete Fort über das eingebaute ICE bestimmen, auch bei
+   `new_remote`. Die Verteidigung meldet den erreichten Schutz und die
+   Kosten. Die Wertung prüft die jetzt legalen Agendaeinbauten samt
+   Verwahrung und frühestem Wertungstermin. Der Zugplaner muss diese
+   Auskunft auch bei einem freien ICE-Einbau einholen können. Feste
+   Aufträge bleiben an ihre Karte und ihr Ziel gebunden. Suchbudget und
+   Bewertungsgewichte für diesen Vergleich beibehalten.
+4. **Gegenproben ausführen.** Vorhandenes und neu gebautes Fort, mehrere
+   Agendakopien und einen inzwischen belegten Platz unterscheiden.
+   Eine bereits installierte Agenda entwickeln, zwei ICE nacheinander
+   bezahlen und die kostenlose Wertung nach dem letzten Klick prüfen.
+   Prognose und tatsächliche Ausführung bis zum Run und bei vorgegebenen
+   Runner-Antworten bis zur Wertung mit Replay und StateHash abgleichen.
+
+**Abnahmekriterium.** Bei sieben bis neun Credits muss der geschützte
+Einbau neben dem HQ-Schutz im Vergleich ankommen. Bei vier Credits darf
+der Einbau im bestehenden Fort keinen bezahlbaren Stopp vortäuschen.
+Bei fünf, sechs und zehn Credits die bereits erreichten Folgen erhalten.
+Bleibt ein Weg nach mehr Geld oder einem zusätzlichen Klick aus, die
+erste fachliche Änderung oder Suchgrenze belegen. Eine offene Suche
+getrennt von einer unmöglichen Folge ausweisen. Die neue Wahl und die
+erste Abweichung neben dem Ausgangsstand dokumentieren.
+
 ### Strategische Bewertung an Gegenfällen prüfen
 
 **Eine auffällige Partie liefert eine Frage.** Für eine Änderung der
@@ -3622,6 +3669,81 @@ dass die [Verteidigung](corp-plan-contracts.md#gebundener-installations--und-rez
 den Erfolgseffekt berücksichtigt. Ob die Ausgabe dafür angemessen ist,
 bleibt offen. Die kontrollierten Varianten belegen die Entscheidungen
 und ihre Folgen. Einen Spielstärkegewinn belegen sie nicht.
+
+### Agendaeinbau nach dem Korridor
+
+**Auf `f83ece76b0` nach neun Einzelabnahmen verlor Maestro bei sieben
+bis neun Credits die Folge aus ICE und Agenda.** Bei fünf und sechs Credits
+erreichte dieselbe Folge den Vergleich. Die [gemeinsame Abnahme](#prüfplan-für-agendaeinbau-nach-dem-ice)
+soll die Übergabe zwischen Verteidigung, Wertung und Zugplanung prüfen.
+
+**Synthetische Prüfstellung.** In [`developmentPosition`](../../../packages/ai/src/simulation/meister-money-clicks.test-support.ts)
+mit `turnSerial = 8`, zwei Klicks, `cards = [424, 451]`, `corrosion = true`
+und `multiAccess = false` nur die freien Credits der Corp ändern.
+*Priorisierte Anforderung* und *Endloser Korridor* liegen in HQ.
+Vor dem freien Fort 1 liegt ein Datenwall. Der Runner hat sieben Credits
+und kann ihn mit der sichtbaren *Korrosion* überwinden. Der zusätzliche
+Korridor kostet einen Credit beim Einbau und vier beim Rez.
+
+| Startcredits | Vorschau für Korridor vor Fort 1 und Agenda dahinter | Freie Wahl mit fortgeschriebenem Plangedächtnis |
+| --- | --- | --- |
+| 4 | Der letzte Einbau wird zurückgestellt. Für den Rez fehlt ein Credit. | Korridor vor HQ, dann Grundgeld. |
+| 5 und 6 | Beide Einbauten erreichen das Zugende. | Korridor vor HQ, dann Grundgeld. |
+| 7, 8 und 9 | Der Agendaeinbau entfällt mit `no_continuation_rank`. Die Vorschau verfolgt Grundgeld nach dem ICE. | Korridor vor HQ, dann Grundgeld. |
+| 10 | Beide Einbauten erreichen das Zugende. | Korridor vor einem neuen Fort, dann die Agenda dort. |
+
+**Wo der Weg abreißt.** Bei fünf und sechs Credits liegt ein
+Finanzierungsauftrag für genau diese Agenda in Fort 1 mit dem Ziel
+von zehn Credits vor. Die [Zugplanung](../../../packages/ai/src/plans/corp-position-search.ts)
+nutzt diese Zuordnung in `positionOutlooks` als `fundedTarget` auch
+nach einem ICE-Einbau. Entfernt man allein diesen Auftrag in der
+Suchdiagnose, entfällt der Agendaeinbau bei beiden Geldständen.
+Bei zehn Credits bleibt er auch ohne diesen Auftrag über die direkte
+Bindung der Verteidigung an das Wertungsprojekt erreichbar.
+
+Bei sieben bis neun Credits erkennt die Verteidigung den Korridor als
+Vorbereitung für diese Agenda (`score_protection_staging_install`).
+Deshalb entfällt der [zusätzliche Geldauftrag](../../../packages/ai/src/corp/economy/economy-signals.ts#L2029).
+Im Vergleich kommen beide Einbauten als einzelne Aktionen ohne gebundene
+Agenda an. Die [Prüfung nach dem ICE](../../../packages/ai/src/plans/corp-agenda-after-ice.ts#L52)
+setzt einen Wertungsauftrag an die Verteidigung voraus. Die Suche
+verwirft die Fortsetzung mit `no_continuation_rank`. Sie nutzte nur
+15 von 36 möglichen Besuchen. Die umgekehrte Angebotsreihenfolge
+änderte den Befund nicht.
+
+**Vorgegebener erster Klick.** Nach dem Korridor vor Fort 1 wählte
+Maestro bei fünf bis zehn Credits mit frischem Plangedächtnis selbst
+die Agenda für Fort 1. Beim vorgegebenen Run aktivierte er den Korridor
+und stoppte den Runner. Bei sieben, acht und neun Startcredits blieben
+danach zwei, drei und vier Credits. Der Runner verzichtete auf
+weitere Angriffe. Die Corp verwendete von sechs Klicks in den nächsten
+beiden Zügen einen für Grundgeld. Die Mittel reichten damit für drei,
+vier und fünf Marker. Bei neun Credits bestätigte die Engine die Wertung
+im zweiten Folgezug. Diese Fortsetzung war vorgegeben. Ob der Weg
+stärker ist als der Schutz von HQ, bleibt offen.
+
+**Weitere Gegenproben auf demselben Stand.**
+
+- Ohne bestehendes Außenfort bei `turnSerial = 12` erreichte der Neubau
+  mit anschließendem Agendaeinbau bei fünf und zehn Credits das Zugende.
+  Bei sieben entfiel er erneut. Nach vorgegebenem Neubau wählte Maestro
+  die Agenda in allen drei Fällen und wehrte den Run ab.
+- Bei drei Klicks und sieben Credits entfiel die Agenda nach dem Korridor
+  in Fort 1 sowohl sofort als auch nach einem Geldklick. Nach vorgegebenem
+  ICE-Einbau waren Agenda und anschließendes Geld oder Entwickeln sichtbar.
+- Bei schon installierter Agenda mit zwei Markern und zwei Klicks erreichte
+  die Entwicklung nach dem ICE bei sieben bis neun Credits den Vergleich.
+  Maestro nahm nach dem ICE Grundgeld. In umgekehrter Reihenfolge entfiel
+  der ICE-Einbau wegen gleichen Rangs (`same_rank`).
+- Zwei zusätzliche ICE (451 und 491) vor HQ kosteten in beiden
+  Reihenfolgen erst einen, dann zwei Credits. Bei zwei Startcredits
+  fehlte das zweite legale Angebot, bei drei blieben null Credits.
+- Ohne *Korrosion* und mit vier Markern, zwei Klicks und null Credits
+  nahm Maestro Grundgeld, entwickelte und wertete kostenlos. Mit drei
+  Markern, drei Klicks und einem Credit gelang die Folge mit zwei
+  Entwicklungen. In diesen Proben bestätigten Engine, Replay und StateHash
+  die ausgeführten Schritte. Eine weitere unausführbare Planung wurde
+  dabei nicht beobachtet.
 
 ### Erst Geld oder erst ICE?
 
