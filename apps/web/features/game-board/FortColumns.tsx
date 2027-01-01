@@ -1,17 +1,17 @@
 "use client";
 import {
   useEffect,
+  useId,
   useLayoutEffect,
   useRef,
   useState,
   type CSSProperties,
   type ReactNode,
 } from "react";
-import { useTranslations, useLocale } from "use-intl/react";
-import { normalizeActionPresentationLocale } from "../../i18n/action-presentation";
-import { localizedServerDisplayLabel } from "../../app/action-board-ui";
+import { Maximize2 } from "lucide-react";
+import { useTranslations } from "use-intl/react";
 import type { PlayerView } from "../../lib/presented-player-view";
-import { fortColumnsOverflow } from "./card-row-fit";
+import { fortScrollDistance } from "./card-row-fit";
 import { useBoardLayout, useWideBoard } from "./BoardLayout";
 
 export function scrollToFort(fort: HTMLElement, focus: boolean) {
@@ -53,12 +53,30 @@ export function FortColumns({
   style: CSSProperties;
 }) {
   const row = useRef<HTMLDivElement>(null);
-  const [overflow, setOverflow] = useState(false);
+  const track = useRef<HTMLInputElement>(null);
+  const rowId = useId();
+  const [extent, setExtent] = useState({ distance: 0, thumb: 0 });
+  const overflow = extent.distance > 0;
+  useLayoutEffect(() => {
+    if (!overflow) return;
+    const scroller = row.current!;
+    const sync = () => {
+      if (track.current)
+        track.current.value = String((100 * scroller.scrollLeft) / extent.distance);
+    };
+    sync();
+    scroller.addEventListener("scroll", sync);
+    return () => scroller.removeEventListener("scroll", sync);
+  }, [overflow, extent.distance]);
   useLayoutEffect(() => {
     const scroller = row.current!;
     const measure = () => {
       const columns = scroller.querySelector(".serverRow.columns");
-      setOverflow(columns !== null && fortColumnsOverflow(columns));
+      const distance = columns ? fortScrollDistance(columns) : 0;
+      const width = scroller.clientWidth;
+      const thumb = distance ? width * width / (width + distance) : 0;
+      setExtent(current => current.distance === distance && current.thumb === thumb
+        ? current : { distance, thumb });
     };
     const observer = new ResizeObserver(measure);
     observer.observe(scroller);
@@ -70,14 +88,12 @@ export function FortColumns({
   const { phone } = useBoardLayout();
   const wide = useWideBoard();
   const t = useTranslations("Board.layout");
-  const locale = normalizeActionPresentationLocale(useLocale());
-  const label = (id: string) => localizedServerDisplayLabel(id, locale);
   const run = view.run?.attackedServerId;
-  function go(id: string, focus = false) {
+  function go(id: string) {
     const fort = Array.from(
       row.current!.querySelectorAll<HTMLElement>("article[data-server-id]"),
     ).find((el) => el.dataset.serverId === id);
-    if (fort) scrollToFort(fort, focus);
+    if (fort) scrollToFort(fort, false);
   }
   useLayoutEffect(() => {
     const section = row.current!.parentElement!;
@@ -109,23 +125,31 @@ export function FortColumns({
     >
       {overflow && (
         <div className="fortNav">
-          <select
+          <input
+            ref={track}
+            type="range"
+            min={0}
+            max={100}
+            step={0.1}
+            defaultValue={0}
             aria-label={t("fort")}
-            value=""
-            onChange={(event) => go(event.target.value, true)}
-          >
-            <option value="" disabled>
-              {t("fort")}
-            </option>
-            {servers.map((server) => (
-              <option key={server.id} value={server.id}>
-                {label(server.id)} · {server.ice.length} ICE
-              </option>
-            ))}
-          </select>
+            aria-controls={rowId}
+            style={{ "--fort-thumb": extent.thumb + "px" } as CSSProperties}
+            onKeyDown={(event) => {
+              if (event.key !== "ArrowLeft" && event.key !== "ArrowRight") return;
+              event.preventDefault();
+              const scroller = row.current!;
+              scroller.scrollLeft += (event.key === "ArrowLeft" ? -1 : 1) * scroller.clientWidth / 4;
+            }}
+            onChange={event => {
+              row.current!.scrollLeft =
+                (extent.distance * event.currentTarget.valueAsNumber) / 100;
+            }}
+          />
         </div>
       )}
       <div
+        id={rowId}
         ref={row}
         className="fortScroller"
         tabIndex={overflow ? 0 : undefined}
@@ -188,9 +212,14 @@ export function FortContents({
           className="button fortExpand"
           aria-haspopup="dialog"
           aria-label={title + " · " + count}
+          title={archive ? title : undefined}
           onClick={open}
         >
-          {archive ? t("archives") + " · " + count : t("installed", { count })}
+          {archive ? (
+            <Maximize2 size={16} aria-hidden="true" />
+          ) : (
+            t("installed", { count })
+          )}
         </button>
       </div>
       {opened && (

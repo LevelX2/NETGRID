@@ -466,6 +466,23 @@ function additionalCostFields(
     "variableRezAdditionalCost",
     "variableRezValue",
   ]);
+  // X binds the printed amount. A public surcharge is already included
+  // in the Engine total and cannot change the number of targets.
+  const surcharge = p?.corpOperationSurchargeAmount;
+  const printedCredits =
+    surcharge === undefined && p?.corpOperationSurchargeBase === undefined
+      ? normalizedGrossCredits
+      : action.side === "corp" &&
+          action.type === "play_operation" &&
+          typeof surcharge === "number" &&
+          Number.isSafeInteger(surcharge) &&
+          surcharge > 0 &&
+          typeof p?.corpOperationSurchargeBase === "number" &&
+          p.corpOperationSurchargeBase + surcharge === normalizedGrossCredits &&
+          engineCreditCost.status === "known" &&
+          engineCreditCost.value === normalizedGrossCredits
+        ? p.corpOperationSurchargeBase
+        : undefined;
   const exactPrintedX =
     (action.type === "play_operation" || action.type === "play_event") &&
     p?.variableCostKind === "printed_play_cost" &&
@@ -477,7 +494,7 @@ function additionalCostFields(
     Number(p.xMinimum) <= Number(p.xValue) &&
     Number(p.xValue) <= Number(p.xMaximum) &&
     p.xMaximum === p.xUpperBound &&
-    Number(p.xValue) * Number(p.xCreditsPerUnit) === normalizedGrossCredits;
+    Number(p.xValue) * Number(p.xCreditsPerUnit) === printedCredits;
   const normalizedCreditFields = new Set([
     "accessTrashTotalCost",
     "stealCost",

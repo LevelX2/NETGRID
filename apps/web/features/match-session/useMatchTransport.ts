@@ -33,7 +33,7 @@ type MatchTransportOptions = {
   chatAvailable: boolean;
   onMessage(message: ApiServerMessage, source: MatchSessionBinding): void;
   setConnection(connection: ConnectionState): void;
-  setNotice(notice: string): void;
+  setNotice(key: MatchTransportNoticeKey, notice: string): void;
   translateNotice(key: MatchTransportNoticeKey): string;
 };
 
@@ -89,7 +89,15 @@ export function useMatchTransport({
     if (!session || !gameplaySettingsInitialized) return;
     const source = sessionState.captureSession();
     if (source.session !== session) return;
+    // Firefox closes the socket before pagehide. A cancelled navigation must
+    // still allow a later server-initiated Going Away to be reported.
+    let navigation: BeforeUnloadEvent | undefined;
+    const leaving = (event: BeforeUnloadEvent) => { navigation = event; };
+    const restored = () => { navigation = undefined; };
+    window.addEventListener("beforeunload", leaving);
+    window.addEventListener("pageshow", restored);
     const connection = openMatchConnection({
+      isLeavingPage: () => navigation !== undefined && !navigation.defaultPrevented && !navigation.returnValue,
       session,
       windowHoldMode: desiredHold.current,
       reconnecting: manualReconnectRef.current,
@@ -154,7 +162,7 @@ export function useMatchTransport({
       },
       notice: (key) => {
         if (sessionState.isCurrent(source))
-          setNotice(translateNoticeRef.current(key));
+          setNotice(key, translateNoticeRef.current(key));
       },
       onAttemptSettled: () => {
         if (sessionState.isCurrent(source)) manualReconnectRef.current = false;
@@ -171,6 +179,8 @@ export function useMatchTransport({
     observeView();
     const unsubscribe = sessionState.subscribe(observeView);
     return () => {
+      window.removeEventListener("beforeunload", leaving);
+      window.removeEventListener("pageshow", restored);
       unsubscribe();
       if (socketRef.current === connection) {
         socketRef.current = null;
@@ -264,7 +274,7 @@ export function useMatchTransport({
       if (event.type === "click") {
         if (
           event.target instanceof Element &&
-          event.target.closest("[data-manual-reconnect]")
+          event.target.closest("[data-manual-reconnect], .informationAccess, .informationDialogOverlay, .informationNoticeSurface, .informationCompactSlot")
         )
           return;
         if (
@@ -278,7 +288,7 @@ export function useMatchTransport({
         }
       }
       manualReconnectRef.current = true;
-      setNotice(translateNoticeRef.current("reconnecting"));
+      setNotice("reconnecting", translateNoticeRef.current("reconnecting"));
       setReconnectGeneration((generation) => generation + 1);
     };
     window.addEventListener("click", retry, true);
@@ -355,7 +365,7 @@ export function useMatchTransport({
 
   const reconnectSocket = () => {
     manualReconnectRef.current = true;
-    setNotice(translateNoticeRef.current("reconnecting"));
+    setNotice("reconnecting", translateNoticeRef.current("reconnecting"));
     setReconnectGeneration((generation) => generation + 1);
   };
 
@@ -366,7 +376,7 @@ export function useMatchTransport({
       socketRef.current?.isJoined()
     )
       return true;
-    setNotice(translateNoticeRef.current("serverOffline"));
+    setNotice("serverOffline", translateNoticeRef.current("serverOffline"));
     return false;
   };
 

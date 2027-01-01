@@ -360,8 +360,6 @@
   flex-wrap: wrap;
 }
 
-.accountStatisticsHeader h3,
-.accountStatisticsHistory h4,
 .accountStatisticsBreakdown h4 {
   margin: 0;
 }
@@ -376,7 +374,7 @@
 
 .accountStatisticsFilters {
   display: grid;
-  grid-template-columns: repeat(4, minmax(140px, 1fr));
+  grid-template-columns: repeat(5, minmax(0, 1fr));
   gap: 10px;
 }
 
@@ -398,8 +396,7 @@
 }
 
 .accountStatisticsKpi,
-.accountStatisticsBreakdown,
-.accountStatisticsHistoryEntry {
+.accountStatisticsBreakdown {
   border: 1px solid var(--line);
   border-radius: 10px;
   background: rgb(8 18 28 / 0.68);
@@ -456,48 +453,13 @@
   font-size: 1.25rem;
 }
 
-.accountStatisticsHistory {
-  display: grid;
-  gap: 12px;
-}
-
-.accountStatisticsHistoryList {
-  display: grid;
-  gap: 8px;
-}
-
-.accountStatisticsHistoryEntry {
-  display: grid;
-  gap: 6px;
-  padding: 12px 14px;
-}
-
-.accountStatisticsHistoryEntry > div {
-  display: flex;
-  justify-content: space-between;
-  gap: 12px;
-  flex-wrap: wrap;
-}
-
-.accountStatisticsHistoryEntry > div span,
-.accountStatisticsHistoryEntry small {
-  color: var(--muted);
-  font-size: 0.8rem;
-}
-
-.accountStatisticsHistoryEntry.excluded {
-  border-style: dashed;
-  opacity: 0.78;
-}
-
 :root[data-theme="white"] .accountStatisticsPanel {
   border-color: var(--line);
   background: var(--panel);
 }
 
 :root[data-theme="white"] .accountStatisticsKpi,
-:root[data-theme="white"] .accountStatisticsBreakdown,
-:root[data-theme="white"] .accountStatisticsHistoryEntry {
+:root[data-theme="white"] .accountStatisticsBreakdown {
   background: var(--field-bg);
 }
 
@@ -531,9 +493,13 @@
     padding: 14px;
   }
 
-  .accountStatisticsFilters,
+  .accountStatisticsFilters label:nth-child(4) {
+    grid-column: 1 / -1;
+    order: 1;
+  }
+
   .accountStatisticsKpis {
-    grid-template-columns: 1fr;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
   }
 }
 

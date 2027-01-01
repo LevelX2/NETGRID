@@ -30,7 +30,7 @@ describe("localized match transport notices", () => {
   it("resolves every transport status through the current Notices translator", () => {
     // Static wiring evidence, not a browser hook lifecycle execution.
     expect(pageSource).toMatch(/translateNotice:\s*\(\s*key\s*\)\s*=>\s*noticeT\(\s*key\s*\)/);
-    expect(hookSource).toMatch(/if\s*\(\s*sessionState\.isCurrent\(source\)\s*\)\s*setNotice\(translateNoticeRef\.current\(key\)\)/);
+    expect(hookSource).toMatch(/if\s*\(\s*sessionState\.isCurrent\(source\)\s*\)\s*setNotice\(key,\s*translateNoticeRef\.current\(key\)\)/);
     expect(hookSource).toMatch(/translateNoticeRef\.current\s*=\s*translateNotice/);
     for (const key of transportNoticeKeys) {
       if (key === "reconnecting") expect(hookSource).toContain(`"${key}"`);

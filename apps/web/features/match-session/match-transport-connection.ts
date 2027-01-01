@@ -43,6 +43,7 @@ export function openMatchConnection(
     session: SessionInfo;
     windowHoldMode?: import("@netgrid/shared").WindowHoldMode;
     reconnecting: boolean;
+    isLeavingPage?(): boolean;
     onMessage(message: ApiServerMessage): void;
     setConnection(connection: ConnectionState): void;
     setActionPending(pending: boolean): void;
@@ -193,6 +194,14 @@ export function openMatchConnection(
   };
   socket.onclose = (event) => {
     if (disposed) return;
+    if (event?.code === 1001 && event.wasClean && options.isLeavingPage?.()) {
+      disposed = true;
+      joined = false;
+      clearTimeout(resync?.timer);
+      clearPendingAction();
+      settle();
+      return;
+    }
     interrupted = !replaced && event?.code !== 4000 && event?.code !== 4001;
     if (
       event?.code === 4001 &&
@@ -202,12 +211,14 @@ export function openMatchConnection(
       window.location.replace("/");
       return;
     }
+    if (interrupted && (settled || !options.reconnecting)) options.notice("serverOffline");
     fail();
     disposed = true;
   };
   socket.onerror = () => {
     if (disposed) return;
     interrupted = !replaced;
+    if (interrupted && (settled || !options.reconnecting)) options.notice("serverOffline");
     fail();
     disposed = true;
     socket.close();

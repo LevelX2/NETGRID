@@ -1,3 +1,4 @@
+import { remoteCapacity } from "../corp/scoring-remote/scoring-remote-sites";
 import {
   isRemoteServerId,
   type AiDecisionInput,
@@ -86,9 +87,12 @@ export function fortWindow(
   installs: readonly FortPlacement[],
   eligible?: ReadonlySet<string>,
 ) {
-  const binding = atSite(input.playerView, site, installs);
-  if (!binding) return openFort("unbound_site");
+  const bound = atSite(input.playerView, site, installs);
+  if (!bound) return openFort("unbound_site");
   const v = current.playerView;
+  const capacity = remoteCapacity(v, site);
+  if (capacity === "unknown") return openFort("placement_unknown");
+  const binding = { ...bound, capacity };
   const targets = v.servers.some((s) => s.id === "hq" && s.ice.length)
     ? [site.id, "hq"]
     : site.id;
@@ -104,7 +108,16 @@ export function fortWindow(
   );
   if (risk.knowledge === "unknown") {
     const bill = notes.get(risk);
-    if (bill?.kind !== "joint_budget") return openFort(risk.reason);
+    if (bill?.kind !== "joint_budget") {
+      // No unpriced defense can free a slot that would need an overwrite.
+      if (capacity !== "vacant")
+        return {
+          status: "unavailable" as const,
+          reason: "occupied" as const,
+          binding,
+        };
+      return openFort(risk.reason);
+    }
     return {
       status: "unavailable" as const,
       reason: "joint_defense_and_score_budget_unfunded" as const,
@@ -124,12 +137,11 @@ export function fortWindow(
   const access = (id: string) =>
     risk.servers.find((s) => s.serverId === id)?.accessProbability.numerator;
   if (access(site.id) === undefined) return openFort("site_protection");
-  if (binding.root.length || access(site.id) !== 0) {
+  if (capacity !== "vacant" || access(site.id) !== 0) {
     return {
       status: "unavailable" as const,
-      reason: binding.root.length
-        ? ("occupied" as const)
-        : ("no_stop" as const),
+      reason:
+        capacity !== "vacant" ? ("occupied" as const) : ("no_stop" as const),
       binding,
       ...receipt,
     };

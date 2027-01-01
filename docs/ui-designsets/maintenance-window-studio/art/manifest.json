@@ -2869,6 +2869,86 @@
       "brief": "Drei Goldzähne sitzen im Wabengitter des Decks. Der erste Brecher bringt seine eigene Zange mit.",
       "source": "card-spec",
       "printingId": "mw_r11_buffer_core"
+    },
+    {
+      "id": "mw-c40-d6bbb773d78e",
+      "cardId": "card:mw-c40",
+      "title": {
+        "de": "Hinterausgang",
+        "en": "Back Exit"
+      },
+      "artifactHash": "d6bbb773d78e9d6ae026b4eb5587268b3a4f1446804d47645fca3afa4b585af0",
+      "status": "draft",
+      "file": "mw-c40-d6bbb773d78e.png",
+      "sha256": "d6bbb773d78e9d6ae026b4eb5587268b3a4f1446804d47645fca3afa4b585af0",
+      "promptFile": "mw-c40-d6bbb773d78e.prompt.txt",
+      "brief": "Ein gepanzerter Aktenschrank steht sperrangelweit offen. Seine einzige dicke Mappe wird gerade mit einem satten Luftstoß durch die Rohrpost zurück zum Konzernhauptsitz gesaugt. Der Runner hat nur noch die herausgerissene Büroklammer zwischen den Fingern. Der Dichtungsring hängt qualmend aus dem Rohr.",
+      "source": "card-spec",
+      "printingId": "maintenance_window_mw-c40"
+    },
+    {
+      "id": "mw-c24-62497c614f92",
+      "cardId": "card:mw-c24",
+      "title": {
+        "de": "Kalibrierstation",
+        "en": "Calibration Station"
+      },
+      "artifactHash": "62497c614f921b370c1a7345488b452aced660634738cbd3162d941205de7b5e",
+      "status": "draft",
+      "file": "mw-c24-62497c614f92.png",
+      "sha256": "62497c614f921b370c1a7345488b452aced660634738cbd3162d941205de7b5e",
+      "promptFile": "mw-c24-62497c614f92.prompt.txt",
+      "brief": "Drei gleichartige, kugelrunde Wachaugen schielen in drei Richtungen. Die Technikerin rastet eine gemeinsame lange Probierbrille auf der Messbank ein. Hinter den justierten Gläsern schnappen die Pupillen auf genau denselben Punkt. Am letzten Auge wischt ein Filzarm noch den Rost vom Lid.",
+      "source": "card-spec",
+      "printingId": "maintenance_window_mw-c24"
+    },
+    {
+      "id": "mw-r46-64c126870bd5",
+      "cardId": "card:mw-r46",
+      "title": {
+        "de": "Kestrel M-2",
+        "en": "Kestrel M-2"
+      },
+      "artifactHash": "64c126870bd555767604c782be9b08ff14830cfda077bf48c0f02086e2b80ff2",
+      "status": "draft",
+      "file": "mw-r46-64c126870bd5.png",
+      "sha256": "64c126870bd555767604c782be9b08ff14830cfda077bf48c0f02086e2b80ff2",
+      "promptFile": "mw-r46-64c126870bd5.prompt.txt",
+      "brief": "Auf einem abgewetzten Werkstatttisch klappt das Deck zwei federnde Greifklauen aus. Eine legt die alte Kassette unbeschädigt in die offene Hand des Runners, während die andere die neue in denselben Schacht drückt. Die beiden hellen Speicherbänke bilden die angewinkelten Flügel. Erst der Schatten auf dem Tisch ergibt den rüttelnden Falken.",
+      "source": "card-spec",
+      "printingId": "maintenance_window_mw-r46"
+    },
+    {
+      "id": "mw-c01-3a5c48276ce4",
+      "cardId": "card:mw-c01",
+      "title": {
+        "de": "Auf Abruf",
+        "en": "On Standby"
+      },
+      "artifactHash": "3a5c48276ce4a59df8fc6fe7879cd1dca0bef4466d660bf9fa0e7de9971c9e53",
+      "status": "draft",
+      "file": "mw-c01-3a5c48276ce4.png",
+      "sha256": "3a5c48276ce4a59df8fc6fe7879cd1dca0bef4466d660bf9fa0e7de9971c9e53",
+      "promptFile": "mw-c01-3a5c48276ce4.prompt.txt",
+      "brief": "Ein schlafender ICE-Wächter hängt mit dem Kinn auf einem viel zu kleinen Kissen. Beim Alarm schiebt ihm ein federbeladenes Magazin die vorderste von fünf goldenen Energiezellen in den Rücken. Die Augen leuchten schon feuerrot, während die Schlafmütze noch waagerecht in der Luft steht. Nebenan bleibt die normale Kasse verriegelt.",
+      "source": "card-spec",
+      "printingId": "maintenance_window_mw-c01"
+    },
+    {
+      "id": "mw-r35-2b6a254f305f",
+      "cardId": "card:mw-r35",
+      "title": {
+        "de": "Bis es raucht",
+        "en": "Until It Smokes"
+      },
+      "artifactHash": "2b6a254f305f8b2f673f05a49883409dbcf415eb40b46008ad6a796c8e87ef37",
+      "status": "draft",
+      "file": "mw-r35-2b6a254f305f.png",
+      "sha256": "2b6a254f305f8b2f673f05a49883409dbcf415eb40b46008ad6a796c8e87ef37",
+      "promptFile": "mw-r35-2b6a254f305f.prompt.txt",
+      "brief": "Der Runner hält mit dem Daumen den federnden Überlastschalter seines Eigenbaudecks unten. In der Mitte des Monitors ist die erste fremde Akte schon geöffnet. Der Qualm hebt rechts und links davon zwei weitere, gespenstisch durchsichtige Aktendeckel an. In einem steckt noch die verdutzte Nase des zuständigen Sachbearbeiters.",
+      "source": "card-spec",
+      "printingId": "maintenance_window_mw-r35"
     }
   ]
 }

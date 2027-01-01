@@ -1,3 +1,4 @@
+import { remoteCapacity } from "../scoring-remote/scoring-remote-sites";
 import { capacityFundingWindow } from "../score/score-hq-capacity-conversion";
 import { knownExactInstallRouteCreditCost } from "./ice-install-facts";
 import { markerOrderSignals } from "./marker-order";
@@ -1502,7 +1503,10 @@ export function buildCorpDefenseProtectionSignals({
           !p.serverId ||
           !isRemoteServerId(p.serverId) ||
           !input.playerView.servers.some(
-            (s) => s.id === p.serverId && !s.root.length && s.ice.length,
+            (s) =>
+              s.id === p.serverId &&
+              remoteCapacity(input.playerView, s) === "vacant" &&
+              s.ice.length,
           ) ||
           p.routeAssessment ===
             "corp_recently_compromised_score_remote_requires_reprotection"

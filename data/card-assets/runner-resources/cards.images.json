@@ -286,11 +286,12 @@
       },
       "artwork": {
         "file": "art/onr_v1_153_back-door-to-orbital-air.png",
-        "sha256": "532b8105fe40a440db1e7f12bb916792b715f63af4d2ff45ca7f33fb341d9fd4"
+        "sha256": "da564e42edd933dc8fa924cbce1d666c44738d66cedead63b2646ae16840c478"
       },
       "de": {
-        "file": "generated-runner-resources/onr_v1_153_back-door-to-orbital-air-de-2ec46a775aac7243.webp",
-        "sha256": "2ec46a775aac7243235290621234e3e22c445f39d0f7bf38f86051875c82e251",
+        "file": "generated-runner-resources/onr_v1_153_back-door-to-orbital-air-de-9d56fb7013c41128.webp",
+        "sha256": "9d56fb7013c411284e0686fa5f6659a369886c943a454500a05e58535000f1c4",
+        "byteSize": 600476,
         "layout": {
           "ruleFont": 36,
           "titleFont": 56.5,
@@ -298,12 +299,12 @@
           "bottom": 763.4799999999999,
           "limit": 977,
           "lineCount": 2
-        },
-        "byteSize": 401974
+        }
       },
       "en": {
-        "file": "generated-runner-resources/onr_v1_153_back-door-to-orbital-air-en-720a14c6f846517b.webp",
-        "sha256": "720a14c6f846517bd5211d018376bda3949cade8098e880b747455d700352665",
+        "file": "generated-runner-resources/onr_v1_153_back-door-to-orbital-air-en-f3989e7cf731648c.webp",
+        "sha256": "f3989e7cf731648c5bea893901bd4930b4f54f8e1f5d3f62e351b78a97f07700",
+        "byteSize": 600866,
         "layout": {
           "ruleFont": 36,
           "titleFont": 54.5,
@@ -311,13 +312,12 @@
           "bottom": 763.4799999999999,
           "limit": 977,
           "lineCount": 2
-        },
-        "byteSize": 402824
+        }
       },
       "fr": {
-        "file": "generated-runner-resources/onr_v1_153_back-door-to-orbital-air-fr-7b0628a5ff7fdd24.webp",
-        "sha256": "7b0628a5ff7fdd2421891a70b7fd428c538bd63bda9a043a31fa3ec7d6c91e6e",
-        "byteSize": 404616
+        "file": "generated-runner-resources/onr_v1_153_back-door-to-orbital-air-fr-4177dcb874800d54.webp",
+        "sha256": "4177dcb874800d5403f9b38587215b2a67d2753ba1f6ee4388144335ef008860",
+        "byteSize": 600826
       }
     },
     {
@@ -1066,11 +1066,12 @@
       },
       "artwork": {
         "file": "art/onr_v1_168_loan-from-chiba.png",
-        "sha256": "fbc0f91e0da8924b315bbad25aebe15e6193a4f6fcd49eb7b3e589eec001b2a3"
+        "sha256": "6386f7f08926bd643228b44eb7f1a260d1bdfdb0d8c2c9bf33a0ee8e7f278a6a"
       },
       "de": {
-        "file": "generated-runner-resources/onr_v1_168_loan-from-chiba-de-cba6feecb14556b2.webp",
-        "sha256": "cba6feecb14556b27d139dfb371b00ff90222e0a2e68eae9ca4f0faf30a758f4",
+        "file": "generated-runner-resources/onr_v1_168_loan-from-chiba-de-aff3eb63735a36ee.webp",
+        "sha256": "aff3eb63735a36ee05d86484269f10720b9f308500736b17115ea8f82a68f10c",
+        "byteSize": 526724,
         "layout": {
           "ruleFont": 33.5,
           "titleFont": 57,
@@ -1078,12 +1079,12 @@
           "bottom": 951.2950000000001,
           "limit": 977,
           "lineCount": 6
-        },
-        "byteSize": 524234
+        }
       },
       "en": {
-        "file": "generated-runner-resources/onr_v1_168_loan-from-chiba-en-98d49b68e28bfc72.webp",
-        "sha256": "98d49b68e28bfc72ded445e3c9366c0695a2a8a42c4979a5a95d5147de32ce3b",
+        "file": "generated-runner-resources/onr_v1_168_loan-from-chiba-en-bfe56cf68b718ceb.webp",
+        "sha256": "bfe56cf68b718cebb013db8c933cc4a58e05c902ff759794b673f4361f6a901f",
+        "byteSize": 525888,
         "layout": {
           "ruleFont": 32,
           "titleFont": 57,
@@ -1091,13 +1092,12 @@
           "bottom": 938.6400000000001,
           "limit": 977,
           "lineCount": 6
-        },
-        "byteSize": 523224
+        }
       },
       "fr": {
-        "file": "generated-runner-resources/onr_v1_168_loan-from-chiba-fr-df0f8b72482ef313.webp",
-        "sha256": "df0f8b72482ef313c8ddccc0bdc042f0a9bb7fdccf204ca29a943fb64c297fcb",
-        "byteSize": 515436
+        "file": "generated-runner-resources/onr_v1_168_loan-from-chiba-fr-4cfc579696862a71.webp",
+        "sha256": "4cfc579696862a7180f323b7d32fb176ed087558a4b22351b47070b53ba631f2",
+        "byteSize": 524656
       }
     },
     {
@@ -1274,11 +1274,12 @@
       },
       "artwork": {
         "file": "art/onr_v1_172_quest-for-cattekin.png",
-        "sha256": "0cf6383f46a9ffca72e345aea7119043fb46bda5af763e108b40c6813bd17197"
+        "sha256": "276f3dc093c46cac8e379475fce146770ddc784f75e5692d9f7a792d51e41486"
       },
       "de": {
-        "file": "generated-runner-resources/onr_v1_172_quest-for-cattekin-de-0361a95a2c6029be.webp",
-        "sha256": "0361a95a2c6029be56355b7dda804f772ff302a75f34eb844cc31a333cc58755",
+        "file": "generated-runner-resources/onr_v1_172_quest-for-cattekin-de-b1a19dbf7fecd42e.webp",
+        "sha256": "b1a19dbf7fecd42e4607ca18f6605ca1b39f786c761891455d171c6189f7ce70",
+        "byteSize": 665810,
         "layout": {
           "ruleFont": 32,
           "titleFont": 51.5,
@@ -1286,12 +1287,12 @@
           "bottom": 973.2,
           "limit": 977,
           "lineCount": 8
-        },
-        "byteSize": 615862
+        }
       },
       "en": {
-        "file": "generated-runner-resources/onr_v1_172_quest-for-cattekin-en-a987e6bf2130fb77.webp",
-        "sha256": "a987e6bf2130fb773bb8510db5295216e1fdf980e817dcf376fa41dc6171ec4c",
+        "file": "generated-runner-resources/onr_v1_172_quest-for-cattekin-en-b55483345bc5b3c9.webp",
+        "sha256": "b55483345bc5b3c9ce4b27778a9cd35413b0ab324bcb5b0285062196284e620e",
+        "byteSize": 666910,
         "layout": {
           "ruleFont": 32,
           "titleFont": 57,
@@ -1299,13 +1300,12 @@
           "bottom": 973.2,
           "limit": 977,
           "lineCount": 8
-        },
-        "byteSize": 616826
+        }
       },
       "fr": {
-        "file": "generated-runner-resources/onr_v1_172_quest-for-cattekin-fr-8695df5099d5cdbf.webp",
-        "sha256": "8695df5099d5cdbf1457ba248c28328150d2f7330f57cb006fe4d391f77c641d",
-        "byteSize": 616188
+        "file": "generated-runner-resources/onr_v1_172_quest-for-cattekin-fr-248a9be8576eecdf.webp",
+        "sha256": "248a9be8576eecdf4e769ebb71af9a166c1371535036f22a600841c055abdad5",
+        "byteSize": 670538
       }
     },
     {
@@ -1326,11 +1326,12 @@
       },
       "artwork": {
         "file": "art/onr_v1_173_restrictive-net-zoning.png",
-        "sha256": "3bd7e38b64b04b984d48c61d957b0c5d2b60ebecfcf9076df7e3e231a2cf1da3"
+        "sha256": "3306387e468dacf743013d4455e59b2fb468ee016311e9d4e8d143452705c30c"
       },
       "de": {
-        "file": "generated-runner-resources/onr_v1_173_restrictive-net-zoning-de-c59a0816073b97ac.webp",
-        "sha256": "c59a0816073b97acc5374e49a111a099fcfdb8d76f4913088a6e94d472ae86fd",
+        "file": "generated-runner-resources/onr_v1_173_restrictive-net-zoning-de-837e4aa043b6eca2.webp",
+        "sha256": "837e4aa043b6eca2b829949793d6b98f44c141c7add8abbeba16f45cf69e3a4e",
+        "byteSize": 629134,
         "layout": {
           "ruleFont": 36,
           "titleFont": 57,
@@ -1338,12 +1339,12 @@
           "bottom": 791.1999999999999,
           "limit": 977,
           "lineCount": 3
-        },
-        "byteSize": 375302
+        }
       },
       "en": {
-        "file": "generated-runner-resources/onr_v1_173_restrictive-net-zoning-en-b78b606183fb5f86.webp",
-        "sha256": "b78b606183fb5f8611d2d0ad317ed0e472a64c10ee0d3918aaf042dd47b49eb5",
+        "file": "generated-runner-resources/onr_v1_173_restrictive-net-zoning-en-a46643e91b331cb0.webp",
+        "sha256": "a46643e91b331cb043d87204a6f77306a15d5c958418f0ea88a2f99ffbccf631",
+        "byteSize": 633440,
         "layout": {
           "ruleFont": 36,
           "titleFont": 57,
@@ -1351,13 +1352,12 @@
           "bottom": 835.4799999999999,
           "limit": 977,
           "lineCount": 4
-        },
-        "byteSize": 380218
+        }
       },
       "fr": {
-        "file": "generated-runner-resources/onr_v1_173_restrictive-net-zoning-fr-d2fedb336b432ec6.webp",
-        "sha256": "d2fedb336b432ec670f763bd963ba685ad89c7ffd44e4d2bee3f293c56956e0c",
-        "byteSize": 387394
+        "file": "generated-runner-resources/onr_v1_173_restrictive-net-zoning-fr-6957de2ee1969c17.webp",
+        "sha256": "6957de2ee1969c17a2795bdcbb401bc82a0b651bfeef706217bf55c8d906852a",
+        "byteSize": 632278
       }
     },
     {
@@ -2405,9 +2405,9 @@
       "printingId": "onr_proteus_136_credit-subversion",
       "sourceSetId": "proteus",
       "collectorNumber": "P136",
-      "printedSpecSHA256": "4c2fc484031a2c5bed7445b65773dec04064b76e741de68710de8b449b83c25d",
+      "printedSpecSHA256": "891a923e527f2933c2ebf9f90677adbf0a64306ccbea52bc9e8ec3d11ab870bd",
       "title": {
-        "de": "Credit-Unterwanderung",
+        "de": "Credit-Sabotage",
         "en": "Credit Subversion",
         "fr": "Sabotage des crédits"
       },
@@ -2418,24 +2418,12 @@
       },
       "artwork": {
         "file": "art/onr_proteus_136_credit-subversion.png",
-        "sha256": "b7af08ca298fb965dff76314d2f2673306d3cd2d7a4fb91e5870645721fdb2f1"
+        "sha256": "5172e3db8058443febef0f562f48171ddd52ebb33af2eb592bad4287bdb67723"
       },
       "de": {
-        "file": "generated-runner-resources/onr_proteus_136_credit-subversion-de-4d693d98a1e768b3.webp",
-        "sha256": "4d693d98a1e768b3a9ca4f97a03b67098f228d8317a7ae1cb3bbf5d2b1741bd9",
-        "layout": {
-          "ruleFont": 36,
-          "titleFont": 52.5,
-          "typeFont": 33,
-          "bottom": 791.1999999999999,
-          "limit": 977,
-          "lineCount": 3
-        },
-        "byteSize": 524648
-      },
-      "en": {
-        "file": "generated-runner-resources/onr_proteus_136_credit-subversion-en-af0c2d1f2469c708.webp",
-        "sha256": "af0c2d1f2469c7081a23abd435b836d63def313cd331b0ab3fbba5ecaff00d4b",
+        "file": "generated-runner-resources/onr_proteus_136_credit-subversion-de-5a4d5c4294082ec6.webp",
+        "sha256": "5a4d5c4294082ec6be9558ca4a2c22c6004c32c32c2c1d273e6dd00e7ab54c14",
+        "byteSize": 644764,
         "layout": {
           "ruleFont": 36,
           "titleFont": 57,
@@ -2443,13 +2431,25 @@
           "bottom": 791.1999999999999,
           "limit": 977,
           "lineCount": 3
-        },
-        "byteSize": 522268
+        }
+      },
+      "en": {
+        "file": "generated-runner-resources/onr_proteus_136_credit-subversion-en-5209c89b18ad3eec.webp",
+        "sha256": "5209c89b18ad3eec740e88b858e9ac9400ca6e3609d65fa7a3786482efcc5bd1",
+        "byteSize": 642466,
+        "layout": {
+          "ruleFont": 36,
+          "titleFont": 57,
+          "typeFont": 33,
+          "bottom": 791.1999999999999,
+          "limit": 977,
+          "lineCount": 3
+        }
       },
       "fr": {
-        "file": "generated-runner-resources/onr_proteus_136_credit-subversion-fr-ebd98f43d7257a8f.webp",
-        "sha256": "ebd98f43d7257a8f5b33d35cfe71110dbbe669b81f248db7db1d236e33f89b8f",
-        "byteSize": 524692
+        "file": "generated-runner-resources/onr_proteus_136_credit-subversion-fr-ee793f854617fc3a.webp",
+        "sha256": "ee793f854617fc3a0bb31d66ed7ed044cc4263a6b9927360c3e3bea2a35c8ec6",
+        "byteSize": 643552
       }
     },
     {

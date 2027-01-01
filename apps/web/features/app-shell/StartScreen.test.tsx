@@ -45,7 +45,7 @@ const defaults: Props = {
   statusLabel: NETGRID_APP_STATUS_LABEL,
   statusText: "Online",
   connection: "online",
-  notice: null,
+  information: { open: false, inMatch: false, unread: 0, onOpen: noop },
   lobbyProps: null,
   panels: {
     play: "setup-visible",
@@ -235,7 +235,7 @@ describe("start screen", () => {
     const waiting = screen({ lobbyProps: lobby });
     for (const panel of Object.values(defaults.panels))
       expect(textOf(parseFragment(waiting))).not.toContain(String(panel));
-    const warning = screen({ lobbyProps: lobby, notice: "save-error" });
+    const warning = screen({ lobbyProps: lobby, noticeSurface: "save-error" });
     expect(warning).toContain("save-error");
     expect(warning).not.toContain("setup-visible");
   });

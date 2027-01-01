@@ -45,7 +45,8 @@ function isCreditGainCount(value: unknown): value is CreditGainCount {
   const per = value as Record<string, unknown>;
   const subtyped = per.of === "installed_runner_resources";
   return (
-    Object.hasOwn(COUNTED_UNITS, String(per.of)) &&
+    typeof per.of === "string" &&
+    Object.hasOwn(COUNTED_UNITS, per.of) &&
     Object.keys(per).every(
       (key) => key === "of" || (subtyped && key === "subtype"),
     ) &&

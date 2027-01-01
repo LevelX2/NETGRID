@@ -14,6 +14,10 @@ Open **New game** and choose **View on deck table** next to a deck. Even as a gu
 2. Give the copy a descriptive name. If the standard deck has a **Deck guide**, read the plan before changing cards.
 3. On the deck table, group cards by cost or by job. Moving cards between piles changes the layout. To change the list, adjust which cards are in the deck and how many copies it contains.
 4. Choose **Validate**, review the results and **Save** the deck. An unfinished deck can be saved. It has to pass the checks for your intended match before you can use it.
+
+If your personal deck library cannot be loaded, the deck editor shows the
+problem and offers a reload. Switching to a game does not remove the incident
+from the **Messages** history. A successful reload resolves that incident.
 5. Choose **Use for next match start** and check the side, card pool and format in the game setup.
 
 ## Use the deck table

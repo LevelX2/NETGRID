@@ -1,26 +1,23 @@
-import { readStylesheet } from "../test-utils/read-stylesheet";
-import { readFileSync } from "node:fs";
+import { createElement } from "react";
+import { renderToStaticMarkup } from "react-dom/server";
+import { IntlProvider } from "use-intl/react";
+import { expect, it, vi } from "vitest";
+import { InformationDialog } from "../features/app-shell/InformationDialog";
+import de from "../messages/de.json";
 
-import { describe, expect, it } from "vitest";
-
-const pageSource = readFileSync(new URL("./page.tsx", import.meta.url), "utf8");
-const globalStyles = readStylesheet(new URL("./globals.css", import.meta.url));
-
-describe("active match details strip", () => {
-  it("renders the complete match ID instead of a shortened diagnostic value", () => {
-    // Static binding check, not an actual browser rendering test.
-    expect(pageSource).toMatch(
-      /<dt(?:\s[^>]*)?>\s*\{\s*gameT\("match"\)\s*\}\s*<\/dt>\s*<dd(?:\s[^>]*)?>\s*\{\s*payload\.matchId\s*\}\s*<\/dd>/,
-    );
-  });
-
-  it("wraps status fields as groups and lets long values break within a field", () => {
-    const fields = globalStyles.match(/\.matchDetailsFields\s*\{([^}]*)\}/s)?.[1];
-    const group = globalStyles.match(/\.matchDetailsFields > div\s*\{([^}]*)\}/s)?.[1];
-    const value = globalStyles.match(/\.matchDetailsFields dd\s*\{([^}]*)\}/s)?.[1];
-    expect(fields).toMatch(/flex-wrap:\s*wrap\s*;/);
-    expect(group).toMatch(/max-width:\s*100%\s*;/);
-    expect(group).toMatch(/flex-wrap:\s*wrap\s*;/);
-    expect(value).toMatch(/overflow-wrap:\s*anywhere\s*;/);
-  });
+it("shows the full match ID even with long, unbroken player names", () => {
+  const matchId = "match_" + "0123456789abcdef".repeat(4);
+  const html = renderToStaticMarkup(createElement(IntlProvider, {
+    locale: "de", messages: de, timeZone: "UTC",
+    children: createElement(InformationDialog, {
+      tab: "match", onTab: vi.fn(), onDismiss: vi.fn(), messages: null,
+      details: {
+        matchId, status: "active", matchVersion: 4, stateVersion: 2,
+        mode: "human_vs_human", format: "Unlimited",
+        players: [{side: "corp", name: "A".repeat(70)}, {side: "runner", name: "B".repeat(70)}],
+      },
+    }),
+  }));
+  expect(html).toContain("<code>" + matchId + "</code>");
+  expect(html).toContain(de.AppShell.information.copy);
 });

@@ -8,7 +8,6 @@ import { usePersistentPreference } from "../settings/usePersistentPreference";
 const sections = [
   "portrait",
   "account",
-  "statistics",
   "security",
   "administration",
 ] as const;
@@ -25,10 +24,10 @@ export function useProfileSections(sessionId: string | undefined) {
         if (
           (sessionId !== null && typeof sessionId !== "string") ||
           !Array.isArray(open) ||
-          !open.every((id) => sections.includes(id))
+          !open.every((id) => id === "statistics" || sections.includes(id))
         )
           throw new TypeError("invalid_profile_sections");
-        return { sessionId, open };
+        return { sessionId, open: open.filter((id) => id !== "statistics") };
       },
       serialize: JSON.stringify,
     });

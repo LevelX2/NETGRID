@@ -2,6 +2,7 @@ import { corpGeneralCredits } from "../../plans/corp-credit-obligation";
 import { planningCardByDefinitionId } from "@netgrid/cards/planning";
 import {
   cardImplementationForDefinitionId,
+  visibleCorpOperationSurcharge,
   traceRulesDefinition,
 } from "@netgrid/engine";
 import type { AiDecisionInput, VisibleCard } from "@netgrid/shared";
@@ -105,13 +106,14 @@ export function prepareCorpPunishHandAssessment(input: AiDecisionInput) {
     input,
     turnSerial === undefined ? undefined : turnSerial - 1,
   );
+  const surcharge = visibleCorpOperationSurcharge(input.playerView);
   const operationCache = new Map<number, Operations>();
   function operations(definitionId: number): Operations {
     const cached = operationCache.get(definitionId);
     if (cached) return cached;
     const tag = fixedTagOperation(definitionId);
     const payoff = fixedTaggedDamageOperation(definitionId);
-    let tagCost = tag?.credits ?? 0;
+    let tagCost = (tag?.credits ?? 0) + surcharge;
     let canPayForTag = true;
     if (tag?.trigger.kind === "run_attempts") {
       const base =
@@ -135,7 +137,10 @@ export function prepareCorpPunishHandAssessment(input: AiDecisionInput) {
         tag && canPayForTag && tagCost <= liquidCredits
           ? [{ ...tag, credits: tagCost }]
           : [],
-      damage: payoff && payoff.credits <= liquidCredits ? [payoff] : [],
+      damage:
+        payoff && payoff.credits + surcharge <= liquidCredits
+          ? [{ ...payoff, credits: payoff.credits + surcharge }]
+          : [],
     };
     operationCache.set(definitionId, result);
     return result;

@@ -91,6 +91,27 @@ export function accessInstallPreparation(
   )[0];
 }
 
+// Temporary install/rez credits are consumed first during setup. Only
+// unrestricted credits can pay a later access, including an access in HQ.
+export function accessBudget(
+  input: AiDecisionInput,
+  setup = 0,
+): AiDecisionInput {
+  const { own } = input.playerView;
+  if (!setup && !own.installRezOnlyCredits) return input;
+  return {
+    ...input,
+    playerView: {
+      ...input.playerView,
+      own: {
+        ...own,
+        credits: own.credits - Math.max(setup, own.installRezOnlyCredits ?? 0),
+        installRezOnlyCredits: 0,
+      },
+    },
+  };
+}
+
 export function projectedAccessAfterRez(
   input: AiDecisionInput,
   source: VisibleCard,
@@ -98,16 +119,7 @@ export function projectedAccessAfterRez(
   rezzed: boolean,
 ) {
   return projectKnownCorpCardAccessEffect({
-    input: {
-      ...input,
-      playerView: {
-        ...input.playerView,
-        own: {
-          ...input.playerView.own,
-          credits: input.playerView.own.credits - spent,
-        },
-      },
-    },
+    input: accessBudget(input, spent),
     sourceDefinitionId: source.definitionId!,
     sourceCard: { ...source, rezzed },
   });
@@ -128,7 +140,7 @@ export function currentInstalledAccess(
   let effect = effects.get(card.instanceId);
   if (!effect) {
     effect = projectKnownCorpCardAccessEffect({
-      input,
+      input: accessBudget(input),
       sourceCard: card,
       sourceDefinitionId: card.definitionId,
     });
@@ -183,7 +195,7 @@ export function ambushInstallExposure(
   const forgoneInHq = accessExposure(
     input,
     projectKnownCorpCardAccessEffect({
-      input,
+      input: accessBudget(input),
       sourceDefinitionId: source.definitionId!,
       sourceCard: source,
       zone: "hq",

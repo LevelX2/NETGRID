@@ -678,7 +678,7 @@ describe("Corp measured strategic comparison", () => {
     },
   );
   it(
-    "shares the remote investment budget between a new and a reusable fort",
+    "keeps the occupied site out of development until an agenda can replace the asset",
     { timeout: 120000 },
     () => {
       const r = run(
@@ -701,13 +701,19 @@ describe("Corp measured strategic comparison", () => {
       const c = r.choices.find((x) => x.index === 96)!;
       const remote = c.options.filter((o) => o.role === "remote");
       expect(remote.length).toBeGreaterThan(1);
-      expect(
-        remote.some((o) =>
-          o.outlook!.review!.refused.some(
-            (r) => r.reason === "remote_investment_used",
-          ),
-        ),
-      ).toBe(true);
+      const assessment = r.batch.windows.find((w) => w.index === c.index)!
+        .domain!.sites;
+      expect(assessment).toMatchObject({
+        gate: "open",
+        sites: expect.arrayContaining([
+          expect.objectContaining({
+            server: "r1",
+            capacity: "replace",
+            placement: "occupied",
+          }),
+        ]),
+      });
+      expect(remote.every((o) => o.site === "new")).toBe(true);
       for (const o of remote)
         expect(
           o.outlook!.steps.filter((s) => s.type === "install_card"),

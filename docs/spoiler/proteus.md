@@ -1127,7 +1127,7 @@ Erhalte [1], wenn du mit dieser Karte erfolgreich einem Trace entgehst.<br><br>
 **EN** [1], [T]: Gain [4]. You may use this ability whenever you pay any cost or penalty.<br><br>
 (Hidden resources are installed face down and enter the heap face up.)
 
-#### P136 · Credit-Unterwanderung / Credit Subversion
+#### P136 · Credit-Sabotage / Credit Subversion
 
 **Ressource – Verborgen / Sabotage** · Installation 0 · Uncommon · [ID 194](../../packages/cards/src/specs/proteus/onr_proteus_136_credit-subversion.card-spec.ts)
 

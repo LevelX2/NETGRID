@@ -1,3 +1,4 @@
+import { remoteCapacity } from "../scoring-remote/scoring-remote-sites";
 import type { ScoreState } from "../../plans/corp-core-plan-contracts";
 import { isRemoteServerId } from "@netgrid/shared";
 import type { AiDecisionInput, VisibleCard } from "@netgrid/shared";
@@ -97,8 +98,8 @@ export function corpResidentScoreProjectIdentities(
  * strictly better server topology instead of opening an empty sibling remote.
  *
  * This is intentionally a reuse/dominance fact, not a claim that the remote
- * already satisfies the score-protection threshold. Assets in the root keep
- * the server available for an explicit parallel-remote decision.
+ * already satisfies the score-protection threshold. An overwrite still requires
+ * an explicit comparison. Upgrades can leave a scoring slot available.
  */
 export function corpRemoteHasEngineQuotedReusableScoreFriction(
   input: AiDecisionInput,
@@ -108,7 +109,11 @@ export function corpRemoteHasEngineQuotedReusableScoreFriction(
   const server = input.playerView.servers.find(
     (candidate) => candidate.id === serverId && isRemoteServerId(candidate.id),
   );
-  if (!server || server.root.length > 0 || server.ice.length === 0) {
+  if (
+    !server ||
+    remoteCapacity(input.playerView, server) !== "vacant" ||
+    server.ice.length === 0
+  ) {
     return false;
   }
   function payable(ice: VisibleCard, cash: number) {
@@ -146,7 +151,7 @@ export function corpRemoteHasEngineQuotedFundableScoreFriction(
     (candidate) =>
       candidate.id === serverId &&
       isRemoteServerId(candidate.id) &&
-      candidate.root.length === 0,
+      remoteCapacity(input.playerView, candidate) === "vacant",
   );
   if (!server) return false;
   return server.ice.some((ice) => {

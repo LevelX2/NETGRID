@@ -598,16 +598,6 @@ select {
   padding: 0;
 }
 
-.button.matchDetailsToggle {
-  color: var(--muted);
-}
-
-.button.matchDetailsToggle.active {
-  color: var(--text);
-  border-color: var(--runner);
-  background: var(--panel-soft);
-}
-
 .button.rightRailHeaderToggle {
   transition:
     border-color 120ms ease,
@@ -662,4 +652,100 @@ select {
 .connection.offline {
   color: var(--danger);
   border-color: #704044;
+}
+
+.informationAccess {
+  gap: 5px;
+  padding: 0 8px;
+  min-width: 0;
+  cursor: pointer;
+}
+.informationAccess:focus-visible { outline: 2px solid currentColor; outline-offset: 2px; }
+.informationAccess.iconOnly { min-width: 32px; }
+.informationUnread {
+  padding: 1px 5px;
+  border-radius: 8px;
+  background: var(--panel-soft);
+  color: var(--danger);
+  font-size: 11px;
+}
+.matchStatusRow > .informationAccess {
+  height: auto;
+  flex: 0 0 auto;
+}
+
+.informationNotice {
+  pointer-events: auto;
+  background: var(--panel);
+  border: 1px solid var(--line);
+  border-inline-start: 3px solid var(--credit);
+  border-radius: 6px;
+  padding: 8px;
+  box-shadow: var(--access-modal-shadow);
+  overflow-wrap: anywhere;
+}
+.informationNotice.critical, .informationNotice.error { border-inline-start-color: var(--danger); }
+.informationNotice.success { border-inline-start-color: var(--ok); display: flex; gap: 8px; align-items: center; }
+.informationNoticeTitle { display: flex; gap: 6px; align-items: flex-start; }
+.informationNoticeTitle > span { flex: 1; min-width: 0; }
+.informationNoticeTitle > svg, .informationNotice.success > svg { flex-shrink: 0; }
+.informationNoticeActions { display: flex; flex-wrap: wrap; align-items: center; gap: 7px; padding-top: 6px; }
+.informationNoticeActions > span { width: 100%; color: var(--muted); }
+.informationNotice .button { flex-shrink: 0; }
+
+/* Stay in the chrome layer, outside the layout of the board and its docks. */
+.informationCompactSlot {
+  position: fixed;
+  inset-block-start: calc(var(--match-viewport-top, 0px) + 4px);
+  inset-inline-start: 4px;
+  z-index: 31;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px 10px;
+  width: fit-content;
+  max-width: min(560px, calc(100% - 8px));
+  max-height: 45dvh;
+  overflow: auto;
+  padding: 4px 8px;
+  font-size: 13px;
+}
+.informationCompactSlot .informationNoticeTitle {
+  align-items: center;
+  min-width: 0;
+  flex: 1 1 auto;
+}
+.informationCompactSlot .informationNoticeActions {
+  margin-inline-start: auto;
+  padding: 0;
+}
+.informationCompactSlot .button {
+  font-size: 12px;
+  min-height: 28px;
+  padding: 3px 7px;
+}
+.informationCompactSlot[data-collapsed="true"] {
+  inset-inline-start: 36px;
+  max-width: calc(100% - 132px);
+}
+@media (max-width: 560px) {
+  .informationCompactSlot:not([data-collapsed="true"]) .informationNoticeTitle { flex-basis: 100%; }
+  .informationCompactSlot .informationNoticeActions { justify-content: flex-end; width: 100%; }
+}
+.informationNoticeSurface {
+  position: relative;
+  width: min(460px, 100%);
+  margin: 0 auto;
+  max-height: 220px;
+  overflow: auto;
+  display: grid;
+  gap: 7px;
+}
+@media (pointer: coarse) {
+  .informationAccess, .informationAccess.iconOnly, .informationNotice .button.iconOnly {
+    min-height: 44px;
+    min-width: 44px;
+  }
+  .matchStatusRow:has(> .informationAccess) { min-height: 44px; flex-basis: 44px; }
+  .informationNotice .button { min-height: 44px; }
 }

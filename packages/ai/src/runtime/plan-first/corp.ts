@@ -75,6 +75,7 @@ import {
   corpDefinitionSupportsPunishPlan,
   corpConditionalPunishTagSourceHasNoVisiblePayoff,
   corpPunishQuoteRequestExists,
+  independentPunishOrder,
   punishSignals,
 } from "../../corp/punish/punish-signals";
 import {
@@ -1253,6 +1254,7 @@ export function independentCorpActionFrames(
   )
     return [];
   type Owner =
+    | "corp.execute_punish_sequence"
     | "corp.defend_servers"
     | "corp.economy"
     | "corp.hand_and_agenda_management";
@@ -1321,6 +1323,30 @@ export function independentCorpActionFrames(
     ) {
       record(id, "corp.score_agenda", "existing", "current_score_owner_route");
       continue;
+    }
+    const displaced = base.punishCampaigns.find((p) =>
+      p.displacedActionIds?.includes(id),
+    );
+    if (displaced) {
+      const proposed = independentPunishOrder(
+        input,
+        context.actionCandidates,
+        displaced,
+        id,
+      );
+      if (proposed) {
+        branch(
+          {
+            ...base,
+            punishCampaigns: base.punishCampaigns.map((p) =>
+              p === displaced ? proposed : p,
+            ),
+          },
+          "corp.execute_punish_sequence",
+          id,
+        );
+        continue;
+      }
     }
     if (
       base.ambushes.some((p) => p.actionIds.includes(id)) ||

@@ -8,9 +8,9 @@ und zur Bedeutung der Karte passen. Die technischen Anleitungen bündelt die
 ## Aktueller Stand
 
 Die [aktive Auswahl](../../../data/card-assets/delivery-selection.json) verwendet
-Spielbilder und Produktionsquellen aus v12. Die Textkorrekturen für Pavit
-Bharat und MW-R22 bleiben erhalten. Gegenüber v1 haben 231 von 976 Karten
-eine andere Illustration. Für die nächste Auswahl bleiben 745 unveränderte Motive.
+Spielbilder und Produktionsquellen aus v13. Die Textkorrekturen für Pavit
+Bharat und MW-R22 bleiben erhalten. Gegenüber v1 haben 261 von 976 Karten
+eine andere Illustration. Für die nächste Auswahl bleiben 715 unveränderte Motive.
 
 | Runde | Paketstand | Ergebnis                                                                       |
 | ----- | ---------- | ------------------------------------------------------------------------------ |
@@ -24,8 +24,9 @@ eine andere Illustration. Für die nächste Auswahl bleiben 745 unveränderte Mo
 | 8     | v9         | 30 Illustrationen. Nuri Fenn trägt auf Deutsch den Untertyp „Kontakt“.         |
 | 9     | v10        | 30 Illustrationen. Vier französische Drucke mit größerer Regelschrift.         |
 | 10    | v12        | 30 Illustrationen. Größere Regelschrift bei der französischen EBM-Lizenz.      |
+| 11    | v13        | 30 Illustrationen und fünf Titelkorrekturen in DE und FR, darunter MIT West Tier. |
 
-Die 232 Änderungen betreffen 231 Karten. „In dieser Reihenfolge“ (MW-R31)
+Die 262 Änderungen betreffen 261 Karten. „In dieser Reihenfolge“ (MW-R31)
 wurde zweimal überarbeitet. Bei v3 bis v10 erfolgte die Rücksicherung aus
 dem synchronisierten Ordner. Die
 [Veröffentlichungsdaten](../../runbooks/card-asset-publication.md#veröffentlichter-bestand)
@@ -101,8 +102,10 @@ Pressemeldung kann die sichtbare Schnittkante einer Fotomontage mehr erzählen.
    Freigabe abgleichen.
 5. **Sichern und veröffentlichen.** Nach dem
    [Veröffentlichungsablauf](../../runbooks/card-asset-publication.md)
-   den konkreten Plan freigeben lassen. Freien Cloudspeicher prüfen,
-   nur fehlende Dateien sichern und die Synchronisierung bestätigen.
+   den konkreten Plan freigeben lassen. Der gesamte Sicherungsordner darf
+   einschließlich der neuen Dateien höchstens 100 GB umfassen. Nur fehlende
+   Dateien sichern und die lokale Ablage im persönlichen OneDrive-Ordner
+   anhand der Größen und Prüfsummen bestätigen. Der Upload läuft unabhängig.
    Die neuen Uploads mit dem Plan abgleichen, veröffentlichen und die
    GitHub-Attestierung prüfen. Nur auf ausdrücklichen Auftrag eine
    Rücksicherung oder einen vollständigen Erstbezug durchführen.
@@ -133,7 +136,7 @@ mit v1. Alte Sichtungsordner werden dafür nicht benötigt.
    die ausgewählten Indizes und die tatsächlich aktive Arbeitsbereichsauswahl
    prüfen. Alle angenommenen Originale und Drucke in DE, EN und FR anhand von
    `printingId` und SHA-256 mit der freigegebenen Produktion abgleichen.
-   Die Veröffentlichung, die Attestierungen und die synchronisierte private
+   Die Veröffentlichung, die Attestierungen und die lokal geprüfte private
    Sicherung müssen wie im [Veröffentlichungsablauf](../../runbooks/card-asset-publication.md#abschluss-einer-bildrunde)
    dokumentiert sein. Ein vorhandener Branch oder ein fehlender Worktree
    belegt keine Übernahme.

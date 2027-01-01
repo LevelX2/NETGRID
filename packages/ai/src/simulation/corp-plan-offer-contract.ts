@@ -38,6 +38,10 @@ type Purpose =
       milestone: "assess" | "protect" | "fund_rez" | "ready" | "lease";
       band: RemoteProtectionTarget;
       retained: boolean;
+      capacity: Extract<
+        CorpOfferDomain["sites"],
+        { gate: "open" }
+      >["sites"][number]["capacity"];
       placement: "new" | "lease" | "reusable" | "occupied" | "uncertified";
       cadenceOpen: boolean;
       access: "blocked" | "reachable" | "conditional" | "unknown" | null;

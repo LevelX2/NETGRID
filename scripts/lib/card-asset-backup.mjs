@@ -235,25 +235,36 @@ async function restore({ root, base, entries, plan, inventory }) {
   }
 }
 
-async function checkCloudSpace(readCloudQuota, requiredBytes) {
-  if (typeof readCloudQuota !== "function") fail("quota_required");
-  const quota = await readCloudQuota();
-  const { totalBytes, usedBytes, providerState } = quota ?? {};
-  if (
-    !Number.isSafeInteger(totalBytes) ||
-    totalBytes <= 0 ||
-    !Number.isSafeInteger(usedBytes) ||
-    usedBytes < 0
-  )
-    fail("quota_invalid");
-  const availableBytes = Math.max(0, totalBytes - usedBytes);
-  if (requiredBytes > availableBytes)
+const backupLimitBytes = 100_000_000_000;
+
+function storedBytes(dir) {
+  check(dir, true);
+  let bytes = 0;
+  for (const entry of readdirSync(dir, { withFileTypes: true })) {
+    const file = path.join(dir, entry.name);
+    bytes += entry.isDirectory() ? storedBytes(file) : check(file).size;
+  }
+  return bytes;
+}
+
+export function checkBackupSize(base, requiredBytes) {
+  const existingBytes = exists(base) ? storedBytes(base) : 0;
+  const totalBytes = existingBytes + requiredBytes;
+  if (totalBytes > backupLimitBytes)
     fail(
-      `quota_insufficient:required=${requiredBytes}:available=${availableBytes}`,
+      "size_limit:existing=" +
+        existingBytes +
+        ":required=" +
+        requiredBytes +
+        ":limit=" +
+        backupLimitBytes,
     );
-  if (!["InSync", "Syncing"].includes(providerState))
-    fail("quota_provider_not_ready");
-  return { requiredBytes, availableBytes };
+  return {
+    existingBytes,
+    requiredBytes,
+    totalBytes,
+    limitBytes: backupLimitBytes,
+  };
 }
 
 export async function backupPublication({
@@ -266,7 +277,6 @@ export async function backupPublication({
   verifyOnly = false,
   folder = "paket-" + planSha,
   manifestSha,
-  readCloudQuota,
   waitForSync,
 }) {
   if (
@@ -283,12 +293,12 @@ export async function backupPublication({
     : path.resolve(planFile);
   const plan = read(source, planSha);
   checkPlan(plan);
-  if (typeof waitForSync !== "function") fail("sync_required");
+  if (verifyOnly && typeof waitForSync !== "function") fail("sync_required");
   if (verifyOnly || exists(base)) check(base, true);
   const list = verifyOnly ? read(listFile, manifestSha) : null;
   if (verifyOnly && !Array.isArray(list.files)) fail("manifest");
   const results = [];
-  const syncPaths = new Set();
+  const checkedPaths = new Set();
   const entries = [],
     pending = new Map();
   async function add(
@@ -308,7 +318,7 @@ export async function backupPublication({
         fail("missing:" + stored);
       return;
     }
-    syncPaths.add(target);
+    checkedPaths.add(target);
     if (exists(target)) {
       if (!(await matches(target, byteSize, sha256)))
         fail("existing_file:" + stored);
@@ -317,7 +327,7 @@ export async function backupPublication({
       if (!local || !(await matches(local, byteSize, sha256)))
         fail("source:" + logical);
       if (archive) archiveProof(local, archive, kind);
-      pending.set(stored, local);
+      pending.set(stored, { local, byteSize, sha256 });
     }
   }
   await add(
@@ -381,7 +391,7 @@ export async function backupPublication({
   const bytes = Buffer.from(JSON.stringify(record, null, 2) + "\n");
   const sha = verifyOnly ? manifestSha : digest(bytes);
   let wroteList = false;
-  let cloudSpace = null;
+  let backupSize = null;
   if (verifyOnly) {
     const byPath = (a, b) => a.path.localeCompare(b.path);
     const normalized = list.files.map((e) => ({
@@ -397,26 +407,28 @@ export async function backupPublication({
     const needsList = !exists(listFile);
     if (!needsList) read(listFile, sha);
     const requiredBytes = [...pending.values()].reduce(
-      (sum, file) => sum + check(file).size,
+      (sum, entry) => sum + entry.byteSize,
       needsList ? bytes.length : 0,
     );
-    if (requiredBytes > 0)
-      cloudSpace = await checkCloudSpace(readCloudQuota, requiredBytes);
-    for (const [stored, local] of pending) {
+    backupSize = checkBackupSize(base, requiredBytes);
+    for (const [stored, { local, byteSize, sha256 }] of pending) {
       const file = path.join(base, stored);
       directory(path.dirname(file));
       copyFileSync(local, file, constants.COPYFILE_EXCL);
+      if (!(await matches(file, byteSize, sha256)))
+        fail("copied_file:" + stored);
     }
     if (needsList) {
       directory(dest);
       writeFileSync(listFile, bytes, { flag: "wx", flush: true });
+      read(listFile, sha);
       wroteList = true;
     }
   }
-  const paths = [...syncPaths, listFile];
-  await waitForSync(paths);
+  const paths = [...checkedPaths, listFile];
   let restored = null;
   if (verifyOnly) {
+    await waitForSync(paths);
     read(listFile, sha);
     restored = await restore({ root, base, entries, plan, inventory });
     await waitForSync(paths);
@@ -427,10 +439,11 @@ export async function backupPublication({
     planSha256: planSha,
     manifestSha256: sha,
     folder,
-    synchronizedFiles: paths.length,
+    locallyVerifiedFiles: paths.length,
+    synchronizedFiles: verifyOnly ? paths.length : null,
     copiedFiles: pending.size + Number(wroteList),
-    copiedBytes: cloudSpace?.requiredBytes ?? 0,
-    cloudSpace,
+    copiedBytes: backupSize?.requiredBytes ?? 0,
+    backupSize,
     restoredFrom: verifyOnly ? "synchronized-folder" : null,
     results: verifyOnly ? restored : results,
   };

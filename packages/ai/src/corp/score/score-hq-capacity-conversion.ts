@@ -1,3 +1,4 @@
+import { remoteCapacity } from "../scoring-remote/scoring-remote-sites";
 import { corpExactCurrentBasicLiquidCreditAction } from "../economy/economy-domain-signals";
 import type { CorpScoreProjectSignal } from "../../plans/corp-score-contracts";
 import { isRemoteServerId } from "@netgrid/shared";
@@ -56,7 +57,10 @@ function concealedRigCapacityAttempt(
     visibleHqAgendas(input).length < Math.max(2, own.maxHandSize - 1) ||
     !isRemoteServerId(serverId) ||
     !servers.some(
-      (s) => s.id === serverId && s.root.length === 0 && s.ice.length > 0,
+      (s) =>
+        s.id === serverId &&
+        remoteCapacity(view, s) === "vacant" &&
+        s.ice.length > 0,
     ) ||
     !servers.some(
       (s) =>
@@ -106,7 +110,10 @@ export function congestedScoreAttempt(
     visibleHqAgendas(input).length >= 2 &&
     !corpHqAgendaCapacityPressure(input) &&
     view.servers.some(
-      (s) => s.id === serverId && s.root.length === 0 && s.ice.length > 0,
+      (s) =>
+        s.id === serverId &&
+        remoteCapacity(view, s) === "vacant" &&
+        s.ice.length > 0,
     );
   const installation = need?.agendaInstallProtection;
   const path = installation?.assessment;

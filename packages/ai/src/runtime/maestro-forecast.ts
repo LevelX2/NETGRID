@@ -1,5 +1,6 @@
 import {
   createCorpTurnForecast,
+  quoteCorpPunishRoute,
   type CorpTurnForecast,
   type CorpTurnOption,
   type CorpTurnStep,
@@ -8,6 +9,8 @@ import type { DeckSnapshot } from "@netgrid/decks";
 import type { CorpSearchMethod } from "../plans/corp-strategy-choice";
 import type { GameState, LegalAction } from "@netgrid/shared";
 import type { AiDeckStrategyDeckSnapshot } from "../deck-strategy-snapshot";
+import { hasPunishSource } from "../corp/punish/punish-outlook";
+import { withDecisionLocalCorpPunishRouteQuotes } from "../corp/punish/punish-route-quote-input";
 import { reviewPrefix } from "./maestro-review-prefix";
 import { buildCorpReview } from "./ai-decision-input";
 import type { AiDecisionInputWithDeckCapabilities as Input } from "./ai-decision-input-types";
@@ -181,15 +184,27 @@ export function createForecastQuote(
           ownDeckSnapshot: deck,
         });
         if (review.pending.length) certified.risk = review.risk;
+        // A certified prefix owns a fresh state. Do not copy the initial
+        // bid, head, prevention budget or permission into this position.
+        const position =
+          review.input.playerView.own.clicks > 0 &&
+          hasPunishSource(review.input.playerView)
+            ? withDecisionLocalCorpPunishRouteQuotes(review.input, (request) =>
+                quoteCorpPunishRoute(after, request),
+              )
+            : review.input;
         return {
           kind: "position",
           prefix,
           pending: review.pending,
           // Keep this controller's scheduling capability on its own prefix.
-          value:
-            input.corpLateCampaignWindowAvailable === true
-              ? { ...review.input, corpLateCampaignWindowAvailable: true }
-              : review.input,
+          value: {
+            ...review.input,
+            playerView: position.playerView,
+            ...(input.corpLateCampaignWindowAvailable === true
+              ? { corpLateCampaignWindowAvailable: true }
+              : {}),
+          },
         };
       }
     }

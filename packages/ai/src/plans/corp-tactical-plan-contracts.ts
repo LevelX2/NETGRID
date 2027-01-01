@@ -105,6 +105,7 @@ export type CorpAmbushSignal = {
     actionId: string;
     creditCost: number;
     fundingGap: number;
+    centralReserve?: number;
     costSource: "legal_action";
     accessPreparation?: {
       rezzed: boolean;

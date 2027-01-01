@@ -1,3 +1,4 @@
+import { ambushPriceBoundary } from "../plans/corp-strategic-offers";
 import { scoreFundingWindow } from "../corp/score/score-funding-windows";
 import type { CorpStrategicInput } from "../plans/corp-strategy-choice";
 import {
@@ -7,9 +8,17 @@ import {
 
 type Offer = Pick<
   CorpStrategicInput["alternatives"][number],
-  "role" | "provider" | "outlook" | "rootActivation"
+  | "role"
+  | "provider"
+  | "outlook"
+  | "rootActivation"
+  | "economyEffect"
+  | "punishment"
 >;
-type EndOffer = Pick<Offer, "role" | "provider" | "rootActivation"> & {
+type EndOffer = Pick<
+  Offer,
+  "role" | "provider" | "rootActivation" | "economyEffect" | "punishment"
+> & {
   outlook?: Pick<
     NonNullable<Offer["outlook"]>,
     "before" | "after" | "stop" | "limited"
@@ -496,6 +505,31 @@ function withHold(
   };
 }
 
+// The comparison prices at most one liquidity requirement. Each
+// installed clock remains visible even when no unique project owns it.
+function scoreCreditTarget(b: Measured) {
+  const facts = b.horizon.scoring;
+  if (facts?.status !== "known") return;
+  if (b.agendas) {
+    if (b.agendas !== 1) return;
+    const missing = facts.installed[0]!.creditShortfall;
+    if (missing === null || missing === 0) return;
+    return b.free + missing;
+  }
+  let target: number | undefined;
+  for (const plan of facts.held) {
+    if (plan.status === "open") {
+      if (plan.reason === "no_standard_install") continue;
+      return;
+    }
+    // With no certified scoring action budget, cash alone cannot help.
+    if (plan.creditShortfall === null) continue;
+    const amount = plan.advance + plan.afterScore;
+    if (target === undefined || amount < target) target = amount;
+  }
+  return target;
+}
+
 // Comparison of fixed endpoints. No access to the chosen command,
 // actual future, hidden cards or evaluator. Every role in a group must be
 // covered. A missing common origin permits end levels only, never a delta.
@@ -506,7 +540,7 @@ export function compareLinearEndings(
   discount?: number,
   holds?: ReadonlyMap<object, Held>,
   lookup?: ScheduleLookup,
-  demand?: (key: object) => number | undefined,
+  demand = false,
   capLoss = false,
 ) {
   if (
@@ -533,11 +567,24 @@ export function compareLinearEndings(
   if (offers.length < 2) return open("single");
   // A measured installation counts its board effects even when a
   // separate future activation has no price.
-  const covered = (o: EndOffer) =>
-    (roles.has(o.role) && roles.has(o.provider)) ||
-    (o.role === "hand" &&
-      o.provider === "hand" &&
-      (o.rootActivation === "included" || o.outlook?.steps?.[0]?.inactiveRoot));
+  const covered = (o: EndOffer) => {
+    if (ambushPriceBoundary(o, true) || o.punishment?.affectsRunner)
+      return false;
+    return (
+      (roles.has(o.role) && roles.has(o.provider)) ||
+      (o.role === "ambush" && o.provider === "economy") ||
+      (o.role === "punish" &&
+        o.provider === "economy" &&
+        o.economyEffect?.kind === "receipt" &&
+        o.economyEffect.timing === "immediate" &&
+        o.punishment?.orders.some((order) => order.use === "funding") &&
+        !!o.outlook?.steps?.length) ||
+      (o.role === "hand" &&
+        o.provider === "hand" &&
+        (o.rootActivation === "included" ||
+          o.outlook?.steps?.[0]?.inactiveRoot))
+    );
+  };
   if (!offers.every(covered)) return open("outside_scope");
 
   const before = offers[0]!.outlook?.before;
@@ -583,18 +630,7 @@ export function compareLinearEndings(
           -linearExposurePrice(need) * Math.min(need, b.attack.exposure);
     }
     if (value && demand && !value.hold?.counted) {
-      // A paid defense can push an installed project out of reach.
-      // Charge only the part that additional credits can actually fix.
-      // With multiple installed projects the cheapest is not established.
-      const plan = value.schedule;
-      const need = !b.agendas
-        ? demand(b)
-        : b.agendas === 1 &&
-            plan?.kind === "none" &&
-            plan.creditShortfall !== null &&
-            plan.creditShortfall > 0
-          ? plan.free + plan.creditShortfall
-          : undefined;
+      const need = scoreCreditTarget(b);
       if (need !== undefined && need > 2) {
         // Below two the base buffer already prices liquidity. With no
         // certified route, price at most one future income click.

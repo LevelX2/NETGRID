@@ -1,5 +1,6 @@
 import { buildEngineDeck } from "@netgrid/decks";
 import {
+  createCorpTurnForecast,
   createGameAfterSetup,
   getPlayerView,
   hashState,
@@ -14,6 +15,8 @@ import { releaseAiMatchRuntime } from "../runtime/match-runtime-memory";
 import { play, read, verifyReplay } from "./corp-fort.test-support";
 import { deck } from "./corp-strategy-choice.test-support";
 import { simulationEngineRuntimeOptions } from "./engine-selection";
+import { positionBoard } from "../plans/corp-position-value";
+import { forecastScoreWindows } from "./corp-score-windows";
 import { diagnose } from "./meister-money-clicks.test-support";
 import { assertAiInputIsSideSafe } from "./side-safe-input";
 
@@ -45,6 +48,52 @@ function position(
   expect(validateGameState(state).errors).toEqual([]);
   return { state, snapshot };
 }
+
+it.each([
+  { cash: 12, win: false, afterScore: 12, kind: "second", funding: 2 },
+  { cash: 13, win: false, afterScore: 12, kind: "next", funding: 1 },
+  { cash: 12, win: true, afterScore: 0, kind: "next", funding: 0 },
+])(
+  "accounts for the threshold before a conditional payout in the common score outlook %j",
+  ({ cash, win, afterScore, kind, funding }) => {
+    const { state, snapshot } = position(advance, 1, cash, 0);
+    if (win) state.agendaPointsToWin = 3;
+    const input = buildAiDecisionInput(state, "corp", {
+      difficulty: "hard",
+      profileId: "corp-maestro-v0.1-hard",
+      ownDeckSnapshot: snapshot,
+    });
+    const window = createCorpTurnForecast(state, true).wait();
+    const board = positionBoard(
+      input,
+      input.playerView,
+      window,
+      false,
+      true,
+      undefined,
+      true,
+      undefined,
+      true,
+    );
+    const plan = forecastScoreWindows(input, window, 0)?.[0];
+    expect(plan).toMatchObject({
+      kind,
+      advance: 2,
+      floor: afterScore,
+      funding,
+      points: 3,
+    });
+    expect(board.horizon?.scoring).toMatchObject({
+      free: cash,
+      jointRez: 0,
+      installed: [
+        { kind, advance: 2, afterScore, funding, wins: win, points: 3 },
+      ],
+    });
+    expect(board.nextTurn).toBe(Number(kind === "next"));
+    expect(board.secondTurn).toBe(Number(kind === "second"));
+  },
+);
 
 // Play through the actual choice between the transfer and funding. Keep
 // plan memory, but obtain each new payout and the score from fresh offers.

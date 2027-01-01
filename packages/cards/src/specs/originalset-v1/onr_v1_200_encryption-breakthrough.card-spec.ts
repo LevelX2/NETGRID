@@ -19,7 +19,7 @@ export const cardSpec = {
           "Toutes les Portes de code ont +1 en force.\n\nLorsque vous marquez Percée en cryptographie, révélez autant de Portes de code que vous le souhaitez. Gagnez ensuite [1] par Porte de code révélée ou rezzée.",
       },
       de: {
-        title: "Verschlüsselungsdurchbruch",
+        title: "Durchbruch in der Verschlüsselung",
         rulesText:
           "Alle Code Gates haben +1 Stärke.\n\nWenn du diese Agenda wertest, darfst du beliebig viele installierte Code Gates aufdecken. Erhalte dann 1 Credit für jedes aufgedeckte oder gerezzte Code Gate.",
       },

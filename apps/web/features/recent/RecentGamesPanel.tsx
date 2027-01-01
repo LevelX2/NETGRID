@@ -15,6 +15,7 @@ import Link from "next/link";
 import { displayDeckName } from "../../i18n/standard-deck-names";
 import { useLocale, useTranslations } from "use-intl/react";
 import type {
+  ApiAccountMatchHistoryEntry,
   ApiMatchFormat,
   ApiPlayerIdentityKind,
   ApiRecentGameResult,
@@ -35,6 +36,9 @@ import {
 
 export function RecentGamesPanel({
   activeGames,
+  controls,
+  pagination,
+  history,
   results,
   loading,
   error,
@@ -43,6 +47,9 @@ export function RecentGamesPanel({
   onRefresh,
 }: {
   activeGames?: ReactNode;
+  controls?: ReactNode;
+  pagination?: ReactNode;
+  history?: ApiAccountMatchHistoryEntry[] | undefined;
   results: ApiRecentResultEntry[];
   loading: boolean;
   error: string;
@@ -52,6 +59,16 @@ export function RecentGamesPanel({
 }) {
   const locale = useLocale();
   const t = useTranslations("Games.recent");
+  const stats = useTranslations("Account.statistics");
+  const rows = history
+    ? history.map((entry) => ({
+        entry,
+        result: results.find(
+          (item) =>
+            item.entryType !== "series" && item.matchId === entry.matchId,
+        ),
+      }))
+    : results.map((result) => ({ entry: undefined, result }));
   return (
     <section
       className="recentGamesPanel"
@@ -76,6 +93,7 @@ export function RecentGamesPanel({
         </button>
       </div>
       {accountMode && activeGames}
+      {accountMode && controls}
       {accountMode && <h3>{t("subtitle")}</h3>}
       {!accountMode ? (
         <p className="recentGamesEmpty">{t("signInHelp")}</p>
@@ -84,34 +102,67 @@ export function RecentGamesPanel({
           {error}
         </p>
       ) : null}
-      {accountMode && results.length === 0 ? (
+      {accountMode && rows.length === 0 ? (
         !error && (
           <p className="recentGamesEmpty">
-            {loading ? t("loading") : t("empty")}
+            {loading ? t("loading") : stats("noResults")}
           </p>
         )
       ) : accountMode ? (
         <ol className="recentGamesList">
-          {results.map((result) => (
-            <li
-              key={
-                result.resultId ??
-                (result.entryType === "series"
-                  ? result.seriesId
-                  : result.matchId)
-              }
-            >
-              {result.entryType === "series" ? (
-                <RecentSeriesResultCard result={result} locale={locale} />
-              ) : result.entryType === "unrated" ? (
-                <RecentUnratedResultCard result={result} locale={locale} />
-              ) : (
-                <RecentGameResultCard result={result} locale={locale} />
-              )}
-            </li>
-          ))}
+          {rows.map(({ result, entry }) =>
+            !result && entry ? (
+              <li key={entry.resultId}>
+                <article
+                  className="recentGameCard"
+                  data-outcome={entry.outcome}
+                >
+                  <strong>
+                    {stats(`outcome.${entry.outcome}`)} · {t(entry.side)}
+                  </strong>
+                  {entry.outcome !== "abandoned" && (
+                    <span>
+                      {stats("agenda", {
+                        for: entry.agendaPointsFor,
+                        against: entry.agendaPointsAgainst,
+                      })}
+                    </span>
+                  )}
+                  {formatRecentGameDate(entry.completedAt, locale)} ·{" "}
+                  {stats(`matchMode.${entry.matchMode}`)}
+                  <span>{stats("archived")}</span>
+                  <MatchId matchId={entry.matchId} />
+                </article>
+              </li>
+            ) : (
+              result && (
+                <li
+                  key={
+                    entry?.resultId ??
+                    result.resultId ??
+                    (result.entryType === "series"
+                      ? result.seriesId
+                      : result.matchId)
+                  }
+                >
+                  {result.entryType === "series" ? (
+                    <RecentSeriesResultCard result={result} locale={locale} />
+                  ) : result.entryType === "unrated" ? (
+                    <RecentUnratedResultCard result={result} locale={locale} />
+                  ) : (
+                    <RecentGameResultCard
+                      result={result}
+                      locale={locale}
+                      entry={entry}
+                    />
+                  )}
+                </li>
+              )
+            ),
+          )}
         </ol>
       ) : null}
+      {accountMode && pagination}
       {accountMode && updatedAt && !error ? (
         <p className="recentGamesTimestamp">
           {t("lastUpdated", { date: formatLobbyTime(updatedAt, locale) })}
@@ -157,7 +208,8 @@ function RecentUnratedResultCard({
           <p className="recentGameMeta">
             {formatRecentGameDate(result.finishedAt, locale)} ·{" "}
             {t(`matchMode.${result.matchMode}`)} ·{" "}
-            {t(`matchFormat.${result.matchFormat}`)} · <GameDeckModeDetails mode={result.deckMode} />
+            {t(`matchFormat.${result.matchFormat}`)} ·{" "}
+            <GameDeckModeDetails mode={result.deckMode} />
           </p>
         </div>
       </div>
@@ -170,13 +222,16 @@ function RecentUnratedResultCard({
 }
 
 function RecentGameResultCard({
+  entry,
   result,
   locale,
 }: {
+  entry: ApiAccountMatchHistoryEntry | undefined;
   result: ApiRecentGameResult;
   locale: AppLocale;
 }) {
   const t = useTranslations("Games.recent");
+  const stats = useTranslations("Account.statistics");
   const runnerIdentity = recentSideIdentity(
     result.matchMode,
     "runner",
@@ -217,37 +272,55 @@ function RecentGameResultCard({
     result.corp.matchPoints ??
     singleRecentMatchPoints(result.winner, "corp", result.corp.agendaPoints);
   return (
-    <article className="recentGameCard">
+    <article
+      className="recentGameCard compactResult"
+      data-outcome={entry?.outcome}
+    >
       <div className="recentGamePrimary">
         <div>
           <p className="recentGameMatchup">
             <GameDeckModeBadge mode={result.deckMode} />
-            <strong>
-              <PlayerIdentity
-                name={runnerName}
-                portraitId={result.runner.portraitId}
-              />
-            </strong>
-            <PlayerIdentityBadge kind={runnerIdentity} />
-            <span>{t("runner")}</span>
-            <em>{t("versus")}</em>
-            <strong>
-              <PlayerIdentity
-                name={corpName}
-                portraitId={result.corp.portraitId}
-              />
-            </strong>
-            <PlayerIdentityBadge kind={corpIdentity} />
-            <span>{t("corp")}</span>
+            {entry ? (
+              <>
+                <strong className="personalOutcome">
+                  {stats(`outcome.${entry.outcome}`)}
+                </strong>
+                <span>{t(entry.side)}</span>
+                <em>{t("versus")}</em>
+                <strong>
+                  {entry.side === "runner" ? corpName : runnerName}
+                </strong>
+                <PlayerIdentityBadge kind={entry.opponentKind} />
+                {entry.exclusionReason === "self_play" && (
+                  <small>{stats("selfPlayHelp")}</small>
+                )}
+              </>
+            ) : (
+              <>
+                <strong>{runnerName}</strong> <em>{t("versus")}</em>{" "}
+                <strong>{corpName}</strong>
+              </>
+            )}
           </p>
           <p className="recentGameMeta">
             {formatRecentGameDate(result.finishedAt, locale)} ·{" "}
-            {t(`matchMode.${result.matchMode}`)} ·{" "}
-            {t(`matchFormat.${result.matchFormat}`)} · <GameDeckModeDetails mode={result.deckMode} />
-            {result.series
-              ? ` · ${t("gameNumber", { number: result.series.gameNumber, total: result.series.gamesPlanned })}`
-              : ""}
+            <span>{t(`matchMode.${result.matchMode}`)}</span> ·{" "}
+            <GameDeckModeDetails mode={result.deckMode} />
+            {result.series &&
+              ` · ${t("gameNumber", { number: result.series.gameNumber, total: result.series.gamesPlanned })}`}
           </p>
+          <div className="personalDecks">
+            {(["runner", "corp"] as const).map((side) => {
+              const player = result[side];
+              return (
+                <span key={side} className={side}>
+                  {player.deckName
+                    ? `${t(side)} · ${displayDeckName(player.deckName, player.standardDeckId, locale)}`
+                    : t(side === "runner" ? "runnerDeck" : "corpDeck")}
+                </span>
+              );
+            })}
+          </div>
         </div>
         <div
           className="recentGameScore"
@@ -258,6 +331,9 @@ function RecentGameResultCard({
         >
           <span>{scoreText}</span>
           <small>{t("agendaPoints")}</small>
+          <small>
+            {t("runner")} : {t("corp")}
+          </small>
         </div>
         <div
           className="recentGameScore matchPoints"
@@ -270,16 +346,15 @@ function RecentGameResultCard({
             {runnerMatchPoints} : {corpMatchPoints}
           </span>
           <small>{t("matchPoints")}</small>
+          <small>
+            {t("runner")} : {t("corp")}
+          </small>
         </div>
       </div>
-      <MatchId matchId={result.matchId} />
-      <div className="recentGameDetails">
-        <span>
-          <Award size={14} />
-          {result.winner === "draw"
-            ? winnerName
-            : t("wins", { name: winnerName })}
-        </span>
+      <div className="personalResultActions">
+        {entry?.finishKind === "forfeit" && (
+          <span>{stats("decidedByForfeit")}</span>
+        )}
         <span
           title={
             resultReasonLabelKey(result.reason, result.winner)
@@ -291,33 +366,6 @@ function RecentGameResultCard({
         </span>
         <span>{t("actionCount", { count: result.actionCount })}</span>
         <span>{t("runCount", { count: result.runCount })}</span>
-        <span title={result.finalStateHash}>
-          {t("hash")} {result.finalStateHash.slice(0, 8)}
-        </span>
-      </div>
-      <div className="recentGameDecks">
-        <span>
-          {result.runner.deckName
-            ? t("runnerDeckNamed", {
-                name: displayDeckName(
-                  result.runner.deckName,
-                  result.runner.standardDeckId,
-                  locale,
-                ),
-              })
-            : t("runnerDeck")}
-        </span>
-        <span>
-          {result.corp.deckName
-            ? t("corpDeckNamed", {
-                name: displayDeckName(
-                  result.corp.deckName,
-                  result.corp.standardDeckId,
-                  locale,
-                ),
-              })
-            : t("corpDeck")}
-        </span>
         {result.replayAccess === "view" ||
         result.replayAccess === "download" ? (
           <>
@@ -327,17 +375,30 @@ function RecentGameResultCard({
             >
               {t("viewReplay")}
             </Link>
-            {result.replayAccess === "download" && (
-              <a
-                className="button"
-                href={gamebookDownloadTarget(result.matchId, locale)}
-              >
-                <Download size={15} />
-                {t("downloadGamebook")}
-              </a>
-            )}
           </>
         ) : null}
+        <details>
+          <summary>{stats("details")}</summary>
+          <MatchId matchId={result.matchId} />
+          <span>
+            {result.winner === "draw"
+              ? winnerName
+              : t("wins", { name: winnerName })}{" "}
+            · {t(`matchFormat.${result.matchFormat}`)}
+          </span>
+          <code>
+            {t("hash")} {result.finalStateHash}
+          </code>
+          {result.replayAccess === "download" && (
+            <a
+              className="button"
+              href={gamebookDownloadTarget(result.matchId, locale)}
+            >
+              <Download size={15} />
+              {t("downloadGamebook")}
+            </a>
+          )}
+        </details>
       </div>
     </article>
   );
@@ -389,7 +450,8 @@ function RecentSeriesResultCard({
           </p>
           <p className="recentGameMeta">
             {formatRecentGameDate(result.finishedAt, locale)} ·{" "}
-            {t("matchSeries")} · <GameDeckModeDetails mode={result.deckMode} /> ·{" "}
+            {t("matchSeries")} · <GameDeckModeDetails mode={result.deckMode} />{" "}
+            ·{" "}
             {t("seriesGames", {
               played: result.gamesPlayed,
               planned: result.gamesPlanned,
@@ -447,7 +509,15 @@ function RecentSeriesResultCard({
       <ol className="recentSeriesGames">
         {result.games.map((game) => (
           <li key={game.matchId}>
-            <span>{t("game", { number: game.gameNumber })}{!result.deckMode && <> · <GameDeckModeDetails mode={game.deckMode} /></>}</span>
+            <span>
+              {t("game", { number: game.gameNumber })}
+              {!result.deckMode && (
+                <>
+                  {" "}
+                  · <GameDeckModeDetails mode={game.deckMode} />
+                </>
+              )}
+            </span>
             <span>
               {t("seriesRunnerLine", {
                 name:

@@ -323,6 +323,36 @@ describe("action cost and timing profiles", () => {
     },
   );
 
+  it.each([
+    { base: 1, extra: 2, total: 3, exact: true },
+    { base: 0, extra: 2, total: 3, exact: false },
+    { base: 1, extra: 2, total: 1, exact: false },
+    { base: 1, extra: undefined, total: 1, exact: false },
+    { base: undefined, extra: 2, total: 3, exact: false },
+  ])(
+    "separates the printed X from an exact Corp surcharge: %j",
+    ({ base, extra, total, exact }) => {
+      const cost = costProfileForAction({
+        ...action("play_operation", {
+          xValue: 1,
+          xMinimum: 0,
+          xMaximum: 1,
+          xUpperBound: 1,
+          xCreditsPerUnit: 1,
+          variableCostKind: "printed_play_cost",
+          ...(base !== undefined ? { corpOperationSurchargeBase: base } : {}),
+          ...(extra !== undefined
+            ? { corpOperationSurchargeAmount: extra }
+            : {}),
+        }),
+        side: "corp",
+        costs: [{ clicks: 1, credits: total }],
+      });
+      expect(cost.creditCost).toBe(total);
+      expect(cost.additionalCosts.includes("xValue")).toBe(!exact);
+    },
+  );
+
   it("retains noncash costs beside an exactly bound X payment", () => {
     const profile = costProfileForAction({
       ...action("play_operation", {

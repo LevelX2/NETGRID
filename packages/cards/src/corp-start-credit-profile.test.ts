@@ -93,6 +93,7 @@ it("rejects unsupported effects and conditions", () => {
     { condition: { kind: "runner_is_tagged" } },
     { amount: 0 },
     { amount: 1.5 },
+    { per: { of: "rezzed_corp_root_cards" } },
   ]) {
     const changed = { ...valid, effects: [{ ...valid.effects[0], ...change }] };
     expect(

@@ -832,15 +832,16 @@
       },
       "artwork": {
         "file": "data/card-assets/localized/de/art/onr_v1_298_planning-consultants.png",
-        "sha256": "c5e762e9463d94b72772e55706be7648793e1f7643ef06c598d364f2fa359c28"
+        "sha256": "14c1b8e50ea7b81ce64e98b8c8bcb36d7992a0d8c247bbc8c8c82d7d6d056147"
       },
       "existingGermanFace": {
         "file": "data/card-assets/localized/de/rendered/full/onr_v1_298_planning-consultants.webp",
-        "sha256": "298c667308a8bf605d6a885971b0dda68812c6abca7010249ca0801659956b20"
+        "sha256": "6ce3b7595bb44944c297f00200225104afccbfd01013f60ee38936db5cd175a4"
       },
       "en": {
-        "file": "generated-corporation-operations/onr_v1_298_planning-consultants-en-85e6029465f7367b.webp",
-        "sha256": "85e6029465f7367b64fa4b37c6bf531a174ab6648ba90013e6f6c686265f6129",
+        "file": "generated-corporation-operations/onr_v1_298_planning-consultants-en-2b905fdf06fc5edd.webp",
+        "sha256": "2b905fdf06fc5edd750ec62e70c69271091eab92e606e09ccb08a1af04eaf5f7",
+        "byteSize": 572274,
         "layout": {
           "ruleFont": 36,
           "titleFont": 57,
@@ -848,13 +849,12 @@
           "bottom": 814.1999999999999,
           "limit": 957,
           "lineCount": 3
-        },
-        "byteSize": 437546
+        }
       },
       "fr": {
-        "file": "generated-corporation-operations/onr_v1_298_planning-consultants-fr-397314d25e8a8b34.webp",
-        "sha256": "397314d25e8a8b34d62f447ff382f9d1e4bbafe1fae8013f2a7a64921c9d471c",
-        "byteSize": 439086
+        "file": "generated-corporation-operations/onr_v1_298_planning-consultants-fr-275f937eb18735ec.webp",
+        "sha256": "275f937eb18735ec5401433d873dc11a72dea9fdf3f2316be8a5e241fbec1f8f",
+        "byteSize": 572386
       }
     },
     {

@@ -1374,6 +1374,7 @@ export function derivedStrategyEvidence(
           trigger.effects.some(
             (effect) =>
               effect.kind === "gain_credits" &&
+              effect.per === undefined &&
               effect.recipient === "controller" &&
               Number.isSafeInteger(effect.amount) &&
               effect.amount > 0,

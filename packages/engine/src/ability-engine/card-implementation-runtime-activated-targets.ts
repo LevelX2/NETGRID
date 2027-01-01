@@ -138,8 +138,8 @@ export function activatedAbilityPayload(
   );
   const directCreditGain = ability.effects.reduce(
     (sum, effect) =>
-      effect !== advancementCounterCreditPayout &&
       effect.kind === "gain_credits" &&
+      effect.per === undefined &&
       (effect.recipient === "runner" || effect.recipient === "controller")
         ? sum + effect.amount
         : sum,

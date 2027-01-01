@@ -542,7 +542,7 @@
       "sourceSetId": "originalset-v1",
       "collectorNumber": "200",
       "sourceTitle": "Encryption Breakthrough",
-      "localizedTitle": "Verschlüsselungsdurchbruch",
+      "localizedTitle": "Durchbruch in der Verschlüsselung",
       "frameId": "maintenance-window-agenda-v1",
       "type": "agenda",
       "displayOnly": true,
@@ -554,12 +554,12 @@
       "trashCost": null,
       "sourceText": "All code gates have +1 strength.\n\nWhen you score Encryption Breakthrough, reveal as many installed code gates as you wish. Then, gain [1] for each revealed or rezzed code gate.",
       "localizedRulesText": "Alle Code Gates haben +1 Stärke.\n\nWenn du diese Agenda wertest, darfst du beliebig viele installierte Code Gates aufdecken. Erhalte dann 1 Credit für jedes aufgedeckte oder gerezzte Code Gate.",
-      "artPrompt": "Original borderless image for a fictional 1996 Netrunner-era cyberpunk trading card, NETGRID. Delicate graphite and technical pen cross-section on faded tracing paper. Double-exposure, exact engraved shadows and thin leaking watercolour. Dreamlike. An ivory censer-shaped cipher machine splits along its seam revealing a gold lattice blooming like a fern. Slate blue tracing, tight study. Wide landscape 16:9 horizontal. Later cropped on both sides for a card. Cluster essential features completely in central 58 percent of width, BELOW upper 28%, centred at 60% height. Leave breathing room even above heads. Outer parts may bleed. A single clear idea, unmistakable even very small. Surroundings extend naturally to all edges, including top. No type, numbers, labels, logos, brands, signatures, modern devices, HUD, card frames or existing characters. No glossy game concept art.",
+      "artPrompt": "Use case: illustration-story. One original full bleed standalone landscape illustration, wide 16:9 for a mid-1990s cyberpunk tabletop card. Corporate engineer demonstrates gold master CD sliding into a huge code-gate lock that sprouts two rows of glinting teeth around a comically tiny lockpick, one gold coin falls. Tight perspective down a row of repeated lock mouths in lab. Lime and cobalt with burnished gold, 1990s colored pencil on black.\nArt direction in German for the scene, as a visual idea only: Zur Produktvorführung schiebt eine übernächtigte Ingenieurin eine goldene Master-CD in das erste Tor. Einer ganzen Reihe identischer Schlösser wächst schlagartig ein zweiter Kranz blitzblanker Zähne. Aus dem Vorführgerät fällt die erste Lizenzmünze. Der Dietrich des Testeinbrechers hängt darin wie ein Zahnstocher.\nA peculiar, memorable visual joke. Analog retrofuture imagined in 1996. Make the central silhouette and focal gesture boldly legible at postage stamp scale. The card frame will crop edges and cover top. Fit key faces, connections and gesture inside the middle 65% width and 26–83% down. Carry natural environment to all four edges. Clear anatomy. No letters, no text, no legible signs, no symbols or numbers, no logos, captions, card frame, graphic overlays, signatures, modern HUD, photoreal gloss, modern anime, famous characters or existing art.",
       "artGeneration": {
         "method": "imagegen built-in",
         "status": "generated",
-        "generatedOn": "2026-12-12",
-        "sha256": "739c5cae66d39b404a753d77f087e018584a064abbbade21d08013e4e7f392fa",
+        "generatedOn": "2027-01-01",
+        "sha256": "1d935906298caa1522ea899be9c77aaa686bed967287c58ea1e5a8f927fcac41",
         "constraints": [
           "no official artwork",
           "no official frame",
@@ -572,8 +572,8 @@
       "art": "art/onr_v1_200_encryption-breakthrough.png",
       "rendered": {
         "full": "rendered/full/onr_v1_200_encryption-breakthrough.webp",
-        "fullSha256": "c39667265f06ea5a5a5c5f778e40cd9262a5082a27e62a3d4255697baf8d28b3",
-        "fullByteSize": 527306
+        "fullSha256": "190a4921d3c3f9f644b72448dd31c7ed0b86c4dc4535401cdf95603389828786",
+        "fullByteSize": 690264
       }
     },
     {
@@ -715,12 +715,12 @@
       "trashCost": null,
       "sourceText": "Choose a piece of rezzed ice when you score Ice Transmutation. That ice now has +1 strength, and each subroutine on it is repeated once. Treat this as if each repeated subroutine appeared immediately after the original subroutine.",
       "localizedRulesText": "Wenn du diese Agenda wertest, wähle ein gerezztes ICE. Es erhält +1 Stärke und eine zusätzliche Kopie jeder seiner Subroutinen. Jede Kopie steht unmittelbar hinter ihrem Original.",
-      "artPrompt": "Original borderless image for a fictional 1996 Netrunner-era cyberpunk trading card, NETGRID. Actual early 1990s workstation computer graphic. Flat untextured polygons, black mathematical void, ugly-beautiful hard shadows and a few mirror spheres, impossible scale, primitive Phong gradients. No brush marks. A frosted cube halfway through changing into a smooth tetrahedron as it passes through a golden plane. Deep royal blue. Wide landscape 16:9 horizontal. Later cropped on both sides for a card. Cluster essential features completely in central 58 percent of width, BELOW upper 28%, centred at 60% height. Leave breathing room even above heads. Outer parts may bleed. A single clear idea, unmistakable even very small. Surroundings extend naturally to all edges, including top. No type, numbers, labels, logos, brands, signatures, modern devices, HUD, card frames or existing characters. No glossy game concept art.",
+      "artPrompt": "Use case: illustration-story. One original full bleed standalone landscape illustration, wide 16:9 for a mid-1990s cyberpunk tabletop card. Cybernetic defense undergoing a phase change. A single huge crystalline sentinel rising from a black metallic liquid bath with a double, closely paired claw extruding from one arm and matching twin red stingers on other. Dramatic angled view at liquid level. Authentic 1994 primitive low-poly 3D, hard facets, oily jade reflections, red spikes, sparse horizon.\nArt direction in German for the scene, as a visual idea only: Ein massiver Kristallwächter hebt seinen Arm aus einem metallischen Bad. Aus der einzelnen Greifklaue wächst unmittelbar dahinter eine zweite. Dasselbe passiert mit dem roten Stachel am anderen Ende. Die neue Klaue hat schon zugeschnappt, während die erste sich gerade wieder öffnet. Grobe Polygonflächen, ölgrüne Spiegelungen, ein einziger Körper.\nA peculiar, memorable visual joke. Analog retrofuture imagined in 1996. Make the central silhouette and focal gesture boldly legible at postage stamp scale. The card frame will crop edges and cover top. Fit key faces, connections and gesture inside the middle 65% width and 26–83% down. Carry natural environment to all four edges. Clear anatomy. No letters, no text, no legible signs, no symbols or numbers, no logos, captions, card frame, graphic overlays, signatures, modern HUD, photoreal gloss, modern anime, famous characters or existing art.",
       "artGeneration": {
         "method": "imagegen built-in",
         "status": "generated",
-        "generatedOn": "2026-12-12",
-        "sha256": "4b14c3b46fc80bbe04b472c0c7fb8c54fbdfdc1ec618af7dc18d7ea83c6b27aa",
+        "generatedOn": "2027-01-01",
+        "sha256": "c9da3d5aaf3600341fc2708b7e9a6063fe4d805561ab9676f863895023304180",
         "constraints": [
           "no official artwork",
           "no official frame",
@@ -733,8 +733,8 @@
       "art": "art/onr_v1_204_ice-transmutation.png",
       "rendered": {
         "full": "rendered/full/onr_v1_204_ice-transmutation.webp",
-        "fullSha256": "6d8656bbff544bfcb79f831d53f37aaa9817a92b1d69226a67d4608d0c2ebbe6",
-        "fullByteSize": 285082
+        "fullSha256": "16b334c2bbf6d9c2acf2a841ef898270622d514393d8c3730e08088866c295ef",
+        "fullByteSize": 487816
       }
     },
     {
@@ -4861,12 +4861,12 @@
       "playCost": 0,
       "sourceText": "Look at the top five cards of R&D and arrange them in any order you choose.",
       "localizedRulesText": "Sieh dir die obersten fünf Karten von F&E an und ordne sie in beliebiger Reihenfolge.",
-      "artPrompt": "Original borderless image for a fictional 1996 Netrunner-era cyberpunk trading card, NETGRID. Actual early 1990s workstation computer graphic. Flat untextured polygons, black mathematical void, ugly-beautiful hard shadows and a few mirror spheres, impossible scale, primitive Phong gradients. No brush marks. Three coloured humanoid chess pieces tilt a vast mirrored architectural plane before the foot of a grey office god. Lilac horizon. Wide landscape 16:9 horizontal. Later cropped on both sides for a card. Cluster essential features completely in central 58 percent of width, BELOW upper 28%, centred at 60% height. Leave breathing room even above heads. Outer parts may bleed. A single clear idea, unmistakable even very small. Surroundings extend naturally to all edges, including top. No type, numbers, labels, logos, brands, signatures, modern devices, HUD, card frames or existing characters. No glossy game concept art.",
+      "artPrompt": "Use case: illustration-story. One original full bleed standalone landscape illustration, wide 16:9 for a mid-1990s cyberpunk tabletop card. Smug management consultant with monumental sculpted quiff presenting an upward sales graph, seen from BELOW a clear glass conference table, sneaking his shiny polished shoe along rails to rearrange five colorful project binders under the graph. Ironic editorial cut-paper photomontage, visible cut edges, cream black and bright fuchsia. IMPORTANT: Show the full quiff head and smile centered at x=45% y=42%. Man leaning way down over his desk as his shoe secretly rearranges files. Graph on his right at same height as his face. Show plenty of boardroom ceiling with fluorescent tubes, tall background above them. Keep clear empty natural ceiling or setting in the top THIRD, put all heads in the MIDDLE BAND. Only middle 65% width survives.\nArt direction in German for the scene, as a visual idea only: Ein Berater mit betonierter Föhnwelle präsentiert eine makellos steigende Erfolgskurve. Unter der gläsernen Tischplatte sieht man, wie er mit dem blanken Lackschuh fünf unterschiedlich hohe, offene Projektmappen auf Schienen in die passende Reihenfolge schiebt.\nA peculiar, memorable visual joke. Analog retrofuture imagined in 1996. Make the central silhouette and focal gesture boldly legible at postage stamp scale. The card frame will crop edges and cover top. Fit key faces, connections and gesture inside the middle 65% width and 26–83% down. Carry natural environment to all four edges. Clear anatomy. No letters, no text, no legible signs, no symbols or numbers, no logos, captions, card frame, graphic overlays, signatures, modern HUD, photoreal gloss, modern anime, famous characters or existing art.",
       "artGeneration": {
         "method": "imagegen built-in",
         "status": "generated",
-        "generatedOn": "2026-12-12",
-        "sha256": "c5e762e9463d94b72772e55706be7648793e1f7643ef06c598d364f2fa359c28",
+        "generatedOn": "2027-01-01",
+        "sha256": "14c1b8e50ea7b81ce64e98b8c8bcb36d7992a0d8c247bbc8c8c82d7d6d056147",
         "constraints": [
           "no official artwork",
           "no official frame",
@@ -4879,8 +4879,8 @@
       "art": "art/onr_v1_298_planning-consultants.png",
       "rendered": {
         "full": "rendered/full/onr_v1_298_planning-consultants.webp",
-        "fullSha256": "298c667308a8bf605d6a885971b0dda68812c6abca7010249ca0801659956b20",
-        "fullByteSize": 440980
+        "fullSha256": "6ce3b7595bb44944c297f00200225104afccbfd01013f60ee38936db5cd175a4",
+        "fullByteSize": 575428
       }
     },
     {

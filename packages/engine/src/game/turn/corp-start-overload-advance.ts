@@ -11,7 +11,7 @@ import {
 } from "../../mechanics/maintenance-state";
 import { advancementTargetIds } from "../../mechanics/corp-development";
 import { corpGeneralCreditAvailability } from "../payment/corp-general-credit-availability";
-import { spendCredits } from "../state/economy-mutation";
+import { spendClick, spendCredits } from "../state/economy-mutation";
 import { installedCorpPosition } from "../../mechanics/public-counter-mutations";
 import { definitionFor } from "../state/card-server-lookup";
 import { placeAdvancementCounters } from "../counters/place-advancement-counters";
@@ -155,7 +155,7 @@ export function resolveCorpStartOverloadAdvance(
       throw Error("corp_start_overload_advance_choice_changed");
     spendCredits(state, "corp", offer.rule.creditCost);
     // This is the first action given up before the draw, not a basic advance.
-    state.corp.clicks -= 1;
+    spendClick(state, "corp");
     payMaintenanceEntryCost(state, id);
     placeAdvancementCounters(
       state,

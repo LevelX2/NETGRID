@@ -133,6 +133,7 @@ describe("closed state-dependent credit rules", () => {
   it("rejects malformed counted gains at the canonical boundary", () => {
     for (const patch of [
       { per: { of: "opponent_hand_size" } },
+      { per: { of: ["runner_runs_this_turn"] } },
       { per: {} },
       { per: { of: "runner_runs_this_turn", subtype: "cyberpunk" } },
       { per: { of: "installed_runner_resources" } },

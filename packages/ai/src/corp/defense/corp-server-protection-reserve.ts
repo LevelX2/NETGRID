@@ -5,7 +5,7 @@ import {
   visibleRunnerNextTurnPreparationCreditGain,
   visibleRunnerPreparationIncomePerClick,
 } from "@netgrid/engine";
-import type { AiDecisionInput } from "@netgrid/shared";
+import { isRemoteServerId, type AiDecisionInput } from "@netgrid/shared";
 import type { CorpExactIceRezRouteProjection } from "../../runtime/corp-exact-ice-rez-route";
 import {
   assessBestFundedCorpScoreProtection,
@@ -21,7 +21,7 @@ import {
   compareExactProbabilities,
   type ExactProbability,
 } from "../../runtime/corp-score-protection-assessment";
-import { reusableScoreFort } from "../../corp-deck-playbook";
+import { remoteCapacity } from "../scoring-remote/scoring-remote-sites";
 import { decisionDerivedValue } from "../../decision-derived-cache";
 
 /** Conditional exposure of this exact terminal HQ agenda after a random shuffle.
@@ -163,6 +163,8 @@ type CorpProtectionClaimScope = Readonly<{
 
 type CorpServerProtectionClaims = Readonly<{
   claims: readonly CorpServerProtectionClaim[];
+  /** A proven stop with the current board, even without a free activation. */
+  stoppedWithoutRez: readonly string[];
   unknownServerIds: readonly string[];
 }>;
 
@@ -300,6 +302,7 @@ function quoteServerProtectionClaims(
   availableCorpCredits: number,
 ): CorpServerProtectionClaims {
   const claims: CorpServerProtectionClaim[] = [];
+  const stoppedWithoutRez: string[] = [];
   const unknownServerIds: string[] = [];
   for (const server of input.playerView.servers) {
     if (scope.centralOnly && server.id !== "hq" && server.id !== "rd") continue;
@@ -396,6 +399,8 @@ function quoteServerProtectionClaims(
       else unknownServerIds.push(server.id);
       continue;
     }
+    if (protection.fundedProtection && protection.selectedRezCosts.length === 0)
+      stoppedWithoutRez.push(server.id);
     const partialTerminalProtection =
       terminal &&
       protection.protection.runnerAccessSuccessProbability.numerator <
@@ -450,7 +455,7 @@ function quoteServerProtectionClaims(
       a.credits - b.credits ||
       a.serverId.localeCompare(b.serverId),
   );
-  return { claims, unknownServerIds };
+  return { claims, stoppedWithoutRez, unknownServerIds };
 }
 
 export type CorpRezOpportunityAssessment = Readonly<{
@@ -604,7 +609,12 @@ export function vacantFortStopCost(
   server: AiDecisionInput["playerView"]["servers"][number],
   centralReserve: number,
 ) {
-  if (server.root.length && !reusableScoreFort(input, server.id)) return;
+  if (
+    isRemoteServerId(server.id)
+      ? remoteCapacity(input.playerView, server) !== "vacant"
+      : server.root.length > 0
+  )
+    return;
   const result = nextTurnFortProtection(input, server, {
     available: corpGeneralCredits(input.playerView.own),
     reserved: centralReserve,

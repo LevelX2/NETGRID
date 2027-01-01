@@ -113,6 +113,39 @@ it("keeps the cheap three-click line separate from the expensive two-click hit",
   );
 });
 
+it.each([9, 10, 11])(
+  "counts the visible surcharge on each prospective operation with %i free credits",
+  (credits) => {
+    const { state, buildInput } = fixture({
+      hand: [CHANCE, AUDIT, PUNITIVE],
+      credits,
+      surcharge: true,
+    });
+    state.runner.coreDamage = 1;
+    RealEngineFixtureBuilder.forState(state).withRunnerGripSize(4);
+    const input = buildInput(state);
+    const { decision } = select(input);
+    // Returning the surcharge source competes with the development draw.
+    // Inspect the actual parent even when Oldboy chooses the other order.
+    const draw = residentPlanPortfolioSnapshot(input)!
+      .instances.flatMap((p) =>
+        p.moduleId === "corp.punish_campaign"
+          ? [(p.moduleState as PunishState).signal.developmentDrawNeed]
+          : [],
+      )
+      .find((n) => n?.actionId === drawId(input));
+    expect(selectedDrawNeed(input, decision)).toBeUndefined();
+    if (credits === 9) expect(draw).toBeUndefined();
+    else
+      expect(draw?.lineCosts).toEqual([
+        { definitionId: SCORCHED, credits: 10, clicks: 3 },
+        ...(credits === 11
+          ? [{ definitionId: URBAN, credits: 11, clicks: 2 }]
+          : []),
+      ]);
+  },
+);
+
 it("can look for the tag when the held damage is already sufficient", () => {
   const { input } = fixture({
     hand: [SCORCHED, PUNITIVE, SHOCK],
@@ -274,6 +307,7 @@ function fixture(
     score?: boolean;
     defense?: boolean;
     fallGuy?: boolean;
+    surcharge?: boolean;
     clicks?: number;
     credits?: number;
   } = {},
@@ -292,7 +326,10 @@ function fixture(
       ...Array<number>(6).fill(FILLER),
     ]);
   const fallGuy = 373;
-  const runnerDeck = deck("runner", [fallGuy, ...Array<number>(7).fill(251)]);
+  const runnerDeck = deck("runner", [
+    options.surcharge ? 1264 : fallGuy,
+    ...Array<number>(7).fill(251),
+  ]);
   const state = createGame({
     seed: "punish-component-draw",
     setupMode: "completed",
@@ -321,6 +358,8 @@ function fixture(
     builder
       .withCorpRemoteRoot("r1", POLITICAL, 3)
       .withRezzedCorpIceOnServer("r1", WALL);
+  if (options.surcharge)
+    builder.withRunnerResourceInstalled(1264).withRunnerGripSize(5);
   if (options.fallGuy)
     builder.withRunnerResourceInstalled(fallGuy).withRunnerGripSize(5);
   const score = (definitionId: number, side: "corp" | "runner") => {

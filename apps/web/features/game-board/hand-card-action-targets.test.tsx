@@ -55,6 +55,8 @@ import { CardImagePreferenceContext } from "../cards/card-display-settings";
 import { ActiveServerGrid } from "./ActiveServerGrid";
 import { ActiveRunnerZoneBoard } from "./ActiveRunnerZoneBoard";
 import { boardTrashActionProps } from "../../app/action-board/trash-targets";
+import { bypassCodeFixture } from "../../../../tests/cards/bypass-code/fixture";
+import { serverRunEventLabel } from "../../app/action-board/run-label";
 import { underworldFixture } from "../../../../tests/cards/underworld-resources/fixture";
 
 // Keep the real rendered button and capture its activation callback for the
@@ -172,6 +174,22 @@ function menuLabels(html: string): string[] {
     value: "menuitem",
   });
 }
+
+it.each(APP_LOCALES)("keeps both ICE positions in run event menus and server actions in %s", locale => {
+  const f = bypassCodeFixture({ duplicate: true });
+  const native = getPlayerView(f.state, "runner");
+  for (const view of [native, buildMatchPlayerOffer(native)]) {
+    const labels = menuLabels(renderHand(view, locale, f.source));
+    const offers = view.legalActions.filter(a => a.source === f.source);
+    expect(offers).toHaveLength(2);
+    for (const action of offers) {
+      const label = boardCardActionLabel(view, action, presentations, locale);
+      expect(label).toContain((locale === "fr" ? "glace " : "ICE ") + action.payload?.runRezLockTargetPosition);
+      expect(labels.some(text => text.includes(label))).toBe(true);
+      expect(serverRunEventLabel(view, action, presentations, locale)).toContain(label);
+    }
+  }
+});
 
 it("offers the operation only for the bound resource, never the heap", () => {
   const f = underworldFixture();

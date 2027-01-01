@@ -17,6 +17,7 @@ export function corpStartCreditProfile(engine: {
         readonly recipient?: unknown;
         readonly visibility?: unknown;
         readonly amount?: unknown;
+        readonly per?: unknown;
         readonly condition?: unknown;
       }[];
     }[];
@@ -38,6 +39,7 @@ export function corpStartCreditProfile(engine: {
     for (const effect of start.effects) {
       if (
         effect.kind !== "gain_credits" ||
+        effect.per !== undefined ||
         effect.condition !== undefined ||
         (effect.recipient !== "controller" && effect.recipient !== "corp") ||
         effect.visibility !== "public" ||

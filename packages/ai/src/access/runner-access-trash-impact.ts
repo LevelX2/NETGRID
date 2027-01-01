@@ -436,6 +436,7 @@ export function assessRunnerAccessTrashImpactFromPlanningCard(params: {
       : undefined;
   const deniedOperationProfit =
     simpleCorpIncome?.kind === "gain_credits" &&
+    simpleCorpIncome.per === undefined &&
     simpleCorpIncome.recipient === "controller" &&
     playCost?.kind === "fixed"
       ? Math.max(0, simpleCorpIncome.amount - playCost.credits)

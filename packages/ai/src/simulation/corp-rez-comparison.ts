@@ -9,7 +9,7 @@ import {
   readExactInstalledCorpIceRezQuote,
 } from "../runtime/corp-exact-ice-rez-route";
 import { scoringTurns } from "./corp-score-schedule";
-import { restrictedRezSource } from "./corp-draw-runner-window";
+import { restrictedRezSource } from "../corp/score/score-alternatives";
 
 // The simulator can retain only the projects priced at this exact ICE offer.
 export function compareBinaryIceOffer(input: AiDecisionInput) {

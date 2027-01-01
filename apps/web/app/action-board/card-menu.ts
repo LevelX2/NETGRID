@@ -395,6 +395,8 @@ export function contextualCardActionLabel(
   locale: AppLocale = "de",
   actionCard?: VisibleCard,
 ): string {
+  if (action.type === "play_event" && action.payload?.runRezLockTargetPosition !== undefined)
+    return actionButtonLabel(action, cardPresentationsById, locale);
   const reserve = iceReservePreparationActionLabel(
     action,
     cardPresentationsById,

@@ -6,7 +6,7 @@ import {
   assessCorpAgendaWindowRisk,
   type AgendaRiskNotes,
 } from "../corp/defense/corp-agenda-window-risk";
-import { agendaTerms } from "./corp-draw-runner-window";
+import { agendaTerms } from "../corp/score/score-alternatives";
 import { readCorpAgendaInstallTiming } from "../actions/corp-agenda-install-score-horizon";
 import { scoreSchedule } from "./corp-score-schedule";
 import { spareIce } from "./corp-ice-supply";

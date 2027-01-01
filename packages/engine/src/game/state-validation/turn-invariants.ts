@@ -56,6 +56,11 @@ export function validateIdentityAbilityUsage(
 }
 
 export function validateTurnState(errors: string[], state: GameState): void {
+  if (
+    state.turnActionsSpent !== undefined &&
+    (!Number.isSafeInteger(state.turnActionsSpent) || state.turnActionsSpent < 1)
+  )
+    errors.push("turnActionsSpent must be a positive integer.");
   const temporaryDerez = state.runnerTurnFlags?.temporaryNamedIceDerez;
   if (
     temporaryDerez !== undefined &&

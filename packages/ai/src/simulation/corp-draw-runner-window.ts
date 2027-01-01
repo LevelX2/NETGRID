@@ -1,4 +1,3 @@
-import { planningCardByDefinitionId } from "@netgrid/cards/planning";
 import { priceDrawPosition } from "./corp-draw-linear";
 import type { CorpTurnForecast } from "@netgrid/engine";
 import type { AiDecisionInput, PlayerView } from "@netgrid/shared";
@@ -9,7 +8,7 @@ import {
   corpServerAgendaExposure,
   corpServerProtectionClaims,
 } from "../corp/defense/corp-server-protection-reserve";
-import { corpConditionalScoreCreditReserve } from "../corp/score/score-protection-needs";
+import { agendaTerms } from "../corp/score/score-alternatives";
 import type { CorpFundedRemoteAccessRiskNeed as Need } from "../runtime/corp-funded-score-protection";
 import { visibleInstalledRoot } from "../runtime/visible-server-cards";
 
@@ -22,25 +21,6 @@ export type DrawProject = {
   target: Need["targetServerId"];
   maximum: Need["objective"]["maximumRunnerAccessSuccessProbability"];
 };
-
-export function restrictedRezSource(view: Pick<PlayerView, "servers" | "own">) {
-  return (
-    !!view.own.installRezOnlyCredits ||
-    [
-      ...view.own.scoreArea,
-      ...view.servers.flatMap((s) =>
-        visibleInstalledRoot(s).filter((c) => c.rezzed),
-      ),
-    ].some(
-      (c) =>
-        c.known &&
-        c.definitionId !== undefined &&
-        planningCardByDefinitionId(
-          c.definitionId,
-        )?.engine.restrictedHostedCreditSource?.usableFor.includes("rez_ice"),
-    )
-  );
-}
 
 export const unavailable = (reason: string) => ({
   status: "open" as const,
@@ -77,34 +57,6 @@ function runnerInput(project: Pick<DrawProject, "input">, window: Window) {
     eventTail: [],
   };
   return { status: "known" as const, current };
-}
-
-export function agendaTerms(
-  current: AiDecisionInput,
-  card: PlayerView["own"]["gripOrHq"][number],
-) {
-  const view = current.playerView;
-  const { advancementRequirement: required, agendaPoints: points } = card;
-  if (
-    !card.known ||
-    card.type !== "agenda" ||
-    required === undefined ||
-    points === undefined ||
-    !Number.isSafeInteger(required) ||
-    required < 0 ||
-    !Number.isSafeInteger(points) ||
-    points < 0
-  )
-    return unavailable("agenda_terms");
-  if (restrictedRezSource(view)) return unavailable("payment_source");
-
-  const advance = Math.max(0, required - (card.advancementCounters ?? 0));
-  const afterScore = corpConditionalScoreCreditReserve(
-    current,
-    card,
-    view.own.agendaPoints + points >= view.agendaPointsToWin,
-  );
-  return { status: "known" as const, points, advance, afterScore };
 }
 
 // The same side-safe runner window supplies both the reserve and the hand

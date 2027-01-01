@@ -186,7 +186,7 @@ export function matchEntry({
         accountMatchStartPreferencesLoadedFor !==
           accountSession.account.accountId)
     ) {
-      setNotice(noticeT("preferencesStillLoading"));
+      setNotice(noticeT("preferencesStillLoading"), "information");
       return false;
     }
     return true;
@@ -515,7 +515,7 @@ export function matchEntry({
           });
       if (!request.isCurrent()) return;
       if ("awaitingPeer" in rejoined) {
-        setNotice(noticeT("resumeAwaitingPeer"));
+        setNotice(noticeT("resumeAwaitingPeer"), "information");
         void host.refreshStorageQuote?.();
         return;
       }
@@ -536,7 +536,7 @@ export function matchEntry({
       transitions.openJoined(rejoined, account.displayName);
       setEntryTab("play");
       setActiveMatchWorkspace("game");
-      setNotice(lobby ? "" : noticeT("gameResumed"));
+      setNotice(lobby ? "" : noticeT("gameResumed"), "information");
       void refreshOpenLanMatches(true);
     } catch (error) {
       if (!request.isCurrent()) return;
@@ -607,7 +607,7 @@ export function matchEntry({
       join.clearPin?.();
       const view = transitions.openJoined(joined, displayName);
       if ("playerView" in view)
-        setNotice(noticeT("joined", { side: gameT(`side.${joined.side}`) }));
+        setNotice(noticeT("joined", { side: gameT(`side.${joined.side}`) }), "information");
     } finally {
       request.finish();
     }

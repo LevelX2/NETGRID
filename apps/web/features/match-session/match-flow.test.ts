@@ -7,7 +7,7 @@ import {
   buildMatchPlayerOffer,
 } from "@netgrid/engine";
 import { beforeEach, describe, it, expect, vi } from "vitest";
-import { createTranslator } from "use-intl/core";
+import { createTranslator, type Messages } from "use-intl/core";
 import {
   DEFAULT_RULES_FORMAT,
   type ApiCreateMatchResponse,
@@ -106,12 +106,12 @@ function boardBinding(value: ApiSidePayload) {
       own: { credits: value.playerView.own.credits, clicks: value.playerView.own.clicks, agendaPoints: value.playerView.own.agendaPoints } } };
 }
 
-const noticeT = createTranslator({
+const noticeT = createTranslator<Messages, "Notices">({
   locale: "de",
   messages: de,
   namespace: "Notices",
 });
-const gameT = createTranslator({
+const gameT = createTranslator<Messages, "Board.page">({
   locale: "de",
   messages: de,
   namespace: "Board.page",
@@ -684,7 +684,7 @@ describe("ending and continuing a match", () => {
         knownMatchVersion: 1,
       });
       expect(ui.sessionRef.current).toBeNull();
-      expect(ui.setNotice).toHaveBeenLastCalledWith(de.Notices.matchAborted);
+      expect(ui.setNotice).toHaveBeenLastCalledWith(de.Notices.matchAborted, "information");
     },
   );
 
@@ -740,6 +740,7 @@ describe("ending and continuing a match", () => {
     expect(ui.sessionRef.current).toBeNull();
     expect(ui.setNotice).toHaveBeenLastCalledWith(
       de.Notices.matchOfflineTimeout,
+      "information",
     );
   });
 
@@ -882,7 +883,7 @@ describe("AI failure", () => {
       expect.not.objectContaining({ continueSeries: true }),
     );
     expect(ui.sessionRef.current).toBeNull();
-    expect(ui.setNotice).toHaveBeenLastCalledWith(noticeT("aiFailureEnded"));
+    expect(ui.setNotice).toHaveBeenLastCalledWith(noticeT("aiFailureEnded"), "information");
   });
   it("opens the replay after voiding a series game", async () => {
     const ui = setup();
@@ -900,7 +901,7 @@ describe("AI failure", () => {
       "/api/matches/example/series-next",
     ]);
     expect(ui.sessionRef.current?.matchId).toBe(created.matchId);
-    expect(ui.setNotice).toHaveBeenLastCalledWith(noticeT("aiFailureReplayed"));
+    expect(ui.setNotice).toHaveBeenLastCalledWith(noticeT("aiFailureReplayed"), "information");
   });
   it("routes a voided Sealed AI series round to the authenticated successor without rebuilding decks",async()=>{
     const ui=setup(session,{...active,seriesGame:{gameNumber:1,gamesPlanned:2,sealedSessionId:"sealed-original"}},true,true);
@@ -1003,7 +1004,7 @@ function messageContext(ui: ReturnType<typeof setup>) {
     sessionState,
     storage: ui.transitions.storage,
     source: sessionState.captureSession(),
-    setMatchNotice: vi.fn(),
+    onMatchNotice: vi.fn(),
     presentMatchStartLogo: vi.fn(),
     setRecentSession: vi.fn(),
     setUndoNotice: vi.fn(),
@@ -1083,7 +1084,7 @@ describe("cancelling the human lobby from the practice tab", () => {
       );
       expect(ui.sessionRef.current).toBeNull();
       expect(ui.selectStartTab).toHaveBeenCalledWith("host");
-      expect(ui.setNotice).toHaveBeenLastCalledWith(de.Notices.lobbyCancelled);
+      expect(ui.setNotice).toHaveBeenLastCalledWith(de.Notices.lobbyCancelled, "information");
       expect(ui.closeSocket).toHaveBeenCalledOnce();
     },
   );
@@ -1177,7 +1178,7 @@ describe("incoming match updates", () => {
       previousConnection,
     );
     expect(ui.sessionState.getSnapshot().view).toMatchObject(boardBinding(current));
-    expect(previousConnection.setMatchNotice).not.toHaveBeenCalled();
+    expect(previousConnection.onMatchNotice).not.toHaveBeenCalled();
     expect(previousConnection.setUndoPanelOpen).not.toHaveBeenCalled();
   });
 });
@@ -1252,7 +1253,7 @@ describe("shared HTTP and WebSocket view ordering", () => {
     expect(ui.sessionRef.current).toBeNull();
     expect(ui.closeSocket).toHaveBeenCalledOnce();
     expect(ui.common.setEntryTab).toHaveBeenCalledWith("play");
-    expect(ui.setNotice).toHaveBeenLastCalledWith(de.Notices.lobbyLeftInactive);
+    expect(ui.setNotice).toHaveBeenLastCalledWith(de.Notices.lobbyLeftInactive, "information");
   });
   it.each([
     ["host_timeout", de.Notices.lobbyHostTimedOut],
@@ -1277,7 +1278,7 @@ describe("shared HTTP and WebSocket view ordering", () => {
         ui.sessionState.captureSession(),
       );
       ui.lifecycle.completeLobbyCancellation();
-      expect(ui.setNotice).toHaveBeenLastCalledWith(message);
+      expect(ui.setNotice).toHaveBeenLastCalledWith(message, "information");
       expect(ui.sessionRef.current).toBeNull();
     },
   );
@@ -1297,7 +1298,7 @@ describe("shared HTTP and WebSocket view ordering", () => {
     await ui.lifecycle.cancelMatchLifecycle();
     expect(ui.sessionRef.current).toBeNull();
     expect(ui.selectStartTab).toHaveBeenCalledWith("host");
-    expect(ui.setNotice).toHaveBeenLastCalledWith(de.Notices.lobbyCancelled);
+    expect(ui.setNotice).toHaveBeenLastCalledWith(de.Notices.lobbyCancelled, "information");
     expect(ui.closeSocket).toHaveBeenCalledOnce();
   });
   it("completes cancellation using the newer terminal view and its recovery data", async () => {
@@ -1324,7 +1325,7 @@ describe("shared HTTP and WebSocket view ordering", () => {
     expect(io.updateSessionRecovery.mock.calls.at(-1)?.[1]).toMatchObject(boardBinding(current));
     expect(ui.closeSocket).toHaveBeenCalledOnce();
     expect(ui.common.setConnection).toHaveBeenLastCalledWith("offline");
-    expect(ui.setNotice).toHaveBeenLastCalledWith(de.Notices.matchCancelled);
+    expect(ui.setNotice).toHaveBeenLastCalledWith(de.Notices.matchCancelled, "information");
   });
   it("does not apply retention from a previous opening of the same session", async () => {
     const ui = setup();

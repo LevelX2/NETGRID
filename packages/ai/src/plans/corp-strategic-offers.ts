@@ -4,12 +4,19 @@ import type {
 } from "../simulation/corp-offer-deck";
 import type { CorpPositionFeatures } from "../simulation/corp-position-features";
 import { isRemoteServerId, type AiDecisionInput } from "@netgrid/shared";
-import { visibleInstalledRoot } from "../runtime/visible-server-cards";
+import {
+  directPlacementAccess,
+  offeredAccess,
+  preparesAmbush,
+} from "../corp/ambush/ambush-outlook";
+import { remoteCapacity } from "../corp/scoring-remote/scoring-remote-sites";
+import { punishForAction } from "../corp/punish/punish-outlook";
 import { punishExecutionForAction } from "../corp/punish/punish-route-facts";
 import { currentLegalActionsById } from "../actions/current-legal-action";
 import { hasCorpActionRiskProjection, readCorpActionRiskProjection } from "../corp/defense/corp-action-risk-projection";
 import { currentIceSaleConsequences } from "../corp/defense/corp-ice-liquidation";
 import { isCorpOpeningTurnSerial } from "../runtime/corp-opening-rush";
+import { scoreObjective } from "../corp/score/score-alternatives";
 import { economyAlternative } from "../corp/economy/economy-alternatives";
 import { actionClickCost, actionCreditCost } from "../runtime/action-cost";
 import type { CorpFundingOrder } from "./corp-funding-orders";
@@ -145,7 +152,9 @@ function currentStep(
 function details(
   source: CorpStrategySources,
   h: TurnPlanningHeadCandidate,
+  candidate: TurnRemainderSearchOffer["candidate"],
   order: CorpFundingOrder | undefined,
+  independent: boolean,
 ) {
   const { domain: d, input } = source;
   const root = strategicRole(h.rootPlanModuleId);
@@ -217,6 +226,20 @@ function details(
       ? punishExecutionForAction(campaign, id, input.playerView.stateVersion)
       : undefined;
   const punish = execution ?? campaign;
+  const punishment = independent
+    ? punishForAction(
+        input,
+        id,
+        punish ??
+          d.punishCampaigns.find(
+            (p) =>
+              p.developmentDrawNeed?.actionId === id ||
+              p.routeContract?.fundingActionIds.includes(id) ||
+              p.actionIds?.includes(id),
+          ),
+        candidate,
+      )
+    : undefined;
   const route = provider ? execution?.routeContract : campaign?.routeContract;
   const freeExecution =
     !!execution &&
@@ -267,6 +290,7 @@ function details(
       score: score
         ? {
             phase: score.phase,
+            ...(independent ? { objective: scoreObjective(score) } : {}),
             points: score.agendaPoints,
             closeout: score.sameTurnCloseout,
             advances: score.conversion?.remainingAdvancementClicks ?? null,
@@ -433,7 +457,23 @@ function details(
             plannedAdvances: trap.plannedAdvancementTarget,
             known: trap.runnerKnowledgeState ?? null,
             compromised: trap.bluffCompromised ?? null,
-            ...(trap.installExposure && { access: trap.installExposure }),
+            ...(trap.patternKind ? { purpose: trap.patternKind } : {}),
+            ...(trap.installRoute
+              ? {
+                  preparation: {
+                    install: trap.installRoute.creditCost,
+                    gap: trap.installRoute.fundingGap,
+                    reservedForScore:
+                      trap.installRoute.accessPreparation?.reservedScoreCredits ?? 0,
+                    ...(trap.installRoute.centralReserve !== undefined
+                      ? { reservedForCentrals: trap.installRoute.centralReserve }
+                      : {}),
+                  },
+                }
+              : {}),
+            ...(trap.installExposure && {
+              access: offeredAccess(trap.installExposure),
+            }),
           }
         : null,
       virus: virus
@@ -443,6 +483,7 @@ function details(
             drawRescue: !!(virus.removesMandatoryDrawShortfall || virus.drawRoute),
           }
         : null,
+      ...(punishment ? { punishment } : {}),
       punish: punish
         ? {
             phase: punish.phase,
@@ -506,7 +547,7 @@ function rootActivation(
 export function describeStrategyLine(
   s: CorpStrategySources,
   line: TurnRemainderSearchLine,
-  compareEconomy = false,
+  independent = false,
 ) {
   const steps = line.steps.map((step) => {
     const o = s.offers.find((x) => x.head.candidateId === step.candidateId);
@@ -525,7 +566,13 @@ export function describeStrategyLine(
   const a = currentStep(s, h);
   const iceSale = currentIceSaleConsequences(s.input, a);
   const order = s.funding.get(h.candidateId);
-  const { target, facts, recipient, remoteSlots } = details(s, h, order);
+  const { target, facts, recipient, remoteSlots } = details(
+    s,
+    h,
+    entry.candidate,
+    order,
+    independent,
+  );
   const server =
     target ??
     (typeof a.payload?.serverId === "string" ? a.payload.serverId : null);
@@ -538,7 +585,7 @@ export function describeStrategyLine(
           ? server
           : "remote";
   const service =
-    compareEconomy && h.moduleId === "corp.economy" && h.executorParentNeedId
+    independent && h.moduleId === "corp.economy" && h.executorParentNeedId
       ? s.domain.economyNeeds.find(
           (n) =>
             n.kind === "parent_funding" &&
@@ -548,6 +595,10 @@ export function describeStrategyLine(
         )
       : undefined;
   const frame = line.projectedFrame;
+  const placementAccess =
+    independent && !facts.ambush
+      ? directPlacementAccess(s.input, a)
+      : undefined;
   const quote = a.payload?.postInstallRezQuoteFinalCredits;
   const installation =
     a.type === "install_card" &&
@@ -594,7 +645,8 @@ export function describeStrategyLine(
       provider,
       site: kind,
       investment: order?.kind ?? a.type,
-      ...(compareEconomy
+      ...(placementAccess ? { placementAccess } : {}),
+      ...(independent
         ? {
             economyEffect: economyAlternative(
               s.input.playerView,
@@ -669,6 +721,39 @@ export type CorpStrategicOffer = ReturnType<
   typeof describeStrategyLine
 >["option"];
 
+// A recipient does not make an immediate, independently measured
+// receipt conditional. Recheck the whole path, including later moves.
+export function ambushPriceBoundary(
+  offer: Pick<
+    Frozen<CorpStrategicOffer>,
+    "role" | "provider" | "economyEffect"
+  > & {
+    outlook?: {
+      after: Parameters<typeof preparesAmbush>[0];
+      steps?: readonly { ambushSetup?: true }[];
+      stop: string;
+    };
+  },
+  independent: boolean,
+) {
+  if (independent && offer.outlook?.steps?.some((step) => step.ambushSetup))
+    return preparesAmbush(offer.outlook.after)
+      ? "conditional_access"
+      : "unpriced_asset_loss";
+  if (offer.provider === "ambush") return "conditional_access";
+  if (offer.role !== "ambush") return;
+  if (
+    independent &&
+    offer.provider === "economy" &&
+    offer.economyEffect?.kind === "receipt" &&
+    offer.economyEffect.timing === "immediate" &&
+    offer.outlook?.steps?.length &&
+    offer.outlook.stop === "turn_complete"
+  )
+    return;
+  return "conditional_access";
+}
+
 export function isMaterialCentralInstall(
   o: Pick<
     CorpStrategicOffer,
@@ -697,17 +782,20 @@ export function singleAgendaOpening(input: AiDecisionInput) {
   );
 }
 
-function vacantFort(site: AiDecisionInput["playerView"]["servers"][number]) {
+function vacantFort(
+  input: AiDecisionInput,
+  site: AiDecisionInput["playerView"]["servers"][number],
+) {
   return (
     isRemoteServerId(site.id) &&
     site.ice.length > 0 &&
-    !visibleInstalledRoot(site).length
+    remoteCapacity(input.playerView, site) === "vacant"
   );
 }
 
 export function reusableAgendaSite(input: AiDecisionInput, server: string) {
   return input.playerView.servers.some(
-    (site) => site.id === server && vacantFort(site),
+    (site) => site.id === server && vacantFort(input, site),
   );
 }
 
@@ -715,7 +803,7 @@ export function canTransferAgenda(input: AiDecisionInput) {
   const view = input.playerView;
   return (
     singleAgendaOpening(input) ||
-    (view.servers.some(vacantFort) &&
+    (view.servers.some((site) => vacantFort(input, site)) &&
       view.own.gripOrHq.filter((c) => c.known && c.type === "agenda").length ===
         1)
   );

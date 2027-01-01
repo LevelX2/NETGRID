@@ -2,6 +2,7 @@
 
 import { useContext } from "react";
 import { isAmountChoice } from "../../app/action-board/amount-actions";
+import { serverRunEventLabel } from "../../app/action-board/run-label";
 import { orderedActionGroups } from "../../app/action-board/run-actions";
 import { AmountActions } from "./AmountActions";
 import {
@@ -149,7 +150,17 @@ export function LegalActionsPanel({
     );
   const menuActions = (actions: LegalAction[]) =>
     iceRepairSelection ? iceCounterRepairMenuActions(actions) : actions;
-  const actionLabels = (action: LegalAction) => {
+  const actionLabels = (action: LegalAction, primary: boolean) => {
+    if (
+      !primary &&
+      selectedContext?.kind === "server" &&
+      action.type === "play_event" &&
+      action.payload?.runnerEventRun === true
+    ) {
+      return {
+        label: serverRunEventLabel(view, action, cardPresentationsById, locale),
+      };
+    }
     // A preference change is confirmed without replacing the current offer.
     if (
       windowHold?.mode === "reinforced" &&
@@ -520,7 +531,7 @@ export function LegalActionsPanel({
             primary ? "button actionButton primary" : "button actionButton"
           }
           key={action.actionId}
-          {...actionLabels(action)}
+          {...actionLabels(action, primary)}
           tone={tone}
           onClick={() => selectAction(action)}
           disabled={disabled}

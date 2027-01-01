@@ -47,6 +47,7 @@ async function renderFortColumns(page: Page, archives: "visible" | "hidden" | "e
           const [selected, select] = useState(false);
           const [log, setLog] = useState(false);
           const [submitted, setSubmitted] = useState(0);
+          const [collapsed, setCollapsed] = useState(null);
           const [planning, setPlanning] = useState(false);
           const [overlay, setOverlay] = useState("");
           const [advancementCounters, setAdvancementCounters] = useState(3);
@@ -202,8 +203,8 @@ async function renderFortColumns(page: Page, archives: "visible" | "hidden" | "e
                       handCardsStyle={{}}
                       desktopHandEnabled
                       cardDisplayMode="text-card"
-                      boardZoneCollapsedFor={() => false}
-                      toggleBoardZoneCollapsed={noop}
+                      boardZoneCollapsedFor={key => key === collapsed}
+                      toggleBoardZoneCollapsed={key => setCollapsed(key === collapsed ? null : key)}
                       cardActionsFor={card => card.known && card.type === "agenda" ?
                         [1,2].map(amount => ({
                           type:"advance_card", side:"corp", source:card.instanceId, actionId:amount,
@@ -427,13 +428,51 @@ test("Corp agenda menu and advancement keep the playmat at the scroll limit", as
   expect(await position()).toEqual(before);
 });
 
+test("Fort scrollbar follows the visible fraction, dragging, scrolling and resizing", async ({ page }) => {
+  await renderFortColumns(page);
+  await page.setViewportSize({ width: 620, height: 800 });
+  const control = page.getByRole("slider", { name: "Fortreihe verschieben" });
+  const row = page.locator(".fortScroller");
+  await expect(control).toBeVisible();
+  await control.press("Home");
+  await expect.poll(() => row.evaluate(el => el.scrollLeft)).toBe(0);
+  const bounds = (await control.boundingBox())!;
+  expect(bounds.height).toBeLessThan(30);
+  const grip = () => control.evaluate(el =>
+    parseFloat(getComputedStyle(el).getPropertyValue("--fort-thumb")));
+  const full = await row.evaluate(el => {
+    const forts = el.querySelectorAll("article.server");
+    return forts[forts.length - 1]!.getBoundingClientRect().right -
+      forts[0]!.getBoundingClientRect().left;
+  });
+  const size = await grip();
+  expect(size).toBeCloseTo(bounds.width ** 2 / full, 0);
+  const y = bounds.y + bounds.height / 2;
+  await page.mouse.move(bounds.x + size / 2, y);
+  await page.mouse.down();
+  await page.mouse.move(bounds.x + bounds.width / 2, y, { steps: 10 });
+  await page.mouse.up();
+  expect(Number(await control.inputValue())).toBeCloseTo(50, 0);
+  expect(await row.evaluate(el => el.scrollLeft)).toBeCloseTo((full - bounds.width) / 2, -1);
+  await control.press("ArrowRight");
+  await expect.poll(async () => Number(await control.inputValue())).toBeGreaterThan(50);
+  await control.press("ArrowLeft");
+  await expect.poll(async () => Number(await control.inputValue())).toBeCloseTo(50, 0);
+  await row.evaluate(el => el.scrollTo(el.scrollWidth, 0));
+  await expect.poll(async () => Number(await control.inputValue())).toBeGreaterThan(99);
+  await page.setViewportSize({ width: 810, height: 800 });
+  await expect.poll(grip).toBeGreaterThan(size);
+  await page.setViewportSize({ width: 2400, height: 800 });
+  await expect(control).toHaveCount(0);
+});
+
 test("Crowded forts stay readable and keep usable run controls", async ({
   page,
 }) => {
   await renderFortColumns(page);
   const scroller = page.locator(".fortScroller");
-  const chooser = page.locator(".fortNav select");
-  await expect(chooser).toBeVisible();
+  const scrollbar = page.locator(".fortNav input");
+  await expect(scrollbar).toBeVisible();
   await page.getByRole("button", { name: "Plan", exact: true }).click();
   const run = scroller.locator(
     '[data-server-id="hq"][data-testid="server-run-action"]',
@@ -452,7 +491,16 @@ test("Crowded forts stay readable and keep usable run controls", async ({
   }
   const { width, height } = (await run.boundingBox())!;
   expect(height).toBeGreaterThanOrEqual(43);
-  expect(width).toBeGreaterThanOrEqual(60);
+  expect(width).toBeGreaterThanOrEqual(32);
+  const heading = scroller.locator('article[data-server-id="hq"] .fortHeader');
+  expect(width).toBeLessThan((await heading.boundingBox())!.width);
+  for (const selector of [".fortPile.hq", ".fortPile.rd", ".fortPileLane .fortPreview"]) {
+    const card = scroller.locator(selector + " .cardSlot").first();
+    expect((await card.boundingBox())!.width).toBeGreaterThan(60);
+  }
+  const expand = scroller.locator(".fortPileLane .fortExpand");
+  await expect(expand).toHaveText("");
+  await expect(expand).toHaveAccessibleName(/Archiv/);
   const overflowing = await forts.evaluateAll((items) =>
     items.flatMap((fort) => {
       const bounds = fort.getBoundingClientRect();
@@ -608,8 +656,8 @@ test("Fort columns preserve positions, focus and separate installed Archives car
       expect(iceGap, `${label} ICE`).toBeGreaterThanOrEqual(-tolerance);
     }
   };
-  const chooser = page.locator(".fortNav select");
-  await expect(chooser).toBeVisible();
+  const scrollbar = page.locator(".fortNav input");
+  await expect(scrollbar).toBeVisible();
   const fit = page.getByRole("button", { name: "Fit", exact: true });
   await fit.click();
   for (const [width, scale] of [
@@ -629,7 +677,7 @@ test("Fort columns preserve positions, focus and separate installed Archives car
       )
       .toBe(scale);
     await checkIceNumbers(scale);
-    await expect(chooser).toHaveCount(width === 1100 ? 1 : 0);
+    await expect(scrollbar).toHaveCount(width === 1100 ? 1 : 0);
   }
   await fit.click();
   await expect(row.locator("article").first()).toHaveCSS(
@@ -661,18 +709,26 @@ test("Fort columns preserve positions, focus and separate installed Archives car
     ).toBeVisible();
   }
   await page.setViewportSize({ width: 2400, height: 900 });
-  await expect(chooser).toHaveCount(0);
+  await expect(scrollbar).toHaveCount(0);
   await expect(page.locator(".fortNav")).toHaveCount(0);
   await expect(row.getByTestId("server-run-action")).toHaveCount(0);
   const plan = page.getByRole("button", { name: "Plan", exact: true });
   await plan.click();
   const start = (id: string) =>
-    row.locator(`[data-server-id="${id}"] .fortHeader`);
+    row.locator(`article[data-server-id="${id}"] .fortRunButton`);
   const resultLabel = page.getByTestId("run-result");
   await expect(row.getByTestId("server-run-action")).toHaveCount(3);
-  await expect(start("archives").locator(".fortRunIcon")).toHaveCount(0);
-  await start("archives").click();
+  await expect(start("archives")).toHaveCount(0);
+  await row.locator('article[data-server-id="archives"] .fortHeader').click();
   await expect(page.getByTestId("run-result")).toHaveText("select-archives");
+  const hq = row.locator('article[data-server-id="hq"]');
+  await hq.locator(".fortName").click();
+  await expect(resultLabel).toHaveText("select-hq");
+  await hq.locator(".zoneCollapseButton").click();
+  await expect(hq.locator(".serverBody")).toHaveCount(0);
+  await hq.locator(".zoneCollapseButton").click();
+  await expect(hq.locator(".serverBody")).toBeVisible();
+  await expect(resultLabel).toHaveText("select-hq");
   await expect(start("hq").locator(".costActionIcon")).toBeVisible();
   await start("hq").click();
   await expect(resultLabel).toHaveText("direct");
@@ -683,7 +739,7 @@ test("Fort columns preserve positions, focus and separate installed Archives car
   await expect(resultLabel).toHaveText("select-r1");
   await plan.click();
   await page.setViewportSize({ width: 1100, height: 740 });
-  await expect(chooser).toBeVisible();
+  await expect(scrollbar).toBeVisible();
   const ice = row.locator('article[data-server-id="rd"] .iceCardSlot');
   await expect(ice.locator(".cardPositionBadge")).toHaveText(["1", "2", "3"]);
   await expect(ice.nth(1).locator(".runPositionFrame")).toBeVisible();
@@ -723,7 +779,7 @@ test("Fort columns preserve positions, focus and separate installed Archives car
   // Both jump targets must be fully off screen after selecting the last fort.
   const wide = page.viewportSize()!;
   await page.setViewportSize({ width: 620, height: wide.height });
-  await chooser.selectOption("r6");
+  await scrollbar.press("End");
   await expect(ice.nth(1)).not.toBeInViewport();
   await jump.click();
   await expect(ice.nth(1)).toBeInViewport();
@@ -732,11 +788,11 @@ test("Fort columns preserve positions, focus and separate installed Archives car
   ).toBeFocused();
   const changeTarget = page.getByRole("button", { name: "Change target" });
   const hqRoot = row.locator('article[data-server-id="hq"] .rootLane');
-  await chooser.selectOption("r6");
+  await scrollbar.press("End");
   await expect(hqRoot).not.toBeInViewport();
   await changeTarget.click();
   await expect(hqRoot).toBeInViewport();
-  await chooser.selectOption("r6");
+  await scrollbar.press("End");
   await expect(hqRoot).not.toBeInViewport();
   await page
     .getByRole("button", { name: "Zur Run-Position bei HQ springen" })
@@ -784,7 +840,7 @@ test("Fort columns preserve positions, focus and separate installed Archives car
   await page.setViewportSize({ width: 390, height: 844 });
   await checkFortAlignment("corp");
   await checkIceNumbers();
-  await page.getByRole("combobox").selectOption("r5");
+  await scrollbar.press("End");
   await expect(row.locator('article[data-server-id="r5"]')).toBeInViewport();
   const remote = row.locator('article[data-server-id="r5"]');
   await expect(remote.locator(".fortPreview .cardSlot")).toHaveCount(3);
@@ -838,11 +894,11 @@ test("Fort columns preserve positions, focus and separate installed Archives car
   await expect(ice.nth(1)).not.toBeInViewport();
   await page.getByRole("button", { name: "Next ICE" }).click();
   await expect(ice.first()).toBeInViewport();
-  await chooser.selectOption("r5");
+  await scrollbar.press("End");
   await expect(ice.first()).not.toBeInViewport();
   await page.getByRole("button", { name: "Next ICE" }).click();
   await expect(ice.nth(1)).toBeInViewport();
-  await chooser.selectOption("r5");
+  await scrollbar.press("End");
   await page
     .locator(".phoneBoardBar")
     .getByText("Run", { exact: true })
@@ -906,16 +962,16 @@ test("Touch screens confirm a direct Run with a second tap", async ({
   await renderFortColumns(page);
   await page.setViewportSize({ width: 390, height: 844 });
   await page.getByRole("button", { name: "Plan", exact: true }).click();
-  const header = (id: string) =>
-    page.locator(`article[data-server-id="${id}"] .fortHeader`);
+  const runButton = (id: string) =>
+    page.locator(`article[data-server-id="${id}"] .fortRunButton`);
   const result = page.getByTestId("run-result");
-  await header("rd").click();
-  await expect(header("rd")).toHaveAccessibleName(/Zum Starten erneut tippen/);
+  await runButton("rd").click();
+  await expect(runButton("rd")).toHaveAccessibleName(/Zum Starten erneut tippen/);
   await expect(result).toHaveText("");
-  await header("hq").click();
-  await expect(header("rd")).not.toHaveAccessibleName(/erneut tippen/);
+  await runButton("hq").click();
+  await expect(runButton("rd")).not.toHaveAccessibleName(/erneut tippen/);
   await expect(result).toHaveText("");
-  await header("hq").click();
+  await runButton("hq").click();
   await expect(result).toHaveText("direct");
   await context.close();
 });

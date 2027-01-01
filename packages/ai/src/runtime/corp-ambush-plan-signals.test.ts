@@ -13,6 +13,7 @@ import {
 } from "../belief-state";
 import type { CorpStrategicIntentProfile } from "../corp-strategic-intent";
 import type { ResidentPlanPortfolio } from "../plans/resident-plan-portfolio";
+import { prepareAmbushReview } from "../corp/ambush/ambush-outlook";
 import { ambushModule } from "../corp/ambush/ambush-plan-module";
 import { instantiatePlanProposal } from "../plans/plan-instance";
 import type { PlanSchedulerContext } from "../plans/plan-scheduler";
@@ -607,6 +608,24 @@ describe("Corp ambush plan signal duplicate scope", () => {
 });
 
 describe("Corp compromised Ambush disposition", () => {
+  it.each([false, true])(
+    "reports only exact Runner evidence even without a retained plan (exposed %s)",
+    (exposed) => {
+      const { input } = installedTrapFixture({ exposed, corpCredits: 3 });
+      const read = prepareAmbushReview(input, [])!;
+      const facts = read(input.playerView, undefined, null);
+      expect(facts).toContainEqual(
+        expect.objectContaining({
+          change: "held",
+          to: "remote",
+          revealedBy: exposed ? "expose" : null,
+          withoutAccess: { payment: 0, available: null },
+        }),
+      );
+      expect(JSON.stringify(facts)).not.toContain("trap-installed");
+    },
+  );
+
   it("recycles an exactly exposed weak TRAP through the exact legal route", () => {
     const fixture = installedTrapFixture({ exposed: true, corpCredits: 3 });
     const [signal] = buildCorpAmbushPlanSignals(fixture);

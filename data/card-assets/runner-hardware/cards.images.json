@@ -280,11 +280,12 @@
       },
       "artwork": {
         "file": "art/onr_v1_124_corolla-speed-chip.png",
-        "sha256": "ca75df04006a67364a4d7eacfe588100d943355a6c327ad9bb3b004fbcc0c259"
+        "sha256": "101d4b66602dab54ea1c82a6ff95e3bbaed0647dae22190204dd29c7ebcc1d81"
       },
       "de": {
-        "file": "generated-runner-hardware/onr_v1_124_corolla-speed-chip-de-6f100aad48ef6be8.webp",
-        "sha256": "6f100aad48ef6be889904a14be74eb48e112cec7e18d6b509cdd1f0641b1ef67",
+        "file": "generated-runner-hardware/onr_v1_124_corolla-speed-chip-de-b3716c0dbbdfc046.webp",
+        "sha256": "b3716c0dbbdfc046ee68e5e7b0f642285309fb973f76108792236219e18b760b",
+        "byteSize": 549774,
         "layout": {
           "ruleFont": 36,
           "titleFont": 46,
@@ -292,12 +293,12 @@
           "bottom": 924.0399999999998,
           "limit": 977,
           "lineCount": 6
-        },
-        "byteSize": 677700
+        }
       },
       "en": {
-        "file": "generated-runner-hardware/onr_v1_124_corolla-speed-chip-en-4268aa013da21c74.webp",
-        "sha256": "4268aa013da21c74a712533b3edc603f3821692b92a33ec40b0eb4907c30de27",
+        "file": "generated-runner-hardware/onr_v1_124_corolla-speed-chip-en-afc8d6d9040884e7.webp",
+        "sha256": "afc8d6d9040884e7133445348345d0f49f18ad627dbcd4a5a01e408501f3df80",
+        "byteSize": 548988,
         "layout": {
           "ruleFont": 36,
           "titleFont": 57,
@@ -305,13 +306,12 @@
           "bottom": 924.0399999999998,
           "limit": 977,
           "lineCount": 6
-        },
-        "byteSize": 677208
+        }
       },
       "fr": {
-        "file": "generated-runner-hardware/onr_v1_124_corolla-speed-chip-fr-443635478d8ac097.webp",
-        "sha256": "443635478d8ac0971b9526716a672b91e9a1de402d679db03c2617a9a4f4bf96",
-        "byteSize": 674876
+        "file": "generated-runner-hardware/onr_v1_124_corolla-speed-chip-fr-17b957e110ff775e.webp",
+        "sha256": "17b957e110ff775e1c4745e21d1d2848b146dd0aaa8932b49b2a401839658e03",
+        "byteSize": 547442
       }
     },
     {
@@ -739,11 +739,12 @@
       },
       "artwork": {
         "file": "art/onr_v1_133_militech-mram-chip.png",
-        "sha256": "44bb44909af31c409d45bda6c352c9af8909959d83e3dad8da7b86e5f1bdc54b"
+        "sha256": "867ec7738d0abd9244759f9479df95481040e36f116c59cf3f287119d5998665"
       },
       "de": {
-        "file": "generated-runner-hardware/onr_v1_133_militech-mram-chip-de-a4955e521ca11e4f.webp",
-        "sha256": "a4955e521ca11e4f6972dddb156de6c9b1f547233dacbb069e3dc0719311c122",
+        "file": "generated-runner-hardware/onr_v1_133_militech-mram-chip-de-b886e9017022d552.webp",
+        "sha256": "b886e9017022d55228a4686afdf3cebce7ad6f689c5007b6c2723c90ff60cb10",
+        "byteSize": 582014,
         "layout": {
           "ruleFont": 36,
           "titleFont": 57,
@@ -751,12 +752,12 @@
           "bottom": 702.64,
           "limit": 977,
           "lineCount": 1
-        },
-        "byteSize": 281060
+        }
       },
       "en": {
-        "file": "generated-runner-hardware/onr_v1_133_militech-mram-chip-en-b5467bc01f55371b.webp",
-        "sha256": "b5467bc01f55371b22fe1e6a14022fc0c4f62fc2a03b7bc9bd58d9f645b6a2dc",
+        "file": "generated-runner-hardware/onr_v1_133_militech-mram-chip-en-e61338fdc269f42d.webp",
+        "sha256": "e61338fdc269f42d0a1da61ae5e971e72448f78b3058d5136560e8322671eb3a",
+        "byteSize": 581928,
         "layout": {
           "ruleFont": 36,
           "titleFont": 57,
@@ -764,13 +765,12 @@
           "bottom": 702.64,
           "limit": 977,
           "lineCount": 1
-        },
-        "byteSize": 281260
+        }
       },
       "fr": {
-        "file": "generated-runner-hardware/onr_v1_133_militech-mram-chip-fr-7cd56fd8377b90e5.webp",
-        "sha256": "7cd56fd8377b90e575d975bf54dfe0cd09d45990c4db90be43d3024383ef14a4",
-        "byteSize": 280852
+        "file": "generated-runner-hardware/onr_v1_133_militech-mram-chip-fr-10255a17de09c3fe.webp",
+        "sha256": "10255a17de09c3feb177108d3487691cd6987f593df812f818944f743b80fd60",
+        "byteSize": 581698
       }
     },
     {
@@ -1402,11 +1402,12 @@
       },
       "artwork": {
         "file": "art/onr_v1_146_zetatech-mem-chip.png",
-        "sha256": "1e8119793754df8580f9dde9cce73dfcb40181e595c4142018a2a437858ec270"
+        "sha256": "1ee55f1856626457315fa2bf3868df5186a5edbd6189a59fd3e21abe4476111f"
       },
       "de": {
-        "file": "generated-runner-hardware/onr_v1_146_zetatech-mem-chip-de-253664b756ae8fd6.webp",
-        "sha256": "253664b756ae8fd66fc733438584d7524161dc0de7800e6089721eb07f8236c7",
+        "file": "generated-runner-hardware/onr_v1_146_zetatech-mem-chip-de-a6f452525020590b.webp",
+        "sha256": "a6f452525020590b7e2427299f2f7b86467119a06be0f8002e97b33d9d141c97",
+        "byteSize": 554374,
         "layout": {
           "ruleFont": 36,
           "titleFont": 54.5,
@@ -1414,12 +1415,12 @@
           "bottom": 702.64,
           "limit": 977,
           "lineCount": 1
-        },
-        "byteSize": 543064
+        }
       },
       "en": {
-        "file": "generated-runner-hardware/onr_v1_146_zetatech-mem-chip-en-46292995b228be03.webp",
-        "sha256": "46292995b228be03d7070dc62b3c4886c62bfd2e4f7d8dc39071f944d512c64f",
+        "file": "generated-runner-hardware/onr_v1_146_zetatech-mem-chip-en-e114fc95699d395f.webp",
+        "sha256": "e114fc95699d395f914911772c21bc9194810b79f54b6b058ff4291fffaca49a",
+        "byteSize": 555430,
         "layout": {
           "ruleFont": 36,
           "titleFont": 57,
@@ -1427,13 +1428,12 @@
           "bottom": 702.64,
           "limit": 977,
           "lineCount": 1
-        },
-        "byteSize": 543978
+        }
       },
       "fr": {
-        "file": "generated-runner-hardware/onr_v1_146_zetatech-mem-chip-fr-4f39551a6ac98308.webp",
-        "sha256": "4f39551a6ac983088f225ede904f66997fec50e745c4f88077a93c13ac335cde",
-        "byteSize": 542140
+        "file": "generated-runner-hardware/onr_v1_146_zetatech-mem-chip-fr-2a2376bce3e0dd75.webp",
+        "sha256": "2a2376bce3e0dd75fe07b4415721f7fbe57cf2443da49f2d7c78228c882c0600",
+        "byteSize": 553208
       }
     },
     {
@@ -1657,11 +1657,12 @@
       },
       "artwork": {
         "file": "art/onr_proteus_139_eurocorpse-tm-spin-chip.png",
-        "sha256": "25ebe61576667e320664ca9a51da770bdc732222921e9045c402b9372567b1e2"
+        "sha256": "705b02f5cebb76ce24975a37eeeeadeeb463d470602d5aada829f8af3bc72fdb"
       },
       "de": {
-        "file": "generated-runner-hardware/onr_proteus_139_eurocorpse-tm-spin-chip-de-cafb4e51e84de12b.webp",
-        "sha256": "cafb4e51e84de12b90ea5cd5a2ffe59a5bfaae1fd5a96b74f5c0cc44f0d81ec0",
+        "file": "generated-runner-hardware/onr_proteus_139_eurocorpse-tm-spin-chip-de-890ff44ceda23a17.webp",
+        "sha256": "890ff44ceda23a17e12ac43f2417a628c51d2ae910ca5356b0fa79d66a432a9d",
+        "byteSize": 554560,
         "layout": {
           "ruleFont": 33,
           "titleFont": 57,
@@ -1669,12 +1670,12 @@
           "bottom": 942.4600000000002,
           "limit": 977,
           "lineCount": 7
-        },
-        "byteSize": 299932
+        }
       },
       "en": {
-        "file": "generated-runner-hardware/onr_proteus_139_eurocorpse-tm-spin-chip-en-56945d43eb28ecc0.webp",
-        "sha256": "56945d43eb28ecc0b8572b6913e3918e360e84ecd032f49361e499eaa3b422fb",
+        "file": "generated-runner-hardware/onr_proteus_139_eurocorpse-tm-spin-chip-en-7bdf1bf0c9eaca65.webp",
+        "sha256": "7bdf1bf0c9eaca65f287f33712e70ed5b264d28846c4e2101f7413bb518eed9f",
+        "byteSize": 555266,
         "layout": {
           "ruleFont": 32,
           "titleFont": 47.5,
@@ -1682,13 +1683,12 @@
           "bottom": 933.84,
           "limit": 977,
           "lineCount": 7
-        },
-        "byteSize": 299824
+        }
       },
       "fr": {
-        "file": "generated-runner-hardware/onr_proteus_139_eurocorpse-tm-spin-chip-fr-b7c3bc3fefdbb36c.webp",
-        "sha256": "b7c3bc3fefdbb36c17d910a037f0919542fbe07ff650fc0570be04fceeb531f7",
-        "byteSize": 310430
+        "file": "generated-runner-hardware/onr_proteus_139_eurocorpse-tm-spin-chip-fr-7bc1c17dcb467694.webp",
+        "sha256": "7bc1c17dcb467694277749358a308d57e1f121aa11904727f4daae5d66f17bdc",
+        "byteSize": 551748
       }
     },
     {

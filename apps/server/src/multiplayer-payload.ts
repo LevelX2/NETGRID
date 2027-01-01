@@ -57,7 +57,7 @@ export type SidePayloadBuilderDeps = {
 };
 
 export function playerSlotForSession(
-  record: StoredMatch,
+  record: Pick<StoredMatch, "match" | "sessions" | "privateSealedSolo">,
   session: SessionRecord,
 ): SeriesPlayerSlot {
   if (record.privateSealedSolo && record.match.series)
@@ -90,7 +90,7 @@ function matchDeckIcons(
 
 // Keep the portrait with the participant across side swaps.
 export function portraitForSide(
-  record: StoredMatch,
+  record: Pick<StoredMatch, "match" | "sessions" | "privateSealedSolo">,
   side: Side | undefined,
 ): { portraitId?: PortraitId } {
   if (!side || record.match.aiControllers?.[side]?.type === "ai") return {};

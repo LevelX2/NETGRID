@@ -1,5 +1,9 @@
 import { corpTrashableInstalledRunnerResourceIds } from "../install/runner-corp-trash-prohibition";
-import { corpOperationSurcharge } from "../payment/corp-operation-surcharge";
+import {
+  corpOperationCreditAvailability,
+  corpOperationSurcharge,
+} from "../payment/corp-operation-surcharge";
+import { corpGeneralCreditAvailability } from "../payment/corp-general-credit-availability";
 import { isRunnerAccessTrashCounterTarget } from "../access/access-trash-counter-target";
 import { cardImplementationForDefinitionId } from "../../card-implementations/registry";
 import { activeObligationDebtCount } from "../../mechanics/obligation-debt";
@@ -183,7 +187,7 @@ export function createCorpRuntimeResolvers(
     const maxTrashCount = Math.min(
       eligibleHardwareIds.length,
       Math.floor(
-        Math.max(0, state.corp.credits - corpOperationSurcharge(state).amount) /
+        corpOperationCreditAvailability(state) /
           playCost.creditsPerX,
       ),
     );
@@ -248,7 +252,7 @@ export function createCorpRuntimeResolvers(
     const paidCredits =
       Number(legalAction.costs[0]?.credits) -
       corpOperationSurcharge(state).amount;
-    const creditsBeforePlay = state.corp.credits + paidCredits;
+    const creditsBeforePlay = corpGeneralCreditAvailability(state) + paidCredits;
     const currentMaximum = Math.min(
       eligibleHardwareIds.length,
       Math.floor(creditsBeforePlay / playCost.creditsPerX),

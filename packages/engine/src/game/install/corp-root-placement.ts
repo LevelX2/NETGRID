@@ -148,17 +148,23 @@ export function corpRootAgendaOrNodeCapacityInServer(
   );
 }
 
-export function corpRemoteCanReceiveAgenda(
+export function corpRemoteAgendaPlacement(
   state: GameState,
   server: CorpServer,
   hqAgendas: readonly CardDefinition[],
-): boolean {
-  if (server.kind !== "remote") return false;
-  if (hqAgendas.length === 0) {
-    // A prepared fort can wait for a future agenda in an eligible root.
-    return canPlaceAgendaOrAsset(state, server, "agenda");
-  }
-  return hqAgendas.some((agenda) =>
-    canInstallCorpRootCardInServer(state, agenda, server),
-  );
+) {
+  // A prepared fort may wait for a future agenda. A legal overwrite is
+  // not a spare slot: it removes the assets before their effects can help.
+  const canReceiveAgenda =
+    server.kind === "remote" &&
+    (hqAgendas.length === 0
+      ? canPlaceAgendaOrAsset(state, server, "agenda")
+      : hqAgendas.some((agenda) =>
+          canInstallCorpRootCardInServer(state, agenda, server),
+        ));
+  const replacesAssets =
+    canReceiveAgenda &&
+    corpRootMainCardIdsInServer(state, server).length >=
+      corpRootAgendaOrNodeCapacityInServer(state, server);
+  return { canReceiveAgenda, replacesAssets };
 }

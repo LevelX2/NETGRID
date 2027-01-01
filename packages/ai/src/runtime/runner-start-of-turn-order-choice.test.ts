@@ -69,12 +69,11 @@ describe("Runner start-of-turn order choice", () => {
         },
       }),
     );
-    const [selectedId] = decision.selectedChoices!
-      .selectedOptionIds as string[];
-    const selected = choice.options.find((option) => option.id === selectedId);
-    expect(opening.cardInstances[String(selected?.value)]?.definitionId).toBe(
-      blackball,
+    const expected = choice.options.find(
+      (option) => opening.cardInstances[String(option.value)]?.definitionId === blackball,
     );
+    expect(expected).toBeDefined();
+    expect(decision.selectedChoices?.selectedOptionIds).toEqual([expected!.id]);
   });
 
   it.each([0, 1])(

@@ -1,3 +1,5 @@
+import { visibleCorpOperationSurcharge } from "@netgrid/engine";
+import { corpGeneralCredits } from "../../plans/corp-credit-obligation";
 import { parseCanonicalCapabilityId } from "@netgrid/cards/planning";
 import {
   type AiPlayerView,
@@ -100,6 +102,9 @@ export function sanitizeCurrentCorpPunishQuoteSet(
         sourceCapabilityId: step.sourceCapabilityId,
         clicks: step.clicks,
         credits: step.credits,
+        ...(step.operationSurcharge !== undefined
+          ? { operationSurcharge: step.operationSurcharge }
+          : {}),
         ...(step.agendaPointCost !== undefined
           ? { agendaPointCost: step.agendaPointCost }
           : {}),
@@ -473,6 +478,7 @@ function validOrderedPunishSteps(
   quoteSet: CorpPunishRouteQuoteSet,
   view: AiPlayerView,
 ): boolean {
+  const surcharge = visibleCorpOperationSurcharge(view);
   if (
     !uniqueNonblankStrings(route.steps.map((step) => step.stepId)) ||
     route.steps.some(
@@ -484,6 +490,20 @@ function validOrderedPunishSteps(
         !validPunishStepKind(step.kind) ||
         !nonNegativeInteger(step.clicks) ||
         !nonNegativeInteger(step.credits) ||
+        (step.operationSurcharge !== undefined &&
+          (!nonNegativeInteger(step.operationSurcharge) ||
+            step.operationSurcharge < 1 ||
+            step.operationSurcharge > step.credits)) ||
+        (step.operationSurcharge ?? 0) !==
+          (surcharge &&
+          view.own.gripOrHq.some(
+            (c) =>
+              c.instanceId === step.sourceCardInstanceId &&
+              c.definitionId === step.sourceCardDefinitionId &&
+              c.type === "operation",
+          )
+            ? surcharge
+            : 0) ||
         (step.agendaPointCost !== undefined &&
           (route.steps.length !== 1 ||
             step.kind !== "meat_damage" ||
@@ -525,8 +545,19 @@ function validOrderedPunishSteps(
           visibleCurrentAction.expiresAtStateVersion &&
         action.costs.reduce((sum, cost) => sum + (cost.clicks ?? 0), 0) ===
           head.clicks &&
-        action.costs.reduce((sum, cost) => sum + (cost.credits ?? 0), 0) ===
-          head.credits &&
+        [action, visibleCurrentAction].every(
+          (candidate) =>
+            candidate.payload?.corpOperationSurchargeAmount ===
+              head.operationSurcharge &&
+            candidate.payload?.corpOperationSurchargeBase ===
+              (head.operationSurcharge === undefined
+                ? undefined
+                : head.credits - head.operationSurcharge) &&
+            candidate.costs.reduce(
+              (sum, cost) => sum + (cost.credits ?? 0),
+              0,
+            ) === head.credits,
+        ) &&
         validCurrentHardwareTrashAction(action, head) &&
         [action, visibleCurrentAction].every((candidate) =>
           head.agendaPointCost === undefined
@@ -570,7 +601,9 @@ function validHardwareTrashProjection(
     projection.legalMaximumX > projection.eligibleTargetCount ||
     !nonNegativeInteger(projection.creditsPerX) ||
     projection.creditsPerX < 1 ||
-    step.credits !== projection.selectedX * projection.creditsPerX
+    step.credits !==
+      projection.selectedX * projection.creditsPerX +
+        (step.operationSurcharge ?? 0)
   ) {
     return false;
   }
@@ -689,7 +722,7 @@ function validResponsePaymentEnvelope(
       envelope.paymentKnowledge === "bounded_public" ||
       envelope.paymentKnowledge === "unknown") &&
     nonNegativeInteger(envelope.corpCreditsAvailable) &&
-    envelope.corpCreditsAvailable === view.own.credits &&
+    envelope.corpCreditsAvailable === corpGeneralCredits(view.own) &&
     nonNegativeInteger(envelope.runnerCreditsVisible) &&
     envelope.runnerCreditsVisible === quoteSet.runnerCreditsVisible &&
     validRange(envelope.corpResponseCredits) &&

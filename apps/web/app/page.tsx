@@ -19,6 +19,7 @@ import { usePaymentSupport } from "../features/actions/usePaymentSupport";
 import { WorkspaceReloadContext } from "../features/app-shell/DeferredWorkspace";
 import shellImages from "../lib/shell-images.json";
 import { useShellBackgrounds } from "../features/app-shell/useShellBackgrounds";
+import { InformationButton, InformationDialog, type InformationTab, type InformationAccess } from "../features/app-shell/InformationDialog";
 import { StartScreen, type EntryTab } from "../features/app-shell/StartScreen";
 import {
   BetaPlayerAccess,
@@ -53,7 +54,7 @@ import {
 import { matchLifecycle } from "../features/match-session/match-lifecycle";
 import { applyMatchMessage } from "../features/match-session/match-messages";
 import { AiFailureDialog } from "../features/match-session/AiFailureDialog";
-import { isCurrentAiFailure } from "../features/match-session/ai-failure";
+import { isCurrentAiFailure, confirmedAiRetry, type AiFailureRetry } from "../features/match-session/ai-failure";
 import { matchRecovery } from "../features/match-session/match-recovery";
 import type { MatchSessionBinding } from "../features/match-session/match-session-state";
 import { matchTransitions } from "../features/match-session/match-transitions";
@@ -106,8 +107,9 @@ import { type SelectionId } from "../lib/presented-player-view";
 
 import { useRouter } from "next/navigation";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
-import { matchDeckName } from "../i18n/standard-deck-names";
+import { buildMatchInformation } from "../features/app-shell/match-information-model";
 import { useLocale, useTranslations } from "use-intl/react";
+import type { AppLocale } from "../i18n/locale";
 
 import type {
   ApiClientGameMode,
@@ -270,7 +272,7 @@ import {
 } from "../features/actions/AccessReviewModals";
 import { PlayerWindowControls } from "../features/actions/ActionControls";
 import { DamageImpactOverlay } from "../features/actions/DamageImpactOverlay";
-import { FloatingActionPanelOverlay } from "../features/actions/FloatingActionPanelOverlay";
+import { FloatingActionPanelOverlay, useFloatingActionAnchor } from "../features/actions/FloatingActionPanelOverlay";
 import {
   LegalActionsPanel,
   TurnActionSummary,
@@ -329,7 +331,7 @@ import {
   menuMusicAllowed,
   sessionStatus,
 } from "../features/app-shell/session-presentation";
-import { RecentGamesPanel } from "../features/recent/RecentGamesPanel";
+import { PersonalGamesPanel } from "../features/recent/PersonalGamesPanel";
 import { GameOverModal } from "../features/results/GameOverModal";
 import { type AiPacingMode } from "../features/settings/settings-model";
 
@@ -337,7 +339,9 @@ import { type AiDecisionDebugOverlayStatus } from "../features/debug/AiDecisionD
 import { AiPacingControls } from "../features/debug/AiPacingControls";
 import { effectiveAiTurnPresentation } from "../features/match-session/client-payload-helpers";
 import { useMatchNotice } from "../features/match-session/useMatchNotice";
-import { useMatchStartNotice } from "../features/match-session/useMatchStartNotice";
+import { NoticeHistory, NoticeSurface } from "../features/app-shell/NoticeHistory";
+import type { NoticeEntry } from "../features/match-session/notice-history";
+import type { MatchTransportNoticeKey } from "../features/match-session/useMatchTransport";
 import { useMatchTransport } from "../features/match-session/useMatchTransport";
 import { MatchHostConsole } from "../features/match-start/MatchHostConsole";
 import { MatchJoinConsole } from "../features/match-start/MatchJoinConsole";
@@ -352,7 +356,7 @@ import {
   zoneHighlighted,
 } from "../features/game-board/board-view-helpers";
 
-import { standardDeckCatalogBlocksSources } from "../features/account/standard-deck-catalog-state";
+import { standardDeckCatalogBlocksSources, standardDeckCatalogNotice } from "../features/account/standard-deck-catalog-state";
 import {
   useProfileIssues,
   ProfilePreferences,
@@ -424,7 +428,7 @@ function GamePage({
 }) {
   const profileIssues = useProfileIssues();
   const router = useRouter();
-  const locale = useLocale();
+  const locale = useLocale() as AppLocale;
   const boardT = useTranslations("Board");
   const gameT = useTranslations("Board.page");
   const errorT = useTranslations("Errors");
@@ -663,18 +667,59 @@ function GamePage({
 
   const [connection, setConnection] = useState<ConnectionState>("offline");
   const genericInvalidRequest = errorT("badRequest");
-  const noticeArea =
-    session && payload
-      ? `match:${session.matchId}:${activeMatchWorkspace}`
-      : `entry:${entryTab}`;
-  const {
-    notice,
-    transientNotice,
-    setMatchNotice,
-    setNotice,
-    confirmNotice,
-    dismissNotice,
-  } = useMatchNotice(noticeArea, genericInvalidRequest);
+  const noticeArea = session && payload ? activeMatchWorkspace : session ? "lobby" : entryTab;
+  // The self-session identifier is public account metadata, NOT a cookie, CSRF or seat token.
+  const noticeScope = accountSession.status === "guest" && accountSession.accessPolicy ? "guest"
+    : accountSession.status === "authenticated" && accountSession.account && accountSession.session
+      ? `account:${accountSession.account.accountId}:${accountSession.session.sessionId}` : null;
+  const noticeBinding = session ? { matchId: session.matchId, side: session.side, stateVersion: payload?.playerView.stateVersion ?? 0, revision: matchSnapshot.revision } : undefined;
+  const history = useMatchNotice(noticeScope, noticeArea, noticeBinding, genericInvalidRequest);
+  const { setNotice, confirmNotice, publish, observeProblem, resolve, resolveConnection, resolveDeckLoad, syncAnnouncement, onMatchEvent } = history;
+  const dismissNotice = () => { if (history.success) history.dismiss(history.success.id); };
+  const setDeckNotice = useCallback((text: string) => {
+    if (text) publish({ source: "decks", kind: "error", area: "decks", cause: "", text });
+  }, [publish]);
+  const confirmDeckNotice = useCallback((text: string) => {
+    if (text) publish({ source: "decks", kind: "success", area: "decks", cause: "", text });
+  }, [publish]);
+  const decksLoadedText = noticeT("personalDecksLoaded");
+  const onDeckLoadNotice = useCallback((result: "failed" | "loaded", text: string) => {
+    if (result === "loaded") resolveDeckLoad(decksLoadedText);
+    else publish({ source: "decks", kind: "error", cause: "personal_load", text, area: "decks" });
+  }, [publish, resolveDeckLoad, decksLoadedText]);
+  const onDeckMutationNotice = useCallback((result: "failed" | "resolved", cause: string, text?: string) => {
+    if (result === "resolved") resolve("decks", cause);
+    else if (text) publish({ source: "decks", kind: "error", cause, text, area: "decks" });
+  }, [publish, resolve]);
+  const onSealedHistoryFeedback = useCallback((kind: "error" | "resolved" | "information" | "success", cause: string, text?: string) => {
+    if (kind === "resolved") resolve("decks", cause);
+    else if (text) publish({ source: "decks", kind, area: kind === "success" ? "decks" : "sealed-owner", cause, text });
+  }, [publish, resolve]);
+  const transportNotice = useCallback((key: MatchTransportNoticeKey, text: string) => {
+    if (!session) return;
+    if (key === "reconnectCompleted" || key === "reconnecting") {
+      // Wait for the transport to report online after its confirmed synchronization.
+      return;
+    } else {
+      publish({ source: "connection", kind: "critical", cause: "connection", area: "game",
+        matchId: session.matchId, side: session.side, text });
+    }
+  }, [session?.matchId, session?.side, publish]);
+  const reconnectText = useRef(noticeT("reconnectCompleted"));
+  reconnectText.current = noticeT("reconnectCompleted");
+  // Only the transport's confirmed online state resolves its own offline incident.
+  const onTransportConnection = useCallback((value: ConnectionState) => {
+    setConnection(value);
+    if (session && value === "online") resolveConnection(session.matchId, session.side, reconnectText.current);
+  }, [session?.matchId, session?.side, resolveConnection]);
+  const sessionNoticeT = useTranslations("Account.session");
+  useEffect(() => {
+    if (accountSession.error && noticeScope &&
+      accountSession.error !== sessionNoticeT("passwordResetSuccess") &&
+      accountSession.error !== sessionNoticeT("passwordChangedSuccess")) {
+      observeProblem({ source:"account", kind:"error", cause:"account_operation", text:sessionNoticeT("requestFailed"), area:"account-owner" });
+    }
+  }, [accountSession.error, noticeScope, observeProblem, sessionNoticeT]);
   const [undoNotice, setUndoNotice] = useState("");
   const {
     standardDecks,
@@ -693,6 +738,7 @@ function GamePage({
     localDecks,
     localDecksLoaded,
     localDecksLoadError,
+    reloadPersonalDecks,
     accountDeckBusy,
     deckLibraryStoragePath,
     savedDeckFingerprints,
@@ -720,8 +766,10 @@ function GamePage({
     matchCardPool,
     rulesFormatId,
     deckTemplates,
-    setNotice,
-    confirmNotice,
+    setNotice: setDeckNotice,
+    confirmNotice: confirmDeckNotice,
+    onLoadNotice: onDeckLoadNotice,
+    onMutationNotice: onDeckMutationNotice,
     onLoadedDecks: initializeDeckSlots,
     onDraftChanged: clearDeckValidation,
   });
@@ -773,13 +821,13 @@ function GamePage({
   const chronicleWidth = chronicleWidthPreference.width;
   const [undoPanelOpen, setUndoPanelOpen] = useState(false);
   const [focusedCard, setFocusedCard] = useState<FocusedCard | null>(null);
-  const [matchDetailsOpen, setMatchDetailsOpen] = useState(false);
-  const { startNotice, onMatchStartNotice } = useMatchStartNotice(
-    payload?.matchId,
-    Boolean(matchStartLogoMatchId),
-    matchDetailsOpen,
-  );
-  const boardNotice = notice || startNotice;
+  const [informationTab, setInformationTab] = useState<InformationTab | null>(null);
+  useEffect(() => setInformationTab(null), [noticeScope]);
+  const matchStartedText = noticeT("matchStarted");
+  const onMatchStartNotice = useCallback((matchId: string, _text: string) => {
+    // Deck names belong to the current PlayerView in the detail window, not a persisted start record.
+    publish({ source: "match", kind: "information", cause: "start", area: "game", matchId, text: matchStartedText, once: true });
+  }, [publish, matchStartedText]);
   const {
     storageIssues: audioStorageIssues,
     audioLoaded,
@@ -823,6 +871,31 @@ function GamePage({
   const [aiPacingFallbackVisible, setAiPacingFallbackVisible] = useState(false);
   const [seriesTransitioning, setSeriesTransitioning] = useState(false);
   const [aiFailure, setAiFailure] = useState<ApiAiFailureNotice | null>(null);
+  const retryAiFailureBinding = useRef<(AiFailureRetry & { revision: number }) | null>(null);
+  useEffect(() => {
+    if (aiFailure && session?.matchId === aiFailure.matchId && session.side === aiFailure.side) {
+      const retry = retryAiFailureBinding.current;
+      const repeated = retry && retry.matchId === aiFailure.matchId && retry.side === aiFailure.side && retry.stateVersion === aiFailure.stateVersion;
+      if (repeated) retryAiFailureBinding.current = null;
+      (repeated ? publish : observeProblem)({ source:"ai", kind:"error", cause:`ai_failure:${aiFailure.stateVersion}`, text:noticeT("aiStepFailed"), area:"ai-owner",
+        matchId:aiFailure.matchId, side:aiFailure.side, minVersion:aiFailure.stateVersion });
+    }
+  }, [aiFailure, session?.matchId, session?.side, observeProblem, publish, noticeT]);
+  useEffect(() => {
+    const retry = retryAiFailureBinding.current;
+    if (!retry || !payload) return;
+    if (retry.revision !== matchSnapshot.revision || payload.matchId !== retry.matchId || payload.side !== retry.side) {
+      retryAiFailureBinding.current = null;
+      return;
+    }
+    // A successful send or another player's action is not recovery. Require
+    // side-safe native evidence of the AI progressing from the failed version.
+    if (confirmedAiRetry(retry, payload)) {
+      resolve("ai", `ai_failure:${retry.stateVersion}`, retry.matchId, retry.side);
+      resolve("ai", `ai_send:${retry.stateVersion}`, retry.matchId, retry.side);
+      retryAiFailureBinding.current = null;
+    }
+  }, [payload, matchSnapshot.revision, resolve]);
   const [startupStorageError, setStartupStorageError] = useState(false);
   const startupRecoveryStartedRef = useRef(false);
   useEffect(() => {
@@ -881,6 +954,7 @@ function GamePage({
     aiDecisionDebugOverlayPosition,
     setAiDecisionDebugOverlayPosition,
   } = useGameplayPreferences();
+  const floatingAnchor = useFloatingActionAnchor(actionPanelOverlayPosition);
   const backgroundStyle = useShellBackgrounds({
     world: true,
     board: cyberspaceBackgroundEnabled ? colorScheme : null,
@@ -1003,6 +1077,7 @@ function GamePage({
     if (lastAnimatedMatchIdRef.current === matchId) return;
     lastAnimatedMatchIdRef.current = matchId;
     setMatchStartLogoMatchId(matchId);
+    onMatchStartNotice(matchId, noticeT("matchStarted"));
   }
 
   useEffect(() => {
@@ -1055,8 +1130,8 @@ function GamePage({
       payload?.matchStatus === "active" &&
       payload.playerClock?.pausesWhenHidden === true,
     onMessage: applyServerMessage,
-    setConnection,
-    setNotice,
+    setConnection: onTransportConnection,
+    setNotice: transportNotice,
     translateNotice: (key) => noticeT(key),
   });
   const actionInputDisabled =
@@ -1103,6 +1178,22 @@ function GamePage({
       : undefined,
   });
 
+  useEffect(() => {
+    if (presentationIndexStatus === "error") publish({ source:"catalog", kind:"error", cause:"presentation_index", text:catalogT("loadFailed"), area:"catalog-owner" });
+    if (presentationIndexStatus === "ready") resolve("catalog", "presentation_index");
+  }, [presentationIndexStatus, publish, resolve, catalogT]);
+  useEffect(() => {
+    const outcome = standardDeckCatalogNotice(standardDeckCatalogState);
+    if (outcome === "failure" || outcome === "cachedFailure") {
+      publish({ source:"catalog", kind:outcome === "cachedFailure" ? "warning" : "error", cause:"standard_decks",
+        text:noticeT(outcome === "cachedFailure" ? "standardDecksRefreshFailed" : "standardDecksUnavailable"), area:"catalog-owner" });
+    }
+    if (outcome === "loaded") resolve("catalog", "standard_decks");
+  }, [standardDeckCatalogState.phase, standardDeckCatalogState.lastError, standardDeckCatalogState.loadedAt, standardDeckCatalogState.hasUsableCatalog, standardDeckCatalogState.refreshing, publish, resolve, noticeT]);
+  useEffect(() => {
+    if (deckCatalogStatus === "error") observeProblem({ source:"catalog", kind:"error", cause:"deck_catalog", text:catalogT("loadFailed"), area:"catalog-owner" });
+    if (deckCatalogStatus === "ready") resolve("catalog", "deck_catalog");
+  }, [deckCatalogStatus, observeProblem, resolve, catalogT]);
   const {
     setPendingAccessPresentationEvents,
     dismissedAccessEventIds,
@@ -1151,15 +1242,14 @@ function GamePage({
 
   useEffect(() => {
     if (chronicleWidthPreference.error) {
-      setNotice(
+      publish({ source:"options", kind:"error", area:"options", cause:"chronicle_width", text:
         noticeT(
           chronicleWidthPreference.error.operation === "load"
             ? "chronicleWidthLoadFailed"
             : "chronicleWidthSaveFailed",
-        ),
-      );
+        ) });
     }
-  }, [chronicleWidthPreference.error, noticeT, setNotice]);
+  }, [chronicleWidthPreference.error, noticeT, publish]);
 
   useEffect(() => {
     void fetch("/api/decks/templates", { cache: "no-store" })
@@ -1273,11 +1363,6 @@ function GamePage({
     serverUnavailable,
     accountActiveMatches,
     accountMatchCapacity,
-    recentGameResults,
-    recentGameResultsLoading,
-    recentGameResultsError,
-    recentGameResultsUpdatedAt,
-    refreshRecentGameResults,
   } = useMatchLists({
     accessBlocked: betaAccess.seatBlocked,
     accountId: accountSession.account?.accountId,
@@ -2446,7 +2531,7 @@ function GamePage({
           current.matchVersion === version
         )
           await sendInterruptionAction("request");
-        else setNotice(interruptionT("pauseChanged"));
+        else setNotice(interruptionT("pauseChanged"), "information");
       },
     });
   };
@@ -2832,7 +2917,7 @@ function GamePage({
     )
       return false;
     if (aiDecisionDebugShouldWaitForPreparation) {
-      setNotice(noticeT("aiPreparing"));
+      publish({ source:"ai", kind:"information", cause:`prepare:${payload.playerView.stateVersion}`, text:noticeT("aiPreparing"), area:"game", matchId:payload.matchId, side:payload.side, once:true });
       return false;
     }
     if (!ensureSocketConnected()) return false;
@@ -2850,14 +2935,26 @@ function GamePage({
           dismissActionCueForAiAdvance();
         },
       );
-      if (!sent) setNotice(noticeT("aiStepFailed"));
+      if (!sent) reportAiSendFailure(payload);
+      else {
+        const version = payload.playerView.stateVersion;
+        const aiSide = aiTurnPresentation.activeAiSide;
+        if (aiSide && history.entries.some((entry) => entry.source === "ai" && entry.cause === `ai_send:${version}` &&
+          entry.matchId === payload.matchId && entry.side === payload.side && entry.resolvedAt === undefined)) {
+          retryAiFailureBinding.current = { matchId:payload.matchId, side:payload.side, stateVersion:version, aiSide, revision:matchSnapshot.revision };
+        }
+      }
       return sent;
     } catch {
       pendingAiAdvanceKeyRef.current = null;
-      setNotice(noticeT("aiStepFailed"));
+      reportAiSendFailure(payload);
       return false;
     }
   };
+  function reportAiSendFailure(current: NonNullable<typeof payload>) {
+    publish({source:"ai",kind:"error",cause:`ai_send:${current.playerView.stateVersion}`,text:noticeT("aiStepFailed"),area:"game",
+      matchId:current.matchId,side:current.side,minVersion:current.playerView.stateVersion});
+  }
   useAiPacing({
     payload,
     session,
@@ -3150,7 +3247,7 @@ function GamePage({
       sessionState,
       storage: sessionStorage,
       source,
-      setMatchNotice,
+      onMatchNotice: onMatchEvent,
       setAiFailure,
       presentMatchStartLogo,
       setRecentSession,
@@ -3175,6 +3272,46 @@ function GamePage({
       payload?.matchInterruption?.status === "interrupted",
   );
   const statusText = badge ? gameT(badge.label) : "";
+  const informationT = useTranslations("AppShell.information");
+  const deckModeT = useTranslations("Games.deckMode");
+  const informationAccess: InformationAccess = {
+    inMatch: Boolean(session && payload && activeView && activeMatchIsGame),
+    open: informationTab !== null,
+    unread: history.unread,
+    onOpen: () => setInformationTab(session && payload && activeView && activeMatchIsGame ? "match" : "messages"),
+  };
+  const remedy = (entry: NoticeEntry) => {
+    if (entry.source === "decks" && entry.cause === "personal_load") {
+      return <button type="button" className="button" disabled={!localDecksLoaded} onClick={reloadPersonalDecks}>{informationT("retryDecks")}</button>;
+    }
+    if (entry.source === "decks" && selectedDeck && entry.cause === `save:${selectedDeck.deckId}`) {
+      return <button type="button" className="button" disabled={accountDeckBusy} onClick={() => void saveSelectedDeck()}>{catalogT("retry")}</button>;
+    }
+    if (entry.source === "catalog" && entry.cause === "presentation_index") {
+      return <button type="button" className="button" onClick={retryPresentationIndex}>{catalogT("retry")}</button>;
+    }
+    if (entry.source === "catalog" && entry.cause === "deck_catalog") {
+      return <button type="button" className="button" onClick={retryDeckCatalog}>{catalogT("retry")}</button>;
+    }
+    if (entry.source === "catalog" && entry.cause === "standard_decks") {
+      return <button type="button" className="button" onClick={reloadStandardDeckCatalog}>{catalogT("retry")}</button>;
+    }
+    if (entry.source === "storage" && entry.cause.startsWith("session:") && storageSnapshot.issues.some((issue) => entry.cause === `session:${issue.target}:${issue.operation}`)) {
+      return <button type="button" className="button" onClick={retrySessionStorage}>{catalogT("retry")}</button>;
+    }
+    if (entry.source === "connection" && entry.kind === "critical" && entry.resolvedAt === undefined &&
+        connection === "offline" && session?.matchId === entry.matchId && session?.side === entry.side && canReconnect) {
+      return <button type="button" className="button" data-manual-reconnect onClick={reconnect}>{gameT("reconnect")}</button>;
+    }
+    return null;
+  };
+  const informationMessages = <NoticeHistory entries={history.entries}
+    matchId={payload?.matchId} onRead={history.markRead}
+    remedy={remedy} storageFailed={history.storageFailed} />;
+  const noticeSurface = <NoticeSurface compact={Boolean(session && payload && activeMatchIsGame)} problems={history.visibleProblems} success={history.success}
+    onDismiss={history.dismiss} onCollapse={history.toggleCollapse} remedy={remedy}
+    openHistory={() => setInformationTab("messages")} storageFailed={history.storageFailed} />;
+
 
   const showingSessionRecovery = Boolean(session && !payload && !lobby);
   const canResumeRecentSession = Boolean(
@@ -3268,8 +3405,14 @@ function GamePage({
       </WorkspaceReloadContext.Provider>
     );
   };
+  const observeStorageProblem = useCallback((cause: string, text: string) => observeProblem({
+    source: "storage", kind: "error", cause, text, area: "storage-owner",
+  }), [observeProblem]);
+  const resolveStorageProblem = useCallback((cause: string) => resolve("storage", cause), [resolve]);
   const preferenceNotices = (
     <PreferenceStorageNotice
+      onObserve={observeStorageProblem}
+      onResolved={resolveStorageProblem}
       issues={[
         ...profileIssues,
         ...cardStorageIssues,
@@ -3283,15 +3426,19 @@ function GamePage({
       ]}
     />
   );
+  useEffect(() => {
+    if (storageSnapshot.storedSession.status === "ready") resolve("storage", "session:tab-session:read");
+  }, [storageSnapshot.storedSession.status, resolve]);
   const retrySessionStorage = () => {
     sessionStorage.retry();
     const recent = sessionStorage.readRecent();
-    if (recent.ok) setRecentSession(recent.value);
+    if (recent.ok) { setRecentSession(recent.value); resolve("storage", "session:recent-sessions:read"); }
     if (startupStorageError && !sessionState.getSnapshot().session)
       void restoreStartup();
   };
   const sessionStorageNotice = (
     <SessionStorageNotice
+      onObserve={observeStorageProblem}
       issues={storageSnapshot.issues}
       hasActiveSession={Boolean(session)}
       onRetry={retrySessionStorage}
@@ -3429,16 +3576,11 @@ function GamePage({
     ) : null;
   const recentGamesPanelProps = {
     activeGames: continueGames(false),
-    results: recentGameResults,
-    loading: recentGameResultsLoading,
-    error: recentGameResultsError,
-    updatedAt: recentGameResultsUpdatedAt,
-    accountMode: Boolean(accountSession.account),
+    accountId: betaAccess.seatBlocked ? undefined : accountSession.account?.accountId,
     onRefresh: () => {
-      void refreshRecentGameResults();
       void refreshOwnActiveMatches();
     },
-  } satisfies ComponentProps<typeof RecentGamesPanel>;
+  } satisfies ComponentProps<typeof PersonalGamesPanel>;
   const publicReporting =
     accountSession.accessPolicy?.issueReportingEnabled === true;
   const privateDiagnostics =
@@ -3607,16 +3749,21 @@ function GamePage({
         accessPanel={<BetaPlayerAccess access={betaAccess} area={betaArea} />}
         seatBlocked={betaAccess.seatBlocked}
         overviewSummary={betaAccess.status?.overviewSummary}
+        onAnnouncement={history.ready ? syncAnnouncement : undefined}
         privateInternetBeta={
           accountSession.accessPolicy?.betaAdmissionEnabled === true
         }
         releaseChannel={accountSession.accessPolicy?.releaseChannel}
         statusText={statusText}
+        information={informationAccess}
+        informationDialog={informationTab !== null ? (
+          <InformationDialog tab={informationTab} onTab={setInformationTab}
+            onDismiss={() => setInformationTab(null)} messages={informationMessages} />
+        ) : null}
         connection={connection}
         badgeState={badge?.state ?? connection}
         audioLab={audioLab}
-        notice={notice}
-        onDismissNotice={transientNotice ? dismissNotice : undefined}
+        noticeSurface={noticeSurface}
         lobbyProps={
           session && lobby && lobby.matchStatus !== "cancelled"
             ? {
@@ -3855,6 +4002,7 @@ function GamePage({
               {!ownSealedEditor ? deckWorkspaceNavigation : null}
               {ownSealedEditor ? (
                 <SealedDeckEditor
+                  onHistoryFeedback={onSealedHistoryFeedback}
                   key={`${ownSealedEditor.accountId}/${ownSealedEditor.session.sessionId}`}
                   initial={ownSealedEditor.session}
                   navigation={deckWorkspaceNavigation}
@@ -3900,6 +4048,7 @@ function GamePage({
                             ? "preparationCancelled"
                             : "preparationClosed",
                       ),
+                      "information",
                     );
                   }}
                   getReadyId={getResumeReadyId}
@@ -3924,6 +4073,7 @@ function GamePage({
                             started &&
                             workspaceBinding === sealedWorkspaceCache.current
                           ) {
+                            resolve("decks", `sealed:${ownSealedEditor.session.sessionId}:start`);
                             setSealedDirty(false);
                             sealedEditorIdentity.current = undefined;
                             setSealedEditor(undefined);
@@ -3952,7 +4102,7 @@ function GamePage({
               )}
             </>
           ),
-          recent: <RecentGamesPanel {...recentGamesPanelProps} />,
+          recent: <PersonalGamesPanel {...recentGamesPanelProps} />,
           options: <OptionsPanel {...optionsPanelProps} />,
           account: <AccountPanel accountSession={accountSession} />,
         }}
@@ -3977,9 +4127,6 @@ function GamePage({
     onToggleScoreArea: () => toggleScoreAreaOverlay(side),
   });
   const otherSide = opponentSide(activeView.side);
-  const aiDeckName = humanOpponentIsAi
-    ? matchDeckName(activeView, "opponent", locale)
-    : undefined;
   const opponentPanel = (
     <OpponentPanel
       {...resourcesFor(otherSide)}
@@ -4309,6 +4456,7 @@ function GamePage({
               }
               seatBlocked={betaAccess.seatBlocked}
               overviewSummary={betaAccess.status?.overviewSummary}
+              onAnnouncement={history.ready ? syncAnnouncement : undefined}
               matchId={payload?.matchId}
               privateInternetBeta={
                 accountSession.accessPolicy?.betaAdmissionEnabled === true
@@ -4324,8 +4472,7 @@ function GamePage({
               activeMatchIsGame={activeMatchIsGame}
               undoPanelOpen={undoPanelOpen}
               pendingUndo={payload.pendingUndo}
-              canReconnect={canReconnect}
-              matchDetailsOpen={matchDetailsOpen}
+              information={informationAccess}
               canStartNextSeriesGame={canStartNextSeriesGame}
               seriesTransitioning={seriesTransitioning}
               canReturnToStart={canReturnToStart}
@@ -4378,8 +4525,6 @@ function GamePage({
               canOpenDeckGuide={Boolean(activeStandardDeckGuide)}
               onWorkspace={setActiveMatchWorkspace}
               onToggleUndoPanel={() => setUndoPanelOpen((open) => !open)}
-              onReconnect={reconnect}
-              onToggleMatchDetails={() => setMatchDetailsOpen((open) => !open)}
               onStartNextSeriesGame={openNextSeriesPreparation}
               onLeaveMatch={returnToStartFromGame}
               onRequestForfeitMatch={requestForfeitMatch}
@@ -4422,85 +4567,41 @@ function GamePage({
                 <div className={`playerBar opponentBar side-${otherSide}`}>
                   {statusFor(otherSide)}
                 </div>
+                {topbarHidden && (
+                  <InformationButton text={statusText} state={badge?.state ?? connection} access={informationAccess} compact />
+                )}
                 <BoardViewToggle />
               </div>
             )}
+            {activeMatchIsGame && noticeSurface}
           </ActiveMatchChrome>
 
-          {matchDetailsOpen ? (
-            <div
-              className="matchStrip matchDetailsStrip"
-              id="match-details-strip"
-            >
-              <dl
-                className="matchDetailsFields"
-                aria-label={gameT("activeGameStatus")}
-              >
-                <div>
-                  <dt>{gameT("status")}</dt>
-                  <dd>
-                    {payload.humanAiInterruption
-                      ? gameT("matchInterrupted")
-                      : payload.matchStatus}
-                  </dd>
-                </div>
-                <div>
-                  <dt>{gameT("match")}</dt>
-                  <dd>{payload.matchId}</dd>
-                </div>
-                <div>
-                  <dt>{gameT("opponent")}</dt>
-                  <dd>
-                    {opponentDisplayName ??
-                      gameT(`side.${payload.opponentStatus.side}`)}
-                  </dd>
-                </div>
-                {activeView.deckMetadata ? (
-                  <div>
-                    <dt>{gameT("ownDeck")}</dt>
-                    <dd>{matchDeckName(activeView, "own", locale)}</dd>
-                  </div>
-                ) : null}
-                {aiDeckName ? (
-                  <div>
-                    <dt>{gameT("aiDeck")}</dt>
-                    <dd>{aiDeckName}</dd>
-                  </div>
-                ) : null}
-                <div>
-                  <dt>{gameT("version")}</dt>
-                  <dd>{payload.matchVersion}</dd>
-                </div>
-                <div>
-                  <dt>{gameT("state")}</dt>
-                  <dd>{activeView.stateVersion}</dd>
-                </div>
-              </dl>
-              {payload.matchChatAvailable && (
-                <div className="matchDetailsLeave">
-                  <button
-                    className="button"
-                    type="button"
-                    onClick={returnToStartFromGame}
-                    disabled={connection !== "online" || actionPending}
-                  >
-                    {gameT("leaveGame")}
-                  </button>
-                  <span>{gameT("leaveGameHint")}</span>
-                </div>
-              )}
-              {startNotice && <p className="matchStripNotice">{startNotice}</p>}
-              {notice ? (
-                <p className="matchStripNotice" role="status">
-                  {notice}
-                </p>
-              ) : null}
-            </div>
-          ) : boardNotice ? (
-            <div className="matchNotice" role="status" aria-live="polite">
-              {boardNotice}
-            </div>
-          ) : null}
+          {informationTab !== null && (
+            <InformationDialog
+              key={payload.matchId}
+              tab={informationTab}
+              onTab={setInformationTab}
+              onDismiss={() => setInformationTab(null)}
+              messages={informationMessages}
+              details={buildMatchInformation({
+                matchId: payload.matchId,
+                matchStatus: payload.matchStatus,
+                interrupted: Boolean(payload.humanAiInterruption || payload.matchInterruption?.status === "interrupted"),
+                mode: session.mode ?? accountActiveMatches.find((match) => match.matchId === payload.matchId)?.matchMode,
+                connected: connection === "online",
+                view: activeView,
+                locale,
+                knownDeckMode: payload.seriesGame?.sealedSessionId ? deckModeT("sealed") : undefined,
+                ownName: isAiVsAiMatch ? computerParticipantName(activeView.side, gameT(activeView.side === "corp" ? "corpAi" : "runnerAi"), payload.ownPortrait?.displayName) : payload.ownPortrait?.displayName ?? session.displayName,
+                opponentName: opponentDisplayName ?? gameT(`side.${otherSide}`),
+                matchVersion: payload.matchVersion,
+                ...(payload.matchChatAvailable ? {
+                  leave: { disabled: connection !== "online" || actionPending, perform: () => { setInformationTab(null); returnToStartFromGame(); } },
+                } : {}),
+              })}
+            />
+          )}
+          {!activeMatchIsGame && noticeSurface}
           <UndoPanel
             open={undoPanelOpen}
             pendingUndo={payload.pendingUndo}
@@ -4568,7 +4669,7 @@ function GamePage({
           {!inlineRun && runWindow}
           {showFloatingActionPanel && activeView ? (
             <FloatingActionPanelOverlay
-              position={actionPanelOverlayPosition}
+              {...floatingAnchor}
               onPosition={setActionPanelOverlayPosition}
               onDock={() => setActionPanelMode("docked")}
             >
@@ -4922,7 +5023,11 @@ function GamePage({
               busy={seriesTransitioning || connection !== "online"}
               onRetry={() => {
                 pendingAiAdvanceKeyRef.current = null;
-                if (advanceAi()) setAiFailure(null);
+                if (advanceAi()) {
+                  const aiSide = payload.aiTurnPresentation?.activeAiSide;
+                  if (aiSide) retryAiFailureBinding.current = { matchId: aiFailure.matchId, side: aiFailure.side, stateVersion: aiFailure.stateVersion, aiSide, revision: matchSnapshot.revision };
+                  setAiFailure(null);
+                }
               }}
               onReplay={() => void replayAfterAiFailure()}
               onEnd={() => void endAfterAiFailure()}

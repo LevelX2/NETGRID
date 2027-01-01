@@ -669,11 +669,30 @@ trennt die Rangfolge, die tatsächlichen Befehle und die erneute Bindung.
 
 Der Simulator kann hier mit `developmentDiscount` zwischen 0 und 1 den
 gewöhnlichen Entwicklungsbonus abstufen. Die [Stellungsrechnung](../../../packages/ai/src/plans/corp-position-value.ts)
-verknüpft Fortschritt und Zugriff je Agenda im selben Runner-Fenster und
-gibt nur Zeitpunkt, Punkte und Zugriff weiter. In der Mehrschrittvorschau
-gehen die gemeinsamen Aktivierungskosten zuerst vom Budget ab. Noch
-fehlende Credits kosten spätere Geldklicks. Beim direkten letzten Einbau
-bleibt die volle gemeinsame Wertungsreserve aus Punkt 4 maßgeblich.
+verknüpft Fortschritt und Zugriff je Agenda im selben Runner-Fenster.
+Im freien Vergleich von Maestro H kommen die [Wertungsauskünfte](../../../packages/ai/src/corp/score/score-alternatives.ts)
+für die Ausgangsstellung und die erreichten Zugenden hinzu. Auch wenn
+eine andere Aktion die Stellung erzeugt hat, zählen dieselben Kosten.
+Beim direkten letzten Einbau bleibt die volle gemeinsame Wertungsreserve
+aus Punkt 4 maßgeblich.
+
+`scoreObjective` beschreibt den Auftrag der konkreten Planinstanz.
+Bei Verwahrung stehen die aktuell gedeckten Schutzkosten und die
+gegebenenfalls bekannte spätere Wertungsreserve getrennt. Bei Entwicklung
+und Wertung bleiben fällige Marker, Kosten einer belegten Folge, erzeugte
+Klicks, der Kontostand vor der Auszahlung und die gebundenen Reserven
+der Folgezüge unterscheidbar. Aus einem unbekannten Betrag folgt keine
+freie Wertung. Bei einem Unterstützer bleibt die Agenda des Auftraggebers
+maßgeblich.
+
+`scoreAlternatives` bindet die Berechnung intern an die sichtbare
+Kopie und ihren tatsächlichen Ort. In `horizon.scoring` stehen die
+Messwerte ohne Instanzkennungen. `access` beschreibt den Zugriff auf
+das Ziel. Die Chance, aus HQ genau diese Karte zu stehlen, ermittelt
+erst der Haltevergleich. Eine gehaltene Agenda benötigt ein belegtes
+gewöhnliches Einbauangebot. Fehlt es oder ist die Sperre im Einbauzug
+unbekannt, bleibt diese Auskunft offen. Der Termin allein verspricht
+weder einen künftigen Einbauplatz noch Schutz bis zur Wertung.
 
 Die [lineare Bewertung](../../../packages/ai/src/simulation/corp-linear-comparison.ts)
 kürzt Zeit- und Punktebeitrag proportional zum bedingten Zugriff auf
@@ -730,6 +749,16 @@ Geldklicks nach Einbehalt. Ein Einbau mit Wertungssperre braucht mindestens
 einen freien Klick im ersten und einen erreichbaren zweiten Zug.
 Die Abwehr und die bedingte Restreserve sind vor der Berechnung des
 verfügbaren Betrags zu berücksichtigen.
+
+Die allgemeine Aussicht und der [einzelne Zeitplan](../../../packages/ai/src/simulation/corp-score-windows.ts)
+nutzen dasselbe Budget aus dem erreichten Runner-Fenster. Maßgeblich
+sind die möglichen Pflichtziehungen nach Bruttomenge, die freien Klicks
+beider Folgezüge, die gemeinsame Abwehrrechnung und der verbleibende
+Einbehalt. Einbehalt trifft nur neu verdientes Geld. Auch bei laufender
+Pfändung bleibt der volle Entwicklungsbedarf in HQ sichtbar. Die Schwelle
+für eine bedingte Auszahlung gehört zur Reserve, solange die Wertung
+das Spiel nicht bereits beendet. Die Auszahlung selbst hilft nie, diese
+Schwelle zu erreichen.
 
 Bei installierten Agenden gibt `shortfall` die fehlenden Klicks an.
 `creditShortfall` nennt den kleinsten zusätzlich benötigten Bestand an
@@ -879,15 +908,19 @@ erhalten. `conditional_reference` benennt den Vergleich unter den bekannten
 Wegen. Die Suche erhält keinen Schätzwert für die verdeckte Karte. Der
 beste bekannte Weg ersetzt die bisherige Wahl in diesem Fall nicht.
 
-Mit zwei verbleibenden Klicks prüft die [Vorschau](../../../packages/ai/src/simulation/corp-projected-plan-check.ts)
+Am letzten Klick prüft die [Vorschau](../../../packages/ai/src/simulation/corp-projected-plan-check.ts)
 den gleichen Einbau nach einem eigenständigen Geldzug mit positivem
-Ertrag. Der Wertungsplan muss Projekt, Ort und Befehl für den erreichten
-Zustand erneut bestätigen. Eine vorrangige Verteidigung sperrt die
-zusätzliche Variante. Die Suche prüft zuerst die regulären Wege. Im
-verbleibenden Budget vergleicht sie den Einbau mit dem bereits besuchten
-Geldklick und anderen erreichten Haltewegen desselben Anfangs. Ohne
-belegten Vorteil erhält der Geldzug keinen Fortschritt aus dem offenen
-Einbau. Nur die nächste tatsächliche Wahl kann die Agenda einbauen.
+Ertrag. Bei Maestro H gilt das auch nach mehreren freien Einnahmen.
+Jeder Schritt muss den frei nutzbaren Bestand erhöhen. Die Finanzierung
+einer bestimmten Operation oder eines gebundenen Empfängers bleibt bei
+ihrem Auftrag. Der Wertungsplan muss Projekt, Ort und Befehl für den
+erreichten Zustand erneut bestätigen. Eine vorrangige Verteidigung
+sperrt die zusätzliche Variante. Die Suche prüft zuerst die regulären
+Wege. Im verbleibenden Budget vergleicht sie den Einbau mit dem bereits
+besuchten Geldklick und anderen erreichten Haltewegen nach genau derselben
+Folge. Dazu kann auch eine belegte Entnahme gehören. Ohne belegten
+Vorteil erhält der Geldzug keinen Fortschritt aus dem offenen Einbau.
+Nur die nächste tatsächliche Wahl kann die Agenda einbauen.
 
 Bei Maestro H umfasst diese Prüfung auch den belegten zweiten Folgezug
 und eine schon vor den Einnahmen vorgeschlagene, gesondert zugelassene
@@ -1295,6 +1328,11 @@ Aktion gelten weiter.
 Bei freier Wahl von H ohne Agenda in HQ oder im Spiel prüft die
 [Fortrechnung](../../../packages/ai/src/simulation/corp-fort-opportunity.ts)
 eine Gelegenheit zu Beginn des Vergleichs und an jedem erreichten Ende.
+Nach der Eröffnung gilt das für Decks mit `buildTiming: prebuild`.
+Die [Standortprüfung](#3-corpestablish_scoring_remote) unterscheidet
+einen freien Platz vom möglichen Austausch. Für jeden geschützten
+Ort bleiben Zeitgewinn und gemeinsame Abwehrkosten erhalten. Für einen
+abgewiesenen Ort bleibt der Grund samt belegten Kosten erhalten.
 Die [Einbauprüfung](../../../packages/ai/src/plans/corp-installation-review.ts)
 und der native Verlauf liefern Karte und Ziel. Bei `new_remote` muss
 die Karte am tatsächlich entstandenen Fort liegen. Bei einem vorhandenen
@@ -1319,15 +1357,36 @@ trennen diese Fälle vom fehlenden Nachweis.
 
 #### Bezahlbare Schutzvarianten
 
-Wenn nur die gemeinsame Rechnung scheitert, verwendet H in der freien
-Zugplanung und für den freiwilligen Rez am Zugende denselben
-[Vergleich](../../../packages/ai/src/simulation/corp-funded-window.ts).
-Defense prüft bei bis zu sieben inaktiven ICE jede erlaubte Teilmenge.
-Die Erlaubnis gibt keinen Rez vor. Die tatsächliche Rechnung,
-Zugriffsexposition, möglicher Spielverlust, Restgeld und das beste finanzierte
-Wertungsfenster gehören jeweils zusammen. Gleich bezahlte Kombinationen
-mit identischen Risikodaten zählen einmal. Die Suche übernimmt genau
-eine Variante je Stellung. Der spätere Vergleich des Wertungstermins bindet
+H nutzt in der freien Zugplanung und für den freiwilligen Rez am
+Zugende denselben [Vergleich](../../../packages/ai/src/simulation/corp-funded-window.ts).
+Defense prüft bei bis zu sieben inaktiven ICE jede erlaubte Teilmenge
+einschließlich des Verzichts. Das gilt bei einer gemeinsamen Deckungslücke
+und auch dann, wenn der uneingeschränkte Schutz eine oder mehrere
+bezahlbare Aktivierungen vorsieht. Ein kostenloser Rez zählt mit.
+Die Erlaubnis gibt keinen Rez vor. Jede Variante weist gemeinsam aus,
+welche ICE an welchen Orten wie viel kosten, wo Zugriff möglich bleibt,
+ob ein Spielverlust droht und welchen Wertungstermin das Restgeld trägt.
+Gleich bezahlte Kombinationen mit identischen Risikodaten zählen einmal.
+Für dieselbe Rechnung bleibt die weitergehende Erlaubnis erhalten, damit
+die spätere Prüfung eines freien Forts dessen ICE weiterhin nutzen kann.
+
+Bei gemeinsamer Deckungslücke treten die bezahlbaren Varianten an.
+Bei voller Deckung reicht der Geldvorteil allein für einen Verzicht nicht.
+Auch ein überwindbares ICE kann den Run verteuern. Eine günstigere
+Variante darf dann mit der vollen Abwehr konkurrieren, wenn sie den
+sonst verfehlten Termin der besten Wertung im nächsten Zug finanziert.
+Die [Wertung](../../../packages/ai/src/simulation/corp-score-windows.ts)
+bestätigt die nötigen Credits anhand der aktuellen Fortsetzung für
+dieselbe Kopie, denselben Ort, dieselbe Zustandsversion und denselben
+Restfortschritt. Eine Zeitsperre oder zusätzliche Kosten nach der Wertung
+schließen diese Freigabe aus. Am Wertungsort muss der Zugriff verhindert
+sein. Es darf kein unmittelbarer Spielverlust drohen. Weder die Obergrenze
+noch der bedingte Punktverlust noch eine einzelne Zugriffswahrscheinlichkeit
+dürfen steigen. Die übrigen Rechnungen bleiben mit `competing: false`
+sichtbar. Eine ausgewiesene `scoreReserve` allein belegt keinen Schutz.
+
+Die Suche übernimmt eine Variante je Stellung. Der spätere Vergleich des
+Wertungstermins und eines freien Forts für eine Agenda in HQ verwendet
 dieselben zulässigen Quellen. Nach einer Aktion mit zusätzlichen Klicks
 zählt der abgeschlossene Verlauf. Unterschiedliche Schutzbudgets gehen
 auch am letzten Klick in den gemeinsamen Vergleich der Zugenden ein.
@@ -1351,10 +1410,12 @@ Jeder Schritt braucht die Freigabe am projizierten Brett. Bereits
 angebotene Einbauten behalten ihre Reihenfolge und der Vergleich bleibt
 an das gemeinsame Suchbudget gebunden.
 
-Andere offene Risiken, ungeklärte Sonderzahlungen und mehr als sieben
-Quellen bleiben bei fehlender Gesamtdeckung offen. Eine Auswahl setzt
-keine Sperre für den tatsächlichen Run. H muss dann neu entscheiden.
-Oldboys Planauswahl und die Engine-Freigaben bleiben unverändert.
+Bei ungeklärtem Schutz oder Preis, zweckgebundenen Rez-Mitteln,
+ausstehender Zahlung zum Zugende oder mehr als sieben Quellen gibt es
+keine solche Neuverteilung. Eine belegte Gesamtrechnung bleibt nutzbar.
+Fehlende Deckung oder fehlendes Wissen bleiben ausgewiesen. Im Run
+entscheiden beide Bots an der aktuellen Engine-Aktion neu. Oldboys
+Planauswahl und die Engine-Freigaben bleiben unverändert.
 
 #### Freier Nachzug gegen Grundgeld
 
@@ -1609,7 +1670,7 @@ passive Verstärkung für bereits passierte Schichten zu spät.
 Bei freier Wahl von Maestro H kann ein heute eingebautes ICE genau den
 Klick sparen, den eine bekannte Agenda aus HQ später zur Wertung braucht.
 [Die Stellungsprüfung](../../../packages/ai/src/simulation/corp-fort-opportunity.ts)
-ordnet das ICE dem tatsächlich entstandenen leeren Fort zu. Sie setzt ein
+ordnet das ICE dem tatsächlich entstandenen Fort mit freiem Platz zu. Sie setzt ein
 einziges Agendaprojekt, einen abgeschlossenen Zugentwurf und eine belegte
 Schutzwirkung voraus. Ein bereits ausreichend geschütztes freies Fort,
 offene Schutzfragen oder eine eigene Wertungsvorschau schließen die
@@ -2058,9 +2119,23 @@ bevorzugt bei sonst gleichem bedingtem P4-Wertungsweg einen freien Platz,
 wenn der andere Einbau ein eigenes Asset verdrängen würde. Die
 [Engine](../../../packages/engine/src/game/view/corp-score-development-quote.ts)
 kann den Austausch eines einzelnen inaktiven Assets über den normalen
-Einbau projizieren. Zusätzliche Auswahl, Ziehen beim Abgang, ein aktives
-Asset oder ein uneindeutiger Platz schließen diesen Nachweis aus. Die
-legale Einbauaktion steht unabhängig davon zur Verfügung.
+Einbau projizieren. Bei einem aktiven Asset dürfen ausschließlich
+belegte Modifikatoren für Aktivierungskosten oder ICE-Stärke vorliegen.
+Ein ausgelöster Effekt, Ziehen beim Abgang, eine zusätzliche Auswahl
+oder mehrere betroffene Assets schließen diese Fristauskunft aus.
+Die legale Einbauaktion steht unabhängig davon zur Verfügung.
+
+Für einen zusätzlichen Einbau im freien Vergleich von Maestro prüft
+[Wertungsfort](../../../packages/ai/src/corp/scoring-remote/scoring-remote-sites.ts)
+die Übereinstimmung von Aktion, Agenda, Ort und Zustandsversion mit der
+Entwicklungsvorschau. Beim Austausch muss die Agenda unmittelbar danach
+und im Runner-Fenster am Ziel liegen und das verdrängte Asset weg sein.
+Die [Wertung](../../../packages/ai/src/corp/score/score-project-signals.ts)
+verlangt weiter einen eigenen finanzierbaren Termin samt Abwehr.
+Der wegfallende Rabatt darf weder die Abwehr noch die Wertung finanzieren.
+In der [Gegenprobe](projekt-meister.md#einzelabnahme-des-wertungsforts)
+bleiben nach vier Credits für die Abwehr bei neun Credits fünf für
+die Entwicklung, bei acht nur vier.
 
 Für die Präferenz müssen heutige Restmittel und Zähler, der verbleibende
 Klick- und Entwicklungsbedarf, die Pflichtziehung und das Mindestguthaben im
@@ -4162,15 +4237,20 @@ Revision. Generische Defense darf weiterhin kein ungebundenes neues Remote
 erfinden. Die Neuwahl eines bestehenden Remotes für eine sichtbare Agenda
 stützt sich auf eine aktuelle legale Engine-Zieloption. Eine bestehende
 Zielbindung verwendet zusätzlich die private Engine-Projektion
-`corpAgendaRootPlacement` für das Fort und die aktuelle StateVersion. Sie
-prüft die Root-Platzierung einschließlich freier und austauschbarer Plätze
-unabhängig von verbleibenden Klicks und dem aktiven Spieler. Fehlt bei der
-Corp eine Agenda auf der Hand, kann diese Auskunft auch bei der ersten
-Wahl ein bereits ausreichend geschütztes Fort nachweisen. Dafür muss
-der vorhandene Schutz das Zielband mit dem verfügbaren Rez-Budget
-erreichen. Ein nur vorbereiteter, derzeit unbezahlbarer Schutz lässt die
-Neuanlage weiterhin zu. Jede tatsächliche Installation bindet eine
-aktuelle LegalAction.
+`corpAgendaRootPlacement` für das Fort und die aktuelle StateVersion.
+Die [Platzprüfung der Engine](../../../packages/engine/src/game/install/corp-root-placement.ts)
+berücksichtigt die wirkliche Kapazität einschließlich zusätzlicher Plätze.
+`canReceiveAgenda` schließt den legalen Austausch ein. `replacesAssets`
+kennzeichnet, ob dafür installierte Assets weichen müssen. Beide Angaben
+gelten unabhängig von den verbleibenden Klicks und dem aktiven Spieler.
+
+Ohne Agenda in HQ kommt für die erste Reservierung ein freier Platz
+mit finanziertem Schutz im Zielband infrage. Ein Upgrade kann diesen
+Platz frei lassen. Erfordert die Belegung einen Austausch, endet auch
+eine bisherige Vorbaureservierung. Ein vorbereiteter, derzeit unbezahlbarer
+Schutz lässt die Neuanlage weiterhin zu. Mit Agenda in HQ kann die
+Wertung den konkreten Austausch prüfen.
+Jede tatsächliche Installation bindet eine aktuelle `LegalAction`.
 
 Ein finanzierter Pfad im Zielband schließt weiteren Ausbau. Für einen
 gestagten Pfad im Zielband übernimmt `corp.economy` die Finanzierung, sobald
@@ -4233,6 +4313,8 @@ finanzierten Rez-Pfaden führt der
 
 Unter `packages/ai/src/corp/scoring-remote/` liegen:
 
+- `scoring-remote-sites.ts` prüft die private Platzangabe und den
+  Nachweis des Austauschs für einen konkreten Agendaeinbau.
 - `scoring-remote-discovery.ts`: Zusammenstellung von Belegung, Doctrine und
   aktueller Reifequote aus sichtbaren Serverfakten;
 - `scoring-remote-signals.ts`: Zielbindung, Cadence, Wiederverwendung, Score-Lease
@@ -4351,6 +4433,15 @@ mehrerer bezahlter Zusätze sind nicht belegt.
 Bei drohendem Spielgewinn des Runners entfällt ein zusätzlicher dringlicher
 Sparauftrag für dasselbe Ziel, wenn der aktive oder bereits bezahlbare
 Schutz den Zugriff verhindert. Eine reine Verteuerung genügt dafür nicht.
+
+Für die [Abwägung zwischen Rez und Wertung](../../../packages/ai/src/corp/defense/corp-defense-score-reserve.ts)
+bestätigt `corpServerProtectionClaims` mit `stoppedWithoutRez`, an
+welchen Orten der vorhandene Schutz allein genügt. Nur ein belegter
+Stopp ohne weitere Aktivierung hebt die zusätzliche Reserve für eine
+inaktive Schicht dort auf. Eine kostenlose Aktivierung, eine offene
+Schutzfrage oder ein überwindbares aktives ICE genügen nicht.
+Die [Angriffe in beiden Reihenfolgen](../../../packages/ai/src/simulation/meister-defense-choices.native.test.ts)
+prüfen den Bedarf an Credits für Oldboy und Maestro nach dem ersten Stopp.
 
 Die gemeinsame Zugplanung prüft freiwillige Ausgaben ab P4 am konkreten
 ersten Schritt über `corpCentralRezShortfall`. Das gilt auch bei
@@ -8256,12 +8347,11 @@ Im linearen Vergleich erhalten beide Folgen denselben Wert. Die
 Vorauswahl entscheidet zugunsten von Helix. Oldboy und Maestro nehmen
 diesen Weg. Bei einem Credit Pfändung bleibt 4 → 6 → 10.
 
-Die Tests unterscheiden zwischen einer vorgelegten und einer mit
-Punkten bewerteten Alternative. Bei der Finanzierung einer Agenda
-erhalten beide ICE-Verkäufe einen eigenen Wert. Bei der Falle gelangen
-beide Ziele in die Auswahl, die lineare Bewertung deckt diesen Zweck
-jedoch nicht ab. Weitere Fälle prüfen Nachtschicht für eine Teilreserve
-sowie Verteidigung und Falle beim selben Grundcredit.
+Beide ICE-Verkäufe erhalten bei der Finanzierung einer Agenda oder
+einer Falle jeweils einen eigenen Wert für das gemessene Zugende.
+Der Verkauf verändert Guthaben und Schutz. Eine spätere Zahlung bei
+Zugriff bleibt bedingt. Weitere Fälle prüfen *Nachtschicht* für eine
+Teilreserve sowie Verteidigung und Falle beim selben Grundcredit.
 
 ## 7. `corp.punish_campaign`
 
@@ -8526,19 +8616,48 @@ lethal; bei vier Handkarten sind exakt vier Damage noch keine Flatline. Ein
 zusätzlicher Damage-Step darf daher weder pauschal verlangt noch unnötig
 ausgeführt werden.
 
-Der erste produktive Stand muss nicht jede Punish-Kartenfamilie optimal
-beherrschen. Abnahmeziel ist ein repräsentativer vertikaler Slice, der
-Opportunity-Root, variable Route, Engine-Quote, Parent-Support,
-Schedulerübergabe und Requote-Continuation vollständig durchläuft. Noch nicht
-unterstützte Capabilities bleiben explizit unknown und fail-closed. Weitere
-Karten, Reaktionszweige und Bewertungsbedingungen werden iterativ über
-konkrete Spielsituationen und Szenarioverträge innerhalb des Moduls ergänzt,
-ohne den gemeinsamen Planmodul- oder Schedulervertrag zu verändern.
+**Empfehlung und freier Vergleich.** Markierungen, Traces, Creditverlust,
+Hardware und Schaden gehören zur selben Kampagne. Oldboys Empfehlung
+folgt der [Priorität der Kampagne](../../../packages/ai/src/corp/punish/punish-priority.ts)
+und der Reihenfolge der zulässigen Folgen. Für Maestro liefert die
+[Kampagne](../../../packages/ai/src/corp/punish/punish-outlook.ts) je
+aktuellem Befehl die vollständigen Auskünfte der begrenzten Anfrage.
+Sie unterscheidet den Befehl selbst, seine Finanzierung, einen möglichen
+Treffer beim Nachzug und eine Vorbereitung. Der Vergleich erhält die
+Messgrößen ohne interne Kennungen, Rang oder Punkte der Kampagne.
 
-Tag-Druck, Credit-Denial und Damage bleiben zunächst Modi dieser gemeinsamen
-Kampagne. Das Modul priorisiert seine internen Linien selbst. Eine spätere
-Trennung ist nur nötig, wenn Spiel-Evidence zeigt, dass ihre Lebenszyklen und
-Fortschrittsbegriffe nicht mehr sinnvoll gemeinsam modellierbar sind.
+**Zeit und Zahlung.** Die [Engine](../../../packages/engine/src/game/view/corp-punish-route-quotes.ts)
+prüft jede Quelle und die Reihenfolge der Zahlungen. Für Operationen
+und Gebote zählen frei verfügbare Credits. Einbau- und Rez-Guthaben
+bleibt auch in einer Probe mit zusätzlichem Geld zweckgebunden.
+Ein sicherer Zufluss vor dem Gebot kann den nötigen Anfangsbestand
+senken. Dieselbe Kopie darf in der Zwischenzeit keine andere Zahlung
+finanzieren. Die [sichtbare Verteuerung](../../../packages/engine/src/game/payment/corp-operation-surcharge.ts)
+gilt je Operation in HQ, auch bei der Vorauswahl und in den bedingten
+Kosten eines Nachzugtreffers. Aktivierungen behalten ihren eigenen Preis.
+Bei X bestimmt der aufgedruckte variable Anteil die Zielzahl. Die Engine
+bindet den Gesamtpreis einschließlich Aufschlag. Beide Angaben müssen
+zur aktuellen Aktion passen.
+
+**Folgen und Wissen.** Maestro erhält den Auslöser, die Markierungen,
+die aktuellen freien Credits, den Zeit- und Geldbedarf und die Grenzen
+der möglichen Zahlungen und Schäden. Die Angabe, ob der Schaden die
+Handgröße übersteigt, gilt für die sichtbaren Antworten und zusammen
+mit der ausgewiesenen Gewissheit. Ein möglicher Wurf, eine noch freie
+Runner-Antwort und eine unbekannte Reaktion bleiben unterscheidbar.
+Ein Einbau nennt die vorbereitete Wirkung und gegebenenfalls den
+Austausch derselben Quelle. Bei einer Ressourcenaktion bleiben Rückgabe,
+Entsorgung und spätere Zielwahl getrennt. Würde die Entfernung einer
+Punktesperre dem Runner unmittelbar den Sieg geben, gilt der Ausschluss
+auch bei Maestros direktem Einstieg.
+
+**Nach einem fremden Schritt** prüft die Vorschau die verbleibenden
+Karten und die aktuelle Engine-Auskunft der erreichten Stellung.
+Ein fehlender Auslöser oder eine verbrauchte Quelle, fehlende Zeit
+und eine unbekannte Folge sind kein neuer Ausführungsauftrag.
+Bei fehlender oder veralteter Auskunft erlöschen die bisherige
+Schrittfolge und die Befehls- und Gebotsbindung. Die [Einzelabnahme](projekt-meister.md#einzelabnahme-der-bestrafungsplanung)
+dokumentiert die Fälle und die verbleibenden Bewertungsgrenzen.
 
 ### Bedingter Sieg durch Schaden im freien Vergleich
 
@@ -8609,13 +8728,16 @@ Antwort mit ausschließlich `resolve_choice` erzeugt keine neuen
 Routenanfragen. Das geprüfte Gebot läuft mit dem Scheduler-Ergebnis
 bis zur Entscheidung. Die Engine validiert beim Vollzug erneut.
 
-Vor einer freien Wahl gibt es je Kampagne einen Ausführungsbedarf mit
-einem Kind. Die Kampagne behält für jeden unterschiedlichen, sofort
-ausführbaren Anfangsbefehl derselben Priorität die höchstrangige
-vollständige Route. Der belegte P1-Abschluss bleibt gebunden. Spätere
-Schritte, bloße Beobachtungen und Geldaufträge sind keine eigenen
-Ausführungsbefehle. Eine nachrangige ausführbare Alternative wird als
-durch die Kampagnenpriorität verdrängt ausgewiesen.
+Jede angebotene Ausführungsfolge gehört zu einem konkreten Bedarf
+der Kampagne. Bei gleicher Priorität können mehrere ausführbare
+Befehle denselben Bedarf bedienen. Mehrere Folgen mit identischem
+Einstieg ergeben nur einen aktuellen Befehl. Die Kampagne hält die
+bevorzugte vollständige Folge für dessen Ausführung bereit.
+Eine im Vorrang zurückgestellte Aktion bleibt als solche erkennbar.
+Im freien Vergleich kann Maestro sie mit eigener Priorität und
+eigenem Bedarf prüfen, sofern die Engine sie aktuell bestätigt.
+Ein belegter P1-Abschluss bleibt gebunden. Spätere Schritte, bloße
+Beobachtungen und Geldaufträge verleihen keine Ausführungsbefugnis.
 
 [Die gemeinsame Routenauskunft](../../../packages/ai/src/corp/punish/punish-route-facts.ts)
 verknüpft den aktuellen Befehl mit Kosten, Markierungen, Schaden,
@@ -8624,8 +8746,11 @@ Creditverlust und öffentlicher Hardwarewirkung. Der
 behält alle Deutungen einer Aktion für genau diese Eingabe und Liste.
 Die Suche unterscheidet die Zwischenziele der Routen. Nach der
 [Planwahl](turn-campaign-planner.md#gemeinsame-planwahl-der-corporation-im-simulator)
-tragen Elternplan und Kind ausschließlich den gewählten Befehl mit
-seiner Quelle, seinem Wert und einer etwaigen Gebotsbindung.
+tragen Elternplan und Kind nur die gewählte Folge. Der private Auftrag
+bewahrt Quellen in Reihenfolge, Kosten und bei Hardware die zulässigen
+sichtbaren Zielpositionen und die Anzahl. Der aktuelle Befehl mit
+seiner Quelle und gegebenenfalls seinem Gebot gilt nur für die
+gebundene Version. Eine spätere Auswahl braucht ihr eigenes Angebot.
 Wird ein Schritt am weiter vorhandenen Spielerziel nicht erneuert,
 erhält er `proposal_not_renewed`. Ein neuer Ausführer belegt allein
 keine Verdrängung durch eine höhere Klasse.
@@ -8655,11 +8780,12 @@ denselben Zahlungsbetrag belegen. Zusätzliche Zahlungs- und Linkfenster
 liegen außerhalb dieser Quote.
 
 Die Routensuche hält pro Länge eine begrenzte Auswahl sichtbarer
-Schadenskombinationen. Sie berücksichtigt aktuelle Heads, gedruckte
-Aktionskosten, verbleibende Klicks und die Runner-Handgröße, bevor sie bis
-zu acht Routen mit höchstens sechs Steps anfragt. Austauschbare Kopien
-einer Operation belegen für dieselbe Reihenfolge einen Platz. Mehrere
-Steps dürfen verschiedene Instanzen dieser Operation verwenden. Die
+Schadenskombinationen. Sie berücksichtigt aktuelle Einstiege, bekannte
+Operationskosten samt Aufschlag, freie Credits, verbleibende Klicks und
+die Handgröße des Runners. Sie fragt höchstens acht Folgen mit bis zu
+sechs Schritten an. Austauschbare Kopien einer Operation belegen für dieselbe
+Reihenfolge einen Platz. Mehrere Schritte dürfen verschiedene Instanzen
+dieser Operation verwenden. Die
 Auswahl behält Vertreter für Tag-Druck, Credit-Denial, Hardware-Trash und
 Schaden gegen Agendapunkte. Ausführbarkeit und Priorität folgen erst aus
 der aktuellen Engine-Quote.
@@ -8965,12 +9091,32 @@ Handgröße. Sie ist eine Heuristik. Sichtbare Schadensverhinderung oder
 eine unvollständige Projektion verhindern einen sicheren Schadensschluss.
 Ein Runner kann ganz auf den Run verzichten oder ihn abbrechen.
 
-Maestro H lässt die bedingten Wege bei der Endabrechnung offen. Die
-übrigen bewertbaren Wege behalten ihre ursprünglichen Indizes. Bleiben
-weniger als zwei davon übrig, meldet H `conditional_access`. Ist die
-Referenz selbst eine Falle, zeigt `conditional_reference` die verfügbaren
-Vergleichswerte ohne Wechsel. Unbekannte Ziehfolgen und begrenzte
-Vorschauen behalten ihre eigenen Vergleichsgrenzen.
+**Auskunft für Maestro H.** Der Auftrag bindet Kopie, Ziel und
+Aktion. Die Auskunft trennt Kosten für Einbau und Rez, Zahlung bei
+Zugriff, Wertungsreserve, nötige Abwehr der Zentralen und fehlende
+Mittel. Ein Ausschluss gilt für den Vorschlag dieses Moduls. Auch ohne
+diesen Vorschlag erhält der freie Vergleich für einen legalen direkten
+Einbau die belegbaren Zugriffsbedingungen. Eine fehlende Quote bleibt
+offen. Oldboys Rang und Drohwert gehören zur Auswahl im Modul.
+
+`prepareAmbushReview` verfolgt eigene bekannte Quellen aus HQ und den
+installierten Karten durch die Vorschau. Die Zuordnung bleibt intern
+instanzgenau. Der Vergleich sieht je Quelle Ortswechsel, Belegung,
+Fortschritt, Aktivierung, die sichtbare Route und die Folgen mit und
+ohne Zugriff. Eine Aufdeckung oder ein früherer Zugriff belegt Wissen
+nur bei passender Karte am selben Ort. Der öffentliche Rez ist direkt
+sichtbar. Fehlende Belege erlauben keine Aussage über die Vermutung
+des Runners. Ohne Zugriff bleiben die bereits ausgegebenen Klicks und
+Credits verbraucht. Im erreichten Runner-Fenster entfallen abgelaufene
+Mittel. Die Zugriffszahlung ist dort noch nicht geleistet.
+
+Für [Maestros Vergleich](turn-campaign-planner.md#fachgrößen-im-freien-vergleich-von-maestro)
+bleiben bedingte Wege ohne sicheren Endpreis. Alle anderen behalten
+ihre ursprünglichen Indizes. Bleiben wegen des bedingten Zugriffs weniger
+als zwei bewertbare Wege, meldet H `conditional_access`. Ist die Referenz
+selbst bedingt, zeigt `conditional_reference` bei mindestens zwei anderen
+bewertbaren Wegen deren Werte ohne Wechsel. Unbekannte Ziehfolgen und
+begrenzte Vorschauen behalten ihre eigenen Vergleichsgrenzen.
 
 Für eine Installation wegen ihres Zugriffseffekts enthält der
 Finanzierungsbedarf die gebundenen Installationskosten, einen gegebenenfalls
@@ -9153,6 +9299,7 @@ Der Owner liegt unter `packages/ai/src/corp/ambush/`:
 - `ambush-plan-module.ts` bindet Parent, Vorbereitung, Priorität, Bedarf und aktuelle Route.
 - `ambush-install-facts.ts` gruppiert Kandidaten nach Quelle und liefert Ortsbindung, Finanzierungsschlüssel und sichtbare Zugriffswege.
 - `ambush-access-facts.ts` liefert Aktivierungspreise und Wirkungen für Planung und Defense. `runtime/corp-access-effects.ts` ordnet die CardSpec-Effekte den Zonen und Aktivierungszuständen zu.
+- [`ambush-outlook.ts`](../../../packages/ai/src/corp/ambush/ambush-outlook.ts) liefert die Auskunft für direkte Einbauten und vergleicht den Bestand vor und nach den Schritten der Zugvorschau.
 - `corp-ambush-plan-signals.ts`: Intent- und Quellenbindung, Köder, Fortsetzung und Disposition;
 - `corp-access-zone-preparation.ts`: begrenzte Install-/Halte-/Rückmischfolge und Zugriffszonenwert;
 - `corp-access-payment-choice.ts` prüft und bindet den indexierten Engine-Zugriffseffekt samt Zone, Quelle, Kosten und Version. Diese Bindung wird bei der Payload-Auflösung erneut geprüft.

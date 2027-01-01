@@ -2,10 +2,8 @@
 
 import type { ReleaseChannel } from "@netgrid/shared";
 import {
-  Cable,
   BookOpen,
   ChevronDown,
-  ChevronUp,
   Flag,
   PanelRightClose,
   PanelRightOpen,
@@ -13,7 +11,7 @@ import {
   Square,
   RotateCcw,
 } from "lucide-react";
-import { useState, type ReactNode, type Ref } from "react";
+import { useState, type ReactNode, type Ref, type ComponentProps } from "react";
 import { useTranslations } from "use-intl/react";
 import {
   ActiveMatchWorkspaceNav,
@@ -22,6 +20,7 @@ import {
   type ActiveMatchWorkspace,
   type ConnectionState,
 } from "./AppShell";
+import type { InformationAccess } from "./InformationDialog";
 import { AppRuntimeStatus } from "./AppRuntimeStatus";
 import { ServerOverview, type OverviewSummary } from "./ServerOverview";
 import type { ReportOptions } from "./ReportIssue";
@@ -47,6 +46,7 @@ export function ActiveMatchTopbar({
   releaseChannel,
   seatBlocked,
   overviewSummary,
+  onAnnouncement,
   matchId,
   accessPanel,
   appIconSrc,
@@ -59,8 +59,7 @@ export function ActiveMatchTopbar({
   activeMatchIsGame,
   undoPanelOpen,
   pendingUndo,
-  canReconnect,
-  matchDetailsOpen,
+  information,
   canStartNextSeriesGame,
   seriesTransitioning,
   canReturnToStart,
@@ -80,8 +79,6 @@ export function ActiveMatchTopbar({
   canOpenDeckGuide,
   onWorkspace,
   onToggleUndoPanel,
-  onReconnect,
-  onToggleMatchDetails,
   onStartNextSeriesGame,
   onLeaveMatch,
   onRequestForfeitMatch,
@@ -100,6 +97,7 @@ export function ActiveMatchTopbar({
   releaseChannel?: ReleaseChannel | null | undefined;
   seatBlocked?: boolean;
   overviewSummary?: OverviewSummary | undefined;
+  onAnnouncement?: ComponentProps<typeof ServerOverview>["onAnnouncement"];
   matchId?: string | undefined;
   accessPanel?: ReactNode;
   appIconSrc: string;
@@ -112,8 +110,7 @@ export function ActiveMatchTopbar({
   activeMatchIsGame: boolean;
   undoPanelOpen: boolean;
   pendingUndo: PendingUndoState;
-  canReconnect: boolean;
-  matchDetailsOpen: boolean;
+  information: InformationAccess;
   canStartNextSeriesGame: boolean;
   seriesTransitioning: boolean;
   canReturnToStart: boolean;
@@ -133,8 +130,6 @@ export function ActiveMatchTopbar({
   canOpenDeckGuide: boolean;
   onWorkspace(workspace: ActiveMatchWorkspace): void;
   onToggleUndoPanel(): void;
-  onReconnect(): void;
-  onToggleMatchDetails(): void;
   onStartNextSeriesGame(): void;
   onLeaveMatch(): void;
   onRequestForfeitMatch(): void;
@@ -149,9 +144,6 @@ export function ActiveMatchTopbar({
   const undoLabel = pendingUndo?.needsResponse
     ? t("answerUndo")
     : t("requestUndo");
-  const matchDetailsLabel = matchDetailsOpen
-    ? t("hideMatchStatus")
-    : t("showMatchStatus");
   const railT = useTranslations("MatchRail");
   const rightRailLabel = allDetached
     ? railT("dockAll")
@@ -217,34 +209,6 @@ export function ActiveMatchTopbar({
               <BookOpen size={16} />
             </button>
           ) : null}
-          {connection !== "online" ? (
-            <button
-              className="button"
-              onClick={onReconnect}
-              data-manual-reconnect
-              disabled={!canReconnect}
-              title={t("reconnect")}
-              type="button"
-            >
-              <Cable size={16} />
-              {t("reconnect")}
-            </button>
-          ) : null}
-          <button
-            className={`button iconOnly matchDetailsToggle ${matchDetailsOpen ? "active" : ""}`}
-            onClick={onToggleMatchDetails}
-            title={matchDetailsLabel}
-            aria-label={matchDetailsLabel}
-            aria-expanded={matchDetailsOpen}
-            aria-controls="match-details-strip"
-            type="button"
-          >
-            {matchDetailsOpen ? (
-              <ChevronUp size={16} />
-            ) : (
-              <ChevronDown size={16} />
-            )}
-          </button>
           {canStartNextSeriesGame ? (
             <button
               className="button primary"
@@ -346,6 +310,7 @@ export function ActiveMatchTopbar({
       <ServerOverview
         beta={privateInternetBeta}
         betaSummary={overviewSummary}
+        onAnnouncement={onAnnouncement}
         matchId={activeMatchIsGame ? matchId : undefined}
         csrf={
           reportOptions.publicReporting === false
@@ -358,6 +323,7 @@ export function ActiveMatchTopbar({
       <ConnectionStatus
         text={statusText}
         state={badgeState ?? connection}
+        information={information}
         reportOptions={{ ...reportOptions, area: workspace }}
       />
       {activeMatchIsGame ? (

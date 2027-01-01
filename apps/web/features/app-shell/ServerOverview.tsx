@@ -138,6 +138,7 @@ export function ServerOverview({
   betaSummary,
   csrf,
   matchId,
+  onAnnouncement,
 }: {
   seatBlocked?: boolean | undefined;
   noticeTarget?: HTMLElement | null;
@@ -148,6 +149,7 @@ export function ServerOverview({
   csrf?: string | undefined;
   /** The match on screen. Only its spectators are marked with an eye. */
   matchId?: string | undefined;
+  onAnnouncement?: ((notice: { cause: string; text: string; important: boolean } | null) => void) | undefined;
 }) {
   const t = useTranslations("ServerOverview");
   const board = useTranslations("Board.page");
@@ -374,12 +376,21 @@ export function ServerOverview({
     return () => window.clearInterval(pulse);
   }, [deadlineAt]);
 
-  if (!snapshot) return null;
   const seconds =
     deadlineAt != null && clock
       ? remainingServerNoticeSeconds(deadlineAt, clock.now)
       : undefined;
-  const notice = seconds === 0 ? null : snapshot.announcement;
+  const notice = seconds === 0 ? null : snapshot?.announcement;
+  // A confirmed removal/expiry closes the incident; a missing snapshot is not confirmation.
+  const announcementCause = notice ? JSON.stringify([snapshot?.versions?.epoch, snapshot?.versions?.announcement, notice.text, notice.deadlineAt, notice.important]) : null;
+  const announcementText = notice ? notice.deadlineAt != null
+    ? t("events.timedAnnouncement", { text: notice.text, time: formatAppDateTime(notice.deadlineAt, locale, { hour: "numeric", minute: "2-digit" }) })
+    : notice.text : "";
+  useEffect(() => {
+    if (!snapshot || !onAnnouncement) return;
+    onAnnouncement(announcementCause && notice ? { cause: announcementCause, text: announcementText, important: notice.important } : null);
+  }, [Boolean(snapshot), announcementCause, announcementText, notice?.important, onAnnouncement]);
+  if (!snapshot) return null;
   const eventTime = (at: number) =>
     formatAppDateTime(at, locale, {
       hour: "numeric",

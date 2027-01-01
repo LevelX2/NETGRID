@@ -5,34 +5,18 @@ import {
   assessCorpAgendaWindowRisk,
   type AgendaRezLedger,
 } from "../corp/defense/corp-agenda-window-risk";
-import { visibleInstalledRoot } from "../runtime/visible-server-cards";
+import { remoteCapacity } from "../corp/scoring-remote/scoring-remote-sites";
 import {
   positionContinuation,
   type CorpPositionOutlook,
 } from "../plans/corp-position-search";
-import { readCorpAgendaInstallTiming } from "../actions/corp-agenda-install-score-horizon";
+import { scoreDelayOnInstall } from "../corp/score/score-alternatives";
 import { heldAgendaFacts } from "./corp-draw-runner-window";
 import { priceHeldAgenda } from "./corp-linear-comparison";
-import { scoreFundingWindow, scoringTurns } from "../corp/score/score-funding-windows";
+import { scoringTurns } from "../corp/score/score-funding-windows";
 
 export type HoldWindows = WeakMap<object, ReturnType<CorpTurnForecast["wait"]>>;
 type Line = { head: string; outlook: CorpPositionOutlook };
-
-// The Engine certifies any wait after installation on the current offers.
-// This rule follows the card to any site. No future server is assumed.
-export function scoreDelayOnInstall(input: AiDecisionInput, agenda: string) {
-  let delay: boolean | undefined;
-  for (const action of input.legalActions) {
-    if (action.type !== "install_card" || action.source !== agenda) continue;
-    if (!readCorpAgendaInstallTiming(input, action)) return;
-    const blocked =
-      action.payload?.agendaInstallScoreHorizonQuoteScoreTimingBlockedThisTurn;
-    if (blocked !== undefined && blocked !== true) return;
-    if (delay !== undefined && delay !== (blocked === true)) return;
-    delay = blocked === true;
-  }
-  return delay;
-}
 
 // A second-turn transfer has to survive another Runner window. The
 // original offer establishes standard placement only, never future legality.
@@ -41,15 +25,19 @@ export function holdSiteQuote(
   current: AiDecisionInput,
   agenda: string,
   reserved: number,
+  eligible?: readonly string[],
 ) {
   if (input.profileId !== "corp-maestro-v0.1-hard") return;
   return () => {
+    // Keep the chosen central payments when Defense adds this vacant
+    // site to the same window. Unrestricted re-pricing could buy HQ again.
+    const allowed = eligible && new Set(eligible);
     let extra: number | undefined;
     for (const site of current.playerView.servers) {
       if (
         !isRemoteServerId(site.id) ||
         !site.ice.length ||
-        visibleInstalledRoot(site).length
+        remoteCapacity(current.playerView, site) !== "vacant"
       )
         continue;
       const target = input.playerView.servers.some((s) => s.id === site.id)
@@ -73,7 +61,7 @@ export function holdSiteQuote(
       const risk = assessCorpAgendaWindowRisk(
         current,
         0,
-        undefined,
+        allowed,
         undefined,
         ledger,
         site.id,
@@ -98,58 +86,6 @@ export function holdSiteQuote(
       ? { status: "unproved" as const }
       : { status: "protected" as const, extra };
   };
-}
-
-// Price the cheapest concrete project, not the sum of competing budgets.
-// This is a demand for funds, not proof of a safe future installation.
-export function agendaDemand(
-  input: AiDecisionInput,
-  window: ReturnType<CorpTurnForecast["wait"]> | undefined,
-) {
-  if (!window?.complete || input.profileId !== "corp-maestro-v0.1-hard") return;
-  const view = window.projectedView;
-  const draws = scoringTurns(view);
-  if (
-    !draws ||
-    view.own.corpEndTurnCreditObligation?.creditsDue ||
-    view.own.corpCreditGainDebt
-  )
-    return;
-  let target: number | undefined;
-  for (const card of view.own.gripOrHq) {
-    if (!card.known || card.type !== "agenda") continue;
-    const agenda = card.instanceId;
-    if (
-      !input.legalActions.some(
-        (a) =>
-          a.type === "install_card" &&
-          a.source === agenda &&
-          a.payload?.placement === "root" &&
-          !a.payload.rootReplacement &&
-          a.costs.length === 1 &&
-          a.costs[0]!.clicks === 1 &&
-          (a.costs[0]!.credits ?? 0) === 0,
-      )
-    )
-      continue;
-    const facts = heldAgendaFacts({ input, agenda }, window);
-    const delay = scoreDelayOnInstall(input, agenda);
-    if (facts.status !== "known" || !facts.turns || delay === undefined) return;
-    // Test the deadline with the entire reserve paid. Extra cash can
-    // never make up a missing installation turn.
-    const funded = scoreFundingWindow({
-      advance: facts.info.advance,
-      placement: delay ? "from_hq_delayed" : "from_hq",
-      balance: 0,
-      clicks: facts.turns,
-      draws,
-      gainDebt: 0,
-    });
-    if (funded.kind === "none") continue;
-    const need = facts.info.advance + facts.info.afterScore;
-    if (target === undefined || need < target) target = need;
-  }
-  return target;
 }
 
 // Only a standard installation actually reached by an admitted alternative
@@ -248,7 +184,13 @@ export function compareHolding(
         discount,
         "future_clicks",
         scoreHorizon
-          ? holdSiteQuote(input, facts.current, agenda, end.attack.rez)
+          ? holdSiteQuote(
+              input,
+              facts.current,
+              agenda,
+              end.attack.rez,
+              end.defenseBudget?.eligible,
+            )
           : undefined,
       );
       clocks?.set(end, held.hold.window);
