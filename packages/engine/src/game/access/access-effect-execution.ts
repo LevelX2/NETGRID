@@ -1,3 +1,4 @@
+import { isCorpRootAt, isCorpRootZone } from "../../mechanics/corp-root-zone";
 import { accessRigOrigin, captureRigTrash, recordAccessRigTrash } from "./rig-trash-receipt";
 import { cardIdsForOptions } from "../choices/choice-validation";
 import { accessSourceActive } from "./access-source-activation";
@@ -54,7 +55,7 @@ export function cardImplementationAccessZone(
   const instance = host.cards.mustInstance(cardId);
   // The fort identifies the access destination, not the source card's zone.
   // An upgrade in a central root is installed just like a remote-root card.
-  if (instance.zone.side === "corp" && instance.zone.zone === "serverRoot")
+  if (isCorpRootZone(instance.zone))
     return "installed";
   const serverId = String(legalAction.payload?.serverId ?? "");
   if (serverId === "hq" || serverId === "rd" || serverId === "archives")
@@ -277,9 +278,7 @@ export function resolveCardImplementationAccessEffects(
     const serverId = run.breach?.serverId ?? run.attackedServerId;
     const sourceZone = host.cards.mustInstance(cardId).zone;
     if (
-      sourceZone.side !== "corp" ||
-      sourceZone.zone !== "serverRoot" ||
-      sourceZone.serverId !== serverId ||
+      !isCorpRootAt(sourceZone, serverId) ||
       !isRemoteServerId(serverId)
     )
       throw new Error(

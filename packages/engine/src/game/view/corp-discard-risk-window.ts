@@ -1,3 +1,4 @@
+import { sameOrder } from "../../mechanics/same-order";
 import type {
   CorpRunnerWindowRiskProjection,
   GameState,
@@ -9,7 +10,6 @@ import {
   applyProjectedAction,
   hiddenZonesUnchanged,
   projectCorpBoard,
-  sameOrder,
   visibleCards,
   type CorpBoardView,
   type KnownCards,

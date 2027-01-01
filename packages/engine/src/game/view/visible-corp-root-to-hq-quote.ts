@@ -1,3 +1,4 @@
+import { isCorpRootZone } from "../../mechanics/corp-root-zone";
 import { actionClickCost, actionCreditCost } from "../../mechanics/action-cost";
 import { corpGeneralCreditAvailability } from "../payment/corp-general-credit-availability";
 import { spendCorpInstallRezCredits } from "../payment/corp-install-rez-payment";
@@ -103,7 +104,7 @@ export function visibleCorpRootToHqQuote(
   const serverId =
     context === "install"
       ? action.payload?.serverId
-      : card.zone.side === "corp" && card.zone.zone === "serverRoot"
+      : isCorpRootZone(card.zone)
         ? card.zone.serverId
         : undefined;
   if (typeof serverId !== "string")

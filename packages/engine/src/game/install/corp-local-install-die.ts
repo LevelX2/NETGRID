@@ -1,3 +1,4 @@
+import { isCorpRootAt } from "../../mechanics/corp-root-zone";
 import { RandomPurposeCode, type GameState, type LegalAction, type PlayerAction } from "@netgrid/shared";
 import { isInstalledCorpCardAdvanceable } from "../../mechanics/corp-development";
 import { isActionQuoteTransition } from "../action-quote-projection";
@@ -31,7 +32,7 @@ export function resumeCorpLocalInstallDie(
   const definition = definitionFor(state, source);
   const roll = rollDeterministicDie(state, [RandomPurposeCode.LocalInstallDie, source, installed, state.stateVersion + 1]);
   const zone = state.cardInstances[source]?.zone;
-  const canTrash = roll === 6 && zone?.side === "corp" && zone.zone === "serverRoot" && zone.serverId === local.serverId;
+  const canTrash = roll === 6 && !!zone && isCorpRootAt(zone, local.serverId);
   const target = roll === 1 || roll === 2 ? exactLocalAdvanceTarget(state, sequence) : undefined;
   (action.resolvedEffects ??= []).push({
     effectId: `${definition.id}.effect.${action.resolvedEffects?.length ?? 0}.local_install_die`,

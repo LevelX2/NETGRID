@@ -1,3 +1,4 @@
+import { isRezzedCorpControlledRoot } from "../../mechanics/corp-root-zone";
 import { quoteTrashCostWithResolvedContributions } from "../../ability-engine/trash-cost-modifiers";
 import { PUBLIC_COUNTER_MUTATION_SCHEMA_VERSION } from "@netgrid/shared";
 import type {
@@ -32,11 +33,7 @@ export function partitionCounterTargets(state: GameState): CardInstanceId[] {
     .filter((id) => {
       const target = state.cardInstances[id];
       if (
-        !target?.rezzed ||
-        !target.faceup ||
-        target.controller !== "corp" ||
-        target.zone.side !== "corp" ||
-        target.zone.zone !== "serverRoot"
+        !isRezzedCorpControlledRoot(target) || !target.faceup
       )
         return false;
       const type = definitionFor(state, id).type;

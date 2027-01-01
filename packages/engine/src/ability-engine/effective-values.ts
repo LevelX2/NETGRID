@@ -1,3 +1,4 @@
+import { isCorpRootZone } from "../mechanics/corp-root-zone";
 import {
   isCorpScoredTitleDifficultySource,
   corpHasScoredAgendaTitle,
@@ -115,7 +116,7 @@ export function serverDifficultyIncreaseFromRunCounters(
   agendaId: CardInstanceId,
 ): number {
   const zone = state.cardInstances[agendaId]?.zone;
-  if (zone?.side !== "corp" || zone.zone !== "serverRoot") return 0;
+  if (!zone || !isCorpRootZone(zone)) return 0;
   return fortVirusCounterEffectCount(
     state.serverAgendaCostCountersByServer?.[zone.serverId] ?? 0,
   );

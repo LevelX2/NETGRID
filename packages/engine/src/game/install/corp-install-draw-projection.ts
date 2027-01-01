@@ -1,3 +1,4 @@
+import { sameOrder } from "../../mechanics/same-order";
 import {
   canonicalCapabilityId,
   engineCardByDefinitionId,
@@ -89,7 +90,7 @@ export function quoteCorpInstallDrawHorizon(
         incomplete = "installation_response_required";
         return;
       }
-      if (JSON.stringify(before.corp.rd) !== JSON.stringify(after.corp.rd)) {
+      if (!sameOrder(before.corp.rd, after.corp.rd)) {
         incomplete = "installation_changed_draw_pile";
         return;
       }

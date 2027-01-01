@@ -1,4 +1,4 @@
-import { projectStoredForcedGripReveal } from "./event-projection";
+import { projectStoredGripReceipts } from "./event-projection";
 import { assignedDeckSnapshot } from "./sealed-solo-decks";
 import {
   getPlayerView,
@@ -147,10 +147,10 @@ export function buildSidePayload(
   const opponentIsAi = deps.isAiSide(opponentSide);
   const showOpponentDeck = opponentIsAi && !record.match.hideAiDeck;
   const eventTail = visibleEventTail(record, (event, stored) =>
-    projectStoredForcedGripReveal(
+    projectStoredGripReceipts(
       record.gameState, stored, side,
       chronicleEventWithoutAiDebug(redactPublicEventForSide(event, side)),
-      record.connectionGripReveals,
+      record.connectionGripReceipts,
     ),
   );
   const engineView = getPlayerView(record.gameState, side, { publicEventLimit: 0 });

@@ -1,3 +1,4 @@
+import { isCorpRootZone } from "../../mechanics/corp-root-zone";
 import {
   isCardDefinitionId,
   isRunId,
@@ -215,7 +216,7 @@ export function applyPublicRunStartAndAccessContext(
     state.cardInstances[cardId]
   ) {
     const instance = state.cardInstances[cardId];
-    if (instance?.zone.side === "corp" && instance.zone.zone === "serverRoot") {
+    if (!!instance && isCorpRootZone(instance.zone)) {
       const serverId = instance.zone.serverId;
       const server = state.corp.servers.find(
         (candidate) => candidate.id === serverId,

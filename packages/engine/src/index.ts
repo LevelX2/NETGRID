@@ -47,6 +47,7 @@ export { icebreakerStrengthMeetsRequirement } from "./ability-engine/icebreaker-
 export { quoteAgendaDefinitionSelfStealCreditCost } from "./ability-engine/steal-cost-modifiers";
 export { quoteAgendaPurgeArchivesProtection } from "./game/corp/scored-agenda/agenda-purge-archives-protection-quote";
 export { toPublicEventForSide } from "./game/view/public-event-view";
+export { projectRunnerDamageLosses } from "./game/damage/damage-losses";
 export { isForcedGripRevealEffect, projectPrivateForcedGripReveals } from "./game/events/private-forced-grip-reveal";
 
 export {

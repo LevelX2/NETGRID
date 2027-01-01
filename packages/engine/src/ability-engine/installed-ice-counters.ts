@@ -1,3 +1,5 @@
+import { isCorpRootAt } from "../mechanics/corp-root-zone";
+import { isCorpMain } from "../mechanics/corp-main";
 import { filterIceStrengthIncrease } from "./encounter-rolled-ice-subtype";
 import {
   PUBLIC_COUNTER_MUTATION_SCHEMA_VERSION,
@@ -131,9 +133,7 @@ export function iceCounterTargets(
     .filter(
       (server) =>
         allForts ||
-        (source.zone.side === "corp" &&
-          source.zone.zone === "serverRoot" &&
-          source.zone.serverId === server.id),
+        (isCorpRootAt(source.zone, server.id)),
     )
     .flatMap((server) =>
       server.ice.filter((id) => {
@@ -209,10 +209,7 @@ export function validateIceCounterRemoval(
   ].filter((id) => id !== undefined) as CardInstanceId[];
   const eligible = iceCounterTargets(state, sourceId, effect);
   if (
-    state.run ||
-    state.activeSide !== "corp" ||
-    state.phase !== "corp_action_phase" ||
-    state.timingPoint !== "corp_action.main" ||
+    !isCorpMain(state) ||
     targets.length < 1 ||
     targets.length > (effect.maxTargets ?? 1) ||
     new Set(targets).size !== targets.length ||

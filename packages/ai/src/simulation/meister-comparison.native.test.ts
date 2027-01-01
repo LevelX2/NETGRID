@@ -63,7 +63,13 @@ function checkOpening(summary: Summary) {
       expect(owner.status).toBe("existing");
       expect(
         admission.legal.find((l) => l.actionId === a.id)!.completion,
-      ).toEqual({ unusedClicks: 3, excessCards: 0 });
+      ).toEqual({
+        unusedClicks: 3,
+        excessCards: 0,
+        creditsDue: 0,
+        installRezOnly: 0,
+        free: { cardExits: 0, other: 0, rez: 1, scores: 0 },
+      });
       expect(review).toMatchObject({ slots: [], reason: "unused_capacity" });
       expect(review).not.toHaveProperty("value");
       continue;

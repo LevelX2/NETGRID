@@ -1,3 +1,4 @@
+import { isRezzedCorpControlledRoot } from "../../mechanics/corp-root-zone";
 import { returnActingSide } from "../../mechanics/acting-side";
 import { spendCorpRunTemporaryCreditsForCurrentRunCost } from "../payment/corp-run-credit-payment";
 import {
@@ -28,11 +29,7 @@ export function activeCorpProgramInstallMarkerRule(
   const instance = state.cardInstances[source];
   if (
     !instance ||
-    instance.controller !== "corp" ||
-    !instance.rezzed ||
-    instance.maintenance ||
-    instance.zone.side !== "corp" ||
-    instance.zone.zone !== "serverRoot"
+    !isRezzedCorpControlledRoot(instance) || instance.maintenance
   )
     return;
   return engineCardByDefinitionId(instance.definitionId)?.engine

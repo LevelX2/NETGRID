@@ -1,3 +1,4 @@
+import { isRezzedCorpControlledRoot } from "../../mechanics/corp-root-zone";
 import { selectedChoiceIds } from "./choice-validation";
 import { CARD_DEFINITIONS_BY_ID } from "../../card-definitions";
 import {
@@ -188,10 +189,7 @@ function isActiveStrategicPlanningGroup(
 ): boolean {
   const instance = state.cardInstances[cardId];
   return (
-    instance?.controller === "corp" &&
-    instance.rezzed &&
-    instance.zone.side === "corp" &&
-    instance.zone.zone === "serverRoot" &&
+    isRezzedCorpControlledRoot(instance) &&
     cardImplementationForDefinitionId(instance.definitionId)?.corpUtility
       ?.kind === "corp_draw_extra_then_bottom_one" &&
     CARD_DEFINITIONS_BY_ID[instance.definitionId]?.side === "corp"

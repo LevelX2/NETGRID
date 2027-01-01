@@ -11,7 +11,7 @@ import { listPublicCardViews } from "@netgrid/cards/server";
 import {
   projectEngineEventToPublicEvent,
   projectReplayEventsForPerspective,
-  projectStoredForcedGripReveal,
+  projectStoredGripReceipts,
 } from "../../server/src/event-projection";
 import { buildSidePayload } from "../../server/src/multiplayer-payload";
 import { spectatorEvent } from "../../server/src/spectator-view";
@@ -97,7 +97,7 @@ it.each(["de", "en", "fr"] as const)(
     expect(JSON.stringify(record.eventLog)).toBe(publicStored);
     expect(publicStored).not.toContain("knownForcedGripCardDefinitionId");
     const entry = record.eventLog.find((e) => e.eventId === event.eventId)!;
-    const wrongHash = projectStoredForcedGripReveal(
+    const wrongHash = projectStoredGripReceipts(
       after,
       { ...entry, stateHashAfter: "not-the-own-event" },
       "corp",

@@ -1,3 +1,4 @@
+import { isRezzedCorpControlledRoot } from "../../mechanics/corp-root-zone";
 import type {
   CardInstanceId,
   GameState,
@@ -42,10 +43,7 @@ export function startCorpRezSubtypeChoice(
   const instance = state.cardInstances[cardId]!;
   if (
     instance.owner !== "corp" ||
-    instance.controller !== "corp" ||
-    instance.zone.side !== "corp" ||
-    instance.zone.zone !== "serverRoot" ||
-    !instance.rezzed ||
+    !isRezzedCorpControlledRoot(instance) ||
     !instance.faceup ||
     state.pendingChoice
   )

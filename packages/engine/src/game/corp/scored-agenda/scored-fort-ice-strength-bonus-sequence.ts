@@ -1,3 +1,4 @@
+import { isCorpRootZone } from "../../../mechanics/corp-root-zone";
 import { cardImplementationForDefinitionId } from "../../../card-implementations/registry";
 import type {
   CardInstance,
@@ -17,8 +18,7 @@ export function resolveScoredFortIceStrengthBonusOnScore(
   const selectedServerId =
     typeof legalAction.payload?.selectedServerId === "string"
       ? String(legalAction.payload.selectedServerId)
-      : instanceBefore.zone.side === "corp" &&
-          instanceBefore.zone.zone === "serverRoot"
+      : isCorpRootZone(instanceBefore.zone)
         ? instanceBefore.zone.serverId
         : undefined;
   if (!selectedServerId || selectedServerId === "new_remote")

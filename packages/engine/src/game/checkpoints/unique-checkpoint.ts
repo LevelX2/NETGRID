@@ -1,3 +1,4 @@
+import { sameOrder } from "../../mechanics/same-order";
 import type {
   CardInstanceId,
   ChoiceRequest,
@@ -123,8 +124,7 @@ export function uniqueCheckpointValid(state: GameState): boolean {
     binding.originActionId &&
     binding.originAction?.actionId === binding.originActionId &&
     binding.definitionId === conflict.definitionId &&
-    JSON.stringify(binding.candidateIds) ===
-      JSON.stringify(conflict.candidateIds) &&
+    sameOrder(binding.candidateIds, conflict.candidateIds) &&
     choice.options.length === binding.candidateIds.length &&
     choice.minSelections === 1 &&
     choice.maxSelections === 1 &&

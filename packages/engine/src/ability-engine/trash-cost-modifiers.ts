@@ -1,3 +1,4 @@
+import { isCorpRootZone } from "../mechanics/corp-root-zone";
 /**
  * Quotes access trash costs from CardImplementation modifiers.
  *
@@ -215,7 +216,7 @@ export function quoteTrashCostWithResolvedContributions(
   const targetZone = state.cardInstances[targetCardInstanceId]?.zone;
   const partition = state.cardInstances[targetCardInstanceId]?.counters?.partition ?? 0;
   if (
-    partition > 0 && targetZone?.side === "corp" && targetZone.zone === "serverRoot" &&
+    partition > 0 && !!targetZone && isCorpRootZone(targetZone) &&
     (targetDefinition.type === "asset" || targetDefinition.type === "upgrade")
   )
     modifiers.push({

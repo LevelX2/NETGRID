@@ -1,4 +1,5 @@
 import { actionCreditCost } from "../../mechanics/action-cost";
+import { takeDamageLosses } from "../damage/damage-losses";
 import {
   isForcedGripRevealEffect,
   privateForcedGripRevealReceipt,
@@ -651,10 +652,11 @@ export function buildEventWithHost(
     publicPayload.runnerCostPenaltySupportWindowOpened === true
       ? state.runnerCostPenaltySupportWindow?.originalActionId
       : undefined;
-  const runnerPaymentReceipt =
-    runnerPaymentOrigin !== undefined
-      ? { paymentOriginActionId: runnerPaymentOrigin }
-      : {};
+  const runnerDamageLosses = takeDamageLosses(state);
+  const runnerReceipts = {
+    ...(runnerPaymentOrigin !== undefined ? { paymentOriginActionId: runnerPaymentOrigin } : {}),
+    ...(runnerDamageLosses ? { runnerDamageLosses } : {}),
+  };
   return {
     eventId: after + 1,
     type: publicEventType,
@@ -666,11 +668,11 @@ export function buildEventWithHost(
     publicPayload,
     privatePayload: {
       ...(owners[other] ||
-      (other === "runner" && runnerPaymentOrigin !== undefined) || forcedGripReveals
+      (other === "runner" && (runnerPaymentOrigin !== undefined || runnerDamageLosses)) || forcedGripReveals
         ? {
             [other]: {
               ...(owners[other] ? { ownerBindings: owners[other] } : {}),
-              ...(other === "runner" ? runnerPaymentReceipt : {}),
+              ...(other === "runner" ? runnerReceipts : {}),
               ...forcedGripRevealReceipt,
             },
           }
@@ -681,7 +683,7 @@ export function buildEventWithHost(
         action: playerAction,
         legalAction,
         actorReferences: actorActionReferences(previousState, legalAction, playerAction),
-        ...(actor === "runner" ? runnerPaymentReceipt : {}),
+        ...(actor === "runner" ? runnerReceipts : {}),
         ...forcedGripRevealReceipt,
       },
     },

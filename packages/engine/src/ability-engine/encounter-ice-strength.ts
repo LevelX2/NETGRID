@@ -1,3 +1,4 @@
+import { isRezzedCorpControlledRoot } from "../mechanics/corp-root-zone";
 import { filterIceStrengthIncrease } from "./encounter-rolled-ice-subtype";
 import type {
   CardDefinitionId,
@@ -102,10 +103,7 @@ export function currentEncounterIceStrengthTarget(
     return currentTarget(state, state.run.position.serverId);
   }
   if (
-    !source?.rezzed ||
-    source.controller !== "corp" ||
-    source.zone.side !== "corp" ||
-    source.zone.zone !== "serverRoot"
+    !isRezzedCorpControlledRoot(source)
   )
     return undefined;
   const sourceServerId = source.zone.serverId;

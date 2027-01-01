@@ -1,3 +1,4 @@
+import { isCorpRootZone } from "../../mechanics/corp-root-zone";
 import { actionClickCost, actionCreditCost } from "../../mechanics/action-cost";
 import type {
   CardInstanceId,
@@ -72,7 +73,7 @@ export function visibleMaintenancePreparationQuote(
         ? "rez"
         : "repair";
   const sourceServerId =
-    source.zone.side === "corp" && source.zone.zone === "serverRoot"
+    isCorpRootZone(source.zone)
       ? source.zone.serverId
       : null;
   const targetServerId =

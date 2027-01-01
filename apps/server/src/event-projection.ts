@@ -1,4 +1,4 @@
-import { isForcedGripRevealEffect, projectPrivateForcedGripReveals, redactPublicEventForSide } from "@netgrid/engine";
+import { projectRunnerDamageLosses, isForcedGripRevealEffect, projectPrivateForcedGripReveals, redactPublicEventForSide } from "@netgrid/engine";
 import type { GameEvent, GameState, MatchEventId, PublicGameEvent, Side } from "@netgrid/shared";
 
 export type EngineEvent = GameEvent;
@@ -57,27 +57,41 @@ export function projectEngineEventToPublicEvent(
   };
 }
 
-export type ConnectionGripReveal = Parameters<typeof projectPrivateForcedGripReveals>[0] &
+export type ConnectionGripReceipt = Parameters<typeof projectPrivateForcedGripReveals>[0] &
   Pick<GameEvent, "stateHashAfter" | "historyRevision">;
 
 export function hasForcedGripReveal(event: PublicGameEvent): boolean {
   return event.publicPayload.resolvedEffects?.some(isForcedGripRevealEffect) === true;
 }
 
-/** The server's bounded public history stays public. Only a matching rare
- * forced-reveal event reads its event-local native receipt from the journal;
- * no per-update history traversal or hidden state copied into the record. */
-export function projectStoredForcedGripReveal(
+function hasDamageLoss(event: PublicGameEvent): boolean {
+  const payload = event.publicPayload;
+  return payload.damageResolved === true && (
+    (typeof payload.damageAmount === "number" && payload.damageAmount > 0) ||
+    (typeof payload.cardsTrashed === "number" && payload.cardsTrashed > 0) ||
+    payload.runEndDamagePosition !== undefined
+  );
+}
+
+export function needsGripReceipt(event: PublicGameEvent): boolean {
+  return hasDamageLoss(event) || hasForcedGripReveal(event);
+}
+
+/** Join recipient-only data by event identity without changing public history. */
+export function projectStoredGripReceipts(
   state: GameState,
   record: ServerEventRecord,
   side: Side,
   projected: PublicGameEvent,
-  connectionReveals?: ReadonlyMap<MatchEventId, ConnectionGripReveal>,
+  connectionReceipts?: ReadonlyMap<MatchEventId, ConnectionGripReceipt>,
+  audience: "player" | "replay" = "player",
 ): PublicGameEvent {
-  if (!hasForcedGripReveal(projected)) return projected;
-  let native: ConnectionGripReveal | undefined;
-  if (connectionReveals) {
-    native = connectionReveals.get(record.eventId);
+  const reveal = hasForcedGripReveal(projected);
+  const damage = audience === "player" && side === "runner" && hasDamageLoss(projected);
+  if (!reveal && !damage) return projected;
+  let native: ConnectionGripReceipt | undefined;
+  if (connectionReceipts) {
+    native = connectionReceipts.get(record.eventId);
     if (native?.historyRevision !== projected.historyRevision) return projected;
   } else {
     const journal = state.eventLog;
@@ -85,7 +99,8 @@ export function projectStoredForcedGripReveal(
     native = first && journal[record.eventId - first.eventId];
   }
   if (!native || native.eventId !== record.eventId || native.stateHashAfter !== record.stateHashAfter) return projected;
-  return projectPrivateForcedGripReveals(native, side, projected);
+  const visible = reveal ? projectPrivateForcedGripReveals(native, side, projected) : projected;
+  return damage ? projectRunnerDamageLosses(native, visible) : visible;
 }
 
 export function projectReplayEventsForPerspective(
@@ -97,6 +112,8 @@ export function projectReplayEventsForPerspective(
     return events.map((event) => event.publicPayload);
   return events.map(event => {
     const projected = redactPublicEventForSide(event.publicPayload, perspective);
-    return nativeState ? projectStoredForcedGripReveal(nativeState, event, perspective, projected) : projected;
+    return nativeState
+      ? projectStoredGripReceipts(nativeState, event, perspective, projected, undefined, "replay")
+      : projected;
   });
 }

@@ -1,3 +1,4 @@
+import { sameOrder } from "../../mechanics/same-order";
 import { canonicalCapabilityId } from "@netgrid/cards/engine";
 import type {
   GameState,
@@ -22,7 +23,7 @@ function unresolved(before: GameState, after: GameState): boolean {
     !!after.pendingChoice ||
     !!after.runnerCostPenaltySupportWindow ||
     after.randomCounter !== before.randomCounter ||
-    JSON.stringify(after.runner.grip) !== JSON.stringify(before.runner.grip) ||
+    !sameOrder(after.runner.grip, before.runner.grip) ||
     after.runner.clicks !== before.runner.clicks ||
     after.run?.runId !== before.run?.runId ||
     after.run?.phase !== before.run?.phase ||

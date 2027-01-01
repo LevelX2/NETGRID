@@ -2079,6 +2079,13 @@ Im eigenständigen Schadensfenster stehen Schadenshöhe und -art in der
 Karten. Nur eine vom Ereignis bestätigte Flatline erhält eine
 Markierung in der Leiste und die Überschrift „Flatline“.
 
+Im Schadensfenster und beim Zugriff zeigt `DamageLostCards` dem Runner die
+[verlorenen Handkarten](../engine/damage-runtime-architecture.md) des aktuellen
+Treffers mit Motiv und Kartennamen. Gleiche Exemplare erscheinen einzeln.
+Ein Klick öffnet das vollständige Kartenbild in der gewählten Kartensprache.
+Schließen und Escape kehren zur Karte zurück. Erst „Weiter“ bestätigt den
+Treffer. Bei vollständiger Abwehr und Flatline entfällt die Kartenliste.
+
 Multiaccess verwendet Ereignisidentitäten im jeweiligen Matchkontext,
 einschließlich Fortschritt `Zugriff n von m`. Zwei Kopien derselben Karte
 bleiben getrennte Zugriffe. Unbestätigte Zugriffe überleben nachfolgende

@@ -116,6 +116,11 @@ This happens when preventable damage exceeds your grip size or you face
 meat damage during the Corp's turn. Passing keeps the contents of your grip
 private until the rules reveal cards.
 
+If you survive a hit, **Cards lost** in the damage window shows which cards
+left your grip, even if your grip is now empty. Select a card to enlarge it.
+Close the preview or press Escape to return to the same hit. Choose
+**Continue** to move on.
+
 As the Corp, you also get a chance to pass when the Runner would give you
 bad publicity, even if you have no way to prevent it. Rezzing Department of
 Plausible Deniability alone does not prevent a point. Before Faked Hit deals

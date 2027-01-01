@@ -1,3 +1,4 @@
+import { isCorpControlledRoot } from "../../mechanics/corp-root-zone";
 import type {
   CardInstanceId,
   GameState,
@@ -17,9 +18,7 @@ export function visibleCorpRestrictedCreditBankQuote(
   if (
     !source ||
     source.owner !== "corp" ||
-    source.controller !== "corp" ||
-    source.zone.side !== "corp" ||
-    source.zone.zone !== "serverRoot"
+    !isCorpControlledRoot(source)
   )
     return undefined;
   const implementation = cardImplementationForDefinitionId(source.definitionId);

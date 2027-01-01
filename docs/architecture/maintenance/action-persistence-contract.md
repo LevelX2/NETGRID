@@ -27,9 +27,11 @@ Reconnect, WebSocket-Bootstrap und WebSocket-Präsenz laden den Kernzustand,
 Sessions, Tokens, Lobby, ausstehendes Undo und die öffentliche Chronik mit bis
 zu 80 Ereignissen samt jeweils neuestem KI-Trace. Das Engine-Journal,
 Aktionsquittungen, Undo-Historie und Spielstandssnapshots bleiben ungeladen.
-Enthält das Fenster eine [erzwungene Handkartenoffenlegung](../engine/hidden-information-architecture.md#rechtmäßig-erworbenes-wissen),
+Bei einer [erzwungenen Handkartenoffenlegung](../engine/hidden-information-architecture.md#rechtmäßig-erworbenes-wissen)
+oder [Schaden mit Kartenverlust](../engine/damage-runtime-architecture.md)
 liest SQLite in derselben Transaktion über Partie- und Ereignisnummer
-nur die zwei Empfängerbelege aus `engine_events`. Typ, Versionen und
+gezielt die Handkartenbelege aus `engine_events`. Die Verlustliste gelangt
+nur in die Runner-Sicht der Partie. Typ, Versionen und
 interner Zustandshash müssen zum öffentlichen Eintrag passen. Die
 temporäre Zuordnung berücksichtigt die Chronikrevision und wird weder in
 `matches.record_json` noch im öffentlichen Verlauf gespeichert. Reconnect

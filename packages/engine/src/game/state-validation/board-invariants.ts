@@ -1,3 +1,4 @@
+import { isCorpRootZone } from "../../mechanics/corp-root-zone";
 import { scoredAgendaHostedOperationOrigin } from "../../mechanics/corp-operation-origin";
 import {
   decksInHost,
@@ -69,8 +70,7 @@ export function validateCardPlacement(
     );
     if (
       hasScoreRestriction &&
-      instance.zone.side === "corp" &&
-      instance.zone.zone === "serverRoot"
+      isCorpRootZone(instance.zone)
     ) {
       try {
         agendaScoreRestrictionMet(state, id);
@@ -129,8 +129,7 @@ export function validateCardPlacement(
       instance.spentQualityCountersAwaitingRefresh !== undefined &&
       (!Number.isSafeInteger(instance.spentQualityCountersAwaitingRefresh) ||
         instance.spentQualityCountersAwaitingRefresh < 1 ||
-        instance.zone.side !== "corp" ||
-        instance.zone.zone !== "serverRoot" ||
+        !isCorpRootZone(instance.zone) ||
         cardImplementationForDefinitionId(instance.definitionId)?.corpUtility
           ?.kind !== "recurring_liquid_counter_pool")
     )
@@ -282,7 +281,7 @@ function placementForZoneRef(zone: CardInstance["zone"]): string | undefined {
     return "corp.scoreArea";
   if (zone.side === "corp" && zone.zone === "serverIce")
     return `${zone.serverId}.ice`;
-  if (zone.side === "corp" && zone.zone === "serverRoot")
+  if (isCorpRootZone(zone))
     return `${zone.serverId}.root`;
   if (zone.side === "runner" && zone.zone === "grip") return "runner.grip";
   if (zone.side === "runner" && zone.zone === "stack") return "runner.stack";

@@ -19,6 +19,7 @@ import {
   finishRunnerStackRecall,
   RUNNER_STACK_RECALL_TRASH,
 } from "../state/runner-stack-recall";
+import { recordDamageLosses } from "./damage-losses";
 import { recordRunnerOwnDepartureDamageReceipt } from "./runner-own-departure-damage-receipts";
 import { runIgnoresNetCoreDamage } from "../run/trode-set";
 import {
@@ -148,6 +149,7 @@ export function doDamage(
     return summary;
   }
 
+  recordDamageLosses(state, selected.map(id => mustInstance(state.cardInstances, id).definitionId));
   if (request.damageType === "core") {
     state.runner.coreDamage += request.amount;
     summary.coreDamageAfter = state.runner.coreDamage;

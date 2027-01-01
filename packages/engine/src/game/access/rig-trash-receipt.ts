@@ -1,3 +1,4 @@
+import { isCorpRootZone } from "../../mechanics/corp-root-zone";
 import type {
   AccessRigTrashOrigin, CardInstanceId, GameState, PublicEventPayload,
 } from "@netgrid/shared";
@@ -9,7 +10,7 @@ const receipts = new WeakMap<GameState, Receipt>();
 
 export function accessRigOrigin(state: GameState, source: CardInstanceId): AccessRigTrashOrigin {
   const { zone, definitionId } = state.cardInstances[source]!;
-  if (zone.side !== "corp" || zone.zone !== "serverRoot")
+  if (!isCorpRootZone(zone))
     throw Error("access_rig_trash_source_not_installed");
   return { sourceDefinitionId: definitionId, serverId: zone.serverId };
 }

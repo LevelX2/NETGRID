@@ -1,3 +1,4 @@
+import { isCorpRootZone } from "../../mechanics/corp-root-zone";
 import { actionClickCost, actionCreditCost } from "../../mechanics/action-cost";
 import type {
   CorpTrashProtectionQuote,
@@ -42,7 +43,7 @@ export function visibleTrashProtectionQuote(
   const serverId =
     context === "install"
       ? action.payload?.serverId
-      : source.zone.side === "corp" && source.zone.zone === "serverRoot"
+      : isCorpRootZone(source.zone)
         ? source.zone.serverId
         : undefined;
   const server = state.corp.servers.find((s) => s.id === serverId);

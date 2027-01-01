@@ -2897,6 +2897,7 @@
       "handLimit": "Handlimit: {value}",
       "flatlineBoundary": "Flatline-Grenze",
       "queued": "{count, plural, one {# weitere Damage-Meldung} other {# weitere Damage-Meldungen}}",
+      "lostCards": "Verlorene Karten",
       "confirmWindow": "Damage-Fenster bestätigen",
       "continue": "Weiter"
     },

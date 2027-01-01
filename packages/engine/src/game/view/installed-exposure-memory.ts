@@ -1,3 +1,4 @@
+import { isCorpRootZone } from "../../mechanics/corp-root-zone";
 import type { CardInstanceId, GameState, LegalAction } from "@netgrid/shared";
 
 /** Public expose observations remain known while their installed position
@@ -123,7 +124,7 @@ export function runnerRemembersInstalledRootAccess(
   cardId: CardInstanceId,
 ): boolean {
   const instance = state.cardInstances[cardId];
-  if (instance?.zone.side !== "corp" || instance.zone.zone !== "serverRoot")
+  if (!instance || !isCorpRootZone(instance.zone))
     return false;
   const serverId = instance.zone.serverId;
   const server = state.corp.servers.find((entry) => entry.id === serverId);

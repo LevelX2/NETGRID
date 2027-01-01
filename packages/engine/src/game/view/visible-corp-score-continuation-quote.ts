@@ -1,3 +1,4 @@
+import { isCorpRootAt } from "../../mechanics/corp-root-zone";
 import type {
   CardInstanceId,
   GameState,
@@ -37,9 +38,7 @@ export function visibleCorpScoreContinuationQuote(
   };
   if (
     !instance ||
-    instance.zone.side !== "corp" ||
-    instance.zone.zone !== "serverRoot" ||
-    instance.zone.serverId !== serverId
+    !isCorpRootAt(instance.zone, serverId)
   ) {
     return { ...binding, complete: false, reason: "not_installed_root" };
   }

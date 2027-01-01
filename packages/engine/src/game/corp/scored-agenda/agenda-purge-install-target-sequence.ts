@@ -1,3 +1,4 @@
+import { sameOrder } from "../../../mechanics/same-order";
 import { requireInstallRezPlayerAction } from "./scored-agenda-sequence-host";
 import {
   isChoiceSourceOf,
@@ -439,7 +440,7 @@ function requireAgendaPurgeOrigin(host:CorpInstallRezSequenceHandlerHost, choice
       origin.scoreActionId!==makeActionId("score_agenda","corp",{cardId:agendaId},agendaId) ||
       !Number.isSafeInteger(cursor.originStateVersion) || cursor.originStateVersion<1 || cursor.startId!==CHRONICLE_START_SLOTS.agendaPurge || cursor.step!==(side==="runner"?0:1) || cursor.lastReportedStateVersion!==host.state.stateVersion || cursor.originStateVersion+cursor.step!==host.state.stateVersion || (cursor.originStateVersion-origin.scoreStateVersion!==0 && cursor.originStateVersion-origin.scoreStateVersion!==1) ||
       choice.choiceId!==`${prefix}${host.state.stateVersion}` || choice.side!==side || choice.stateVersion!==host.state.stateVersion || action.type!=="resolve_choice" || action.side!==side || action.expiresAtStateVersion!==host.state.stateVersion || action.choiceRequirements?.[0]?.choiceId!==choice.choiceId || input.selectedChoices?.choiceId!==choice.choiceId ||
-      profile?.kind!=="reveal_top_rd_install_and_rez_ice_trash_rest" || !Array.isArray(origin.revealedIds) || JSON.stringify(origin.revealedIds)!==JSON.stringify(revealedIds) || JSON.stringify(host.state.corp.rd.slice(0,profile.count))!==JSON.stringify(revealedIds)) throw Error("agenda_purge_continuation_origin_invalid");
+      profile?.kind!=="reveal_top_rd_install_and_rez_ice_trash_rest" || !Array.isArray(origin.revealedIds) || !sameOrder(origin.revealedIds, revealedIds) || !sameOrder(host.state.corp.rd.slice(0,profile.count), revealedIds)) throw Error("agenda_purge_continuation_origin_invalid");
   return {origin,cursor};
 }
 

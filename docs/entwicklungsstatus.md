@@ -75,8 +75,16 @@ keeps free actions, payments and mandatory discards visible at zero clicks.
 Maestro measures the Runner window after one discard when every legal
 choice leaves equivalent protection. Both bots check whether a restricted
 installation is executable before giving up the remaining actions.
-[Joint verification of all ten modules](architecture/ai/projekt-meister.md#gemeinsame-abnahme-aller-zehn-module)
-is in progress. After installing ICE, Maestro can now consider installing
+[Joint verification on `132a7c0646`](architecture/ai/projekt-meister.md#gemeinsame-prüfung-auf-main)
+found four gaps that block acceptance. The first is the payout after scoring
+*Corporate Downsizing*. In four positions, the defense check excluded an
+immediate score before accounting for the Corp's choice of agendas to
+shuffle back. The other gaps concern a second ICE on a newly built remote,
+the effect of advancement operations on the last viable scoring turn,
+and alternatives across installation and discard. The [retest criteria](architecture/ai/projekt-meister.md#was-vor-der-freigabe-fehlt)
+come before multi-turn planning with First Blood. The three BBS fixes
+passed the joint checks.
+After installing ICE, Maestro can now consider installing
 [an agenda in that fort](architecture/ai/projekt-meister.md#gemeinsame-gegenprobe-zum-korridor)
 even without a prior funding request. After taking a credit, Maestro
 also checks whether it can [score an agenda before the next Runner action](architecture/ai/projekt-meister.md#sofortige-wertung-nach-freiem-einkommen).

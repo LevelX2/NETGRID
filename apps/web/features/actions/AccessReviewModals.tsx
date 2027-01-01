@@ -42,6 +42,7 @@ import { CardView } from "../cards/CardView";
 import type { DisplayVisibleCard } from "../cards/card-view-model";
 import type { CardDisplayMode } from "../settings/settings-model";
 import { CostChips } from "./ActionControls";
+import { DamageLostCards } from "./DamageLostCards";
 import { DamageImpactMeter } from "./DamageImpactMeter";
 import { WindowEventIcon } from "./WindowEventIcon";
 import { AccessProgressSummary } from "./AccessProgressSummary";
@@ -586,6 +587,7 @@ function AccessDamageStage({
           <span>{t("coreDamageAmount", { amount: cue.coreDamageAfter })}</span>
         ) : null}
       </div>
+      <DamageLostCards key={cue.cueId} cue={cue} />
     </div>
   );
 }

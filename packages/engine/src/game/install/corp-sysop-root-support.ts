@@ -1,3 +1,5 @@
+import { isCorpRootAt } from "../../mechanics/corp-root-zone";
+import { isCorpMain } from "../../mechanics/corp-main";
 import type {
   CardInstanceId,
   ChoiceOption,
@@ -253,15 +255,6 @@ function projectedMoveRezCost(
   };
   const quote = quoteCorpRootRezCost(projected, targetId);
   return quote.canPay ? quote.finalCredits : undefined;
-}
-
-function isCorpMain(state: GameState) {
-  return (
-    state.phase === "corp_action_phase" &&
-    state.timingPoint === "corp_action.main" &&
-    state.activeSide === "corp" &&
-    !state.run
-  );
 }
 
 export function mainRootSupportActions(
@@ -641,9 +634,7 @@ export function resolveCorpRootSupportChoice(
       );
       const installed = state.cardInstances[targetId];
       if (
-        installed?.zone.side !== "corp" ||
-        installed.zone.zone !== "serverRoot" ||
-        installed.zone.serverId !== placed.id
+        !installed || !isCorpRootAt(installed.zone, placed.id)
       ) {
         // Canonical install replacements such as Armageddon's Doom rolls can
         // trash the just-installed card before the mandatory rez can happen.

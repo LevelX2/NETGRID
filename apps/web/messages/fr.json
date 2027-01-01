@@ -2897,6 +2897,7 @@
       "handLimit": "Limite de main : {value}",
       "flatlineBoundary": "Seuil de flatline",
       "queued": "{count, plural, one {Encore # notification de dégâts} other {Encore # notifications de dégâts}}",
+      "lostCards": "Cartes perdues",
       "confirmWindow": "Fenêtre de confirmation des dommages",
       "continue": "Continuer"
     },
