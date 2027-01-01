@@ -23,18 +23,13 @@ games show both the first signal and the last genuine choice in each case.
 ### Meister
 
 [Meister](architecture/ai/projekt-meister.md) aims to improve Maestro’s play
-at practical response times while Oldboy remains the default.
-The [stage six comparison](architecture/ai/projekt-meister.md#unterbrechungen-der-schlussprüfung)
-paused at pair 53 with 51 of 1,280 pairs complete.
-The Runner fix passed replay at the failing decision, and all completed
-pairs will be retained on resumption.
-The [free draw comparison](architecture/ai/projekt-meister.md#freier-nachzug-im-handmodul)
-and [campaign funding](architecture/ai/projekt-meister.md#finanzierung-verdeckter-kampagnen)
-let Maestro compare a draw with an installation financed by the next
-basic credit action. The actual rez is decided separately.
-[Agenda timing](architecture/ai/projekt-meister.md#wertungsfrist-und-fehlende-credits)
-now distinguishes missing credits from missing actions for installed and
-held agendas. The paused comparison remains tied to its original playing policy.
+at practical response times while preserving Oldboy’s selection rules.
+The [first priority](architecture/ai/projekt-meister.md#umsetzungsplan-für-maestro)
+is to separate facts from recommendations in all ten Corp plan modules,
+including the partially revised hand, economy and scoring modules, and
+verify them together before further optimization.
+The [earlier comparison](architecture/ai/projekt-meister.md#unterbrechungen-der-schlussprüfung)
+remains paused with 51 of 1,280 pairs complete.
 
 ### Proper Engine
 
