@@ -417,7 +417,6 @@ function details(
                     maximumPrintedCost: hand.independentDraw.maximumPrintedCost,
                     requiredLiquidReserve:
                       hand.independentDraw.requiredLiquidReserve,
-                    preference: hand.independentDraw.preference,
                     mixedEstimate: hand.independentDraw.mixedEstimate,
                   },
                 }
