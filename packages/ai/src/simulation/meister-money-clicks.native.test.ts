@@ -844,8 +844,12 @@ it("admits a protected Investment Firm setup and binds actual separate allocatio
     });
     expect(fake.ok).toBe(false);
     const allocation = chooseInvestmentStep(head.state);
+    const allocationIds =
+      allocation.decision.selectedChoices?.selectedOptionIds;
+    if (!Array.isArray(allocationIds))
+      throw new Error("Missing selected investment allocation options");
     expect(
-      allocation.decision.selectedChoices?.selectedOptionIds.map((id) => {
+      allocationIds.map((id: unknown) => {
         const option = head.state.pendingChoice?.options.find(
           (o) => o.id === id,
         );
@@ -896,9 +900,12 @@ it("keeps the selected immediate-liquidity promise and never redirects it to Inv
     expect(head.exec.liquidGainContinuation).toBeDefined();
     expect(head.exec.investmentGainContinuation).toBeUndefined();
     const choice = chooseInvestmentStep(head.state, snapshot);
+    const liquidityIds = choice.decision.selectedChoices?.selectedOptionIds;
+    if (!Array.isArray(liquidityIds))
+      throw new Error("Missing selected liquidity allocation options");
     expect(
-      choice.decision.selectedChoices?.selectedOptionIds.map(
-        (id) =>
+      liquidityIds.map(
+        (id: unknown) =>
           head.state.pendingChoice?.options.find((o) => o.id === id)?.value,
       ),
     ).toEqual([0]);
