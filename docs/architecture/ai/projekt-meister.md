@@ -2156,6 +2156,9 @@ erfassen, dann gegen die vorhandenen Beiträge für Risiko, Geld und
 Wertungszeit abgleichen. Bereits erfasste Folgen nur einmal zählen.
 Die Varianten sind offene Prüfaufträge. Die Partie allein begründet
 keinen pauschalen Bonus für gerezztes ICE.
+Bei der [Sirene](#von-den-ki-hints-zur-deckstrategie-am-beispiel-der-sirene)
+zusätzlich prüfen, wie der Schutz eines Forts die Zugriffskosten an
+anderen Orten beeinflusst.
 
 ### Voraussetzungen für einen neuen Spielvergleich
 
@@ -3410,6 +3413,104 @@ Pflichtzügen der Geldklick bei 124 selbst gegen einen passiven Runner die
 letzte Chance kostet. Gegen einen direkten Angriff bleibt der Einbau
 gefährdet. Zu jedem Planwechsel die geänderte Voraussetzung nennen und
 an einer anderen Deckfamilie prüfen, ob dieselbe Rechnung auch dort trägt.
+
+### Von den KI-Hints zur Deckstrategie am Beispiel der Sirene
+
+**KI-Hinweise sollen schon bei der Ermittlung der Deckstrategie helfen.**
+[First Blood](../deck-library/first-blood/first-blood.md#kartenfakten)
+verwendet heute Kartenregeln und strukturierte Hinweise. Der nächste
+Schritt ist, aus dem Zusammenspiel mehrerer Karten einen begründeten
+Plan für den eigenen Siegweg abzuleiten. Bei der *Sirene* lautet die
+Frage, ob sich ein eigenes Umleitungsfort lohnt, das wiederholt Angriffe
+von den Zentralen oder dem Wertungsfort fernhält.
+
+#### Was die Sirene heute erkennen lässt
+
+Die Kartendefinition `onr_proteus_074_siren.card-spec.ts` trennt
+Spielregeln und strategische Hinweise.
+
+- Die Engine liefert den verpflichtenden Rez beim Einbau für drei
+  Credits, die Umleitung zu Runbeginn für einen Credit auf das eigene
+  Fort, soweit möglich, und die Trashkosten von null. Nach einem
+  direkten Zugriff kann der Runner die *Sirene* kostenlos entfernen.
+- Die Planungshinweise ordnen die Karte dem Aufbau eines Wertungsforts
+  (`build_scoring_remote`) und der Strategie `corp.remote_scoring` zu.
+  Die Rolle `defensive_tool` ist als `remote_run_control` mit hoher
+  Sicherheit eingeordnet. Der Hint-Compiler leitet aus der Umleitungsfähigkeit unter
+  anderem Run-Umleitung (`run.corp_redirect`) und die Rolle als Köder
+  (`remote.bait`) ab.
+  Die Einstufung `remote_root_value: low` für den Kartenwert im Fort
+  ist getrennt von ihrem Nutzen für andere Forts zu prüfen.
+
+Die Einbauplanung in `start-run-redirect-install.ts` liest diese niedrige
+Einstufung nicht direkt. Sie prüft die Bedrohung
+einer Zentrale, den Einbau, das Geld für eine Umleitung und bestehende
+Reserven. Belegte oder für Wertung reservierte Plätze können hier
+ausscheiden. Für den Schutz des Zielforts zählt in `server-exposure.ts`
+nur, ob mindestens ein ICE aktiv ist.
+Kein ICE und mehrere finanzierbare, noch inaktive ICE ergeben jeweils
+null Schutzbeitrag. Ein schwaches und drei starke aktive ICE ergeben
+jeweils 1.000. Das ist eine lokale Rechengröße der Fortwahl. Aus ihr
+lässt sich kein allgemeines Gewicht für die Bewertungsmatrix ableiten.
+
+#### Wie First Blood und Maestro die Hinweise nutzen sollen
+
+1. **Karte beschreiben.** Als allgemeine, maschinenlesbare Hinweise
+   prüfen, welche anderen Ziele eine Karte schützt, wovon ihr
+   Fortbestand abhängt, ob Vorbereitung sinnvoll ist und wodurch
+   wiederholte Nutzung an Wert gewinnt. Bei der *Sirene* entscheiden
+   die Kosten eines direkten Runs und die mögliche weitere Umleitung
+   über den Nutzen zusätzlicher ICE-Schichten. Nur strategische
+   Deutungen in `planningAnnotations` ergänzen. Mechanisch ableitbare
+   Bedingungen einmal aus der [Kartenspezifikation](../central-card-specification-and-registry-target-state-2026-08-09.md)
+   gewinnen. Eine feste Mindestzahl an ICE wäre dafür ungeeignet.
+2. **Strategie aus der Liste ableiten.** In der [Standardliste](../../../data/decks/standard-deck-catalog-1.0.0.json)
+   *TRQ 25 – The Toughest-Walls Fortress – 1/15* stehen zwei *Sirenen*,
+   zehn Walls unter 13 ICE, ein *Erdferkel* und drei *Überlegene
+   Netzbarrieren*. First Blood soll daraus prüfen, ob wiederholte
+   Umleitung hinter Walls den Agendaweg unterstützt. *Erdferkel* kann
+   dort Worms sperren. Der Stärkebonus der Agenda setzt ihre Wertung
+   voraus. Kopien, verfügbare Ersatzkarten, Finanzierung, Konkurrenz
+   um ICE und Fortplätze sowie fehlende Partner bestimmen, wie gut die
+   Liste diesen Plan trägt. Die [Einordnung der Siegwege](../deck-library/first-blood/first-blood.md#siegwege)
+   soll die Belege und offenen Voraussetzungen nennen. Hohe Sicherheit
+   bei der Kartenrolle allein begründet noch keine Hauptstrategie.
+3. **Den Plan in der Partie prüfen.** Maestro vergleicht Soforteinbau,
+   vorherigen ICE-Aufbau, ein eigenes Umleitungsfort, direkte Verstärkung
+   des bedrohten Ziels und Verzicht. Die Planmodule liefern dazu die
+   ausführbaren Folgen. Ein freier Platz hinter wirksamer Abwehr kann
+   für die *Sirene* oder die nächste Agenda wertvoll sein. Beim
+   Wechsel des sichtbaren Rigs, nach einer Zahlung oder einem Angriff
+   den Bedarf neu prüfen. Auch ein einmaliger Einsatz kann genügen,
+   wenn er den entscheidenden Wertungszug sichert.
+4. **Folgen bewerten.** In der [Bewertungsmatrix](#bewertungsmatrix-nach-der-modulabnahme)
+   bis zur gleichen Wertungsfrist den direkten Angriff auf die *Sirene*,
+   den umgeleiteten Run und einen Folgeangriff getrennt betrachten.
+   Nach jedem Schritt festhalten, welche Zugriffe entfallen oder teurer
+   werden, welche Credits und Klicks beiden Seiten bleiben, ob die
+   *Sirene* noch nutzbar ist und welche eigene Wertung sich verschiebt.
+   Den [Nutzen des aktiven ICE](#zwei-prüfstellungen-zum-dauerhaften-nutzen-von-ice)
+   nur einmal anrechnen. Die strategische Rolle selbst gibt keine
+   Zusatzpunkte.
+
+**Prüfauftrag für die Übergabe.** Zuerst bei gleicher Liste die
+vorhandenen und die ergänzten Hinweise vergleichen. Festhalten, welche
+zusätzliche Beziehung First Blood erkennt und welche Frage Maestro
+deshalb vor dem ersten Einbau prüft. Danach in getrennten Listenvarianten
+die *Sirenen* durch Karten ohne Umleitung ersetzen oder den passenden
+Schutz verringern. Im ersten Fall entfällt dieser Weg, im zweiten kann
+er trotz derselben Kartenrolle schwächer werden. Das Ergebnis muss bei
+gleichem Inhalt und Regelkontext unabhängig vom Decknamen bleiben.
+
+An [TRQ 25, Entscheidungen 3 und 117](#sirene-und-die-wahl-des-forts)
+den Übergang von der Liste zur konkreten Wahl prüfen. Bei 3 fehlte
+das vorbereitete Fort. Bei 117 stand Fort 3 hinter einer bezahlbaren
+*Toughonium™-Mauer* zur Verfügung, war aber für die spätere Agenda
+vorgesehen. Jeweils nur eine Voraussetzung ändern, etwa die Reservierung,
+den sichtbaren Brecher oder das Geld für eine zweite Umleitung.
+Ausweisen, ob die Alternative angeboten, bis zur nächsten Nutzung
+verfolgt und im Vergleich unterscheidbar wird. Die neuen Merkmale
+zunächst mit Gewicht null erfassen. Diese Gegenproben stehen noch aus.
 
 <a id="vapor-ops-als-referenzfall-für-die-vorschau"></a>
 
@@ -6122,7 +6223,8 @@ im neuen Fort 33 Credits und zwei Klicks. Die Handplanung reservierte
 Fort 3 für die Agenda, die bei 129 tatsächlich dorthin kam. Den Preis
 der Verdrängung deshalb mit Aufschub und dem Aufbau eines eigenen
 Umleitungsforts vergleichen. Die Zahl der ICE allein sagt wenig über
-Kosten und Folgen eines direkten Runs aus.
+Kosten und Folgen eines direkten Runs aus. Das [Beispiel für die KI-Hints](#von-den-ki-hints-zur-deckstrategie-am-beispiel-der-sirene)
+verbindet diese beiden Stellungen mit der Strategieerkennung aus der Deckliste.
 
 #### Projektberater vor dem letzten Pflichtzug
 
