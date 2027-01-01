@@ -555,14 +555,14 @@
         "en": "Force Shield"
       },
       "file": "onr_v1_028_force-shield.png",
-      "artPrompt": "Original borderless image for a fictional 1996 Netrunner-era cyberpunk trading card, NETGRID. Actual early 1990s workstation computer graphic. Flat untextured polygons, black mathematical void, ugly-beautiful hard shadows and a few mirror spheres, impossible scale, primitive Phong gradients. No brush marks. A tiny yellow boxy courier van suspended inside a perfectly transparent protective sphere, a dozen enormous black spiky crystals bouncing away in arcs. Cold violet grid plain. No people. Wide landscape 16:9 horizontal. Later cropped on both sides for a card. Cluster essential features completely in central 58 percent of width, BELOW upper 28%, centred at 60% height. Leave breathing room even above heads. Outer parts may bleed. A single clear idea, unmistakable even very small. Surroundings extend naturally to all edges, including top. No type, numbers, labels, logos, brands, signatures, modern devices, HUD, card frames or existing characters. No glossy game concept art.",
-      "scene": "A tiny yellow boxy courier van suspended inside a perfectly transparent protective sphere, a dozen enormous black spiky crystals bouncing away in arcs. Cold violet grid plain. No people.",
+      "artPrompt": "Use case: illustration-story. One original full bleed standalone landscape illustration, wide 16:9 for a mid-1990s cyberpunk tabletop card. Network protection program. Profile closeup of a cobalt polygonal avatar wearing slim headphones, iridescent bubble snug around his head, two black zig-zag pulses flattened on it like squashed bugs, comically tiny windshield wiper. Deep purple cyberspace with acid yellow. Vintage workstation raytracing and airbrush.\nArt direction in German for the scene, as a visual idea only: Ein hauchdünner Kopfhörer spannt um den Kopf eines kantigen Netzavatars eine schimmernde Membran. Zwei gezackte Störimpulse kleben platt daran wie Insekten auf einer Windschutzscheibe. Von innen wischt ein winziger Scheibenwischer gelangweilt über die Stirn.\nA peculiar, memorable visual joke. Analog retrofuture imagined in 1996. Make the central silhouette and focal gesture boldly legible at postage stamp scale. The card frame will crop edges and cover top. Fit key faces, connections and gesture inside the middle 65% width and 26–83% down. Carry natural environment to all four edges. Clear anatomy. No letters, no text, no legible signs, no symbols or numbers, no logos, captions, card frame, graphic overlays, signatures, modern HUD, photoreal gloss, modern anime, famous characters or existing art.",
+      "scene": "Ein hauchdünner Kopfhörer spannt um den Kopf eines kantigen Netzavatars eine schimmernde Membran. Zwei gezackte Störimpulse kleben platt daran wie Insekten auf einer Windschutzscheibe. Von innen wischt ein winziger Scheibenwischer gelangweilt über die Stirn.",
       "generation": {
         "method": "built-in image_gen",
         "status": "complete",
-        "generatedAt": "2026-12-12"
+        "generatedAt": "2027-01-01"
       },
-      "sha256": "7a9b12afa54cf2611a2892dff4fc38468958b9aa86610b5026468e568602a7aa",
+      "sha256": "addd1ea9f6c4cd359a193cfbd2fec4c7fb77f44a0f3c0abbd0b6175dedf61788",
       "width": 1672,
       "height": 941
     },
@@ -815,14 +815,14 @@
         "en": "Microtech AI Interface"
       },
       "file": "onr_v1_041_microtech-ai-interface.png",
-      "artPrompt": "Original borderless image for a fictional 1996 Netrunner-era cyberpunk trading card, NETGRID. Delicate graphite and technical pen cross-section on faded tracing paper. Double-exposure, exact engraved shadows and thin leaking watercolour. Dreamlike. Two profiles, adult woman and a technical diagram of a plastic mannequin, almost align along a translucent ribbon cable. Ecru, blue pencil. Wide landscape 16:9 horizontal. Later cropped on both sides for a card. Cluster essential features completely in central 58 percent of width, BELOW upper 28%, centred at 60% height. Leave breathing room even above heads. Outer parts may bleed. A single clear idea, unmistakable even very small. Surroundings extend naturally to all edges, including top. No type, numbers, labels, logos, brands, signatures, modern devices, HUD, card frames or existing characters. No glossy game concept art.",
-      "scene": "Two profiles, adult woman and a technical diagram of a plastic mannequin, almost align along a translucent ribbon cable. Ecru, blue pencil.",
+      "artPrompt": "Use case: illustration-story. One original full bleed standalone landscape illustration, wide 16:9 for a mid-1990s cyberpunk tabletop card. Artificial librarian program rearranges sealed research dossiers. Three-quarter bust of a prim ceramic mechanical librarian, closed eyes, lower jaw is a copier drawer. A single broad rubber tongue like a conveyor carries a block of sealed teal folders under a stack on a desk. Analog archive. Strange deadpan acrylic painting, ivory against peacock green.\nArt direction in German for the scene, as a visual idea only: Das Gesicht der Microtech-KI hat die glatte Miene einer Bibliothekarin. Ihr Unterkiefer fährt wie die Schublade eines Kopierers vor. Eine breite Gummizunge hebt einen ganzen Block versiegelter Forschungsmappen an und schiebt ihn unter den Stapel. Die Augen sind dabei demonstrativ geschlossen.\nA peculiar, memorable visual joke. Analog retrofuture imagined in 1996. Make the central silhouette and focal gesture boldly legible at postage stamp scale. The card frame will crop edges and cover top. Fit key faces, connections and gesture inside the middle 65% width and 26–83% down. Carry natural environment to all four edges. Clear anatomy. No letters, no text, no legible signs, no symbols or numbers, no logos, captions, card frame, graphic overlays, signatures, modern HUD, photoreal gloss, modern anime, famous characters or existing art.",
+      "scene": "Das Gesicht der Microtech-KI hat die glatte Miene einer Bibliothekarin. Ihr Unterkiefer fährt wie die Schublade eines Kopierers vor. Eine breite Gummizunge hebt einen ganzen Block versiegelter Forschungsmappen an und schiebt ihn unter den Stapel. Die Augen sind dabei demonstrativ geschlossen.",
       "generation": {
         "method": "built-in image_gen",
         "status": "complete",
-        "generatedAt": "2026-12-12"
+        "generatedAt": "2027-01-01"
       },
-      "sha256": "faa84370dc2454d9651d1f9335135ee492dd26ad0422fd5f278bb683f93c6ef7",
+      "sha256": "a79a3d1af1acca7f2b6d2599092aa86d061dc13a8200993cde68f6be8b0783c5",
       "width": 1672,
       "height": 941
     },
@@ -1055,14 +1055,14 @@
         "en": "Ramming Piston"
       },
       "file": "onr_v1_053_ramming-piston.png",
-      "artPrompt": "Original borderless image for a fictional 1996 Netrunner-era cyberpunk trading card, NETGRID. Actual early 1990s workstation computer graphic. Flat untextured polygons, black mathematical void, ugly-beautiful hard shadows and a few mirror spheres, impossible scale, primitive Phong gradients. No brush marks. A giant opaque yellow piston slides through a rectangular gap in suspended white cubes. Blue-black perspective, long reflection. Wide landscape 16:9 horizontal. Later cropped on both sides for a card. Cluster essential features completely in central 58 percent of width, BELOW upper 28%, centred at 60% height. Leave breathing room even above heads. Outer parts may bleed. A single clear idea, unmistakable even very small. Surroundings extend naturally to all edges, including top. No type, numbers, labels, logos, brands, signatures, modern devices, HUD, card frames or existing characters. No glossy game concept art.",
-      "scene": "A giant opaque yellow piston slides through a rectangular gap in suspended white cubes. Blue-black perspective, long reflection.",
+      "artPrompt": "Use case: illustration-story. One original full bleed standalone landscape illustration, wide 16:9 for a mid-1990s cyberpunk tabletop card. Deafening virtual piston punching through an angular brick firewall. Shockwave ripping two camouflage strips off a startled bright red translucent runner silhouette behind the piston. Strong diagonal foreshortening. Authentic 1995 workstation 3D raytrace, coarse chrome cylinders, big faceted purple wall fragments, yellow light.\nArt direction in German for the scene, as a visual idea only: Ein blanker Kolben knallt in die polygonale Mauer. Die Wand gibt nach, während der Stoß hinter dem Kolben zwei breite Streifen Tarnfolie vom bisher unsichtbaren Runner reißt. Für einen Augenblick hängt sein knallroter, erschrockener Umriss in der Luft.\nA peculiar, memorable visual joke. Analog retrofuture imagined in 1996. Make the central silhouette and focal gesture boldly legible at postage stamp scale. The card frame will crop edges and cover top. Fit key faces, connections and gesture inside the middle 65% width and 26–83% down. Carry natural environment to all four edges. Clear anatomy. No letters, no text, no legible signs, no symbols or numbers, no logos, captions, card frame, graphic overlays, signatures, modern HUD, photoreal gloss, modern anime, famous characters or existing art.",
+      "scene": "Ein blanker Kolben knallt in die polygonale Mauer. Die Wand gibt nach, während der Stoß hinter dem Kolben zwei breite Streifen Tarnfolie vom bisher unsichtbaren Runner reißt. Für einen Augenblick hängt sein knallroter, erschrockener Umriss in der Luft.",
       "generation": {
         "method": "built-in image_gen",
         "status": "complete",
-        "generatedAt": "2026-12-12"
+        "generatedAt": "2027-01-01"
       },
-      "sha256": "93488f7908b6efac489e5485eb776c757e7832ce3c5450aac9a185be86eb0353",
+      "sha256": "409a6011250f61de0bead9820d5c1b282a69e36e468ee5c282b9aff14ccbb120",
       "width": 1672,
       "height": 941
     },
@@ -1255,14 +1255,14 @@
         "en": "Signpost"
       },
       "file": "onr_v1_063_signpost.png",
-      "artPrompt": "Original borderless image for a fictional 1996 Netrunner-era cyberpunk trading card, NETGRID. Actual early 1990s workstation computer graphic. Flat untextured polygons, black mathematical void, ugly-beautiful hard shadows and a few mirror spheres, impossible scale, primitive Phong gradients. No brush marks. A chrome directional post in empty pink gridland. Instead of arrows, five long chrome arms point with rubber index fingers toward one distant violet sun. Wide landscape 16:9 horizontal. Later cropped on both sides for a card. Cluster essential features completely in central 58 percent of width, BELOW upper 28%, centred at 60% height. Leave breathing room even above heads. Outer parts may bleed. A single clear idea, unmistakable even very small. Surroundings extend naturally to all edges, including top. No type, numbers, labels, logos, brands, signatures, modern devices, HUD, card frames or existing characters. No glossy game concept art.",
-      "scene": "A chrome directional post in empty pink gridland. Instead of arrows, five long chrome arms point with rubber index fingers toward one distant violet sun.",
+      "artPrompt": "Use case: illustration-story. One original full bleed standalone landscape illustration, wide 16:9 for a mid-1990s cyberpunk tabletop card. Network trace comedy. Gigantic rotating unlettered arrow flips direction beneath the front wheels of a pursuit vehicle leaning too far into the bend. High three-quarter angle. Two open betting capsules and a last falling coin on signal housing. Bold screen printed vermilion arrow over petroleum blue, jagged ivory speed strokes.\nArt direction in German for the scene, as a visual idea only: Auf dem Dach eines elektronischen Stellwerks liegen zwei aufgeklappte Bietkapseln. Ein einzelner nachgeworfener Credit lässt den Richtungspfeil unter den Vorderrädern des Verfolgers umspringen. Der hat sich schon so weit in die falsche Kurve gelegt, dass seine Hinterräder in der Luft hängen.\nA peculiar, memorable visual joke. Analog retrofuture imagined in 1996. Make the central silhouette and focal gesture boldly legible at postage stamp scale. The card frame will crop edges and cover top. Fit key faces, connections and gesture inside the middle 65% width and 26–83% down. Carry natural environment to all four edges. Clear anatomy. No letters, no text, no legible signs, no symbols or numbers, no logos, captions, card frame, graphic overlays, signatures, modern HUD, photoreal gloss, modern anime, famous characters or existing art.",
+      "scene": "Auf dem Dach eines elektronischen Stellwerks liegen zwei aufgeklappte Bietkapseln. Ein einzelner nachgeworfener Credit lässt den Richtungspfeil unter den Vorderrädern des Verfolgers umspringen. Der hat sich schon so weit in die falsche Kurve gelegt, dass seine Hinterräder in der Luft hängen.",
       "generation": {
         "method": "built-in image_gen",
         "status": "complete",
-        "generatedAt": "2026-12-12"
+        "generatedAt": "2027-01-01"
       },
-      "sha256": "8bb741688a66cbcf1a42a289d0ca61c9d4f6f044ab9b501f8075df205d158dfa",
+      "sha256": "ea650b50ddbf420007635a4f8ef22d5cdb37b5b9327fc92556631cac85f04d4b",
       "width": 1672,
       "height": 941
     },

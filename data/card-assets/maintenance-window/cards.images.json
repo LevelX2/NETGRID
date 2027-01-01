@@ -837,21 +837,21 @@
         "en": "On Standby",
         "fr": "En veille"
       },
-      "artifactHash": "ea6ea03bb9dcde9fed2088533b30724cdb58979f2b09f8b413760f55bd05878b",
+      "artworkSHA256": "3a5c48276ce4a59df8fc6fe7879cd1dca0bef4466d660bf9fa0e7de9971c9e53",
       "en": {
-        "file": "generated-maintenance-window/maintenance_window_mw-c01-en-e131b86dd6b1fc10.webp",
-        "sha256": "e131b86dd6b1fc10d8c2fe7672f7d373f80689c8b41bec336d2ad99e766a01a1",
-        "byteSize": 612324
+        "file": "generated-maintenance-window/maintenance_window_mw-c01-en-5c98b5a90e1e59fd.webp",
+        "sha256": "5c98b5a90e1e59fd4f1eb69889d5fe5d7088ff5b205a89d983fe975dda784ff6",
+        "byteSize": 667924
       },
       "de": {
-        "file": "generated-maintenance-window/maintenance_window_mw-c01-de-20c5a957344043f1.webp",
-        "sha256": "20c5a957344043f10c6fa7e92ba4145f5d9f1fb366d85c49c52cf3f7639090fe",
-        "byteSize": 611160
+        "file": "generated-maintenance-window/maintenance_window_mw-c01-de-5ddd6d7898bed771.webp",
+        "sha256": "5ddd6d7898bed771b7647ed1fab02c994dd48d304aa2f9fb34de078fa339a791",
+        "byteSize": 665612
       },
       "fr": {
-        "file": "generated-maintenance-window/maintenance_window_mw-c01-fr-7339af05f65a3680.webp",
-        "sha256": "7339af05f65a36805903404dd756e554cd9f120a4b2cf3dc09d1ead3bcc75ac6",
-        "byteSize": 615386
+        "file": "generated-maintenance-window/maintenance_window_mw-c01-fr-c06faf7374bf7de2.webp",
+        "sha256": "c06faf7374bf7de27a59bd0eaa7530a6e991c49f1632caa386c4150c7a29ec3f",
+        "byteSize": 665424
       }
     },
     {
@@ -1237,21 +1237,21 @@
         "en": "Calibration Station",
         "fr": "Poste d’étalonnage"
       },
-      "artworkSHA256": "4860da05a23588ae3efe5598ba25658f6f878e01e3e798efa79750ab53d816e3",
+      "artworkSHA256": "62497c614f921b370c1a7345488b452aced660634738cbd3162d941205de7b5e",
       "en": {
-        "file": "generated-maintenance-window/maintenance_window_mw-c24-en-cf40dff60b1f55c7.webp",
-        "sha256": "cf40dff60b1f55c7ab069107ed4898b275adf56015d1cf1d7eed45adf153a795",
-        "byteSize": 418896
+        "file": "generated-maintenance-window/maintenance_window_mw-c24-en-4554810adf8682e6.webp",
+        "sha256": "4554810adf8682e668bbe421665a8c33744c8da6e104a2c34e152e2afe58cb2f",
+        "byteSize": 635658
       },
       "de": {
-        "file": "generated-maintenance-window/maintenance_window_mw-c24-de-5c9440ecac89bfb6.webp",
-        "sha256": "5c9440ecac89bfb6a4b1e429faf66c8df47b1e444f06c9a89a0500f442ffb284",
-        "byteSize": 419774
+        "file": "generated-maintenance-window/maintenance_window_mw-c24-de-e5cb1915a97921d6.webp",
+        "sha256": "e5cb1915a97921d6cef2169be292aa3c2ba758379a96590c5b41ae4b9f1fdc21",
+        "byteSize": 636086
       },
       "fr": {
-        "file": "generated-maintenance-window/maintenance_window_mw-c24-fr-e33c705012d0ca4a.webp",
-        "sha256": "e33c705012d0ca4a7f1726ed70bdbd0613eb8d23d0807441b02929f53f176556",
-        "byteSize": 422078
+        "file": "generated-maintenance-window/maintenance_window_mw-c24-fr-7638fb1f95f9a108.webp",
+        "sha256": "7638fb1f95f9a1081fd1bb7186c8b09ce150e2e7bdd2c5e21cc69fc5e6dae2aa",
+        "byteSize": 640694
       }
     },
     {
@@ -1735,23 +1735,23 @@
       "title": {
         "de": "Bis es raucht",
         "en": "Until It Smokes",
-        "fr": "Jusqu’à la fumée"
+        "fr": "Jusqu’à ce que ça fume"
       },
-      "artifactHash": "64e704b8253346737423d4b3c84fd7b67bf0679569e9b9d0c7d9dd9011070559",
+      "artworkSHA256": "2b6a254f305f8b2f673f05a49883409dbcf415eb40b46008ad6a796c8e87ef37",
       "en": {
-        "file": "generated-maintenance-window/maintenance_window_mw-r35-en-ee26695603b7da97.webp",
-        "sha256": "ee26695603b7da9704ed17f6c82b4446c4892c3ecd5745bfc5c3ac720b9a696b",
-        "byteSize": 391044
+        "file": "generated-maintenance-window/maintenance_window_mw-r35-en-57b64022f2268685.webp",
+        "sha256": "57b64022f2268685d6e39f4c29ca06e95509bc00065024ef6b1b61c9d8592e83",
+        "byteSize": 488864
       },
       "de": {
-        "file": "generated-maintenance-window/maintenance_window_mw-r35-de-205e826177058235.webp",
-        "sha256": "205e8261770582359441454b0b912d7fc5aee8e9325f2a58aab90b40864c42af",
-        "byteSize": 394224
+        "file": "generated-maintenance-window/maintenance_window_mw-r35-de-54259f01b7e17d65.webp",
+        "sha256": "54259f01b7e17d65c88b5396fd01ec972cf8bcfec9d784f1d37044da2361b609",
+        "byteSize": 492692
       },
       "fr": {
-        "file": "generated-maintenance-window/maintenance_window_mw-r35-fr-d9d00be0239e6053.webp",
-        "sha256": "d9d00be0239e605374657199dc39c4fa5dcecd0f7ac3cd81315a5464481531c4",
-        "byteSize": 395526
+        "file": "generated-maintenance-window/maintenance_window_mw-r35-fr-b7c714ca5e510ad5.webp",
+        "sha256": "b7c714ca5e510ad56819566b7baf5afd0f0026d5173b750604885f50406e29d5",
+        "byteSize": 490376
       }
     },
     {
@@ -1937,21 +1937,21 @@
         "en": "Back Exit",
         "fr": "Sortie de service"
       },
-      "artifactHash": "e51ab26ca9a853df1defe64552d0213c1d4a8f91514de698f5cd6452fe00ceac",
+      "artworkSHA256": "d6bbb773d78e9d6ae026b4eb5587268b3a4f1446804d47645fca3afa4b585af0",
       "en": {
-        "file": "generated-maintenance-window/maintenance_window_mw-c40-en-3fb826dce7adda09.webp",
-        "sha256": "3fb826dce7adda094963dce541da4bb0eb9b0c43e25bd2c27e0a08b513ad6e7f",
-        "byteSize": 494762
+        "file": "generated-maintenance-window/maintenance_window_mw-c40-en-49af1f3065082bce.webp",
+        "sha256": "49af1f3065082bce2de2c9386fb7d52c095f755da493637aec4281eff3690900",
+        "byteSize": 561752
       },
       "de": {
-        "file": "generated-maintenance-window/maintenance_window_mw-c40-de-a934c4e8528fad31.webp",
-        "sha256": "a934c4e8528fad31b1dd616f6dc7a3983d1e54cc3b56bb32d984c3b32d6177ea",
-        "byteSize": 495222
+        "file": "generated-maintenance-window/maintenance_window_mw-c40-de-8c55374b42866a0e.webp",
+        "sha256": "8c55374b42866a0e0a37675dba0132dc95a0a0619294fccb6621f4191980b3f7",
+        "byteSize": 561860
       },
       "fr": {
-        "file": "generated-maintenance-window/maintenance_window_mw-c40-fr-92bc73f49f7b00f5.webp",
-        "sha256": "92bc73f49f7b00f5dab6ae272e4610d9dcfa870996ea16eca34e98673a87f1ff",
-        "byteSize": 488622
+        "file": "generated-maintenance-window/maintenance_window_mw-c40-fr-48947e1da72c2316.webp",
+        "sha256": "48947e1da72c23164f7a3ad46996305762893cfe523bd6f7c85ade9c9af09256",
+        "byteSize": 561964
       }
     },
     {
@@ -2337,21 +2337,21 @@
         "en": "Kestrel M-2",
         "fr": "Kestrel M-2"
       },
-      "artifactHash": "1f13660888de6eabdac0cc1ff41f47b3189e2591b8b4aeb926a1aef2a5eca3a2",
+      "artworkSHA256": "64c126870bd555767604c782be9b08ff14830cfda077bf48c0f02086e2b80ff2",
       "en": {
-        "file": "generated-maintenance-window/maintenance_window_mw-r46-en-453f9b9cd2533dce.webp",
-        "sha256": "453f9b9cd2533dce45df4e9968722f798707174c127c55c607ed71a075ac65a0",
-        "byteSize": 616226
+        "file": "generated-maintenance-window/maintenance_window_mw-r46-en-94b03b3e5fbe374c.webp",
+        "sha256": "94b03b3e5fbe374c820eb5415b3c0fedcbd18bd1e22d5147b8cbcd8ae2c455e6",
+        "byteSize": 611940
       },
       "de": {
-        "file": "generated-maintenance-window/maintenance_window_mw-r46-de-b3a6f51452cb124a.webp",
-        "sha256": "b3a6f51452cb124a7f5f6dac4a62b9354ed8aaae9b7376bf79d252c5b0c11f4f",
-        "byteSize": 614232
+        "file": "generated-maintenance-window/maintenance_window_mw-r46-de-6e8c0f68223e8b61.webp",
+        "sha256": "6e8c0f68223e8b610c10007363596fc8816b73a03a486a0dc97ee06bac5b19c6",
+        "byteSize": 609986
       },
       "fr": {
-        "file": "generated-maintenance-window/maintenance_window_mw-r46-fr-3a2ceaf56147fb01.webp",
-        "sha256": "3a2ceaf56147fb017b3814a9bf9ec7572dc1da9641c26bbb7583810c183c15cc",
-        "byteSize": 618250
+        "file": "generated-maintenance-window/maintenance_window_mw-r46-fr-6d32ed1862850b46.webp",
+        "sha256": "6d32ed1862850b4619de1a350d5e30f71b8d76534b28cd3240ac5b90e7c44874",
+        "byteSize": 611284
       }
     },
     {

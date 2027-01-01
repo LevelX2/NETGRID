@@ -115,14 +115,14 @@
         "en": "Back Door to Orbital Air"
       },
       "file": "onr_v1_153_back-door-to-orbital-air.png",
-      "scene": "An unmarked maintenance airlock beneath a futuristic orbital freight terminal, a compact two-ring relay secretly bridging a polished passenger concourse and a battered cargo corridor. A distant shuttle beyond glass, cold indigo and orange lamps, no people.",
-      "artPrompt": "Original borderless image for a fictional 1996 Netrunner-era cyberpunk trading card, NETGRID. Actual early 1990s workstation computer graphic. Flat untextured polygons, black mathematical void, ugly-beautiful hard shadows and a few mirror spheres, impossible scale, primitive Phong gradients. No brush marks. An unmarked maintenance airlock beneath a futuristic orbital freight terminal, a compact two-ring relay secretly bridging a polished passenger concourse and a battered cargo corridor. A distant shuttle beyond glass, cold indigo and orange lamps, no people. Wide landscape 16:9 horizontal. Later cropped on both sides for a card. Cluster essential features completely in central 58 percent of width, BELOW upper 28%, centred at 60% height. Leave breathing room even above heads. Outer parts may bleed. A single clear idea, unmistakable even very small. Surroundings extend naturally to all edges, including top. No type, numbers, labels, logos, brands, signatures, modern devices, HUD, card frames or existing characters. No glossy game concept art.",
+      "scene": "In der Gepäckverteilung eines Orbitalterminals hängt ein roter elektronischer Spürhund mit der Schnauze am Gepäckanhänger eines Koffers. Eine heimlich umgesteckte Weiche schickt den Koffer samt Hund in die senkrechte Röhre zum Orbit. Am freien Ende des Kabels unten sieht man die Hand des Runners am Modem.",
+      "artPrompt": "Use case: illustration-story. One original full bleed standalone landscape illustration, wide 16:9 for a mid-1990s cyberpunk tabletop card. Orbital airport baggage conveyor bending straight up into a vertical launch tube. A red electronic tracking hound clamped by its nose to a tag on a yellow suitcase pitches upward with the baggage, paws in the air. A hand plugs a cable into a modem below. Canted wide angle, playful painted retro travel poster, blue black against marigold.\nArt direction in German for the scene, as a visual idea only: In der Gepäckverteilung eines Orbitalterminals hängt ein roter elektronischer Spürhund mit der Schnauze am Gepäckanhänger eines Koffers. Eine heimlich umgesteckte Weiche schickt den Koffer samt Hund in die senkrechte Röhre zum Orbit. Am freien Ende des Kabels unten sieht man die Hand des Runners am Modem.\nA peculiar, memorable visual joke. Analog retrofuture imagined in 1996. Make the central silhouette and focal gesture boldly legible at postage stamp scale. The card frame will crop edges and cover top. Fit key faces, connections and gesture inside the middle 65% width and 26–83% down. Carry natural environment to all four edges. Clear anatomy. No letters, no text, no legible signs, no symbols or numbers, no logos, captions, card frame, graphic overlays, signatures, modern HUD, photoreal gloss, modern anime, famous characters or existing art.",
       "generation": {
         "method": "built-in image_gen",
         "status": "complete",
-        "generatedAt": "2026-12-12"
+        "generatedAt": "2027-01-01"
       },
-      "sha256": "532b8105fe40a440db1e7f12bb916792b715f63af4d2ff45ca7f33fb341d9fd4",
+      "sha256": "da564e42edd933dc8fa924cbce1d666c44738d66cedead63b2646ae16840c478",
       "width": 1672,
       "height": 941
     },
@@ -415,14 +415,14 @@
         "en": "Loan from Chiba"
       },
       "file": "onr_v1_168_loan-from-chiba.png",
-      "scene": "A luxurious but ominous loan escrow machine on a black lacquer bank desk, twelve blank gold discs released from a transparent chamber while a fine chain remains attached to a repayment mechanism. A single coin enters a waiting slot. No people, burgundy and antique gold.",
-      "artPrompt": "Original borderless image for a fictional 1996 Netrunner-era cyberpunk trading card, NETGRID. Vintage hard airbrush magazine illustration. Smooth synthetic gradient fields, startling juxtaposition, flat cast shadows, saturated vinyl and razor thin reflected light. A luxurious but ominous loan escrow machine on a black lacquer bank desk, twelve blank gold discs released from a transparent chamber while a fine chain remains attached to a repayment mechanism. A single coin enters a waiting slot. No people, burgundy and antique gold. Wide landscape 16:9 horizontal. Later cropped on both sides for a card. Cluster essential features completely in central 58 percent of width, BELOW upper 28%, centred at 60% height. Leave breathing room even above heads. Outer parts may bleed. A single clear idea, unmistakable even very small. Surroundings extend naturally to all edges, including top. No type, numbers, labels, logos, brands, signatures, modern devices, HUD, card frames or existing characters. No glossy game concept art.",
+      "scene": "Am Nachtschalter einer blitzsauberen Kreditfiliale schüttet ein höflicher Angestellter dem Runner Geld in beide Hände. Mit dem Fuß schiebt er schon eine weiße Kühlbox unter dem Tresen hervor. Auf ihrem Gepäckanhänger klebt das eben erst geschossene Passfoto des Kunden. Im Deckel steckt ein hoffnungslos stumpfes Skalpell.",
+      "artPrompt": "Use case: illustration-story. One original full bleed standalone landscape illustration, wide 16:9 for a mid-1990s cyberpunk tabletop card. Sinister midnight loan office. Smiling loan clerk tips a pile of gold coins into customer's two cupped hands while sliding a little white medical cooler toward him BELOW the desk with his shoe. Cooler luggage tag has customer's portrait photo and a dull surgical tool clipped on lid. Low oblique counter cross-section view. Greenish fluorescent pastel against wine-red shadows. Noir editorial oil painting. IMPORTANT: Make an intimate, uncomfortably close view of clerk and borrower leaning in, both faces only one shoulder width apart in center. Their faces at 45% down above low desk and bright dangling portrait on white organ box, knife in foreground. Plenty of greenish ceiling at top. Keep clear empty natural ceiling or setting in the top THIRD, put all heads in the MIDDLE BAND. Only middle 65% width survives.\nArt direction in German for the scene, as a visual idea only: Am Nachtschalter einer blitzsauberen Kreditfiliale schüttet ein höflicher Angestellter dem Runner Geld in beide Hände. Mit dem Fuß schiebt er schon eine weiße Kühlbox unter dem Tresen hervor. Auf ihrem Gepäckanhänger klebt das eben erst geschossene Passfoto des Kunden. Im Deckel steckt ein hoffnungslos stumpfes Skalpell.\nA peculiar, memorable visual joke. Analog retrofuture imagined in 1996. Make the central silhouette and focal gesture boldly legible at postage stamp scale. The card frame will crop edges and cover top. Fit key faces, connections and gesture inside the middle 65% width and 26–83% down. Carry natural environment to all four edges. Clear anatomy. No letters, no text, no legible signs, no symbols or numbers, no logos, captions, card frame, graphic overlays, signatures, modern HUD, photoreal gloss, modern anime, famous characters or existing art.",
       "generation": {
         "method": "built-in image_gen",
         "status": "complete",
-        "generatedAt": "2026-12-12"
+        "generatedAt": "2027-01-01"
       },
-      "sha256": "fbc0f91e0da8924b315bbad25aebe15e6193a4f6fcd49eb7b3e589eec001b2a3",
+      "sha256": "6386f7f08926bd643228b44eb7f1a260d1bdfdb0d8c2c9bf33a0ee8e7f278a6a",
       "width": 1672,
       "height": 941
     },
@@ -495,14 +495,14 @@
         "en": "Quest for Cattekin"
       },
       "file": "onr_v1_172_quest-for-cattekin.png",
-      "scene": "A luminous trail of small feline-like footprints leading through a surreal network garden toward an elusive crystalline creature beyond a spiral gate. One small clearly visible adult explorer and a floating six-sided die with simple dots. Wonder mixed with risk, emerald, lilac and amber.",
-      "artPrompt": "Original borderless image for a fictional 1996 Netrunner-era cyberpunk trading card, NETGRID. Minimal optical video art circa 1994. A single vivid phosphor image, harsh line breakup and analogue feedback in great expanses of black. No room or TV casing. A luminous trail of small feline-like footprints leading through a surreal network garden toward an elusive crystalline creature beyond a spiral gate. One small clearly visible adult explorer and a floating six-sided die with simple dots. Wonder mixed with risk, emerald, lilac and amber. Wide landscape 16:9 horizontal. Later cropped on both sides for a card. Cluster essential features completely in central 58 percent of width, BELOW upper 28%, centred at 60% height. Leave breathing room even above heads. Outer parts may bleed. A single clear idea, unmistakable even very small. Surroundings extend naturally to all edges, including top. No type, numbers, labels, logos, brands, signatures, modern devices, HUD, card frames or existing characters. No glossy game concept art.",
+      "scene": "Nach zahllosen Versuchen erreicht ein erschöpfter Runner einen Beichtstuhl aus schwarzem Bakelit. Hinter dem Gitter öffnet sich eine leere Kapuze. Eine goldene Hand kommt hervor und zieht aus dem Handgelenk des Runners eine zweite, leuchtende Hand. Sechs helle Kontaktpunkte glimmen in ihrer Fläche. Auf dem Boden liegen verkohlte Handschuhe seiner Vorgänger.",
+      "artPrompt": "Use case: illustration-story. One original full bleed standalone landscape illustration, wide 16:9 for a mid-1990s cyberpunk tabletop card. Haunting cyberspace blessing, side view. Hooded black void behind an ornate Bakelite confessional grille reaching out with a golden hand to pull a ghostly luminous second hand from an exhausted adult runner's wrist. Indigo and incandescent gold, devotional egg tempera with fine radiating lines. Ominous gloves below.\nArt direction in German for the scene, as a visual idea only: Nach zahllosen Versuchen erreicht ein erschöpfter Runner einen Beichtstuhl aus schwarzem Bakelit. Hinter dem Gitter öffnet sich eine leere Kapuze. Eine goldene Hand kommt hervor und zieht aus dem Handgelenk des Runners eine zweite, leuchtende Hand. Sechs helle Kontaktpunkte glimmen in ihrer Fläche. Auf dem Boden liegen verkohlte Handschuhe seiner Vorgänger.\nA peculiar, memorable visual joke. Analog retrofuture imagined in 1996. Make the central silhouette and focal gesture boldly legible at postage stamp scale. The card frame will crop edges and cover top. Fit key faces, connections and gesture inside the middle 65% width and 26–83% down. Carry natural environment to all four edges. Clear anatomy. No letters, no text, no legible signs, no symbols or numbers, no logos, captions, card frame, graphic overlays, signatures, modern HUD, photoreal gloss, modern anime, famous characters or existing art.",
       "generation": {
         "method": "built-in image_gen",
         "status": "complete",
-        "generatedAt": "2026-12-12"
+        "generatedAt": "2027-01-01"
       },
-      "sha256": "0cf6383f46a9ffca72e345aea7119043fb46bda5af763e108b40c6813bd17197",
+      "sha256": "276f3dc093c46cac8e379475fce146770ddc784f75e5692d9f7a792d51e41486",
       "width": 1672,
       "height": 941
     },
@@ -515,14 +515,14 @@
         "en": "Restrictive Net Zoning"
       },
       "file": "onr_v1_173_restrictive-net-zoning.png",
-      "scene": "A miniature data-fort district on a physical planning table, bright yellow access barriers and expensive brass toll gates preventing the addition of new crystalline perimeter towers. Blank architectural drawings with geometric lines only, no people.",
-      "artPrompt": "Original borderless image for a fictional 1996 Netrunner-era cyberpunk trading card, NETGRID. Actual early 1990s workstation computer graphic. Flat untextured polygons, black mathematical void, ugly-beautiful hard shadows and a few mirror spheres, impossible scale, primitive Phong gradients. No brush marks. A miniature data-fort district on a physical planning table, bright yellow access barriers and expensive brass toll gates preventing the addition of new crystalline perimeter towers. Blank architectural drawings with geometric lines only, no people. Wide landscape 16:9 horizontal. Later cropped on both sides for a card. Cluster essential features completely in central 58 percent of width, BELOW upper 28%, centred at 60% height. Leave breathing room even above heads. Outer parts may bleed. A single clear idea, unmistakable even very small. Surroundings extend naturally to all edges, including top. No type, numbers, labels, logos, brands, signatures, modern devices, HUD, card frames or existing characters. No glossy game concept art.",
+      "scene": "Über einem winzigen Datenhäuschen hängt am Kran eine fabrikneue schwarze Sperrmauer. Die Bauprüferin vergleicht sie streng mit einer riesigen Porzellanteekanne. Ein entnervter Monteur verpasst der Mauer gerade einen geblümten Henkel und eine Tülle. Aus der Tülle schaut das rote Wachauge. Genau dafür geht das Geld drauf.",
+      "artPrompt": "Use case: illustration-story. One original full bleed standalone landscape illustration, wide 16:9 for a mid-1990s cyberpunk tabletop card. Absurd zoning inspection in a virtual porcelain garden. Medium-wide view, central group framed between two huge blue flowering trees, each tree filling an outer quarter. Exactly in CENTER a compact rectangular black block of security wall suspended from crane, painted pink floral, made to look like a square teapot. White porcelain compact handle on side and short upturned spout sticking FORWARD directly TOWARD CAMERA with red robot eye looking out of it at viewer in the very center. Grouchy installer on scaffolding tightening spout and stern building inspector holding a tiny reference teapot very close to the wall. Foreground tiny rooftops. Surreal 1996 hand painted gouache, mint blue, black and vermilion. Keep crane, trees and sky in top third. Wall, inspector and red eye must be grouped closely in center half horizontally and vertically.\nArt direction in German for the scene, as a visual idea only: Über einem winzigen Datenhäuschen hängt am Kran eine fabrikneue schwarze Sperrmauer. Die Bauprüferin vergleicht sie streng mit einer riesigen Porzellanteekanne. Ein entnervter Monteur verpasst der Mauer gerade einen geblümten Henkel und eine Tülle. Aus der Tülle schaut das rote Wachauge. Genau dafür geht das Geld drauf.\nA peculiar, memorable visual joke. Analog retrofuture imagined in 1996. Make the central silhouette and focal gesture boldly legible at postage stamp scale. The card frame will crop edges and cover top. Fit key faces, connections and gesture inside the middle 65% width and 26–83% down. Carry natural environment to all four edges. Clear anatomy. No letters, no text, no legible signs, no symbols or numbers, no logos, captions, card frame, graphic overlays, signatures, modern HUD, photoreal gloss, modern anime, famous characters or existing art.",
       "generation": {
         "method": "built-in image_gen",
         "status": "complete",
-        "generatedAt": "2026-12-12"
+        "generatedAt": "2027-01-01"
       },
-      "sha256": "3bd7e38b64b04b984d48c61d957b0c5d2b60ebecfcf9076df7e3e231a2cf1da3",
+      "sha256": "3306387e468dacf743013d4455e59b2fb468ee016311e9d4e8d143452705c30c",
       "width": 1672,
       "height": 941
     },
@@ -931,18 +931,18 @@
       "printingId": "onr_proteus_136_credit-subversion",
       "sourceSetId": "proteus",
       "title": {
-        "de": "Credit-Unterwanderung",
+        "de": "Credit-Sabotage",
         "en": "Credit Subversion"
       },
       "file": "onr_proteus_136_credit-subversion.png",
-      "scene": "A concealed hair-thin optical siphon beneath an executive vault diverts three luminous blank credit discs from the corporation's orderly payment channel into a dark maintenance conduit. Physical machinery and financial subterfuge, crimson, charcoal and brass, no people.",
-      "artPrompt": "Original borderless image for a fictional 1996 Netrunner-era cyberpunk trading card, NETGRID. Low-key neo-noir lithograph with ink wash. Chiaroscuro, heavy velvet shadows and shafts of dull light, restraint and unease. A concealed hair-thin optical siphon beneath an executive vault diverts three luminous blank credit discs from the corporation's orderly payment channel into a dark maintenance conduit. Physical machinery and financial subterfuge, crimson, charcoal and brass, no people. Wide landscape 16:9 horizontal. Later cropped on both sides for a card. Cluster essential features completely in central 58 percent of width, BELOW upper 28%, centred at 60% height. Leave breathing room even above heads. Outer parts may bleed. A single clear idea, unmistakable even very small. Surroundings extend naturally to all edges, including top. No type, numbers, labels, logos, brands, signatures, modern devices, HUD, card frames or existing characters. No glossy game concept art.",
+      "scene": "Zwischen den Ledersesseln der Finanzdirektion saugt ein unscheinbarer Aquarienpfleger den Kies ab. Im dicken durchsichtigen Schlauch schwimmen drei goldene Credits aus dem angeschlossenen Buchungsgerät direkt in den Häcksler des Filters. Ein kugelrunder Fisch presst entsetzt sein Gesicht an die Scheibe.",
+      "artPrompt": "Use case: illustration-story. One original full bleed standalone landscape illustration, wide 16:9 for a mid-1990s cyberpunk tabletop card. Covert corporate financial sabotage seen from inside a brilliant turquoise aquarium in an executive office. Three big gold coins tumbling through a transparent gravel siphon towards a filter grinder. Alarmed giant pufferfish cheek to glass follows them. Humble aquarium cleaner seen beyond. Brushy gouache, warm gold against blue-green. IMPORTANT: Keep the pufferfish, THREE coins in pipe and entire face of hunched janitor inside central half of the image. Fish at 33%, bent-over janitor face at 55%, pipe runs diagonally in front of his face. Show an entire third aquarium overhead full of bubbles. Keep clear empty natural ceiling or setting in the top THIRD, put all heads in the MIDDLE BAND. Only middle 65% width survives.\nArt direction in German for the scene, as a visual idea only: Zwischen den Ledersesseln der Finanzdirektion saugt ein unscheinbarer Aquarienpfleger den Kies ab. Im dicken durchsichtigen Schlauch schwimmen drei goldene Credits aus dem angeschlossenen Buchungsgerät direkt in den Häcksler des Filters. Ein kugelrunder Fisch presst entsetzt sein Gesicht an die Scheibe.\nA peculiar, memorable visual joke. Analog retrofuture imagined in 1996. Make the central silhouette and focal gesture boldly legible at postage stamp scale. The card frame will crop edges and cover top. Fit key faces, connections and gesture inside the middle 65% width and 26–83% down. Carry natural environment to all four edges. Clear anatomy. No letters, no text, no legible signs, no symbols or numbers, no logos, captions, card frame, graphic overlays, signatures, modern HUD, photoreal gloss, modern anime, famous characters or existing art.",
       "generation": {
         "method": "built-in image_gen",
         "status": "complete",
-        "generatedAt": "2026-12-12"
+        "generatedAt": "2027-01-01"
       },
-      "sha256": "b7af08ca298fb965dff76314d2f2673306d3cd2d7a4fb91e5870645721fdb2f1",
+      "sha256": "5172e3db8058443febef0f562f48171ddd52ebb33af2eb592bad4287bdb67723",
       "width": 1672,
       "height": 941
     },

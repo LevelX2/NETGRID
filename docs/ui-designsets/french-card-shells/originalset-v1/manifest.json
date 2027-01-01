@@ -365,11 +365,11 @@
       "collectorNumber": "028",
       "title": "Bouclier de force",
       "art": "data/card-assets/runner-programs/art/onr_v1_028_force-shield.png",
-      "artSHA256": "7a9b12afa54cf2611a2892dff4fc38468958b9aa86610b5026468e568602a7aa",
+      "artSHA256": "addd1ea9f6c4cd359a193cfbd2fec4c7fb77f44a0f3c0abbd0b6175dedf61788",
       "frenchRulesSHA256": "546a9e0db1d78a8a23502aef56eee8e16babf03f4802660acebfd6bd404ba01c",
       "printedSpecSHA256": "2e7bbf0aa788b61234cef478cec7ff35e873d092c03c412c772ce1559e3a0319",
       "file": "onr_v1_028_force-shield-fr-sans-titre.webp",
-      "sha256": "28e9a7636bf50f36f2aa06a2fe9b52bfa0ced4a5e2a4f13b0c6903b2d595271c",
+      "sha256": "65a2618bc5a4a0b9e00571369d57978dad8be41415cf894bd56b81f3d5148452",
       "ruleFont": 36
     },
     {
@@ -534,11 +534,11 @@
       "collectorNumber": "041",
       "title": "Interface IA Microtech",
       "art": "data/card-assets/runner-programs/art/onr_v1_041_microtech-ai-interface.png",
-      "artSHA256": "faa84370dc2454d9651d1f9335135ee492dd26ad0422fd5f278bb683f93c6ef7",
+      "artSHA256": "a79a3d1af1acca7f2b6d2599092aa86d061dc13a8200993cde68f6be8b0783c5",
       "frenchRulesSHA256": "1a8c7c0c34cce2ffbcf136908b27b622a8db6f9492d5a19eb9345bb89e71aba8",
       "printedSpecSHA256": "669ab40749d0675c0960efa2b872dfc82502750e19b27722c76017906648b96d",
       "file": "onr_v1_041_microtech-ai-interface-fr-sans-titre.webp",
-      "sha256": "4d9f56e5c0cff98431723858dc337316162d33fb479ef2951464c5c7b0f52a7b",
+      "sha256": "542ae7c43787ec0ede3f5610bcc2903c4b8ab285cfaa0966001da6be67636d6b",
       "ruleFont": 36
     },
     {
@@ -690,11 +690,11 @@
       "collectorNumber": "053",
       "title": "Piston-bélier",
       "art": "data/card-assets/runner-programs/art/onr_v1_053_ramming-piston.png",
-      "artSHA256": "93488f7908b6efac489e5485eb776c757e7832ce3c5450aac9a185be86eb0353",
+      "artSHA256": "409a6011250f61de0bead9820d5c1b282a69e36e468ee5c282b9aff14ccbb120",
       "frenchRulesSHA256": "672e0d856fb6a3b13a56c9383312159c213c6d099f51db1708ba62fdbb3b87c2",
       "printedSpecSHA256": "4b7769f8d5c0a98a095ef11357b5f4d4870545ccb02df61293138ee9a3fb7f61",
       "file": "onr_v1_053_ramming-piston-fr-sans-titre.webp",
-      "sha256": "08e9dd0940316be947cae6f49b542c2391c35682b64dddf25deb9cee6a6362d1",
+      "sha256": "9fde40daa2a55524969b279fce568a704ae94528d5223d9294d339d812bd32db",
       "ruleFont": 36
     },
     {
@@ -820,11 +820,11 @@
       "collectorNumber": "063",
       "title": "Panneau indicateur",
       "art": "data/card-assets/runner-programs/art/onr_v1_063_signpost.png",
-      "artSHA256": "8bb741688a66cbcf1a42a289d0ca61c9d4f6f044ab9b501f8075df205d158dfa",
+      "artSHA256": "ea650b50ddbf420007635a4f8ef22d5cdb37b5b9327fc92556631cac85f04d4b",
       "frenchRulesSHA256": "b676d83ebf544ea370abbeeaea04d0b3c130927583242a3706673612f947b5f8",
       "printedSpecSHA256": "a4d5e814839bbbe55d0916e933d08b4172cd4d6583d89e51c4ca86d5b5743971",
       "file": "onr_v1_063_signpost-fr-sans-titre.webp",
-      "sha256": "7f73d74db1ce2892795538ad2bb7b0a86b3a348216ba93b47c2c883befbb2126",
+      "sha256": "11f23a84f5deecf98d867de71f43ad982f3c1dad3257ee338df5f059073bc00b",
       "ruleFont": 36
     },
     {
@@ -1313,13 +1313,13 @@
       "cardDefinitionId": 313,
       "printingId": "onr_v1_101_mit-west-tier",
       "collectorNumber": "101",
-      "title": "Pavillon ouest du MIT",
+      "title": "MIT West Tier",
       "art": "data/card-assets/runner-preps/art/onr_v1_101_mit-west-tier.png",
-      "artSHA256": "f63e7fc29119124ce7ef17e29c6459185e317dbbcbcdb175b530280def97336d",
-      "frenchRulesSHA256": "587b3fa03ef5f43eb5ef4b08e952501aa572bf6225cfa0589c9bf0e29132709e",
-      "printedSpecSHA256": "a3282b1069404ca121243092797af559b67e46781894628c2cd5e1d457d08043",
+      "artSHA256": "efca89d838e0970205bc0ee0b12f00fde04b87c58ba2fa239c524fda0c8a2393",
+      "frenchRulesSHA256": "e0c70fc2767369aa3d224bdac49a644c35dde60910b818f603f9ed2c548f6d80",
+      "printedSpecSHA256": "b34db9ff12e7f6b7da88a069d8f7afdb2e3dd58350c0e267982430bb5b036f0b",
       "file": "onr_v1_101_mit-west-tier-fr-sans-titre.webp",
-      "sha256": "a657e1cc807b85746ff0d1325b4c71f10811803cd017efe557a9025d9755348f",
+      "sha256": "24aeb3869015bd7697bddfde419d836223be56bed41614313455410d89b00072",
       "ruleFont": 36
     },
     {
@@ -1614,11 +1614,11 @@
       "collectorNumber": "124",
       "title": "Puce accélératrice Corolla",
       "art": "data/card-assets/runner-hardware/art/onr_v1_124_corolla-speed-chip.png",
-      "artSHA256": "ca75df04006a67364a4d7eacfe588100d943355a6c327ad9bb3b004fbcc0c259",
+      "artSHA256": "101d4b66602dab54ea1c82a6ff95e3bbaed0647dae22190204dd29c7ebcc1d81",
       "frenchRulesSHA256": "c62fde4c6e82202650304bba052e4ec9f420e62168ba23755d1b8a8009929dd7",
       "printedSpecSHA256": "af9a2ce0ebf3d0abec174f57ab673a566b164bc0b159e18a9bc8e1fecd6bece8",
       "file": "onr_v1_124_corolla-speed-chip-fr-sans-titre.webp",
-      "sha256": "6f121edf0c5c2f087ea949870c0f647a76b2159186db589e76aa7927e243626d",
+      "sha256": "0b81ad5b23cf9329032cff55e7b852d777d35bbed4f6e6c42635d7e672f4d5fd",
       "ruleFont": 36
     },
     {
@@ -1731,11 +1731,11 @@
       "collectorNumber": "133",
       "title": "Puce MRAM Militech",
       "art": "data/card-assets/runner-hardware/art/onr_v1_133_militech-mram-chip.png",
-      "artSHA256": "44bb44909af31c409d45bda6c352c9af8909959d83e3dad8da7b86e5f1bdc54b",
+      "artSHA256": "867ec7738d0abd9244759f9479df95481040e36f116c59cf3f287119d5998665",
       "frenchRulesSHA256": "59d15502ad750baf3698ee85940769f29bb2b617fafc06421b4a411cd01e609d",
       "printedSpecSHA256": "3704159572a2ef9204e98a676df498dc8451d745a6fa152f389cec42f51a2e5c",
       "file": "onr_v1_133_militech-mram-chip-fr-sans-titre.webp",
-      "sha256": "50a1a8c67d92d4ea734e54f219b3b1b2c4df4b0e44c0e272d3e08fb357b7a20f",
+      "sha256": "c81b9fa5253e78defe5acda0b9a0b12457eb521e96022bbb5318953597cfb753",
       "ruleFont": 36
     },
     {
@@ -1900,11 +1900,11 @@
       "collectorNumber": "146",
       "title": "Puce mémoire Zetatech",
       "art": "data/card-assets/runner-hardware/art/onr_v1_146_zetatech-mem-chip.png",
-      "artSHA256": "1e8119793754df8580f9dde9cce73dfcb40181e595c4142018a2a437858ec270",
+      "artSHA256": "1ee55f1856626457315fa2bf3868df5186a5edbd6189a59fd3e21abe4476111f",
       "frenchRulesSHA256": "f16b6d7bac2b71818b3d5c51e8478c683973d4923e5b8d04d23a8e6538bd5cc3",
       "printedSpecSHA256": "89426c65f0f7c4f05ab8a4cff6dbf503154578a478161218c72d46f156b2577c",
       "file": "onr_v1_146_zetatech-mem-chip-fr-sans-titre.webp",
-      "sha256": "ab45b64af4ec15379af20953e6302eafd8d5b373f8f30f7c6d1cf387b6ee3bef",
+      "sha256": "4336887035b8dee839ccfc767168d81d98e36fe576696a8071a693276f437a55",
       "ruleFont": 36
     },
     {
@@ -1991,11 +1991,11 @@
       "collectorNumber": "153",
       "title": "Accès dérobé à Orbital Air",
       "art": "data/card-assets/runner-resources/art/onr_v1_153_back-door-to-orbital-air.png",
-      "artSHA256": "532b8105fe40a440db1e7f12bb916792b715f63af4d2ff45ca7f33fb341d9fd4",
+      "artSHA256": "da564e42edd933dc8fa924cbce1d666c44738d66cedead63b2646ae16840c478",
       "frenchRulesSHA256": "b6441c29de77583132313a465bc2ad3ee9cd714e0fc3bcfb7d669e2d941b40e5",
       "printedSpecSHA256": "046152a76c0004e41e76b28d516c2b7e5f463c27925ef70962aea6134dd0d87d",
       "file": "onr_v1_153_back-door-to-orbital-air-fr-sans-titre.webp",
-      "sha256": "7e688639c6532f70a3c19eaf001c45379feb75e4e00e9bc9cba1315b2fcfc01f",
+      "sha256": "f0d2f9c6a8306e067d2f1383cf2bec052b79f4aff0e70b8f16cf325f2abc543e",
       "ruleFont": 36
     },
     {
@@ -2186,11 +2186,11 @@
       "collectorNumber": "168",
       "title": "Prêt de Chiba",
       "art": "data/card-assets/runner-resources/art/onr_v1_168_loan-from-chiba.png",
-      "artSHA256": "fbc0f91e0da8924b315bbad25aebe15e6193a4f6fcd49eb7b3e589eec001b2a3",
+      "artSHA256": "6386f7f08926bd643228b44eb7f1a260d1bdfdb0d8c2c9bf33a0ee8e7f278a6a",
       "frenchRulesSHA256": "b828fcb950b9887a45168452cca58fcf8d815474d52f82513c6499500b432465",
       "printedSpecSHA256": "a0ab4f2bc878ad75e6fdffa7b25d25952f3b2f0b6842a5431e80feb44671f3ee",
       "file": "onr_v1_168_loan-from-chiba-fr-sans-titre.webp",
-      "sha256": "e2341ca2e0ba95106ade85f87a15a7b8d2883d84842a7b437c49c0e502934323",
+      "sha256": "d50f8f38eeab722b827430fdeaed239d008ba17e5f6d30c331bf9ad6cb3eee3a",
       "ruleFont": 36
     },
     {
@@ -2238,11 +2238,11 @@
       "collectorNumber": "172",
       "title": "À la recherche de Cattekin",
       "art": "data/card-assets/runner-resources/art/onr_v1_172_quest-for-cattekin.png",
-      "artSHA256": "0cf6383f46a9ffca72e345aea7119043fb46bda5af763e108b40c6813bd17197",
+      "artSHA256": "276f3dc093c46cac8e379475fce146770ddc784f75e5692d9f7a792d51e41486",
       "frenchRulesSHA256": "59f9252e0dada3d3d8ad63b02a705c1499c4f2379bb2cf4b07739ae8c1762044",
       "printedSpecSHA256": "da51768c333bb7eef7f047d46a090ebd21db2a86db829981baf9c4c73823c7b2",
       "file": "onr_v1_172_quest-for-cattekin-fr-sans-titre.webp",
-      "sha256": "aa997eb6c39b4778015b6b432b816f650dc58ddde39612558094b3763135b174",
+      "sha256": "f171cecacbcb166b71560a195ec17fefa4f61c4523293f6901e40b2fbe1acdee",
       "ruleFont": 36
     },
     {
@@ -2251,11 +2251,11 @@
       "collectorNumber": "173",
       "title": "Zonage restrictif du réseau",
       "art": "data/card-assets/runner-resources/art/onr_v1_173_restrictive-net-zoning.png",
-      "artSHA256": "3bd7e38b64b04b984d48c61d957b0c5d2b60ebecfcf9076df7e3e231a2cf1da3",
+      "artSHA256": "3306387e468dacf743013d4455e59b2fb468ee016311e9d4e8d143452705c30c",
       "frenchRulesSHA256": "cdfc2310308a1570c5d30a6aeb38777192f1a1ae6ce2ed60c301cc45039ca1a8",
       "printedSpecSHA256": "4f338e83e1a60af3e15f537d5b37d77f9ee6c2b48393b4294084bfdda5a7d596",
       "file": "onr_v1_173_restrictive-net-zoning-fr-sans-titre.webp",
-      "sha256": "fba3621c3134f2a581e5dbbaa1d00d3cd5de98daf527e22227ba9868248421d5",
+      "sha256": "d58b873e15343efdf74c8d43cf5a8faa8317cccf78e90091fceb0ca7cf301d87",
       "ruleFont": 36
     },
     {
@@ -2602,11 +2602,11 @@
       "collectorNumber": "200",
       "title": "Percée en cryptographie",
       "art": "data/card-assets/localized/de/art/onr_v1_200_encryption-breakthrough.png",
-      "artSHA256": "739c5cae66d39b404a753d77f087e018584a064abbbade21d08013e4e7f392fa",
+      "artSHA256": "1d935906298caa1522ea899be9c77aaa686bed967287c58ea1e5a8f927fcac41",
       "frenchRulesSHA256": "212e4599c9d22c8cd3ef826c1c6989fcd62019a92848b6899c33b3788c4fccb6",
-      "printedSpecSHA256": "5504b5c75d5738afed2fcbb2c016e76ff6065a1202c989969b170d2e467b3663",
+      "printedSpecSHA256": "42867a5d7eff40eef742266b5fe9aaeacc15c0cc4f49554ab167280c26e9a335",
       "file": "onr_v1_200_encryption-breakthrough-fr-sans-titre.webp",
-      "sha256": "41b0c5876471bc76da3674c7416a7b86ce1fab59b1b5d9bb53b0997be06c47d9",
+      "sha256": "51d81defe7672bc97a9f24b2f000ee080f1a579f1f6f34557aad87a4744a16ce",
       "ruleFont": 36
     },
     {
@@ -2654,11 +2654,11 @@
       "collectorNumber": "204",
       "title": "Transmutation de glace",
       "art": "data/card-assets/localized/de/art/onr_v1_204_ice-transmutation.png",
-      "artSHA256": "4b14c3b46fc80bbe04b472c0c7fb8c54fbdfdc1ec618af7dc18d7ea83c6b27aa",
+      "artSHA256": "c9da3d5aaf3600341fc2708b7e9a6063fe4d805561ab9676f863895023304180",
       "frenchRulesSHA256": "db8455a79f579e86f2da2307ca26463836907e5612c67bc97be5a29c6b0dd4ea",
       "printedSpecSHA256": "c37bcba90e807236d8f0cb2d917d9110d89c29a3b48ed3d18cb43927388059a3",
       "file": "onr_v1_204_ice-transmutation-fr-sans-titre.webp",
-      "sha256": "98630ac8faa4cc83e4bf97a354897aebc792d0ec93ef852f5b63783de59077d3",
+      "sha256": "c967f48602c671e7cf9ea1a77ffba9fe0406d22734dd1d96f2f8b9c506aaddb3",
       "ruleFont": 36
     },
     {
@@ -3876,11 +3876,11 @@
       "collectorNumber": "298",
       "title": "Conseillers en planification",
       "art": "data/card-assets/localized/de/art/onr_v1_298_planning-consultants.png",
-      "artSHA256": "c5e762e9463d94b72772e55706be7648793e1f7643ef06c598d364f2fa359c28",
+      "artSHA256": "14c1b8e50ea7b81ce64e98b8c8bcb36d7992a0d8c247bbc8c8c82d7d6d056147",
       "frenchRulesSHA256": "e3a884e1cac92eba5173abf63fe99b5b6dd4054aae86fd4d1715302ac65f76a5",
       "printedSpecSHA256": "0c333a42e531e1fdfd8b49293e9216ae5166771e6a5dda38f0ccd2cfb1315105",
       "file": "onr_v1_298_planning-consultants-fr-sans-titre.webp",
-      "sha256": "2f5e65897e8ec30e7e655814814759b8380468eb0621e797b7b81ad5c5c9fbbd",
+      "sha256": "a01e2aecc17f4115aec5d04888ee385b062a9a9e79ca3750d289de31c2c7d7ef",
       "ruleFont": 36
     },
     {

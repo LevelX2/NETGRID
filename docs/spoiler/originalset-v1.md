@@ -116,7 +116,7 @@ Zu Beginn jedes deiner Züge: Liegen Credits auf dieser Agenda, nimm 2 Credits d
 **EN** You may choose to draw an additional card at the start of each of your turns.<br><br>
 Action: Draw two cards.
 
-#### 200 · Verschlüsselungsdurchbruch / Encryption Breakthrough
+#### 200 · Durchbruch in der Verschlüsselung / Encryption Breakthrough
 
 **Agenda – Forschung** · Entwicklungsbedarf 5 · Agendapunkte 2 · Rare · [ID 412](../../packages/cards/src/specs/originalset-v1/onr_v1_200_encryption-breakthrough.card-spec.ts)
 
@@ -3283,12 +3283,12 @@ Erhalte 3 Credits für jede auf diese Weise getrashte Karte.
 
 **EN** Trash any number of your installed cards. Gain [3] for each card trashed in this way.
 
-#### 101 · MIT Westflügel / MIT West Tier
+#### 101 · MIT West Tier
 
 **Prep** · Spielkosten 3 · Rare · [ID 313](../../packages/cards/src/specs/originalset-v1/onr_v1_101_mit-west-tier.card-spec.ts)
 
 **DE** Mische deine Hand, deine Ablage und deinen Stack zusammen und ziehe dann fünf Karten.<br>
-Wenn du MIT Westflügel spielst, entferne es aus dem Spiel, anstatt es zu trashen.
+Wenn du MIT West Tier spielst, entferne es aus dem Spiel, anstatt es zu trashen.
 
 **EN** Shuffle your hand, heap, and stack together, and then draw five cards. When you play MIT West Tier, remove it from the game instead of trashing it.
 

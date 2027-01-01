@@ -592,10 +592,10 @@
       "collectorNumber": "200",
       "title": {
         "en": "Encryption Breakthrough",
-        "de": "Verschlüsselungsdurchbruch",
+        "de": "Durchbruch in der Verschlüsselung",
         "fr": "Percée en cryptographie"
       },
-      "printedSpecSHA256": "5504b5c75d5738afed2fcbb2c016e76ff6065a1202c989969b170d2e467b3663",
+      "printedSpecSHA256": "42867a5d7eff40eef742266b5fe9aaeacc15c0cc4f49554ab167280c26e9a335",
       "rulesTextSHA256": "1022e52c62d3f0ed5c550e01f372d70de67515fd1961e2fa43c5288f9682fca6",
       "subtypes": ["research"],
       "frame": {
@@ -608,15 +608,16 @@
       },
       "artwork": {
         "file": "data/card-assets/localized/de/art/onr_v1_200_encryption-breakthrough.png",
-        "sha256": "739c5cae66d39b404a753d77f087e018584a064abbbade21d08013e4e7f392fa"
+        "sha256": "1d935906298caa1522ea899be9c77aaa686bed967287c58ea1e5a8f927fcac41"
       },
       "existingGermanFace": {
         "file": "data/card-assets/localized/de/rendered/full/onr_v1_200_encryption-breakthrough.webp",
-        "sha256": "c39667265f06ea5a5a5c5f778e40cd9262a5082a27e62a3d4255697baf8d28b3"
+        "sha256": "190a4921d3c3f9f644b72448dd31c7ed0b86c4dc4535401cdf95603389828786"
       },
       "en": {
-        "file": "generated-corporation-agendas/onr_v1_200_encryption-breakthrough-en-154d91a545d3ee9d.webp",
-        "sha256": "154d91a545d3ee9d70c0c353ab18b111da10144bbbca67a0522a482236c85dab",
+        "file": "generated-corporation-agendas/onr_v1_200_encryption-breakthrough-en-c645914914004896.webp",
+        "sha256": "c64591491400489659f8757105e53d62669c6d407539723a1fac836cc97114ef",
+        "byteSize": 684918,
         "layout": {
           "ruleFont": 36,
           "titleFont": 50,
@@ -624,13 +625,12 @@
           "bottom": 954.5999999999998,
           "limit": 977,
           "lineCount": 6
-        },
-        "byteSize": 522282
+        }
       },
       "fr": {
-        "file": "generated-corporation-agendas/onr_v1_200_encryption-breakthrough-fr-5e94b44c02fea305.webp",
-        "sha256": "5e94b44c02fea305c2ea314290f12052b08c6ee986df472f36bc21c9cbeca3c5",
-        "byteSize": 507344
+        "file": "generated-corporation-agendas/onr_v1_200_encryption-breakthrough-fr-a6cd0fd52830545e.webp",
+        "sha256": "a6cd0fd52830545e135997a7370d27e0a4698c77ca0e40ea21f513b2e9151f37",
+        "byteSize": 679674
       }
     },
     {
@@ -802,15 +802,16 @@
       },
       "artwork": {
         "file": "data/card-assets/localized/de/art/onr_v1_204_ice-transmutation.png",
-        "sha256": "4b14c3b46fc80bbe04b472c0c7fb8c54fbdfdc1ec618af7dc18d7ea83c6b27aa"
+        "sha256": "c9da3d5aaf3600341fc2708b7e9a6063fe4d805561ab9676f863895023304180"
       },
       "existingGermanFace": {
         "file": "data/card-assets/localized/de/rendered/full/onr_v1_204_ice-transmutation.webp",
-        "sha256": "6d8656bbff544bfcb79f831d53f37aaa9817a92b1d69226a67d4608d0c2ebbe6"
+        "sha256": "16b334c2bbf6d9c2acf2a841ef898270622d514393d8c3730e08088866c295ef"
       },
       "en": {
-        "file": "generated-corporation-agendas/onr_v1_204_ice-transmutation-en-b5d77b8ed1d6c95a.webp",
-        "sha256": "b5d77b8ed1d6c95aa4336ebdb451417179f7836f7e2da58459214dd2b5027aae",
+        "file": "generated-corporation-agendas/onr_v1_204_ice-transmutation-en-35da7aa81a6f6344.webp",
+        "sha256": "35da7aa81a6f6344ef6359514e3c0d0789e2bebe619197560430ea132d3da708",
+        "byteSize": 495620,
         "layout": {
           "ruleFont": 33,
           "titleFont": 57,
@@ -818,13 +819,12 @@
           "bottom": 956.4600000000002,
           "limit": 977,
           "lineCount": 7
-        },
-        "byteSize": 291808
+        }
       },
       "fr": {
-        "file": "generated-corporation-agendas/onr_v1_204_ice-transmutation-fr-7598badfd78b5113.webp",
-        "sha256": "7598badfd78b51133708c322ffbc71d53c4ed3a85570bab1a3729fd552db2729",
-        "byteSize": 288908
+        "file": "generated-corporation-agendas/onr_v1_204_ice-transmutation-fr-04a90d7acd94c46e.webp",
+        "sha256": "04a90d7acd94c46e615801c90a4a2cdf6061a885c875f7e1984ffbab7c8b6ce5",
+        "byteSize": 486766
       }
     },
     {
