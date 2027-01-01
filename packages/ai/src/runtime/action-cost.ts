@@ -1,7 +1,9 @@
 import type { LegalAction } from "@netgrid/shared";
 
+type PricedAction = Pick<LegalAction, "actionId" | "costs">;
+
 export function exactCostDimension(
-  action: LegalAction,
+  action: PricedAction,
   key: "clicks" | "credits",
 ):
   | { status: "invalid" }
@@ -34,18 +36,18 @@ export function legalActionResourceCost(
   return quote.status === "known" ? quote.value : undefined;
 }
 
-export function actionClickCost(action: LegalAction): number {
+export function actionClickCost(action: PricedAction): number {
   return literalActionCost(action, "clicks");
 }
 
-export function actionCreditCost(action: LegalAction): number {
+export function actionCreditCost(action: PricedAction): number {
   return literalActionCost(action, "credits");
 }
 
 export const nonNegativeActionCreditCost = actionCreditCost;
 
 function literalActionCost(
-  action: LegalAction,
+  action: PricedAction,
   key: "clicks" | "credits",
 ): number {
   const quote = exactCostDimension(action, key);

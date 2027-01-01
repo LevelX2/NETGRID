@@ -1,3 +1,4 @@
+import { actionClickCost, actionCreditCost } from "../../mechanics/action-cost";
 import {
   runnerMaintenancePayment,
   type GameState,
@@ -55,10 +56,10 @@ export function maintenanceFundingPreparations(
         return;
       }
       const payment = runnerMaintenancePayment(repair),
-        gross = repair.costs.reduce((n, c) => n + (c.credits ?? 0), 0);
+        gross = actionCreditCost(repair);
       const nextCost = {
         clicks:
-          cost.clicks + repair.costs.reduce((n, c) => n + (c.clicks ?? 0), 0),
+          cost.clicks + actionClickCost(repair),
         credits: cost.credits + gross,
         poolCredits: cost.poolCredits + (payment ? payment.poolCredits : gross),
       };

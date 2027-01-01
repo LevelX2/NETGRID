@@ -1,3 +1,4 @@
+import { actionClickCost, actionCreditCost } from "../../runtime/action-cost";
 import {
   type AiPlayerView,
   CORP_PUNISH_ROUTE_QUOTE_SCHEMA_VERSION,
@@ -17,7 +18,6 @@ import { sanitizeCorpPunishRouteQuoteSet } from "../../input-dto";
 import { corpGeneralCredits } from "../../plans/corp-credit-obligation";
 import { PlanResolutionFailure } from "../../plans/plan-resolution-failure";
 import { corpPunishFixedCapabilityCost } from "../../runtime/corp-canonical-card-facts";
-import { currentLegalActionResourceCost } from "../../runtime/visible-action-facts";
 import {
   structuredPunishComponentAdapter,
   type PunishComponentAdapter,
@@ -338,7 +338,7 @@ function currentDirectTagActionId(
     )
     .sort(
       (left, right) =>
-        legalActionCreditCost(left) - legalActionCreditCost(right) ||
+        actionCreditCost(left) - actionCreditCost(right) ||
         left.actionId.localeCompare(right.actionId),
     )[0]?.actionId;
 }
@@ -366,19 +366,13 @@ function currentHardwareTrashActions(
     })
     .sort(
       (left, right) =>
-        legalActionCreditCost(left) - legalActionCreditCost(right) ||
+        actionCreditCost(left) - actionCreditCost(right) ||
         left.actionId.localeCompare(right.actionId),
     );
 }
 
 function offeredHardwareTrashCount(action: LegalAction | undefined): number {
   return Number(action?.payload?.hardwareTrashByCounterTrashCount ?? 0);
-}
-
-function legalActionCreditCost(
-  action: AiDecisionInput["legalActions"][number],
-): number {
-  return currentLegalActionResourceCost(action, "credits");
 }
 
 function visiblePunishComponent(
@@ -533,8 +527,8 @@ function routeProbeOrder(view: AiPlayerView, route: VisiblePunishComponent[]) {
   for (const [index, component] of route.entries()) {
     const action = index === 0 ? component.headAction : undefined;
     if (action) {
-      clicks += currentLegalActionResourceCost(action, "clicks");
-      credits += currentLegalActionResourceCost(action, "credits");
+      clicks += actionClickCost(action);
+      credits += actionCreditCost(action);
     } else if (component.fixedCost) {
       clicks += component.fixedCost.clicks;
       credits += component.fixedCost.credits;

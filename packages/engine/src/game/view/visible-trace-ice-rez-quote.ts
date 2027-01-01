@@ -1,3 +1,4 @@
+import { actionCreditCost } from "../../mechanics/action-cost";
 import {
   traceSuccessEndsRun,
   type GameState,
@@ -69,7 +70,7 @@ export function visibleCorpTraceIceRezQuotes(
         : value !== undefined || action.payload?.variableRezKind !== undefined)
     )
       return [];
-    const rezCredits = action.costs.reduce((n, c) => n + (c.credits ?? 0), 0);
+    const rezCredits = actionCreditCost(action);
     const additional = parameter
       ? (value as number) * parameter.additionalCreditsPerValue
       : 0;

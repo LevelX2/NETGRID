@@ -1,3 +1,4 @@
+import { actionClickCost, actionCreditCost } from "../../mechanics/action-cost";
 import { corpOperationOrigin } from "../../mechanics/corp-operation-origin";
 import {
   boundOperationIceRepair,
@@ -96,8 +97,8 @@ export function visibleIceCounterRepairQuote(
     const target = state.cardInstances[targetId]!;
     if (target.zone.side !== "corp" || target.zone.zone !== "serverIce")
       throw Error("ice_counter_repair_target_not_installed");
-    const creditCost = action.costs.reduce((n, c) => n + (c.credits ?? 0), 0);
-    const clickCost = action.costs.reduce((n, c) => n + (c.clicks ?? 0), 0);
+    const creditCost = actionCreditCost(action);
+    const clickCost = actionClickCost(action);
     const binding = {
       schemaVersion: 1 as const,
       kind: "repair_ice_counters" as const,

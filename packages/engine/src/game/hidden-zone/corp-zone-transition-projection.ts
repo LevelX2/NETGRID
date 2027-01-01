@@ -1,3 +1,4 @@
+import { actionClickCost, actionCreditCost } from "../../mechanics/action-cost";
 import { projectedDrawAmount } from "../../ability-engine/corp-installed-draw-condition";
 import { corpOperationOrigin } from "../../mechanics/corp-operation-origin";
 import {
@@ -47,12 +48,12 @@ export function quoteCorpDrawOperationZoneTransition(
   spendCredits(
     projected,
     "corp",
-    action.costs.reduce((n, c) => n + (c.credits ?? 0), 0),
+    actionCreditCost(action),
   );
   spendClicks(
     projected,
     "corp",
-    action.costs.reduce((n, c) => n + (c.clicks ?? 0), 0),
+    actionClickCost(action),
   );
   // Each executed draw can trigger a distinct replacement. A skipped
   // conditional draw triggers none. The mandatory draw is a separate packet.

@@ -1,3 +1,4 @@
+import { actionCreditCost } from "../../runtime/action-cost";
 import type { AiDecisionInput } from "@netgrid/shared";
 import { currentMaintenanceFundingPreparations } from "../../actions/runner-normal-maintenance-preparation-facts";
 import { currentPostBreakDerezRepairFacts } from "../../actions/post-break-derez-repair-facts";
@@ -36,7 +37,7 @@ export function applyMaintenanceFundingEvaluations(
         const investment = assessPreparedPostBreakDerezFunction(
           input,
           { ...option.derez.facts, prepared: option.prepared },
-          action.costs.reduce((n, c) => n + (c.credits ?? 0), 0) +
+          actionCreditCost(action) +
             option.repairCost.poolCredits,
           context!.targets,
           context!.economy,

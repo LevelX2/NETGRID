@@ -1,3 +1,4 @@
+import { actionClickCost, actionCreditCost } from "../../mechanics/action-cost";
 import { runnerMaintenancePayment, type GameState } from "@netgrid/shared";
 import type { RunnerMaintenanceDiscountOption } from "@netgrid/shared";
 import { maintenanceRepairActions } from "../access/maintenance-access-protection";
@@ -42,9 +43,9 @@ export function maintenanceDiscountPreparations(
         .sort(
           (a, b) =>
             (runnerMaintenancePayment(a)?.poolCredits ??
-              a.costs.reduce((n, c) => n + (c.credits ?? 0), 0)) -
+              actionCreditCost(a)) -
             (runnerMaintenancePayment(b)?.poolCredits ??
-              b.costs.reduce((n, c) => n + (c.credits ?? 0), 0)),
+              actionCreditCost(b)),
         )[0];
       // An unavailable baseline offers no proved native price/completion.
       if (!ordinary) continue;
@@ -54,10 +55,10 @@ export function maintenanceDiscountPreparations(
         interrupted = true;
         return;
       }
-      const credits = repair.costs.reduce((n, c) => n + (c.credits ?? 0), 0);
+      const credits = actionCreditCost(repair);
       const nextCost = {
         clicks:
-          cost.clicks + repair.costs.reduce((n, c) => n + (c.clicks ?? 0), 0),
+          cost.clicks + actionClickCost(repair),
         credits: cost.credits + credits,
         poolCredits:
           cost.poolCredits +

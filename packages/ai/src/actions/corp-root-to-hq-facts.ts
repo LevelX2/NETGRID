@@ -1,3 +1,4 @@
+import { actionClickCost, actionCreditCost } from "../runtime/action-cost";
 import { canonicalCapabilityId } from "@netgrid/cards/planning";
 import {
   isRunId,
@@ -78,9 +79,9 @@ export function validateCorpRootToHqQuote(
     !integer(q.currentCost.credits) ||
     !integer(q.activationCredits) ||
     q.currentCost.clicks !==
-      action.costs.reduce((n, c) => n + (c.clicks ?? 0), 0) ||
+      actionClickCost(action) ||
     q.currentCost.credits !==
-      action.costs.reduce((n, c) => n + (c.credits ?? 0), 0)
+      actionCreditCost(action)
   )
     return fail();
   const rule = planningCardByDefinitionId(

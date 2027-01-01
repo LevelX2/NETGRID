@@ -1,3 +1,4 @@
+import { actionClickCost, actionCreditCost } from "../runtime/action-cost";
 import type { AiDecisionInput, LegalAction } from "@netgrid/shared";
 import {
   canonicalCapabilityId,
@@ -67,8 +68,8 @@ export function validateRunnerActivatedDrawQuote(action: LegalAction) {
         (c.maintenanceSourceCardId !== undefined &&
           c.maintenanceSourceCardId !== q.cost.maintenanceSourceCardId),
     ) ||
-    action.costs.reduce((n, c) => n + (c.clicks ?? 0), 0) !== q.cost.clicks ||
-    action.costs.reduce((n, c) => n + (c.credits ?? 0), 0) !== q.cost.credits ||
+    actionClickCost(action) !== q.cost.clicks ||
+    actionCreditCost(action) !== q.cost.credits ||
     action.costs.filter((c) => c.maintenanceSourceCardId !== undefined)
       .length !== (q.cost.maintenanceSourceCardId ? 1 : 0)
   )

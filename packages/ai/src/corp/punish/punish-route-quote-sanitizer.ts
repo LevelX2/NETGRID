@@ -1,3 +1,4 @@
+import { actionClickCost, actionCreditCost } from "../../runtime/action-cost";
 import { visibleCorpOperationSurcharge } from "@netgrid/engine";
 import { corpGeneralCredits } from "../../plans/corp-credit-obligation";
 import { parseCanonicalCapabilityId } from "@netgrid/cards/planning";
@@ -543,7 +544,7 @@ function validOrderedPunishSteps(
         action.timingPoint === visibleCurrentAction.timingPoint &&
         action.expiresAtStateVersion ===
           visibleCurrentAction.expiresAtStateVersion &&
-        action.costs.reduce((sum, cost) => sum + (cost.clicks ?? 0), 0) ===
+        actionClickCost(action) ===
           head.clicks &&
         [action, visibleCurrentAction].every(
           (candidate) =>
@@ -553,10 +554,7 @@ function validOrderedPunishSteps(
               (head.operationSurcharge === undefined
                 ? undefined
                 : head.credits - head.operationSurcharge) &&
-            candidate.costs.reduce(
-              (sum, cost) => sum + (cost.credits ?? 0),
-              0,
-            ) === head.credits,
+            actionCreditCost(candidate) === head.credits,
         ) &&
         validCurrentHardwareTrashAction(action, head) &&
         [action, visibleCurrentAction].every((candidate) =>

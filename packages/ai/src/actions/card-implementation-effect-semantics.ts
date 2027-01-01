@@ -1,3 +1,4 @@
+import { actionClickCost } from "../runtime/action-cost";
 import { validateRunnerSparePartMemoryQuote } from "./runner-spare-part-memory-facts";
 import { applyRunnerInformationRepairFacts } from "./runner-information-repair-facts";
 import { applyPostBreakDerezRepairFacts } from "./post-break-derez-repair-facts";
@@ -216,7 +217,7 @@ export function applyCardImplementationEffectSemantics(
       action.source !== action.abilityRef?.sourceCardInstanceId ||
       action.source !== action.payload.cardId ||
       candidate.stateVersion !== action.expiresAtStateVersion ||
-      action.costs.reduce((n, c) => n + (c.clicks ?? 0), 0) !== rule.actions ||
+      actionClickCost(action) !== rule.actions ||
       action.payload.reserveTradeSaleCredits !==
         (rule.saleCredits === null ? undefined : rule.saleCredits) ||
       action.payload.reserveTradeFromZone !== rule.fromZone ||

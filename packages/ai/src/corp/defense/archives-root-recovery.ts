@@ -1,3 +1,4 @@
+import { actionClickCost, actionCreditCost } from "../../runtime/action-cost";
 import { planningCardByDefinitionId } from "@netgrid/cards/planning";
 import type {
   AiDecisionInput,
@@ -342,14 +343,14 @@ export function corpArchivesRootRezChoiceSignal(
       Object.keys(cost).every((key) => key === "credits" || key === "clicks"),
     )
       ? corpHandArchivePreparationValue(input, target, {
-          clicks: quote.costs.reduce(
-            (sum, cost) => sum + (cost.clicks ?? 0),
-            0,
-          ),
-          credits: quote.costs.reduce(
-            (sum, cost) => sum + (cost.credits ?? 0),
-            0,
-          ),
+          clicks: actionClickCost({
+            actionId: action.actionId,
+            costs: quote.costs,
+          }),
+          credits: actionCreditCost({
+            actionId: action.actionId,
+            costs: quote.costs,
+          }),
         })
       : undefined;
   if (

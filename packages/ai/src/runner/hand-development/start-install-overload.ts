@@ -1,3 +1,4 @@
+import { actionCreditCost } from "../../runtime/action-cost";
 import { planningCardByDefinitionId } from "@netgrid/cards/planning";
 import type { AiDecisionInput, LegalAction } from "@netgrid/shared";
 import type { ActionSemanticCandidate } from "../../action-semantic-candidate-types";
@@ -61,7 +62,7 @@ export function startInstallRepairDevelopments(
             a.type === "install_card" &&
             a.source === target.instanceId &&
             a.expiresAtStateVersion === v.stateVersion &&
-            a.costs.reduce((sum, c) => sum + (c.credits ?? 0), 0) <= available,
+            actionCreditCost(a) <= available,
         ),
     );
     return [

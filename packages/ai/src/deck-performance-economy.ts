@@ -1,3 +1,4 @@
+import { actionClickCost } from "./runtime/action-cost";
 import { isChoiceSourceOf } from "@netgrid/shared";
 import { planningCardByDefinitionId } from "@netgrid/cards/planning";
 import type { GameEvent, GameState, LegalAction, Side } from "@netgrid/shared";
@@ -201,7 +202,7 @@ export function observeEconomy(
     !reserve &&
     type !== "score_agenda" &&
     (type === "gain_credit" || incomeCard(bound ?? source ?? credited, action));
-  const clicks = action.costs.reduce((sum, c) => sum + (c.clicks ?? 0), 0);
+  const clicks = actionClickCost(action);
   if (economic) {
     outgoing[side].clicks += clicks || Number(type === "gain_credit");
   }

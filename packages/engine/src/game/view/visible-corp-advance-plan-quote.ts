@@ -1,3 +1,4 @@
+import { actionCreditCost } from "../../mechanics/action-cost";
 import type {
   GameState,
   LegalAction,
@@ -66,7 +67,7 @@ export function visibleCorpAdvancePlanQuote(
             ? {
                 rez: {
                   actionId: rez.actionId,
-                  credits: rez.costs.reduce((sum, c) => sum + c.credits!, 0),
+                  credits: actionCreditCost(rez),
                 },
               }
             : {}),

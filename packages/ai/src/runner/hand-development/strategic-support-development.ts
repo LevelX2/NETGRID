@@ -1,3 +1,4 @@
+import { actionCreditCost } from "../../runtime/action-cost";
 import type {
   AiDecisionInput,
   LegalAction,
@@ -316,11 +317,7 @@ export function strategicSupportDemands(
       ),
   );
   const memoryInstallCost = memoryActions.length
-    ? Math.min(
-        ...memoryActions.map((a) =>
-          a.costs.reduce((sum, c) => sum + (c.credits ?? 0), 0),
-        ),
-      )
+    ? Math.min(...memoryActions.map(actionCreditCost))
     : 0;
   let budget = own.credits - minimumCreditFloor - memoryInstallCost;
   const kinds = new Set<string>();

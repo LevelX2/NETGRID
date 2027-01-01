@@ -1,3 +1,4 @@
+import { actionCreditCost } from "../../runtime/action-cost";
 import type { AiDecisionInput } from "@netgrid/shared";
 import type { ActionSemanticCandidate } from "../../action-semantic-candidate-types";
 import { planningCardFactsByDefinitionId } from "@netgrid/cards/planning";
@@ -35,10 +36,7 @@ export function runnerDevelopmentSearchTargetIsExecutable(
       "A development search requires its exact current source LegalAction and canonical effects.",
     );
   }
-  const sourceCreditCost = action!.costs.reduce(
-    (sum, cost) => sum + (cost.credits ?? 0),
-    0,
-  );
+  const sourceCreditCost = actionCreditCost(action!);
   if (
     !Number.isSafeInteger(sourceCreditCost) ||
     sourceCreditCost < 0 ||

@@ -1,3 +1,4 @@
+import { actionClickCost, actionCreditCost } from "../runtime/action-cost";
 import { visibleInstalledRoot } from "../runtime/visible-server-cards";
 import { nontraceSubroutineDealsDamage } from "@netgrid/shared";
 import { boundRunnerHardwareTrashRun } from "../actions/runner-hardware-trash-run-facts";
@@ -365,10 +366,7 @@ function quoteReachableIceDeflection(
       // Only a cash-funded deterministic prefix can be carried into this
       // pre-run destination quote. Restricted pools and changed rig sources
       // need the actual encounter board before they can be used again.
-      const cost = projection.action.costs.reduce(
-        (sum, entry) => sum + (entry.credits ?? 0),
-        0,
-      );
+      const cost = actionCreditCost(projection.action);
       const credits = view.own.credits - cost;
       if (
         credits < 0 ||
@@ -596,14 +594,8 @@ function evaluateRunnerRunPath(
   const accessServer = params.input.playerView.servers.find(
     (candidate) => candidate.id === accessServerId,
   );
-  const actionCreditCost = projection.action.costs.reduce(
-    (sum, cost) => sum + Math.max(0, cost.credits ?? 0),
-    0,
-  );
-  const actionClickCost = projection.action.costs.reduce(
-    (sum, cost) => sum + Math.max(0, cost.clicks ?? 0),
-    0,
-  );
+  const listedCredits = actionCreditCost(projection.action);
+  const listedClicks = actionClickCost(projection.action);
   const prepaidRun = currentRunnerPrepaidRunQuote(
     params.input,
     projection.action,
@@ -612,11 +604,11 @@ function evaluateRunnerRunPath(
   // money opened by the run can pay an unfunded current action.
   const startActionFundingGap = prepaidRun
     ? 0
-    : Math.max(0, actionCreditCost - params.input.playerView.own.credits);
+    : Math.max(0, listedCredits - params.input.playerView.own.credits);
   const prefixCost = params.iceDeflectionPrefixCost ?? 0;
   const creditsAfterAction =
     (prepaidRun?.guaranteedNormalCreditsAfterStart ??
-      Math.max(0, params.input.playerView.own.credits - actionCreditCost)) +
+      Math.max(0, params.input.playerView.own.credits - listedCredits)) +
     (projection.runRepayment?.advance ?? 0) -
     prefixCost;
   const temporaryRunCredits = Math.max(0, projection.temporaryRunCredits ?? 0);
@@ -849,7 +841,7 @@ function evaluateRunnerRunPath(
               ? 0
               : Math.max(
                   0,
-                  params.input.playerView.own.clicks - actionClickCost,
+                  params.input.playerView.own.clicks - listedClicks,
                 ),
           ...(stealthCreditsBlocked
             ? { excludeStealthTraceCredits: true }
@@ -976,8 +968,8 @@ function evaluateRunnerRunPath(
   const marginalHqRefreshDeferred =
     availableHqInspection?.unknownHqCards === 1 &&
     params.input.playerView.opponent.handCount > 1 &&
-    actionClickCost > 0 &&
-    (params.input.playerView.own.clicks <= actionClickCost ||
+    listedClicks > 0 &&
+    (params.input.playerView.own.clicks <= listedClicks ||
       (creditsAfterRun < economyPosture.desiredCreditReserve &&
         params.input.legalActions.some((a) => a.type === "gain_credit")));
   const hqInspection = marginalHqRefreshDeferred
@@ -1346,7 +1338,7 @@ function evaluateRunnerRunPath(
     ),
     clicksAfterRun: Math.max(
       0,
-      params.input.playerView.own.clicks - actionClickCost,
+      params.input.playerView.own.clicks - listedClicks,
     ),
     creditsAfterRun:
       creditsAfterRepayment +
@@ -1556,7 +1548,7 @@ function evaluateRunnerRunPath(
   const reserveForTrash =
     scoringRemoteTrashReserve !== undefined &&
     (creditsAfterRun >= scoringRemoteTrashReserve ||
-      params.input.playerView.own.clicks > actionClickCost ||
+      params.input.playerView.own.clicks > listedClicks ||
       accessServer?.root.every((card) => card.known) === true)
       ? scoringRemoteTrashReserve
       : 0;
@@ -1652,8 +1644,8 @@ function evaluateRunnerRunPath(
   const lastClickBypassReserve =
     remoteBypassHasGuaranteedPath &&
     fundedRezzedBypass &&
-    actionClickCost > 0 &&
-    params.input.playerView.own.clicks === actionClickCost &&
+    listedClicks > 0 &&
+    params.input.playerView.own.clicks === listedClicks &&
     creditsAfterRun < economyPosture.minimumCreditFloor
       ? emergencyReserve
       : undefined;
@@ -2009,7 +2001,7 @@ function evaluateRunnerRunPath(
       ...(lastClickBypassReserve !== undefined
         ? ["runner_last_click_rezzed_bypass_uses_access_budget"]
         : []),
-      `run_action_credit_cost:${actionCreditCost}`,
+      `run_action_credit_cost:${listedCredits}`,
       `run_action_grip_cost:${runActionGripCost}`,
       `grip_after_run_action:${projectedGripAfterRunAction}`,
       ...(selfTagHandSafety ? [selfTagHandSafety] : []),

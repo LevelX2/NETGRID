@@ -1,3 +1,4 @@
+import { actionClickCost } from "../runtime/action-cost";
 import { readCorpRestrictedInstallStop } from "./restricted-install-window";
 import type { AiDecisionInput, LegalAction } from "@netgrid/shared";
 import { actionMatchesCurrentDecision } from "./current-legal-action";
@@ -63,10 +64,7 @@ export function actionCapacityProjectionFor(
 export function actionCapacityProjectionForLegalAction(
   action: LegalAction,
 ): ActionCapacityProjection {
-  const listedActionCost = (action.costs ?? []).reduce(
-    (sum, cost) => sum + Math.max(0, Math.floor(cost.clicks ?? 0)),
-    0,
-  );
+  const listedActionCost = actionClickCost(action);
   return actionCapacityProjectionWithListedCost(action, listedActionCost);
 }
 

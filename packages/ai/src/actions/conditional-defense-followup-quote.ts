@@ -1,3 +1,4 @@
+import { actionCreditCost } from "../runtime/action-cost";
 import {
   CORP_FORT_RUN_REZ_SUPPORT_KIND,
   CORP_FORT_RUN_REZ_SUPPORT_QUOTE_SCHEMA_VERSION,
@@ -76,10 +77,6 @@ function conditionalDefenseFollowupQuote(
     payload?.cardImplementationFortRunRezSupportQuoteTotalCreditsPayable;
   const hasOwnHqIce =
     payload?.cardImplementationFortRunRezSupportQuoteHasOwnHqIce;
-  const listedRezCredits = action.costs.reduce(
-    (sum, cost) => sum + (cost.credits ?? 0),
-    0,
-  );
   if (
     candidate.actorSide !== "corp" ||
     action.side !== "corp" ||
@@ -108,8 +105,7 @@ function conditionalDefenseFollowupQuote(
     !isNonNegativeInteger(followupCredits) ||
     !isNonNegativeInteger(installCredits) ||
     !isNonNegativeInteger(totalCredits) ||
-    !Number.isSafeInteger(listedRezCredits) ||
-    listedRezCredits !== rezCredits ||
+    actionCreditCost(action) !== rezCredits ||
     (kind === CORP_FORT_RUN_REZ_SUPPORT_KIND &&
       followupCredits !== installCredits) ||
     (kind === CORP_FORT_RUN_TEMPORARY_ENCOUNTER_REZ_SUPPORT_KIND &&

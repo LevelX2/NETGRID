@@ -1,3 +1,4 @@
+import { actionCreditCost } from "../../runtime/action-cost";
 import { visibleInstalledRoot } from "../../runtime/visible-server-cards";
 import { isRemoteServerId } from "@netgrid/shared";
 import { visibleBreakerCoverageQuote } from "@netgrid/engine";
@@ -579,7 +580,7 @@ export function corpOrderedRemoteInstallPathAssessment(
       ...quoteInput,
       availableCreditsAfterInstall:
         input.playerView.own.credits -
-        action.costs.reduce((total, cost) => total + (cost.credits ?? 0), 0),
+        actionCreditCost(action),
     });
     if (sourceBranches.status === "unknown")
       return { knowledge: "unknown", reason: sourceBranches.reason };

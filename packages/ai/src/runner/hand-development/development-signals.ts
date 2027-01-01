@@ -1,3 +1,4 @@
+import { actionCreditCost } from "../../runtime/action-cost";
 import { runnerSearchToGripProfiles } from "../../runner-canonical-hint-semantics";
 import { runnerLastClickInstallPreservesHandBuffer } from "./last-click-install-admission";
 import { runnerMissingSupplyDrawTargets } from "./stack-supply";
@@ -621,7 +622,7 @@ export function runnerHardwareSearchDevelopmentSignals(
       !candidate.sourceCardInstanceId
     )
       return [];
-    const price = action.costs.reduce((sum, c) => sum + (c.credits ?? 0), 0);
+    const price = actionCreditCost(action);
     if (price > input.playerView.own.credits) return [];
     const targets = runnerStrategicProgramSearchTargets(
       input,

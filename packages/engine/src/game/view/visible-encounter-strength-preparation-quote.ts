@@ -1,3 +1,4 @@
+import { actionClickCost, actionCreditCost } from "../../mechanics/action-cost";
 import type {
   GameState,
   LegalAction,
@@ -174,8 +175,8 @@ export function visibleEncounterStrengthPreparationQuote(
     )
   )
     return incomplete("additional_setup_cost_projection_required");
-  const actionCredits = action.costs.reduce((n, c) => n + (c.credits ?? 0), 0),
-    actionClicks = action.costs.reduce((n, c) => n + (c.clicks ?? 0), 0);
+  const actionCredits = actionCreditCost(action),
+    actionClicks = actionClickCost(action);
   const projected = cloneGameStateForAction(state);
   if (context === "install") {
     projected.corp.hq = projected.corp.hq.filter((id) => id !== action.source);

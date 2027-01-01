@@ -1,3 +1,4 @@
+import { actionClickCost, actionCreditCost } from "../../runtime/action-cost";
 import {
   canonicalCapabilityId,
   planningCardByDefinitionId,
@@ -80,8 +81,8 @@ function facts(input: AiDecisionInput, action: LegalAction) {
       Object.keys(c).some((k) => !["credits", "clicks"].includes(k)),
     ) ||
       q.currentCredits !==
-        action.costs.reduce((n, c) => n + (c.credits ?? 0), 0) ||
-      q.currentClicks !== action.costs.reduce((n, c) => n + (c.clicks ?? 0), 0))
+        actionCreditCost(action) ||
+      q.currentClicks !== actionClickCost(action))
   )
     return bindingFailure(input, action, "current price");
   return { q, card, action };

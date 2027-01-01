@@ -1,3 +1,4 @@
+import { actionClickCost, actionCreditCost } from "../../runtime/action-cost";
 import { currentScoreWouldLoseOnBadPublicity } from "../../actions/corp-score-bad-publicity-outcome";
 import { currentCorpPlaybook, termBudget } from "../../corp-deck-playbook";
 import { isRemoteServerId } from "@netgrid/shared";
@@ -470,14 +471,8 @@ export function scoreProjectForCandidate(
           isFiniteNonNegativeInteger(cost.credits)) &&
         (cost.clicks === undefined || isFiniteNonNegativeInteger(cost.clicks)),
     );
-    const quotedCreditCost = obligationRemovalAction.costs.reduce(
-      (sum, cost) => sum + (cost.credits ?? 0),
-      0,
-    );
-    const quotedClickCost = obligationRemovalAction.costs.reduce(
-      (sum, cost) => sum + (cost.clicks ?? 0),
-      0,
-    );
+    const quotedCreditCost = actionCreditCost(obligationRemovalAction);
+    const quotedClickCost = actionClickCost(obligationRemovalAction);
     if (
       typeof agendaPoints !== "number" ||
       !Number.isSafeInteger(agendaPoints) ||

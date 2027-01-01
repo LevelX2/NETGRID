@@ -1,3 +1,4 @@
+import { actionClickCost, actionCreditCost } from "../../runtime/action-cost";
 import { visibleInstalledRoot } from "../../runtime/visible-server-cards";
 import { decisionDerivedValue } from "../../decision-derived-cache";
 import { settleCorpCreditGainDebt } from "@netgrid/engine";
@@ -157,8 +158,8 @@ function readCorpHostedBankCycleQuotes(
         ),
       ) ||
       q.setupCreditCost !==
-        action.costs.reduce((sum, cost) => sum + (cost.credits ?? 0), 0) ||
-      action.costs.reduce((sum, cost) => sum + (cost.clicks ?? 0), 0) !==
+        actionCreditCost(action) ||
+      actionClickCost(action) !==
         (q.headKind === "rez" ? 0 : 1) ||
       q.currentCredits < q.setupCreditCost ||
       (q.headKind === "load" && q.setupCreditCost !== 0)

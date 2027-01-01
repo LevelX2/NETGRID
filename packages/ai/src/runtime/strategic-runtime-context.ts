@@ -1,3 +1,4 @@
+import { actionCreditCost } from "./action-cost";
 import { isRemoteServerId } from "@netgrid/shared";
 import { cardDefinitionIdValue } from "../card-definition-id-input";
 import type {
@@ -1173,11 +1174,4 @@ function visibleCorpIceCount(playerView: PlayerView): number {
       sum + server.ice.filter((card) => card.known !== false).length,
     0,
   );
-}
-
-function actionCreditCost(action: LegalAction): number {
-  return action.costs.reduce((sum, cost) => {
-    const credits = (cost as { credits?: unknown }).credits;
-    return sum + (typeof credits === "number" ? Math.max(0, credits) : 0);
-  }, 0);
 }

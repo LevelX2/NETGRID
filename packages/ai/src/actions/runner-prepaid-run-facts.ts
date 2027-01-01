@@ -1,3 +1,4 @@
+import { actionClickCost, actionCreditCost } from "../runtime/action-cost";
 import type {
   AiDecisionInput,
   LegalAction,
@@ -76,9 +77,9 @@ export function validateRunnerPrepaidRunQuote(
           c.maintenanceSourceCardId !== q.sourceCardInstanceId),
     ) ||
     q.activationCost.clicks !==
-      action.costs.reduce((n, c) => n + (c.clicks ?? 0), 0) ||
+      actionClickCost(action) ||
     q.activationCost.credits !==
-      action.costs.reduce((n, c) => n + (c.credits ?? 0), 0) ||
+      actionCreditCost(action) ||
     (q.stage === "activation"
       ? action.costs.filter(
           (c) => c.maintenanceSourceCardId === q.sourceCardInstanceId,

@@ -1,3 +1,4 @@
+import { actionCreditCost } from "../../mechanics/action-cost";
 import type {
   CardInstanceId,
   CorpServer,
@@ -178,7 +179,7 @@ export function maintenanceIceSupportFunction(
       const absent = quoteCorpIceInstallCost(without, cardInstanceId, server);
       if (
         action.payload?.iceInstallTotalCost !== current.finalCredits ||
-        action.costs.reduce((sum, cost) => sum + (cost.credits ?? 0), 0) !==
+        actionCreditCost(action) !==
           current.finalCredits
       )
         throw Error("maintenance_receiver_install_cost_binding_invalid");

@@ -1,3 +1,4 @@
+import { actionCreditCost } from "../../runtime/action-cost";
 import { visibleInstalledRoot } from "../../runtime/visible-server-cards";
 import type { AiDecisionInput, LegalAction } from "@netgrid/shared";
 import { actionMatchesCurrentDecision } from "../../actions/current-legal-action";
@@ -59,7 +60,7 @@ export function assessCorpPaidEncounterDefense(
     quote.exchange.cardId !== action.source ||
     quote.exchange.targetServerId !== run.attackedServerId ||
     quote.creditCost !==
-      action.costs.reduce((sum, cost) => sum + (cost.credits ?? 0), 0)
+      actionCreditCost(action)
   ) {
     throw new PlanResolutionFailure("missing_plan_module_coverage", {
       side: input.side,

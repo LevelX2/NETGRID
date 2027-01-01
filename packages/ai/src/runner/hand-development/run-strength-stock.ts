@@ -1,3 +1,4 @@
+import { actionClickCost, actionCreditCost } from "../../runtime/action-cost";
 import { actionMatchesCurrentDecision } from "../../actions/current-legal-action";
 import type { AiDecisionInput } from "@netgrid/shared";
 import { planningCardByDefinitionId } from "@netgrid/cards/planning";
@@ -113,8 +114,8 @@ export function assessRunStrengthStock(
       own.memoryLimit!
   )
     return defer("no_direct_install_capacity");
-  const credits = action.costs.reduce((n, c) => n + (c.credits ?? 0), 0);
-  const clicks = action.costs.reduce((n, c) => n + (c.clicks ?? 0), 0);
+  const credits = actionCreditCost(action);
+  const clicks = actionClickCost(action);
   if (
     !Number.isSafeInteger(credits) ||
     credits < 0 ||

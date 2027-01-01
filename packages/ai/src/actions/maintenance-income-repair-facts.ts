@@ -1,3 +1,4 @@
+import { actionClickCost, actionCreditCost } from "../runtime/action-cost";
 import {
   isCanonicalCapabilityId,
   runnerMaintenancePayment,
@@ -73,10 +74,10 @@ export function validateIncomeRepairQuote(
       Object.keys(c).some((k) => !["clicks", "credits"].includes(k)),
     ) ||
     q.currentCost.clicks !==
-      action.costs.reduce((n, c) => n + (c.clicks ?? 0), 0) ||
+      actionClickCost(action) ||
     q.currentCost.credits !==
       (runnerMaintenancePayment(action)?.poolCredits ??
-        action.costs.reduce((n, c) => n + (c.credits ?? 0), 0)) ||
+        actionCreditCost(action)) ||
     [
       q.creditsBeforeRepair,
       q.creditsAfterRepair,

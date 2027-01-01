@@ -1,3 +1,4 @@
+import { actionCreditCost } from "../../runtime/action-cost";
 import {
   hasFreePublicBreak,
   noIndependentPassDefense,
@@ -217,7 +218,7 @@ export function boundOperationFreeRezQuote(
       : quote.reduction !== action.payload?.operationRezCreditReduction ||
         quote.targetCardId !== action.payload?.targetCardId) ||
     quote.creditCost !==
-      action.costs.reduce((sum, cost) => sum + (cost.credits ?? 0), 0) +
+      actionCreditCost(action) +
         (paidRezCreditCost ?? 0) ||
     quote.postRez?.cardId !== action.payload?.targetCardId ||
     quote.postRez?.iceDefinitionId !== action.payload?.targetDefinitionId

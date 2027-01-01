@@ -1,3 +1,4 @@
+import { actionClickCost, actionCreditCost } from "./action-cost";
 import { visibleInstalledRoot } from "./visible-server-cards";
 import {
   CORP_RESTRICTED_CREDIT_ROUTE_QUOTE_VERSION,
@@ -136,9 +137,9 @@ export function sanitizeCorpRestrictedCreditRouteQuotes(
         consumer.creditCost ||
       typeof consumer.availableBeforePayout !== "boolean" ||
       q.payoutClickCost !==
-        action.costs.reduce((sum, cost) => sum + (cost.clicks ?? 0), 0) ||
+        actionClickCost(action) ||
       q.payoutGeneralCreditCost !==
-        action.costs.reduce((sum, cost) => sum + (cost.credits ?? 0), 0) ||
+        actionCreditCost(action) ||
       q.cleanup !== "end_of_turn" ||
       q.guarantee !== "exact_current_funding_prefix"
     )

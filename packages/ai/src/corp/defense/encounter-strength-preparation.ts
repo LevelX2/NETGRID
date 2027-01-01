@@ -1,3 +1,4 @@
+import { actionClickCost, actionCreditCost } from "../../runtime/action-cost";
 import { visibleInstalledRoot } from "../../runtime/visible-server-cards";
 import type {
   AiDecisionInput,
@@ -146,8 +147,8 @@ export function assessEncounterStrengthPreparation(
         (c.clicks !== undefined && !integer(c.clicks)),
     ) ||
     q.actionCredits !==
-      action.costs.reduce((n, c) => n + (c.credits ?? 0), 0) ||
-    q.actionClicks !== action.costs.reduce((n, c) => n + (c.clicks ?? 0), 0) ||
+      actionCreditCost(action) ||
+    q.actionClicks !== actionClickCost(action) ||
     q.corpCreditsAfterPreparationAndUse !==
       view.own.credits -
         (context === "install" ? q.actionCredits : 0) -

@@ -1,3 +1,4 @@
+import { actionCreditCost } from "../../mechanics/action-cost";
 import type {
   CardDefinition,
   CardInstanceId,
@@ -133,10 +134,7 @@ export function resolveNamedIceDerez(
     ...action.payload,
     namedIceDerezSourceDefinitionId: definition.id,
     namedIceDerezReceiptsJson: JSON.stringify(receipts),
-    namedIceDerezCreditsPaidTotal: action.costs.reduce(
-      (sum, cost) => sum + (cost.credits ?? 0),
-      0,
-    ),
+    namedIceDerezCreditsPaidTotal: actionCreditCost(action),
     runnerCreditsAfter: state.runner.credits,
   };
 }

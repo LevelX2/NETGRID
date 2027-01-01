@@ -1,3 +1,4 @@
+import { actionCreditCost } from "./action-cost";
 import type { AiDecisionInput, VisibleCard } from "@netgrid/shared";
 import { actionMatchesCurrentDecision } from "../actions/current-legal-action";
 import type { ActionSemanticCandidate } from "../action-semantic-candidate-types";
@@ -48,7 +49,7 @@ export function corpPassTaxRezAssessment(
     q.remainingPasses <= 0 ||
     q.creditsPerPass <= 0 ||
     q.remainingPassCredits !== q.remainingPasses * q.creditsPerPass ||
-    action.costs.reduce((n, c) => n + (c.credits ?? 0), 0) !== q.rezCredits ||
+    actionCreditCost(action) !== q.rezCredits ||
     action.costs.some((c) => (c.clicks ?? 0) !== 0) ||
     q.rezCredits > input.playerView.own.credits
   )

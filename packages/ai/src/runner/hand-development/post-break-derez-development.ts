@@ -1,3 +1,4 @@
+import { actionCreditCost } from "../../runtime/action-cost";
 import type { RunnerPostPassDerezPreparationFacts } from "@netgrid/shared";
 import { currentPostPassDerezQuote } from "../../actions/post-pass-derez-quote";
 import type {
@@ -80,7 +81,7 @@ export function assessPostBreakDerezDevelopment(
     return defer("no_direct_funded_install");
   if (rig.some((c) => continuingPostBreakDerezProfile(c.definitionId)))
     return defer("source_already_installed");
-  const installCredits = action.costs.reduce((n, c) => n + (c.credits ?? 0), 0);
+  const installCredits = actionCreditCost(action);
   return assessPostBreakDerezInvestment(
     input,
     action,

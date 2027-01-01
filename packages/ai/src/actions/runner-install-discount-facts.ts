@@ -1,3 +1,4 @@
+import { actionClickCost, actionCreditCost } from "../runtime/action-cost";
 import { planningCardByDefinitionId } from "@netgrid/cards/planning";
 import type { AiDecisionInput, LegalAction } from "@netgrid/shared";
 import { PlanResolutionFailure } from "../plans/plan-resolution-failure";
@@ -43,9 +44,9 @@ export function validateRunnerInstallDiscountQuote(action: LegalAction) {
       (!q.sourceCost ||
         ![q.sourceCost.clicks, q.sourceCost.credits].every(count) ||
         q.sourceCost.clicks !==
-          action.costs.reduce((n, c) => n + (c.clicks ?? 0), 0) ||
+          actionClickCost(action) ||
         q.sourceCost.credits !==
-          action.costs.reduce((n, c) => n + (c.credits ?? 0), 0) ||
+          actionCreditCost(action) ||
         !Array.isArray(q.options) ||
         q.options.some(
           (o) =>

@@ -1,3 +1,4 @@
+import { actionClickCost, actionCreditCost } from "../../runtime/action-cost";
 import { visibleInstalledRoot } from "../../runtime/visible-server-cards";
 import type {
   AiDecisionInput,
@@ -256,9 +257,9 @@ export function assessMaintenanceCurrentHead(
               (cost.clicks !== undefined &&
                 (!Number.isSafeInteger(cost.clicks) || cost.clicks < 0)),
           ) ||
-          action.costs.reduce((sum, cost) => sum + (cost.clicks ?? 0), 0) !==
+          actionClickCost(action) !==
             1 ||
-          action.costs.reduce((sum, cost) => sum + (cost.credits ?? 0), 0) !==
+          actionCreditCost(action) !==
             target.creditsWithSource
         )
           fail();
@@ -368,7 +369,7 @@ export function assessMaintenanceCurrentHead(
       purposes.push(f.cardInstanceId);
       activationCredits +=
         activation && !f.active
-          ? activation.costs.reduce((n, c) => n + (c.credits ?? 0), 0)
+          ? actionCreditCost(activation)
           : 0;
     }
     // A known function without its current prerequisites or a ready bound

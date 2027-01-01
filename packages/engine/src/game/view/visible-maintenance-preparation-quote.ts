@@ -1,3 +1,4 @@
+import { actionClickCost, actionCreditCost } from "../../mechanics/action-cost";
 import type {
   CardInstanceId,
   CorpAccessTrashPrice,
@@ -153,8 +154,8 @@ export function visibleMaintenancePreparationQuote(
   )
     return unavailable("additional_preparation_costs");
   const currentCost = {
-    clicks: action.costs.reduce((n, c) => n + (c.clicks ?? 0), 0),
-    credits: action.costs.reduce((n, c) => n + (c.credits ?? 0), 0),
+    clicks: actionClickCost(action),
+    credits: actionCreditCost(action),
   };
   if (!integer(currentCost.clicks) || !integer(currentCost.credits))
     return unavailable("additional_preparation_costs");

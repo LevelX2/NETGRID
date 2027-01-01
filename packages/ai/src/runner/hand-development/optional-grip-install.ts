@@ -1,3 +1,4 @@
+import { actionCreditCost } from "../../runtime/action-cost";
 import { finiteBreakerDemand, needsWorkshopMaterial } from "./hardware-demand";
 import { currentRunnerReserveTradeSelection } from "../../actions/runner-reserve-trade-facts";
 import { AI_HINTS_BY_CARD } from "../../ai-hints";
@@ -347,7 +348,7 @@ export function optionalGripInstallDevelopments(
               : 0,
           followUp,
           fit,
-          cost: quote.costs.reduce((n, c) => n + (c.credits ?? 0), 0),
+          cost: actionCreditCost(quote),
           memory,
         },
       ];

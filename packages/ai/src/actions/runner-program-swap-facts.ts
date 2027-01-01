@@ -1,3 +1,4 @@
+import { actionClickCost, actionCreditCost } from "../runtime/action-cost";
 import {
   canonicalCapabilityId,
   planningCardByDefinitionId,
@@ -63,9 +64,6 @@ export function validateRunnerProgramSwapQuote(action: LegalAction) {
       (c) => c.returnProgramToGripCardId === q.returnedProgramId,
     ).length !== 1 ||
     action.costs[0]?.returnProgramToGripCardId !== q.returnedProgramId ||
-    action.costs.reduce((sum, c) => sum + (c.clicks ?? 0), 0) !== 1 ||
-    action.costs.slice(1).reduce((sum, c) => sum + (c.credits ?? 0), 0) !==
-      q.installCredits ||
     action.costs.some(
       (c) =>
         Object.keys(c).some(
@@ -74,7 +72,12 @@ export function validateRunnerProgramSwapQuote(action: LegalAction) {
         ) ||
         (c.clicks !== undefined && !integer(c.clicks)) ||
         (c.credits !== undefined && !integer(c.credits)),
-    )
+    ) ||
+    actionClickCost(action) !== 1 ||
+    actionCreditCost({
+      actionId: action.actionId,
+      costs: action.costs.slice(1),
+    }) !== q.installCredits
   )
     throw new PlanResolutionFailure("engine_quote_contract_failed", {
       side: action.side,
@@ -200,7 +203,7 @@ export function currentRunnerProgramSwapInstallProjection(
     })
   )
     return undefined;
-  const cost = action.costs.reduce((sum, c) => sum + (c.credits ?? 0), 0);
+  const cost = actionCreditCost(action);
   if (
     cost > input.playerView.own.credits ||
     (action.payload?.hostOnCardId === undefined &&
@@ -241,7 +244,7 @@ export function hasCurrentDirectProgramInstallAlternative(
       a.payload?.cardId === targetId &&
       a.payload?.runnerProgramTrashBeforeInstall !== true &&
       a.payload?.hostOnCardId === action.payload?.hostOnCardId &&
-      a.costs.reduce((sum, c) => sum + (c.credits ?? 0), 0) <= creditCost,
+      actionCreditCost(a) <= creditCost,
   );
 }
 

@@ -1,3 +1,4 @@
+import { actionCreditCost } from "../../mechanics/action-cost";
 import { returnActingSide } from "../../mechanics/acting-side";
 import { canonicalCapabilityId } from "@netgrid/cards/engine";
 import type {
@@ -240,10 +241,7 @@ export function applyStrengthCounterTransfer(
   )
     throw Error("STRENGTH_TRANSFER_BINDING_CHANGED");
   const rule = strengthTransferRule(receipt.sourceDefinitionId)!;
-  const price = action.costs.reduce(
-    (sum, cost) => sum + (cost.credits ?? 0),
-    0,
-  );
+  const price = actionCreditCost(action);
   if (price !== (decision === "pay" ? rule.alternatives.credits : 0))
     throw Error("STRENGTH_TRANSFER_PRICE_CHANGED");
   if (!receipt.targetId) {

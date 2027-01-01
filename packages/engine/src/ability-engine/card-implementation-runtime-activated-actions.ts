@@ -1,3 +1,4 @@
+import { actionCreditCost } from "../mechanics/action-cost";
 import { restrictedInstallPaidWindow } from "../mechanics/restricted-install-paid-window";
 import { concealedRunnerResourceExposureSlots } from "../mechanics/concealed-runner-resource-exposure";
 import {
@@ -356,10 +357,7 @@ export function pushActivatedCardImplementationActionsForTiming(
           targetCardId: install.source,
           targetDefinitionId: target.id,
           heapInstallActionId: install.actionId,
-          installCostPaid: install.costs.reduce(
-            (n, c) => n + (c.credits ?? 0),
-            0,
-          ),
+          installCostPaid: actionCreditCost(install),
         });
         bound.costs.push(...install.costs);
         bound.targetRequirements = install.targetRequirements;

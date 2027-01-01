@@ -1,3 +1,4 @@
+import { actionCreditCost } from "../runtime/action-cost";
 import {
   isCardDefinitionId,
   type CorpIceRezPaymentQuote,
@@ -166,7 +167,7 @@ export function validateCorpIceRezPaymentQuote(
         action.costs.filter((c) => c.maintenanceSourceCardId !== undefined)
           .length === 1 &&
         action.costs.filter((c) => c.derezCardId !== undefined).length === 1) &&
-    action.costs.reduce((n, c) => n + (c.credits ?? 0), 0) === q.creditCost
+    actionCreditCost(action) === q.creditCost
     ? q
     : undefined;
 }

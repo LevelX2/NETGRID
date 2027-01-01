@@ -476,11 +476,11 @@ function counterBankAgendaInstallProjects(
       }
       const requiredCredits =
         remainingAdvance +
-        legalActionCost(installAction, "credits") +
-        (rezAction ? legalActionCost(rezAction, "credits") : 0);
+        actionCreditCost(installAction) +
+        (rezAction ? actionCreditCost(rezAction) : 0);
       const requiredClicks =
         remainingAdvance +
-        legalActionCost(installAction, "clicks") +
+        actionClickCost(installAction) +
         (rezAction ? actionClickCost(rezAction) : 0) +
         bank.quote.transfer.actionCost;
       if (
@@ -891,16 +891,6 @@ function exactCurrentLegalAction(input: AiDecisionInput, actionId: string) {
       action.side === "corp" &&
       action.expiresAtStateVersion === input.playerView.stateVersion &&
       action.timingPoint === input.playerView.timingPoint,
-  );
-}
-
-function legalActionCost(
-  action: NonNullable<ReturnType<typeof exactCurrentLegalAction>>,
-  resource: "credits" | "clicks",
-): number {
-  return action.costs.reduce(
-    (sum, cost) => sum + Math.max(0, cost[resource] ?? 0),
-    0,
   );
 }
 

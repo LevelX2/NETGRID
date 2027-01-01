@@ -1,3 +1,4 @@
+import { actionClickCost } from "./action-cost";
 import { assessRunnerTagCreditInvestment } from "./runner-tag-credit-investment";
 import type { AiDecisionInput } from "@netgrid/shared";
 import { AI_HINTS_BY_CARD } from "../ai-hints";
@@ -35,10 +36,7 @@ export function assessRunnerSuccessfulRunCreditInvestment(
   const action = input.legalActions.find(
     (a) => a.actionId === evaluation.legalActionId && a.type === "install_card",
   );
-  const installClicks = action?.costs.reduce(
-    (sum, cost) => sum + (cost.clicks ?? 0),
-    0,
-  );
+  const installClicks = action ? actionClickCost(action) : undefined;
   if (!action || !install || installClicks === undefined || installClicks <= 0)
     return undefined;
   const remainingClicks = Math.max(

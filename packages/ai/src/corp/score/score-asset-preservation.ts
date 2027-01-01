@@ -1,3 +1,4 @@
+import { actionClickCost } from "../../runtime/action-cost";
 import type { AiDecisionInput } from "@netgrid/shared";
 import { actionMatchesCurrentDecision } from "../../actions/current-legal-action";
 import type { ActionSemanticCandidate } from "../../action-semantic-candidate-types";
@@ -183,10 +184,7 @@ export function withCorpCampaignSlotRelease(
     return project;
   }
   const payouts = Math.ceil(pool / profile.payoutCredits);
-  const installClicks = install.costs.reduce(
-    (sum, cost) => sum + (cost.clicks ?? 0),
-    0,
-  );
+  const installClicks = actionClickCost(install);
   const remainingClicks = input.playerView.own.clicks - payouts - installClicks;
   const requirement =
     install.payload.agendaInstallScoreHorizonQuoteAdvancementRequirement;

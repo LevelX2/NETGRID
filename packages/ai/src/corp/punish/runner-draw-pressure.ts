@@ -1,3 +1,4 @@
+import { actionCreditCost } from "../../runtime/action-cost";
 import { planningCardByDefinitionId } from "@netgrid/cards/planning";
 import type { AiDecisionInput, LegalAction } from "@netgrid/shared";
 import type { ActionSemanticCandidate } from "../../action-semantic-candidate-types";
@@ -23,7 +24,7 @@ export function runnerDrawPressureSignal(
       ? sum + row.drawnCount
       : sum;
   }, 0);
-  const price = action.costs.reduce((sum, cost) => sum + (cost.credits ?? 0), 0);
+  const price = actionCreditCost(action);
   if (!tagged && draws < 3 || view.own.credits < price + 2)
     return;
   const identity = {

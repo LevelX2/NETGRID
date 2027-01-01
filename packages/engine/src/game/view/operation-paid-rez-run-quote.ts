@@ -1,3 +1,4 @@
+import { actionCreditCost } from "../../mechanics/action-cost";
 import { corpOperationOrigin } from "../../mechanics/corp-operation-origin";
 import type { GameState, LegalAction } from "@netgrid/shared";
 import {
@@ -49,10 +50,7 @@ export function operationPaidRezRunQuotePayload(
       ? { additionalCreditCost: additional }
       : {}),
   });
-  const playCost = action.costs.reduce(
-      (sum, cost) => sum + (cost.credits ?? 0),
-      0,
-    ),
+  const playCost = actionCreditCost(action),
     creditCost = playCost + quote.finalCredits;
   if (
     !quote.canPay ||

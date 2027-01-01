@@ -1,3 +1,4 @@
+import { actionClickCost, actionCreditCost } from "../runtime/action-cost";
 import {
   isCardDefinitionId,
   type CorpIceMaintenanceRepairQuote,
@@ -134,9 +135,9 @@ export function validateIceMaintenanceRepairQuote(
       Object.keys(c).some((k) => !["clicks", "credits"].includes(k)),
     ) ||
     q.currentCost.clicks !==
-      action.costs.reduce((n, c) => n + (c.clicks ?? 0), 0) ||
+      actionClickCost(action) ||
     q.currentCost.credits !==
-      action.costs.reduce((n, c) => n + (c.credits ?? 0), 0) ||
+      actionCreditCost(action) ||
     !natural(q.creditsBeforeRepair) ||
     !natural(q.actionsBeforeRepair)
   )

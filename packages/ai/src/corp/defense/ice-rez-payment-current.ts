@@ -1,3 +1,4 @@
+import { actionCreditCost } from "../../runtime/action-cost";
 import {
   corpIceRezPaymentBalance,
   type AiDecisionInput,
@@ -128,7 +129,7 @@ export function currentDefenseIceRezPayment(
   const q = validateCorpIceRezPaymentQuote(action);
   const prior =
     action.type === "play_operation"
-      ? action.costs.reduce((n, c) => n + (c.credits ?? 0), 0)
+      ? actionCreditCost(action)
       : 0;
   return q
     ? allocateCurrentIceRezPayment(

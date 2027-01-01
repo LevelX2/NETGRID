@@ -1,3 +1,4 @@
+import { actionCreditCost } from "../runtime/action-cost";
 import type { AiDecisionInput, LegalAction } from "@netgrid/shared";
 import { projectAccessWindowChoice } from "../access/access-window-choice";
 import {
@@ -254,10 +255,7 @@ export function buildRunnerRemoteTrashAccessContext(
 }
 
 function stealCostForAction(action: LegalAction): number {
-  const explicitCost = action.costs
-    .map((cost) => cost.credits)
-    .filter((credits): credits is number => typeof credits === "number")
-    .reduce((sum, credits) => sum + credits, 0);
+  const explicitCost = actionCreditCost(action);
   const payloadCost = action.payload?.stealCost;
   if (typeof payloadCost === "number") {
     return Math.max(0, Math.floor(payloadCost));

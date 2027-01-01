@@ -1,3 +1,4 @@
+import { actionCreditCost } from "../../mechanics/action-cost";
 import type {
   CardInstanceId,
   GameState,
@@ -115,7 +116,7 @@ export function openReserveTrade(
               id === targetId
                 ? poolCost(a)
                 : quoteRunnerInstallPoolCost(projected, a, payment),
-            creditCost: a.costs.reduce((sum, c) => sum + (c.credits ?? 0), 0),
+            creditCost: actionCreditCost(a),
           },
         }));
       }),

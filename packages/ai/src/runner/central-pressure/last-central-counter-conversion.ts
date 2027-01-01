@@ -1,3 +1,4 @@
+import { actionClickCost } from "../../runtime/action-cost";
 import { quoteLastCentralCounterConversion } from "@netgrid/engine";
 import type { AiDecisionInput } from "@netgrid/shared";
 import { actionMatchesCurrentDecision } from "../../actions/current-legal-action";
@@ -28,7 +29,7 @@ export function runnerLastCentralCounterConversion(
     action.source !== "basic_action" ||
     action.payload?.serverId !== server.id ||
     action.costs.some((cost) => (cost.credits ?? 0) !== 0) ||
-    action.costs.reduce((sum, cost) => sum + (cost.clicks ?? 0), 0) >
+    actionClickCost(action) >
       input.playerView.own.clicks
   )
     return undefined;

@@ -1,3 +1,4 @@
+import { actionCreditCost } from "../../mechanics/action-cost";
 import { mainSelectiveVirusRemovalActions, openSelectiveVirusRemoval } from "./corp-selective-virus-removal";
 import {
   beginMulticompile,
@@ -1153,7 +1154,7 @@ export function cardImplementationOperationLegalActions(
           host.state.corp.credits + corpIceRezCreditsAvailable(host.state) >=
           playCredits +
             corpOperationSurcharge(host.state).amount +
-            rez.costs.reduce((sum, cost) => sum + (cost.credits ?? 0), 0),
+            actionCreditCost(rez),
       )
       .map((rez) =>
         host.actions.buildLegalAction(
@@ -1172,10 +1173,7 @@ export function cardImplementationOperationLegalActions(
               rez.source as CardInstanceId,
             ).id,
             operationRezActionId: rez.actionId,
-            operationRezCreditCost: rez.costs.reduce(
-              (sum, cost) => sum + (cost.credits ?? 0),
-              0,
-            ),
+            operationRezCreditCost: actionCreditCost(rez),
             cardImplementationEffectKind:
               "rez_installed_ice_with_credit_reduction",
           },

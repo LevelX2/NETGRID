@@ -7,7 +7,10 @@ import { visibleRunnerPathTraceContext } from "../../run-analysis/trace-rules-pr
 import type { AiDecisionInput, VisibleCard } from "@netgrid/shared";
 import { actionMatchesCurrentDecision } from "../../actions/current-legal-action";
 import { runnerInstalledProgramTrashLoss } from "../../runtime/runner-installed-program";
-import { nonNegativeActionCreditCost } from "../../runtime/action-cost";
+import {
+  actionClickCost,
+  nonNegativeActionCreditCost,
+} from "../../runtime/action-cost";
 import { assessKnownRezzedIcePath } from "../../visible-run-analysis";
 
 export type ShellTradersAccessAssessment = {
@@ -75,10 +78,7 @@ export function assessShellTradersAccess(
       status: "unknown",
       reason: "current_known_run_quote_missing",
     };
-  const runClicks = run.costs.reduce(
-    (sum, cost) => sum + (cost.clicks ?? 0),
-    0,
-  );
+  const runClicks = actionClickCost(run);
   if (runClicks <= 0 || runClicks > input.playerView.own.clicks)
     return { ...base, status: "blocked", reason: "run_click_unavailable" };
 

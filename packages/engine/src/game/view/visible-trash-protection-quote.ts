@@ -1,3 +1,4 @@
+import { actionClickCost, actionCreditCost } from "../../mechanics/action-cost";
 import type {
   CorpTrashProtectionQuote,
   GameState,
@@ -81,8 +82,8 @@ export function visibleTrashProtectionQuote(
     action.costs.some((c) => !closed(c, ["clicks", "credits"]))
   )
     return unknown("unsupported_preparation");
-  const currentCredits = action.costs.reduce((n, c) => n + (c.credits ?? 0), 0);
-  const currentClicks = action.costs.reduce((n, c) => n + (c.clicks ?? 0), 0);
+  const currentCredits = actionCreditCost(action);
+  const currentClicks = actionClickCost(action);
   const prepared = cloneGameStateForAction(state);
   if (context === "install") execute.install(prepared, structuredClone(action));
   if (

@@ -1,3 +1,4 @@
+import { actionCreditCost } from "../../runtime/action-cost";
 import { planningCardByDefinitionId } from "@netgrid/cards/planning";
 import { isRemoteServerId } from "@netgrid/shared";
 import { semanticCandidatesByAction } from "../../actions/semantic-candidate-index";
@@ -108,7 +109,7 @@ export function corpPunishPreparationCustodyRejection(
     !Number.isSafeInteger(cost.creditCost) ||
     (cost.creditCost ?? 0) <= 0 ||
     action.costs.some((c) => Object.keys(c).some((k) => k !== "credits")) ||
-    action.costs.reduce((sum, c) => sum + (c.credits ?? 0), 0) !==
+    actionCreditCost(action) !==
       cost.creditCost
   )
     return undefined;

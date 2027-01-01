@@ -1,3 +1,4 @@
+import { actionCreditCost } from "../../mechanics/action-cost";
 import type {
   GameState,
   LegalAction,
@@ -65,7 +66,7 @@ export function runnerBreakerSourceCostQuote(
     sourceDefinitionId: source.definitionId,
     capabilityKey: String(action.payload!.cardImplementationAbilityKey),
     capabilityId: action.abilityRef!.sourceAbilityId,
-    price: action.costs.reduce((sum, c) => sum + (c.credits ?? 0), 0),
+    price: actionCreditCost(action),
     condition: "after_current_action_costs_and_effects" as const,
   };
   if (run.runCreditSpendCap)

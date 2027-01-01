@@ -1,3 +1,4 @@
+import { actionCreditCost } from "../../mechanics/action-cost";
 import type {
   CardInstanceId,
   GameState,
@@ -290,10 +291,7 @@ function freshRunStealCost(
 }
 
 function currentTrashPrice(state: GameState, action: LegalAction): number {
-  const price = action.costs.reduce(
-    (sum, cost) => sum + (cost.credits ?? 0),
-    0,
-  );
+  const price = actionCreditCost(action);
   if (
     action.side !== "runner" ||
     action.timingPoint !== state.timingPoint ||

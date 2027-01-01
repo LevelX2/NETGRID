@@ -1,3 +1,4 @@
+import { actionCreditCost } from "../../runtime/action-cost";
 import { visibleInstalledRoot } from "../../runtime/visible-server-cards";
 import type { RunnerRunOrigin } from "../../plans/runner-run-origin-contract";
 import type { RunnerRunContinuationPayment } from "./run-window-services";
@@ -76,10 +77,7 @@ export function runnerPreEncounterInstallAssessment(
     return reject(
       "installation_outcome_requires_separate_choice_or_projection",
     );
-  const installCost = action.costs.reduce(
-    (sum, c) => sum + (c.credits ?? 0),
-    0,
-  );
+  const installCost = actionCreditCost(action);
   if (!Number.isSafeInteger(installCost) || installCost < 0)
     return reject("normal_credit_payment_not_bound");
   const rig = input.playerView.own.rig ?? [];

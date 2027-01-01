@@ -1,3 +1,4 @@
+import { actionClickCost } from "../runtime/action-cost";
 import type { AiDecisionInput } from "@netgrid/shared";
 import { runnerRunProjectionPreservesNormalAccess } from "../actions/run-action-projection";
 import type { RunnerRunTargetEvaluation } from "../runner-run-target-evaluation";
@@ -257,7 +258,7 @@ export function runnerFinalClickCentralAccessBeforeTerminalScore(
       action.type === evaluation.runActionProjection.actionType &&
       (action.type === "start_run" || action.type === "play_event") &&
       action.payload?.serverId === evaluation.targetServerId &&
-      action.costs.reduce((clicks, cost) => clicks + (cost.clicks ?? 0), 0) ===
+      actionClickCost(action) ===
         1,
   );
   // A free preparation might still enable a contest without using this click.
