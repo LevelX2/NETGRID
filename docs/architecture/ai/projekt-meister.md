@@ -239,7 +239,7 @@ Einfluss sein. Für einen Bereich gibt es keinen pauschalen Punktebonus.
 | 7. Verteidigung | Welche Durchbrüche und Folgeruns sind bezahlbar? Wie lange bleibt eine Schwäche vertretbar, welche Abwehr ist bis wann verfügbar und was kann vorher verloren gehen? |
 | 8. Gegnerische Fähigkeiten | Welche sichtbaren Brecher und Vorbereitungen ermöglichen den Zugriff, was bleibt unbekannt? |
 | 9. Gegnerische Absichten | Welche Antwort erzwingt die Drohung, welche kann der Runner auslassen? Wie gut stützen beobachtete Runs die Vermutung, dass er gerade dieses Ziel wählt? |
-| 10. Informationslage und Täuschung | Was bleibt nach dem Einbau in HQ angreifbar, was weiß der Runner davon? Wie teuer wäre ein ergebnisloser Run für beide Seiten und was verrät der neue Einbau? |
+| 10. Informationslage und Täuschung | Was erfährt der Runner bei einem [HQ-Zugriff](#informationsgewinn-beim-zugriff-auf-hq) auch ohne Diebstahl? Wie verändert das seine nächste Wahl? Was kostet ein ergebnisloser Run beide Seiten? Was bleibt nach einem verdeckten Einbau in HQ gefährdet und was verrät der Einbau? |
 | 11. Tempo und Initiative | Wie viele gegnerische Züge bleiben bis zur Wertung? Was ermöglicht der frühere Punktestand, welcher Folgeklick wird frei und welchen Aufbau müsste der Runner für eine Antwort aufgeben? |
 | 12. Alternative Siegwege und besondere Gefahren | Kann eine Seite vorher gewinnen und bleibt die geplante Gegenaktion dann überhaupt möglich? |
 
@@ -1672,6 +1672,30 @@ die bewerteten Alternativen und die ausgeführte Folge festhalten.
 Für die Abnahme zählt, dass die geprüften Wege mit ihren Bedingungen
 und Kosten vergleichbar sind. Bei der späteren Bewertung prüfen, ob ein
 anderer Preis auch die Entscheidungen in den Gegenfällen verbessert.
+
+#### Sechs Prüfstellungen aus TRQ 24
+
+Die [Partie mit Personalabbau und Datenmaurern](#trq-24-mit-personalabbau-und-datenmaurern)
+verbindet Wertung, Wirtschaft, Handplanung, Verteidigung und Fortwahl.
+Die sechs Entscheidungen auf demselben Stand aus der damaligen Corp-Sicht
+wiederholen. Jeweils die erste Abweichung zwischen legaler Folge,
+Modulauskunft, Zulassung, besuchter Fortsetzung, Bewertung und Ausführung
+festhalten. Die folgenden Gegenproben sind Prüfaufträge.
+
+| Entscheidung | Gegenprobe und erwartete Unterscheidung |
+| --- | --- |
+| [69](#vier-sofortige-wertungen-mit-personalabbau) | Sechs gegen fünf freie Credits bei drei Klicks. Nur sechs finanzieren die vollständige Folge vor der Auszahlung. Separat einen Klick streichen. |
+| [75](#vier-sofortige-wertungen-mit-personalabbau) | Bei acht Credits keine, eine oder beide übrigen Agenden zurückmischen. Neben dem Geld auch die verbleibenden Punkte in HQ und das geänderte Risiko in F&E ausweisen. |
+| [81](#vier-sofortige-wertungen-mit-personalabbau) | Bei zehn Credits den Schutzbedarf vor und nach der Wertung vergleichen. Dann Chicago vor dem Zug entfernen. Ohne andere Beschleunigung reichen drei Klicks ab HQ nicht. |
+| [87](#vier-sofortige-wertungen-mit-personalabbau) | Vor dem freiwilligen Nachzug den sofortigen Abschluss mit Behalten oder Rückmischen der *Meeresarkologie* vergleichen. Nach dem Ziehen bei 88 fehlen für dieselbe Folge bereits die nötigen drei Klicks. |
+| [30](#datenmaurer-bei-gleichstand-und-bei-fehlender-bewertung) | Freies Fort 1 und Neubau mit demselben Rez-Zeitpunkt vergleichen. Dann nur die Finanzierbarkeit des Walls ändern. Bei unveränderter Stellung die Angebotsreihenfolge tauschen. |
+| [88](#datenmaurer-bei-gleichstand-und-bei-fehlender-bewertung) | Fort 2 einmal für eine tatsächlich erreichbare Wertung benötigen und einmal freigeben. Neubau und Einbau hinter ICE jeweils mit sofortigem und spätem Rez bis zum Abwurf und zur ersten Nutzung vergleichen. |
+
+Für die Abnahme müssen die Folgen auch dann vergleichbar bleiben, wenn
+ein anderes Modul sie bevorzugt. Weder das Rückmischen aller Agenden
+noch ein bestimmter Einbauort ist als Sollzug vorgegeben. Bei den
+HQ-Alternativen zusätzlich den [Informationsgewinn des Runners](#informationsgewinn-beim-zugriff-auf-hq)
+getrennt vom Punktverlust erfassen.
 
 #### Fünf Prüfstellungen aus TRQ 12
 
@@ -5444,6 +5468,139 @@ offener Zielwahl oder fehlendem Preis zuerst diese Lücke schließen.
 Bei vollständigen Wegen prüfen, ob der Zeitgewinn das zusätzliche
 Zentralrisiko aufwiegt. Die Ergebnisse reichen für den lokalen Versuch.
 Die gemeinsame Abnahme bleibt offen.
+
+### TRQ 24 mit Personalabbau und Datenmaurern
+
+In `match_72692670fde08356` verlor Maestro auf Schwer mit *TRQ 24 –
+Post-Classic Wall Deck* 0 zu 8. Den 106 Corp-Aktionen unter 231
+Ereignissen ist jeweils eine Entscheidung zugeordnet. Keiner der 66
+privaten Maestro-Belege nennt B, C oder D. Das entspricht der
+[Ausgangswertung A](#vier-varianten-für-das-nächste-testspiel).
+Die [sechs Prüfstellungen](#sechs-prüfstellungen-aus-trq-24) stammen
+aus einer Partie. Jede Gegenrechnung beginnt am jeweiligen historischen
+Stand. Die vier Wertungen sind alternative Gelegenheiten für dieselbe
+Agenda. Ihre Punkte und Erträge dürfen nicht addiert werden.
+
+#### Vier sofortige Wertungen mit Personalabbau
+
+Bei **69, 75, 81 und 87** hatte Maestro drei Klicks. In Fort 3 lag die
+*Niederlassung Chicago* noch verdeckt. Die Engine bestätigte
+jeweils den Einbau von *Personalabbau* in das freie Fort 2 hinter der
+*Mobilen Barrikade* und separat in ein neues Fort. Ein Klick installiert
+die Agenda. Chicago für zwei Credits aktivieren, mit einem Klick und
+drei Credits zwei Marker auf die Agenda legen und mit dem letzten Klick
+für einen Credit den dritten Marker setzen. Die Wertung bringt sofort
+zwei Punkte, ohne dazwischenliegenden Runner-Zug.
+
+Bei der Wertung darf die Corp weitere Agenden aus HQ zeigen und nach F&E
+mischen. Sie erhält das Doppelte ihrer Agendapunkte in Credits. Die
+Engine bestätigte auch die jeweilige Auswahl. Die Tabelle zeigt das
+Rückmischen aller übrigen Agenden. Die Corp steht danach bei 2 zu 3.
+
+| Entscheidung | Credits zu Beginn | Vor Auszahlung | Gezeigte Punkte aus HQ | Auszahlung | Credits danach |
+| ---: | ---: | ---: | ---: | ---: | ---: |
+| 69 | 6 | 0 | 5 | 10 | 10 |
+| 75 | 8 | 2 | 5 | 10 | 12 |
+| 81 | 10 | 4 | 5 | 10 | 14 |
+| 87 | 11 | 5 | 7 | 14 | 19 |
+
+**Bestätigte Teilwahl.** Bei 69 bleiben sechs Credits, wenn nur
+*Überlegene Netzbarrieren* zurückgeht. Bei 87 ergeben diese Agenda
+und die zweite Kopie von *Personalabbau* einen Endbestand von 15 Credits.
+In beiden Fällen bleibt die *Meeresarkologie* als nächstes Projekt in HQ.
+Beim vollständigen Rückmischen ist HQ vorerst ohne Agenda. F&E enthält
+dann wieder mehr Agenden und der Runner kennt die gezeigten Karten.
+Aus der geänderten Reihenfolge lässt sich kein bestimmter Zugriff ableiten.
+
+**Warum die Wertung ausblieb.** Alle vier Male zog Maestro für den
+Schutz von HQ. Die Verteidigung erhielt mit `irreversible_threat`
+Vorrang. Der freie Vergleich enthielt jeweils nur den Nachzug.
+Bei Fort 1 und 2 meldete die Wertungsplanung
+`corp_same_turn_score_consumes_funded_defense_reserve`. Sie setzte
+für die Auszahlung null an und sah den bezahlbaren Widerstand der
+Zentralen gefährdet. Fort 1 hätte außerdem die dortige Karte verdrängt.
+Beim Neubau fehlte der zugelassene Wertungsplan.
+
+Die [Berechnung des Wertungsertrags](../../../packages/ai/src/actions/corp-score-credit-gain.ts)
+erkennt feste Auszahlungen. Die [Auswahl bei Personalabbau](../../../packages/cards/src/specs/originalset-v1/onr_v1_194_corporate-downsizing.card-spec.ts)
+hat eine eigene Wirkung. Die [Prüfung der Verteidigungsreserve](../../../packages/ai/src/corp/score/score-reserve-restoration.ts)
+rechnete hier ohne deren Ertrag. Zuerst die legalen Teilmengen bis zur
+Auszahlung verfolgen und anschließend die Gefährdung beider Zentralen
+mit der verbleibenden Hand und dem tatsächlichen Guthaben neu bestimmen.
+Die Auszahlung kann spätere Rez-Kosten decken. Die sechs Credits für
+den Abschluss müssen schon vorher verfügbar sein. Prüfen, ob danach
+der Vorrang für einen Verteidigungsnachzug noch begründet ist.
+
+#### Datenmaurer bei Gleichstand und bei fehlender Bewertung
+
+**30 · Gleicher Preis.** In Fort 1 lag nur ein ungerezzter *Verstärkter
+Wall*. Die Datenmaurer dort und im neuen Fort 2 erreichten mit zwei
+anschließenden Geldklicks je zwei Vergleichspunkte. Unter 14 führenden
+Wegen entschied zwischen diesen beiden die feste Aktionsreihenfolge
+(`stable_action`). Die Engine bestätigte Fort 1 mit neun Credits vor
+einem möglichen Rez. Gespielt wurde der Neubau mit sofortigem Rez bei
+31 und zwei Geldklicks auf acht Credits. Der Runner entfernte die
+Datenmaurer bei Ereignis 67. Einbauort und tatsächlichen Rez getrennt
+prüfen. Ein ungerezzter Wall schützt nur, wenn er rechtzeitig bezahlbar
+ist und den Run tatsächlich erschwert.
+
+**88 · Kein vollständiger Preis.** Nach dem Nachzug bei 87 lagen sieben
+Karten in HQ. Fort 2 war hinter der *Mobilen Barrikade* frei. Die
+Handplanung hielt es für eine Agenda frei, während dem Agendaeinbau
+dort die Projektbewertung fehlte. Die Datenmaurer in Fort 2 blieben
+ohne vollständige Fortsetzung (`unresolved_continuation`). Beim neuen
+Fort 4 fehlte der Preis der Aktivierung (`unpriced_activation`). In
+Fort 1 oder 3 hätte der Einbau *Wahrheitsoptimierung* bzw. Chicago
+verdrängt (`unpriced_asset_loss`). Die Engine bestätigte Fort 2 mit
+anschließendem Geldklick auf zwölf Credits und noch möglichem Rez.
+Maestro wählte Fort 4, aktivierte dort sofort, nahm Geld und warf bei
+92 die zweite Kopie von *Personalabbau* ab. Der Runner entfernte die
+Datenmaurer bei Ereignis 188. Im selben Zug stahl er aus HQ
+*Überlegene Netzbarrieren* und *Meeresarkologie* (229 und 231).
+Der alternative Abschluss bei 87 hätte die Kartenverteilung verändert.
+Ein anderer Sieger ist damit nicht belegt.
+
+Für beide Fälle den [Aufwand für den Zugriff und den Rez-Zeitpunkt](corp-plan-contracts.md#offene-forts-und-späte-aktivierung)
+mit dem Nutzen der verbilligten und verstärkten Walls vergleichen.
+Kann der Runner die Datenmaurer zuerst entfernen? Welche andere Nutzung
+des Forts entfällt und welche Mittel bleiben für HQ und F&E? Ein freier
+Platz hinter ICE allein belegt noch keinen besseren Einbau.
+
+#### Informationsgewinn beim Zugriff auf HQ
+
+Auch ohne Diebstahl kann ein Run die nächste Entscheidung verändern.
+Bei Ereignis 12 sah der Runner in HQ *Baskerville*. Titel und
+Kartendefinition standen auch in Maestros gespeicherter Eingabe bei
+Entscheidung 9. Maestro installierte *Baskerville* dann verdeckt vor HQ
+(Ereignis 18). Aus Runner-Sicht war das ein möglicher Ort. Der Einbau
+allein bestätigte die Identität nicht. Die Karte droht unter anderem
+mit zwei Netzwerkschaden und einem Run-Ende. Bei Entscheidung 9 hatte
+die Corp einen Credit. Der reguläre Rez kostet zehn, nach Einsatz eines
+auffälligen Icebreakers im selben Run fünf.
+
+**Als Merkmal zunächst mit Gewicht null erfassen.** Vor dem Zugriff
+aus der jeweiligen Sicht die möglichen Beobachtungen und ihre Folgen
+vergleichen. Für die Corp zählt dabei, welche Karten in HQ liegen und
+wie viele Zugriffe drohen. Die tatsächlich getroffene Karte darf erst
+nach dem Zugriff in die Rechnung eingehen. Nach dem Zugriff festhalten, was neu bekannt ist und
+welche Handlung sich dadurch ändern könnte. Bei einer Schadensquelle
+zählen Auslöser, Schutz und nötige Handkarten. Bei einer Wall zählen
+mögliche Einbauorte, Rez-Budget und passender Brecher. Ein sichtbarer
+Beschleuniger kann den letzten sinnvollen Zeitpunkt für einen Run
+vorverlegen. Maestro berücksichtigt den Wert der preisgegebenen
+Information bei der Abwehr und der späteren Verwendung seiner Karten.
+Die [Sichtgrenzen](projekt-enemy.md#informationsgrenzen-und-übergabe)
+gelten für beide Seiten. Nur dem Runner bekannte Beobachtungen darf
+Maestro nicht als Tatsache voraussetzen.
+
+**Gegenproben.** Bei gleichem Punktergebnis erstmaligen Zugriff,
+erneute Sicht derselben bekannten Karte und einen Run ohne Zugriff
+vergleichen. Danach einzeln Rez-Budget, passenden Brecher oder die
+Möglichkeit einer anderen verdeckten Installation ändern. Nach Ziehen,
+Einbau oder Mischen zwischen bekannter Kartenart und gesichertem Ort
+unterscheiden. Als Maßstab die veränderte Run-Wahl, Vorbereitung oder
+Reihenfolge der Ziele festhalten. Bereits berechneten Schaden, Kosten
+oder gestohlene Punkte nur einmal anrechnen.
 
 ### Datenmaurer im offenen Fort
 
