@@ -20,8 +20,9 @@ import type { PublicHeapBreakerPreparation } from "./corp-public-heap-breaker-pr
 import { conditionalBreakerStrengthModifier } from "../actions/conditional-breaker-strength-facts";
 import { planningCardFactsByDefinitionId } from "@netgrid/cards/planning";
 import {
-  type LegalAction,
+  traceSuccessEndsRun,
   type CorpIceInstallChoiceQuote,
+  type LegalAction,
   type PlayerView,
   type ServerId,
   type VisibleCard,
@@ -956,9 +957,7 @@ function certifyPostInstallTraceStop(
     !nonNegativeSafeInteger(sourceRezCredits) ||
     sourceRezCredits > creditsAfterInstall ||
     trace?.type !== "initiate_trace" ||
-    (trace.traceSuccessEffect?.type !== "end_run_and_run_lock" &&
-      trace.traceSuccessEffect?.type !==
-        "end_run_trash_hardware_and_unpreventable_meat_damage") ||
+    !traceSuccessEndsRun(trace.traceSuccessEffect) ||
     !nonNegativeSafeInteger(trace.traceLimit) ||
     !traceComparisonIsSuccessful(
       "modern_open",

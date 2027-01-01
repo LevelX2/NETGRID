@@ -5739,7 +5739,8 @@ Antwort. Sie bezeichnet den Trace nicht als bedingungslose ETR-Subroutine.
 Die bestehende Score-Reserve bleibt bindend; unter gleich wirksamen Routen
 entscheidet der geringere Rez-Aufwand. Die aktuelle Quote zertifiziert nur
 `modern_open` mit vollständig bekanntem installiertem Runner-Support, einer
-einzelnen Run-Ende-/Runsperre- oder Run-Ende/Hardwaretrash/Schadens-Trace-Subroutine und ohne unbekannte
+einzelnen Trace-Subroutine mit Run-Ende und Runsperre (auch mit Programmtrash)
+oder Run-Ende mit Hardwaretrash und Schaden sowie ohne unbekannte
 Encounter-, Post-Bid- oder Cancel-Pfade. Andere Fälle erhalten keine Garantie.
 Feste Rez-Quotes tragen keinen erfundenen X-Wert. Die Engine berechnet den
 Trace mit dem effektiv projizierten Kartentext und der gesamten öffentlich

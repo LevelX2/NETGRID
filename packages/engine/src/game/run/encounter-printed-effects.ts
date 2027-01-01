@@ -15,6 +15,7 @@ import {
   type SubroutineDefinition,
   type TraceId,
   type TraceHardwareOrigin,
+  traceSuccessLocksRuns,
   type TraceSuccessEffect,
   type ServerId,
 } from "@netgrid/shared";
@@ -688,11 +689,7 @@ export function applyPrintedTraceSuccessFollowups(
         trace.successEffect.targetCardInstanceId,
       );
   }
-  if (
-    successful &&
-    (trace.successEffect.type === "end_run_and_run_lock" ||
-      trace.successEffect.type === "end_run_trash_program_and_run_lock")
-  ) {
+  if (successful && traceSuccessLocksRuns(trace.successEffect)) {
     runnerRunLockCreditCost = trace.successEffect.amount;
     host.callbacks.ensureRunnerTurnFlags().runnerRunLockCreditCost =
       runnerRunLockCreditCost;

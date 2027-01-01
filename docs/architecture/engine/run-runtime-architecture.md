@@ -644,6 +644,10 @@ Runzustand. Eine aktuelle ICE-Rez-Austauschquote meldet
 wird; sie zertifiziert dann keinen isolierten Breakpreis. Das gilt ebenso
 für einen bereits fest gewählten Auto-Pass. Trace-Rez-Stopquotes folgen
 derselben Grenze.
+Welche Trace-Wirkung den Run beendet oder weitere Runs sperrt, steht einmal
+in [trace-success-run-result.ts](../../../packages/shared/src/trace-success-run-result.ts).
+Engine-Auskünfte und KI lesen diese Einordnung. Sie muss jede Wirkungsart
+nennen, sonst schlägt die Typprüfung fehl.
 Die Post-Rez-Projektion kann während dieses Bypasses eine einzelne feste
 innere ICE-Schicht an Run-ID, äußere Instanz und ihren exakten künftigen
 Rezpreis binden. Variable Rez-Zweige, Rez-Lifecycle und passive Modifikatoren

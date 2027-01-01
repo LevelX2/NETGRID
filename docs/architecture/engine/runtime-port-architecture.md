@@ -38,6 +38,15 @@ Diese Portverträge sind deklarativ:
 - keine Bootstrap-Rückimporte;
 - konkrete Factories müssen ihren typisierten Port vollständig erfüllen.
 
+## Ein Eigentümer je Kartenabhängigkeit
+
+[card-implementation-runtime-deps.ts](../../../packages/engine/src/game/card-implementation/card-implementation-runtime-deps.ts)
+setzt die Abhängigkeiten der Karteneffekte aus mehreren Fachmodulen zusammen.
+Jede Abhängigkeit hat genau einen Eigentümer. Die Typprüfung meldet einen
+Fehler, wenn diese Datei einen Eintrag eines Fachmoduls noch einmal definiert
+oder zwei Fachmodule denselben Eintrag liefern. Ohne diese Grenze ersetzt beim
+Zusammenführen die spätere Definition die frühere ohne Meldung.
+
 ## Stabiles Dependency-Objekt
 
 Ein Runtime-Modul darf das gemeinsame `deps`-Objekt nicht bei der Factory-Erzeugung destrukturieren und damit eine unvollständige Momentaufnahme festhalten. Zugriffe erfolgen über `deps.member`, sodass später ergänzte Bindungen für die bereits erzeugten Closures sichtbar sind.

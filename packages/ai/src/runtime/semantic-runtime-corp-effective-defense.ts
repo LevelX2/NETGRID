@@ -3,11 +3,13 @@ import {
   projectBreakerCreditPayment,
   runnerRunPathCreditBudgetWithVisiblePools,
 } from "../run-analysis/visible-run-credit-budget";
-import type {
-  AiDecisionInput,
-  LegalAction,
-  VisibleCard,
-  VisibleEffectiveSubroutine,
+import {
+  traceSuccessEndsRun,
+  type AiDecisionInput,
+  type LegalAction,
+  type TraceSuccessEffect,
+  type VisibleCard,
+  type VisibleEffectiveSubroutine,
 } from "@netgrid/shared";
 import { readVisiblePrintedModeFamily } from "../run-analysis/visible-modal-subroutine";
 import { isVisibleHardEndRunSubroutine } from "../run-analysis/visible-subroutine-semantics";
@@ -491,12 +493,9 @@ function subroutineLooksLikeImmediateStop(subroutine: unknown): boolean {
     return true;
   }
   if (type !== "initiate_trace") return false;
-  const effect = (subroutine as { traceSuccessEffect?: { type?: unknown } })
-    .traceSuccessEffect;
-  return (
-    effect?.type === "end_run_and_run_lock" ||
-    effect?.type === "end_run_trash_program_and_run_lock" ||
-    effect?.type === "end_run_trash_hardware_and_unpreventable_meat_damage"
+  return traceSuccessEndsRun(
+    (subroutine as { traceSuccessEffect?: TraceSuccessEffect })
+      .traceSuccessEffect,
   );
 }
 

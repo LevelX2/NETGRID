@@ -78,20 +78,6 @@ export type CardRuntimeHostPort = {
     state: GameState,
     iceDefinition: CardDefinition,
   ) => NonNullable<CardDefinition["subroutines"]>;
-  variableTraceSubroutineForCurrentEncounter: (
-    state: GameState,
-    iceId: CardInstanceId | undefined,
-    subroutine: NonNullable<CardDefinition["subroutines"]>[number],
-  ) => NonNullable<CardDefinition["subroutines"]>[number];
-  relativeDamageSubroutineForCurrentEncounter: (
-    state: GameState,
-    iceId: CardInstanceId | undefined,
-    subroutine: NonNullable<CardDefinition["subroutines"]>[number],
-  ) => NonNullable<CardDefinition["subroutines"]>[number];
-  relativeTraceSubroutinesForCurrentEncounter: (
-    state: GameState,
-    iceId: CardInstanceId,
-  ) => NonNullable<CardDefinition["subroutines"]>;
   runCardImplementationActionHost: (state: GameState) => {
     state: GameState;
     cards: {
@@ -194,10 +180,6 @@ export type CardRuntimeHostPort = {
   resolvePostOnPlayGenericFollowups: (
     state: GameState,
     definition: CardDefinition,
-    legalAction: LegalAction,
-  ) => void;
-  resolveRunnerGripHeapStackShuffleDrawEvent: (
-    state: GameState,
     legalAction: LegalAction,
   ) => void;
   shuffleGripTrashAndStackThenDrawForCardImplementation: (

@@ -17,7 +17,6 @@ type TurnEffectRuntimeResolvers = Pick<
   | "automaticLoseCreditsEffect"
   | "automaticDrawCardsEffect"
   | "automaticTagEffect"
-  | "automaticTrashCardEffect"
   | "automaticCounterChangeEffect"
   | "automaticScoreAgendaEffect"
   | "publicCardTitle"
@@ -109,25 +108,6 @@ export function createTurnEffectRuntimeResolvers(): TurnEffectRuntimeResolvers {
     };
   }
 
-  function automaticTrashCardEffect(
-    effectId: string,
-    side: Side,
-    cardDefinitionId: CardDefinitionId,
-    sourceDefinitionId: CardDefinitionId,
-  ): ResolvedGameEffect {
-    return {
-      effectId,
-      kind: "trash_card",
-      visibility: "public",
-      side,
-      reason: "start_of_turn",
-      cardDefinitionId,
-      cardTitle: publicCardTitle(cardDefinitionId),
-      sourceDefinitionId,
-      sourceTitle: publicCardTitle(sourceDefinitionId),
-    };
-  }
-
   function automaticCounterChangeEffect(
     effectId: string,
     side: Side,
@@ -181,7 +161,6 @@ export function createTurnEffectRuntimeResolvers(): TurnEffectRuntimeResolvers {
     automaticLoseCreditsEffect,
     automaticDrawCardsEffect,
     automaticTagEffect,
-    automaticTrashCardEffect,
     automaticCounterChangeEffect,
     automaticScoreAgendaEffect,
     publicCardTitle,

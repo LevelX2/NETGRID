@@ -17,7 +17,6 @@ import {
   definitionFor,
   mustInstance,
   mustRun,
-  mustServer,
   runnerInstalledCardIds,
 } from "../state/card-server-lookup";
 import { icebreakerStrengthMeetsRequirement } from "../../ability-engine/icebreaker-strength-requirement";
@@ -27,7 +26,6 @@ import {
   payBreakerSourceCost,
 } from "../run/breaker-source-cost";
 import { resolveStealthLossPerSource } from "../run/stealth-loss-per-source";
-import { publicIceRunSubroutineDerivation } from "../run/public-ice-run-derivation";
 import { effectiveIceRunSubroutines } from "../run/effective-ice-run-subroutines";
 import { cardCounter } from "../state/turn-flags-counters";
 import { temporaryBreakerStrengthBonusUntilEndOfTurn } from "../state/temporary-breaker-strength";
@@ -85,9 +83,6 @@ export function createCardRuntimeDepsHosts(
   | "resolveMultiBreakSubroutinesAction"
   | "assertBreakSubroutineCostQuoteValid"
   | "subroutinesForCurrentEncounter"
-  | "variableTraceSubroutineForCurrentEncounter"
-  | "relativeDamageSubroutineForCurrentEncounter"
-  | "relativeTraceSubroutinesForCurrentEncounter"
   | "runCardImplementationActionHost"
   | "runStartCreditLossForServer"
   | "runStartTaxForCorpRootAssets"
@@ -628,43 +623,6 @@ export function createCardRuntimeDepsHosts(
       : [];
   }
 
-  function variableTraceSubroutineForCurrentEncounter(
-    state: GameState,
-    iceId: CardInstanceId | undefined,
-    subroutine: NonNullable<CardDefinition["subroutines"]>[number],
-  ): NonNullable<CardDefinition["subroutines"]>[number] {
-    if (!iceId || subroutine.type !== "initiate_trace") return subroutine;
-    return publicIceRunSubroutineDerivation(state, iceId, [subroutine])
-      .printedSubroutines[0] as NonNullable<
-      CardDefinition["subroutines"]
-    >[number];
-  }
-
-  function relativeDamageSubroutineForCurrentEncounter(
-    state: GameState,
-    iceId: CardInstanceId | undefined,
-    subroutine: NonNullable<CardDefinition["subroutines"]>[number],
-  ): NonNullable<CardDefinition["subroutines"]>[number] {
-    if (!iceId || subroutine.type !== "do_damage") return subroutine;
-    return publicIceRunSubroutineDerivation(state, iceId, [subroutine])
-      .printedSubroutines[0] as NonNullable<
-      CardDefinition["subroutines"]
-    >[number];
-  }
-
-  function relativeTraceSubroutinesForCurrentEncounter(
-    state: GameState,
-    iceId: CardInstanceId,
-  ): NonNullable<CardDefinition["subroutines"]> {
-    return publicIceRunSubroutineDerivation(
-      state,
-      iceId,
-      [],
-    ).appendedSubroutines.filter(
-      (subroutine) => subroutine.type === "initiate_trace",
-    ) as NonNullable<CardDefinition["subroutines"]>;
-  }
-
   function runCardImplementationActionHost(state: GameState) {
     return {
       state,
@@ -764,9 +722,6 @@ export function createCardRuntimeDepsHosts(
     resolveMultiBreakSubroutinesAction,
     assertBreakSubroutineCostQuoteValid,
     subroutinesForCurrentEncounter,
-    variableTraceSubroutineForCurrentEncounter,
-    relativeDamageSubroutineForCurrentEncounter,
-    relativeTraceSubroutinesForCurrentEncounter,
     runCardImplementationActionHost,
     runStartCreditLossForServer,
     runStartTaxForCorpRootAssets,

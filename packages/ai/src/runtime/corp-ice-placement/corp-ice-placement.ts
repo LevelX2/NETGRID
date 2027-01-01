@@ -1,8 +1,10 @@
 import { allVisibleServerCards } from "../../runtime/visible-server-cards";
 import { planningCardFactsByDefinitionId } from "@netgrid/cards/planning";
 import {
+  traceSuccessEndsRun,
   type AiDecisionInput,
   type LegalAction,
+  type TraceSuccessEffect,
   type VisibleCard,
 } from "@netgrid/shared";
 
@@ -362,11 +364,9 @@ function subroutineLooksLikeImmediateStop(subroutine: unknown): boolean {
   ) {
     return true;
   }
-  const value = subroutine as { traceSuccessEffect?: { type?: string } };
+  const value = subroutine as { traceSuccessEffect?: TraceSuccessEffect };
   return (
-    type === "initiate_trace" &&
-    (value.traceSuccessEffect?.type === "end_run_and_run_lock" ||
-      value.traceSuccessEffect?.type === "end_run_trash_program_and_run_lock")
+    type === "initiate_trace" && traceSuccessEndsRun(value.traceSuccessEffect)
   );
 }
 

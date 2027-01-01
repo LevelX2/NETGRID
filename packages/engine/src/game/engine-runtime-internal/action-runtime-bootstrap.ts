@@ -533,7 +533,11 @@ export function configureActionRuntimeBootstrap({
     actions: {
       applyAction: applyActionFromGame,
       quoteRunnerInstallPoolCost: (state, action) =>
-        quoteRunnerInstallPoolCost(state, action, runtimePorts),
+        quoteRunnerInstallPoolCost(state, action, {
+          spendRunnerInstallCredits: runtimePorts.spendRunnerInstallCredits,
+          openRunnerCostPenaltySupportWindow:
+            runtimePorts.openRunnerCostPenaltySupportWindow,
+        }),
       resolveDeparturePayment: (state, action, id) =>
         executeCardImplementationLifecycleEffects(
           cardImplementationRuntimeDeps, state, action, definitionFor(state, id), id, "on_leave_play",

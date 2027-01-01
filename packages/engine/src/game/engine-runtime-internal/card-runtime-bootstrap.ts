@@ -61,7 +61,7 @@ import {
   hasSuccessfulHqRunThisTurn,
   spendCardCounter,
 } from "../state/turn-flags-counters";
-import { cleanupEmptyRemotes, removeFromAllZones } from "../state/zone-mutation";
+import { cleanupEmptyRemotes } from "../state/zone-mutation";
 import { buildLegalAction as action } from "../turn/action-builders";
 import { purgeableRunnerVirusCounterAmount } from "../turn/turn-basic-execution";
 import { addPurgeableRunnerVirusCounter } from "../run/run-end-counter-triggers";
@@ -780,8 +780,6 @@ export function configureCardRuntimeBootstrap() {
         },
         awardRunnerEventAgendaPoint: runtimePorts.awardRunnerEventAgendaPoint,
         scoreSourceAsAgenda: scoreInstalledRunnerProgramAsAgenda,
-        installedAdvanceableCorpCardTargetCount: (state) =>
-          runtimePorts.advanceableInstalledCardTargets(state).length,
         moveAdvancementCounterOptionCount: (
           state,
           sourceCardId,
