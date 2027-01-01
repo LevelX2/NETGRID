@@ -2011,3 +2011,13 @@ abgelöst; der andere Suchpfad bleibt unverändert. Keine Änderung an
 Regeln, LegalActions, Speicher-/Trashaustausch oder weiteren Familien.
 [Auftrag und Abnahme](https://chatgpt.com/space/page_81fcc9c89cdc81919f1e373c2e548447);
 [Prüfungen](Messung.md). Lokale enge Codex-Prüfungen und drei unabhängige Produktreviews sind bestanden: 38 Native-/Sharedfälle einschließlich unveränderter 16 Root-Gegenproben, 43 Webfälle sowie strikte vier/neun Einstiege ohne Diagnose. Vier unveränderte Native-Nachbarfälle sind quellengebunden wiederverwendet. Frischer Paketabschlussreview und konfliktfreier aktueller main-Abgleich sind unabhängig bestanden. Nach dem Abgleich dieselben 38/43 Fälle sowie sechs zusätzliche Präsentations-Grenzfälle erneut grün; die tatsächliche Übernahme und Upstreambestätigung werden im privaten Integrationsnachweis geführt.
+
+**CHR-06b.16 (P2, Entwurf): atomare öffentliche Heap→Rig-Installation.**
+Der vorhandene Fähigkeitseffekt install_faceup_heap_program bildet einen
+atomaren Parameter desselben direkten Installationsvertrags. Tatsächliche
+Quell-RFG-Kosten und Ergebnis der internen InstallAction führen Zahlung
+und Placement; bestehende Rig-, Daemonhost-, Ziel- und Subtypeangebote
+bleiben erhalten. Kein neuer Receipt-Kind, Such-/Shuffle- oder MU-Wahlpfad.
+Der bisherige Stackzweig behält seine eigenen strengen Phasenbindungen.
+[Auftrag](https://chatgpt.com/space/page_fc882ae143008191a6106c35dc64306d);
+noch keine Umsetzung oder lokale Produktabnahme dieser Einheit.
