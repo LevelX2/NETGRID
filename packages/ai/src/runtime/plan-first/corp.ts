@@ -164,6 +164,7 @@ import { bindAdvanceBeforePurge } from "../../corp/score/score-after-removal";
 import {
   buildCorpVirusPressureSignals,
   virusPressureReason,
+  virusPressureAdmitted,
 } from "../../corp/virus-pressure/virus-pressure-signals";
 import { maintenanceReceiverSupports } from "../../corp/defense/maintenance-current-head";
 import { maintenancePreparationSignal } from "../../corp/defense/maintenance-preparation";
@@ -1109,7 +1110,7 @@ function buildCorpDomain(
         action: signal.actionId,
         subject: signal.pressureId,
         reason: virusPressureReason(signal),
-        retained: signal.purgeUseful && signal.virusCounters > 0,
+        retained: virusPressureAdmitted(signal),
       });
   // Recipient support must be an existing current route from the complete
   // ordinary domains, never another Maintenance head witnessing itself.

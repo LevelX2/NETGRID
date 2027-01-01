@@ -7392,6 +7392,39 @@ Bruttobedarf nach der Bereinigung muss auch dann gedeckt sein. Der Zugplaner
 bewertet die Lage nach jeder Aktion neu. Eine legale kostenlose Wertung
 bleibt auch bei null Klicks erreichbar.
 
+### Virusdruck im freien Vergleich
+
+Die [Fachauskunft](../../../packages/ai/src/corp/virus-pressure/virus-outlook.ts)
+verwendet dieselben sichtbaren Zähler und Engine-Quoten wie Oldboy.
+`purgeUseful`, `critical` und der lokale Nutzen steuern dessen Empfehlung.
+Maestro erhält für jede ausführbare Alternative den Ausgangsbestand,
+die aktuell wirksamen Marker, wiederkehrende Klickverluste, den Bruttobedarf
+vor der nächsten Pflichtziehung und die erreichbaren Wertungsfenster.
+Ein anderer Einstieg lässt die Bereinigung zunächst aus. Die Auskunft
+umfasst dabei auch Wege ohne eigene Empfehlung des Moduls.
+
+Der Basisweg, die Entfernung gemeinsamer Zähler, die lokale Operation,
+die Einzelentfernung und deren Finanzierung haben getrennte Kosten und
+Ziele. Für beide globalen Wege bezeichnet der Ziehbedarf nach der Aktion
+die Obergrenze bei bestmöglicher Erhaltung durch den Runner. Für einen
+bezahlten Weg trennt die Auskunft den ersten Schritt vom Gesamtpreis,
+prüft die fällige Zahlung und weist die Deckung nach der belegten Folge
+aus. Die sichtbare Verringerung um eine Karte allein belegt keine Rettung.
+`hasVirusDrawRescue` liefert den gemeinsamen Nachweis für die Dringlichkeit,
+die Erklärung der Priorität und den [Zugvergleich](turn-campaign-planner.md#fachgrößen-im-freien-vergleich-von-maestro).
+
+Bei *Medienbereinigung auf die Schnelle* gibt die
+[Engine](../../../packages/engine/src/game/play/corp-selective-virus-removal.ts)
+in beiden Zeitfenstern an, um wie viele Karten die Korp den Bruttobedarf
+mit ihrer eigenen Auswahl höchstens senken kann. Deckt die reguläre
+Operation einen aktuellen Fehlbetrag vollständig, liegt der Auftrag
+beim Virusmodul. Das letzte Eingriffsfenster ist geschützt. Der Effekt
+tritt erst durch die folgende Auswahl ein. Der Ausführer bevorzugt dort
+die größte tatsächliche Entlastung vor dem Pflichtziehen. Die
+[Verteidigung](../../../packages/ai/src/corp/defense/selective-virus-removal.ts)
+behält die übrigen regulären Einsätze. Die eigenständige Entscheidung
+über den Aufpreis am Zugbeginn bleibt dem Regelfenster zugeordnet.
+
 ### Gezielte Entfernung, Finanzierung und Wertung
 
 [`quoteCorpVirusRemovals`](../../../packages/engine/src/game/view/corp-virus-removal-quote.ts)

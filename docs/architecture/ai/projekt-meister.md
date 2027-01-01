@@ -8,14 +8,15 @@ welchen Verlust muss sie verhindern und welcher andere Siegweg bleibt offen?
 
 **Oberste Priorität hat die vollständige Umstellung aller zehn Planmodule.**
 Nach dem [Umsetzungsplan](#umsetzungsplan-für-maestro) sind
-**8 von 10 Modulen einzeln abgenommen.** Auf die [Bestandsaufnahme](#bestandsaufnahme-der-zehn-module)
+**9 von 10 Modulen einzeln abgenommen.** Auf die [Bestandsaufnahme](#bestandsaufnahme-der-zehn-module)
 folgten [Hand und Agenden](#einzelabnahme-von-hand-und-agenden),
 [Wirtschaft](#einzelabnahme-der-wirtschaft), [Wertung](#einzelabnahme-der-wertung),
 [Verteidigung](#einzelabnahme-der-verteidigung), [Wertungsfort](#einzelabnahme-des-wertungsforts),
 [Fallen und Bluff](#einzelabnahme-von-fallen-und-bluff),
-[Bestrafung planen](#einzelabnahme-der-bestrafungsplanung) und
-[Bestrafung ausführen](#einzelabnahme-der-bestrafungsausführung).
-Als Nächstes folgt **Virusdruck**.
+[Bestrafung planen](#einzelabnahme-der-bestrafungsplanung),
+[Bestrafung ausführen](#einzelabnahme-der-bestrafungsausführung) und
+[Virusdruck](#einzelabnahme-des-virusdrucks).
+Als Nächstes folgt **Zugabschluss**.
 Die [gemeinsame Abnahme](#gemeinsame-abnahme-aller-zehn-module)
 geht jeder weiteren Optimierung von Bewertung, Suche und Ausführung voraus.
 
@@ -174,7 +175,7 @@ bleiben nutzbar.
 | Fallen und Bluff · `corp.ambush_and_bluff` · [Abgenommen](#einzelabnahme-von-fallen-und-bluff) `c49a8ffae5` | Vorbereitung, Wissen des Runners, Ort, Kosten und bedingte Wirkung je Quelle melden. Finanzierung und tatsächliche Zahlung trennen. | Letztes Wertungsfort, zweckgebundene Credits, Aufdeckung, Verzicht und erneuter Zugriff sind geprüft. Nach Entsorgung oder Austausch kann die Agenda den Ort nutzen. |
 | Bestrafung planen · `corp.punish_campaign` · [Abgenommen](#einzelabnahme-der-bestrafungsplanung) `d122fb28dd` | Auslöser, Markierung, Trace, Zahlungsfolge, Klicks, Schaden und Prävention je Folge ausweisen. Gesicherte Siegwege von solchen trennen, die eine bestimmte Runner-Antwort voraussetzen. | Gleicher Einstieg, konkurrierende Verwendung, fehlende Mittel, Prävention und ein früherer Runner-Sieg sind geprüft. Die gewählte Folge erreicht den Ausführer mit den gebundenen Quellen und Zielen. |
 | Bestrafung ausführen · `corp.execute_punish_sequence` · [Abgenommen](#einzelabnahme-der-bestrafungsausführung) `7019cc7ae7` | Die gebundene Folge schrittweise ausführen. Aktuelle Quelle, Kosten, Ziel, Auswahl und Gültigkeit an den auftraggebenden Plan zurückmelden. | Gebot, Zielreihenfolge und tatsächliche Zahlungen sind geprüft. Nach einer legalen Antwort bestätigt die Kampagne den zweiten Treffer oder gibt den Sieganspruch frei. Eine unpassende Pflichtauswahl stoppt ohne Zielwechsel. |
-| Virusdruck · `corp.respond_to_virus_pressure` · Offen | Vollständige oder gezielte Bereinigung, soweit legal, und Aufschub mit tatsächlicher Wirkung, Frist und entgangenen Möglichkeiten ausweisen. | Gleiche Markerzahl mit unterschiedlicher Wirkung vor dem Pflichtziehen prüfen. Wann ist die Bereinigung zwingende Rettung, wann konkurriert sie frei mit einer Wertung? |
+| Virusdruck · `corp.respond_to_virus_pressure` · [Abgenommen](#einzelabnahme-des-virusdrucks) `2e27434881` | Globale, lokale und gezielte Entfernung mit Aufschub vergleichen. Wirkung, Pflichtziehung, Aktionsschuld, Finanzierung und entgangene Wertung ausweisen. | Gleiche Markerzahl mit unterschiedlicher Wirkung, Erhaltung durch den Runner, Auswahl durch die Korp, Rettung bei null Klicks sowie rechtzeitige und zu teure Wertung sind geprüft. |
 | Zugabschluss · `corp.complete_turn` · Offen | Offene Pflichten, verfallende Klicks, kostenlose Aktionen, mögliche Aktivierungen und nötige Abwürfe ausweisen. Den Zug nur nach bestätigter Wahl beenden. Dasselbe gilt für den Verzicht im eingeschränkten Einbaufenster. | Vorzeitiges Ende und Ende bei null Klicks mit und ohne kostenlose Wertung prüfen. Eine Zahlung oder Auswahl offenlassen. Am nächsten Zugbeginn prüfen, welche Bindungen anderer Pläne noch gelten. |
 
 Die letzte Spalte nennt unterscheidende Gegenproben. Für die Vollständigkeit
@@ -879,7 +880,7 @@ Schritten. Die Zuordnung folgt den [Einstiegen im Prüfablauf](../../runbooks/co
 | Fallen und Bluff | `buildCorpAmbushPlanSignals` meldet die Gründe für Ausschlüsse und die fehlenden Mittel je Ort. `corpSpecialDevelopmentAdmission` prüft Auftrag, Zweck, Duplikat und Finanzierbarkeit. | `prepareAmbushReview` verfolgt auch fremde Wege bis zur Freigabe des Orts. [Geprüft](#einzelabnahme-von-fallen-und-bluff) sind Vorbereitung, Einnahmen und die Bindung an jede neue Zugriffsentscheidung. |
 | Bestrafung planen | `punishSignals` hält die Empfehlung und den Bedarf an Karten oder Geld. `independentPunishOrder` erschließt weitere aktuelle Befehle mit eigenem Auftrag. | `punishForAction` unterscheidet die Folgen desselben Einstiegs. `punishWindow` prüft die erreichte Stellung erneut. [Geprüft](#einzelabnahme-der-bestrafungsplanung) sind freie Mittel, Gebote, Prävention und die Übergabe der gewählten Folge. |
 | Bestrafung ausführen | `punishSequenceModule` übernimmt nur aktuelle Befehle mit vollständiger Auskunft der Engine und offenem Auftrag der Kampagne. | `immediatePunishOrder` bindet das Gebot oder die bezahlte Zielwahl. [Geprüft](#einzelabnahme-der-bestrafungsausführung) sind die gewählte Kartenfähigkeit, beide Auswahlfenster und der neue Auftrag nach einer Runner-Antwort. |
-| Virusdruck | `buildCorpVirusPressureSignals` berechnet die Wirkung. Nur als nützlich eingestufte Bereinigungen mit Markern kommen in die Auswahl. Eine Zahlung kann Unterstützung erfordern. | Vor der freien Wahl die zwingende Rettung bis zur Pflichtziehung abgrenzen. Freiwillige Bereinigung mit Aufschub und rechtzeitiger Wertung vergleichen. |
+| Virusdruck | `buildCorpVirusPressureSignals` liefert die Empfehlung und den Rettungsnachweis. `virusForAction` erfasst auch zurückgestellte Wege. `projectedVirusWindow` prüft die erreichte Lage erneut. | Die Engine belegt Wirkung und Frist. Die Wirtschaft finanziert die Entfernung, die Wertung nutzt die frei gewordene Gelegenheit. Der gemeinsame Vergleich berücksichtigt auch den Aufschub durch einen fremden Plan. |
 | Zugabschluss | `admissibleCompletionCandidates` prüft das aktuelle Zugende und noch offene freiwillige Aktionen. `restrictedWindowCompletionCandidates` verlangt für den Verzicht die ausdrücklichen Ablehnungen der zuständigen Module. | Ende und Verzicht nur im aktuellen Fenster ausführen. Die Hand entscheidet über den anschließenden Pflichtabwurf. Eine rein mechanische Einzeloption kann bereits die Fensterauflösung übernehmen. |
 
 **Aufrufnachweis am Ausgangsstand.** In neun gezielt ausgewählten Fällen
@@ -1366,6 +1367,53 @@ Typprüfung von 24 Dateien und `corepack pnpm check:ai` bestanden.
 Die Gegenproben mit vorgegebenen Runner-Antworten und kontrollierter
 Auswahl prüfen den Vollzug und das deterministische Replay. Sie erlauben
 keine Aussage über die Spielstärke.
+
+### Einzelabnahme des Virusdrucks
+
+**Abgenommen auf `2e27434881`.** [Virusdruck](corp-plan-contracts.md#5-corprespond_to_virus_pressure)
+unterscheidet den Nutzen einer Bereinigung von der letzten Gelegenheit,
+das Pflichtziehen zu sichern. Entscheidend ist, wie viele Karten danach
+in F&E liegen und wie viele die Korp vor einer möglichen Rückgabe ziehen
+muss. Bei zwei Karten in F&E und einem Klick bleibt die
+Bereinigung von zwei Markern ohne Zieheffekt freiwillig (P5). Zwei
+zusätzliche Pflichtziehungen machen sie zur Rettung (P2).
+Eine belegte sofortige Siegwertung behält Vorrang.
+
+**Was sich für beide Bots ändert.** Bei *Medienbereinigung auf die Schnelle*
+konnte die bisherige Vorauswahl die einzige Rettung verwerfen.
+In der Gegenprobe bleibt ein Klick. Die Korp muss drei Karten ziehen, in F&E liegt nur eine.
+Mit *Viruscode-Cache* kann der Runner beide entscheidenden Marker
+vor einer globalen Bereinigung schützen. Beide Bots spielen die
+Operation, wählen die zwei wirksamen Marker und überstehen die Pflichtziehung.
+Reicht die Auswahl nur für einen Teil der Lücke, erhält sie keinen
+Rettungsvorrang. Der bezahlte Einsatz am Zugbeginn bleibt ein eigenes Fenster.
+
+**Was Maestro zusätzlich vergleicht.** Oldboy behält seine Empfehlung
+für freiwillige Maßnahmen. Die [Auskunft für Maestro](../../../packages/ai/src/corp/virus-pressure/virus-outlook.ts)
+erfasst auch zurückgestellte Entfernungen und den Aufschub durch einen
+anderen Plan. Bei einem Marker, der jede Runde einen Klick kostet, bereinigt
+Oldboy die gemeinsamen Zähler und schuldet nach dem letzten Klick noch
+zwei Aktionen. Maestro vergleicht diesen Weg mit einer bezahlten
+Einzelentfernung und der Entwicklung von *Biowaffenentwicklung*. Er
+entwickelt und wertet die Agenda für drei Punkte. Der Marker bleibt liegen.
+
+Die [Gegenproben](../../../packages/ai/src/corp/virus-pressure/virus-rescue.native.test.ts)
+verfolgen auch den umgekehrten Fall. Nach der Entwicklung fehlt ein
+Credit für die Rettung. Selbst die anschließende Wertung deckt den
+Ziehbedarf nicht. Nach einem Geldklick kann die Korp den entscheidenden
+Marker noch bei null Klicks entfernen. Bei zwei gleich teuren Zielen
+im selben Fort öffnet nur eine Entfernung die Wertung. *Einmal durchwischen*
+verbraucht am gewählten Ort eine Karte aus F&E. Die Vorschau endet vor
+der unbekannten Karte oder einer offenen Auswahl.
+
+**Prüfstand und Grenze.** 167 gezielte Prüfungen in 19 Testdateien,
+die Typprüfung der 26 betroffenen Dateien und die Strukturprüfungen für
+KI und Engine sind bestanden. Die 38 Fälle zur Rettung vor dem Pflichtziehen
+bestanden zusätzlich mit der im Speicher eingesetzten KI-Sicht aus
+`84137f8a8c` einschließlich des öffentlichen Aktionszählers. Die Teststellungen
+belegen die Bindung an die legale Aktion, die Folgewirkung und das Replay. Für reine Information
+und weitere mögliche Umwandlungen der Marker gibt es keinen eigenen
+gemeinsamen Preis. Die stärkere Spielweise bleibt offen.
 
 ### Umstellung aller zehn Planmodule
 

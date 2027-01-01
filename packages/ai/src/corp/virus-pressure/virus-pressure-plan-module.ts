@@ -12,6 +12,7 @@ import type {
   CorpVirusPressureSignal,
   VirusState,
 } from "./virus-pressure-types";
+import { virusPressureAdmitted } from "./virus-pressure-signals";
 // Convert the tactical impact scale into the Corp planner's defense utility.
 const IMPACT_PER_DEFENSE_UTILITY = 250;
 const PURGE_ACTION_TYPES = [
@@ -58,6 +59,13 @@ export function createCorpVirusPressureModule(): PlanModule {
       return [];
 
     const candidates = context.actionCandidates;
+    if (signal.selectiveDrawRescue)
+      return candidates.flatMap((candidate) =>
+        candidate.semanticActionType === "play.corp_operation" &&
+        candidate.actionId === signal.actionId
+          ? [{ candidate, stepValue: 1 }]
+          : [],
+      );
     let routes = routesByCandidates.get(candidates);
     if (!routes) {
       routes = new Map();
@@ -85,9 +93,7 @@ export function createCorpVirusPressureModule(): PlanModule {
       corpTacticalPlanDomain<{ virusPressure: CorpVirusPressureSignal[] }>(
         context,
       )
-        .virusPressure.filter(
-          (signal) => signal.purgeUseful && signal.virusCounters > 0,
-        )
+        .virusPressure.filter(virusPressureAdmitted)
         .map((signal) =>
           proposal(
             "corp.respond_to_virus_pressure",
@@ -122,7 +128,10 @@ export function createCorpVirusPressureModule(): PlanModule {
         stepId: `${instance.instanceId}:purge`,
         capability: {
           capabilityId: "purge_visible_runner_viruses",
-          semanticActionTypes: [...PURGE_ACTION_TYPES],
+          semanticActionTypes: (instance.moduleState as VirusState).signal
+            .selectiveDrawRescue
+            ? ["play.corp_operation"]
+            : [...PURGE_ACTION_TYPES],
         },
         purpose: "Remove strategically material visible virus pressure.",
       },

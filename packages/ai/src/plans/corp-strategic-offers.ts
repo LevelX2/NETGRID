@@ -10,6 +10,7 @@ import {
   preparesAmbush,
 } from "../corp/ambush/ambush-outlook";
 import { remoteCapacity } from "../corp/scoring-remote/scoring-remote-sites";
+import { virusForAction } from "../corp/virus-pressure/virus-outlook";
 import { punishForAction } from "../corp/punish/punish-outlook";
 import { punishExecutionForAction } from "../corp/punish/punish-route-facts";
 import { currentLegalActionsById } from "../actions/current-legal-action";
@@ -174,8 +175,11 @@ function details(
     root === "punish" || root === "execution"
       ? d.punishCampaigns.find((p) => p.campaignId === key)
       : undefined;
+  const virusPressure = independent
+    ? virusForAction(input, d.virusPressure, d.scoreProjects, id)
+    : undefined;
   const virus =
-    root === "purge"
+    !independent && root === "purge"
       ? d.virusPressure.find((p) => p.pressureId === key && p.actionId === id)
       : undefined;
   const hand =
@@ -483,6 +487,7 @@ function details(
             drawRescue: !!(virus.removesMandatoryDrawShortfall || virus.drawRoute),
           }
         : null,
+      ...(virusPressure ? { virusPressure } : {}),
       ...(punishment ? { punishment } : {}),
       punish: punish
         ? {

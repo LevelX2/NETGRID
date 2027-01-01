@@ -1,3 +1,4 @@
+import { hasVirusDrawRescue } from "../corp/virus-pressure/virus-pressure-signals";
 import { boundInvestmentHeadProjection } from "../corp/economy/investment-gain-continuation";
 import type { PunishState } from "../corp/punish/punish-types";
 import { punishExecutionForAction } from "../corp/punish/punish-route-facts";
@@ -691,7 +692,7 @@ export function prepareCorpTurnPlanner(params: {
       ? obligationPreservingHeads.flatMap((head) => {
           const signal = domain?.virusPressure.find(
             (signal) =>
-              (signal.removesMandatoryDrawShortfall || signal.drawRoute) &&
+              hasVirusDrawRescue(signal) &&
               signal.pressureId === head.rootPlanDedupeKey &&
               signal.stateVersion === input.playerView.stateVersion &&
               signal.actionId === head.currentBinding.actionId,

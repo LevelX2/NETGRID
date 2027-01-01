@@ -26,7 +26,7 @@ games show both the first signal and the last genuine choice in each case.
 [Meister](architecture/ai/projekt-meister.md) aims to improve Maestro’s play
 at practical response times while preserving Oldboy’s selection rules.
 The [inventory](architecture/ai/projekt-meister.md#bestandsaufnahme-der-zehn-module)
-covers all ten Corp plan modules. Eight have passed individual review.
+covers all ten Corp plan modules. Nine have passed individual review.
 [Hand and agenda management](architecture/ai/projekt-meister.md#einzelabnahme-von-hand-und-agenden)
 assesses the hand impact of other plans’ actions and keeps cards needed
 for a funded scoring route. [Economy](architecture/ai/projekt-meister.md#einzelabnahme-der-wirtschaft)
@@ -63,7 +63,14 @@ The relative value of conditional damage remains open.
 binds a trace bid or ordered hardware targets to the action the Corp
 actually chose. Both bots distinguish different uses of the same card.
 After the Runner prevents damage, the campaign checks whether the next
-hit can still win. Virus pressure is next. All ten modules need
+hit can still win.
+[Virus pressure](architecture/ai/projekt-meister.md#einzelabnahme-des-virusdrucks)
+compares removing counters with spending the click elsewhere. Both bots
+recognize when a selective removal can save the next mandatory draw.
+Maestro revisits the choice after each projected action, including a
+credit gain that pays for a removal at zero clicks. In a separate
+position, Maestro scores three points while Oldboy clears the counters.
+Turn completion is next. All ten modules need
 [joint verification](architecture/ai/projekt-meister.md#gemeinsame-abnahme-aller-zehn-module)
 before further optimization.
 The [earlier comparison](architecture/ai/projekt-meister.md#unterbrechungen-der-schlussprüfung)

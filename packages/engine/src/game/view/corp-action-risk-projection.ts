@@ -869,7 +869,15 @@ export type CorpTurnForecast = {
   wait: () => ForecastWindow;
   start: (id: string) => CorpTurnStep;
 };
-// A forecast may only extend into a known, deterministic income action.
+// The extended forecast can follow public counter removals and actual
+// forfeitures. A preservation choice, like a hidden draw, ends the branch.
+function virusStep(a: LegalAction) {
+  return a.type === "purge_virus_counters" ||
+    a.type === "purge_runner_virus_counters" ||
+    a.type === "forgo_action" ||
+    (a.type === "activated_card_ability" &&
+      a.payload?.cardImplementationEffectKind === "remove_one_public_virus_counter");
+}
 // Execution and every dependent price still come from the native transition.
 const ordinarySteps = new Set([
   "gain_credit",
@@ -1008,7 +1016,11 @@ function branch(
   if (action.type === "draw_card")
     return { known: false, reason: "information_boundary" };
   const receipt = includeIncome ? activation(state, action) : undefined;
-  if (!ordinarySteps.has(action.type) && !receipt)
+  if (
+    !ordinarySteps.has(action.type) &&
+    !receipt &&
+    !(includeIncome && virusStep(action))
+  )
     return { known: false, reason: "outside_forecast" };
   const continuations: CorpTurnOption[] = [];
   let position: GameState | undefined;
@@ -1040,15 +1052,18 @@ function branch(
         return;
       const ordering: { id: string; option: CorpTurnOption }[] = [];
       for (const a of actions) {
+        const removal = includeIncome && virusStep(a);
         if (
           a.side !== "corp" ||
           a.timingPoint !== "corp_action.main" ||
           (depth === 5 && a.type !== "score_agenda") ||
-          (a.type !== "gain_credit" && !known.has(a.source))
+          (a.type !== "gain_credit" &&
+            !(removal && a.type !== "activated_card_ability") &&
+            !known.has(a.source))
         )
           continue;
         const next = includeIncome ? activation(after, a) : undefined;
-        if (!ordinarySteps.has(a.type) && !next) continue;
+        if (!ordinarySteps.has(a.type) && !next && !removal) continue;
         const target = a.payload?.targetCardId;
         if (
           next === "ice_sale" &&
@@ -1075,6 +1090,21 @@ function branch(
             current.source === a.source &&
             current.payload?.serverId === a.payload?.serverId &&
             current.payload?.placement === a.payload?.placement &&
+            (!removal ||
+              (current.abilityRef?.sourceAbilityId ===
+                a.abilityRef?.sourceAbilityId &&
+                current.payload?.virusCounterType ===
+                  a.payload?.virusCounterType &&
+                current.payload?.singleVirusCounterTargetScope ===
+                  a.payload?.singleVirusCounterTargetScope &&
+                current.payload?.singleVirusCounterTargetCount ===
+                  a.payload?.singleVirusCounterTargetCount &&
+                current.payload?.singleVirusCounterTargetServerId ===
+                  a.payload?.singleVirusCounterTargetServerId &&
+                current.payload?.singleVirusCounterTargetPosition ===
+                  a.payload?.singleVirusCounterTargetPosition &&
+                current.payload?.singleVirusCounterTargetCardId ===
+                  a.payload?.singleVirusCounterTargetCardId)) &&
             (!next ||
               (current.payload?.targetCardId === target &&
                 current.payload?.cardImplementationAbilityKey ===
@@ -1089,7 +1119,15 @@ function branch(
             current.costs.reduce((sum, c) => sum + (c.credits ?? 0), 0) ===
               a.costs.reduce((sum, c) => sum + (c.credits ?? 0), 0),
           project: () =>
-            branch(after, a, depth + 1, includeIncome, positions, known, extended),
+            branch(
+              after,
+              a,
+              depth + 1,
+              includeIncome,
+              positions,
+              known,
+              extended,
+            ),
         });
         ordering.push({ id: a.actionId, option: continuations.at(-1)! });
       }

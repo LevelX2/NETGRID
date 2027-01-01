@@ -6,6 +6,7 @@ import type {
 } from "@netgrid/shared";
 import type { ActionSemanticCandidate } from "../../action-semantic-candidate-types";
 import type { CorpGenericDefenseSignal } from "../../plans/corp-defense-contracts";
+import { actionMatchesCurrentDecision } from "../../actions/current-legal-action";
 import { visibleCorpOperationSource } from "../../runtime/corp-operation-origin";
 
 function isCounterWipe(input: AiDecisionInput, action: LegalAction) {
@@ -64,6 +65,29 @@ export function selectiveVirusStartAction(input: AiDecisionInput) {
       };
 }
 
+// The virus owner takes only a certified rescue. Ordinary selective
+// removal still belongs to Defense, including its legacy recommendation.
+export function selectiveDrawRescue(
+  input: AiDecisionInput,
+  action: LegalAction,
+) {
+  const view = input.playerView;
+  const gross = view.corpMandatoryGrossDrawCount;
+  const relief = action.payload?.selectiveVirusDrawRelief;
+  return (
+    action.payload?.selectiveVirusRemovalMode === "main" &&
+    view.timingPoint === "corp_action.main" &&
+    !view.pendingChoice &&
+    actionMatchesCurrentDecision(input, action) &&
+    isCounterWipe(input, action) &&
+    gross !== undefined &&
+    gross > view.own.stackOrRdCount &&
+    typeof relief === "number" &&
+    Number.isSafeInteger(relief) &&
+    gross - relief <= view.own.stackOrRdCount
+  );
+}
+
 export function selectiveVirusRemovalPlan(
   input: AiDecisionInput,
   candidate: ActionSemanticCandidate,
@@ -82,7 +106,8 @@ export function selectiveVirusRemovalPlan(
     !action ||
     id === undefined ||
     action.payload?.selectiveVirusRemovalMode !== "main" ||
-    !isCounterWipe(input, action)
+    !isCounterWipe(input, action) ||
+    selectiveDrawRescue(input, action)
   )
     return;
   const value = action.payload.selectiveVirusRemovalPressure;
@@ -113,19 +138,29 @@ export function selectiveVirusMarkers(
   options: readonly ChoiceOption[],
   max: number,
 ) {
-  const emergency = input.playerView.timingPoint === "corp_draw.mandatory_draw";
+  const view = input.playerView;
+  const emergency =
+    view.timingPoint === "corp_draw.mandatory_draw" ||
+    (view.corpMandatoryGrossDrawCount !== undefined &&
+      view.corpMandatoryGrossDrawCount > view.own.stackOrRdCount);
   return options
     .map((option) => ({
       option,
+      relief: option.metadata?.secondaryAmount ?? 0,
       value:
-        (option.metadata?.secondaryAmount ?? 0) * (emergency ? 100 : 38) +
+        (option.metadata?.secondaryAmount ?? 0) * 38 +
         (["cam", "thought", "doom", "vienna"].includes(
           option.metadata?.optionKind ?? "",
         )
           ? 30
           : 10),
     }))
-    .sort((a, b) => b.value - a.value || a.option.id.localeCompare(b.option.id))
+    .sort(
+      (a, b) =>
+        (emergency ? b.relief - a.relief : 0) ||
+        b.value - a.value ||
+        a.option.id.localeCompare(b.option.id),
+    )
     .slice(0, max)
     .map((e) => e.option.id);
 }
