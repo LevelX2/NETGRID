@@ -91,7 +91,9 @@ export type AgendaRiskNotes = WeakMap<CorpAgendaWindowRisk, AgendaRiskObstacle> 
   // Only for the private install/wait comparison. Other users of
   // obstacle notes (including draw pricing) need no path recording.
   access?: WeakMap<CorpAgendaWindowRisk, AgendaAccessObservation>;
-  economy?: WeakMap<CorpAgendaWindowRisk, RunEconomy>;
+  economy?: WeakMap<CorpAgendaWindowRisk, RunEconomy> & {
+    captureRezScenarios?: true;
+  };
 };
 // Optional receipt for private re-pricing. This is the union actually used
 // in the upper bound, not a plan to activate every eligible ICE.
@@ -831,6 +833,8 @@ function assessBudget(
   const economy = notes?.economy
     ? runEconomy(saving ? saving.credits : view.opponent.credits, runnerClicks)
     : undefined;
+  if (economy && notes?.economy?.captureRezScenarios)
+    economy.result.rezScenarios = [];
   const recorder = notes?.access ? agendaAccessRecorder() : undefined;
   const crossRunLimits = new Set<string>();
   let maximumAccessiblePoints = 0;
@@ -958,6 +962,19 @@ function assessBudget(
         );
       }
       const probability = quote.protection.runnerAccessSuccessProbability;
+      // Capture before the zero-access branch. The most effective ICE
+      // never appears in a witness for a successful breach.
+      economy?.result.rezScenarios?.push({
+        server: server.id,
+        preparationClicks,
+        entryCost: price,
+        runnerCredits: available,
+        selected: quote.selectedRezCosts.map((c) => ({
+          source: c.iceInstanceId,
+          credits: c.credits,
+        })),
+        stops: probability.numerator === 0,
+      });
       const variants = paths.get(quote.protection);
       if (typeof variants === "string") return unknown(`cross_run_${variants}`);
       if (runSlots > 1 && probability.numerator > 0) {

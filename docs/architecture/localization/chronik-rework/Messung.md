@@ -468,7 +468,7 @@ Kein neuer Typbefund, aber keine Behauptung einer fehlerfreien 13-Root-
 oder vollständigen Paketprüfung. Engine-Struktur 1094/0 Zyklen,
 ChoiceSource-Selbsttest 21 und 276 Arten, Paketgrenzen 4949 Dateien,
 I18n 5981/3/74 grün. Unabhängige Reviews der Herkunfts-, Sicht-,
-Alias- und Aktionsmarkenbindung am finalen Stand; die abschließende lokale Paketabnahme ist bestanden. Git-Integration bleibt offen. Vollständige gebundene Rohprotokolle, Konfigurationen, Diff
+Alias- und Aktionsmarkenbindung am finalen Stand; die abschließende lokale Paketabnahme ist bestanden. Die Git-Integration wird im getrennten lokalen Integrationsnachweis geführt. Vollständige gebundene Rohprotokolle, Konfigurationen, Diff
 und genaue Befehle auf der privaten Auftragsseite.
 
 **Lokale Codex-Nachprüfung auf unveränderten Produkt-/Testquellen.**
@@ -491,6 +491,26 @@ byteidentisch, 1816 Bytes/SHA256
 `d93ae6f301318c4446abb4c9165d1ab48bc1985a1105e8583cca26fba617791a`.
 Lokale Gates: Struktur 1094/0 Zyklen, ChoiceSource 276, Paketgrenzen 4951,
 I18n 5981/3/74 grün. Keine vollständige Typ- oder Projektgesamtabnahme.
+
+**Abgleich mit main `ce7c126c83045d14c7220907e5c484243ea5cf8d`.**
+Konfliktfreier Merge des abgenommenen Paketcommits
+`9f3026f0dbd2aaaf05e66baedf68f840976e1ede` in den eigenen Worktree; beide
+Änderungsabsichten einschließlich sechs eigener und fünf fremder
+Sprachblätter je Katalog unabhängig bestätigt. Auf dem kombinierten
+Produkt-/Testbaum `3b71fe90a4721d2d99bbff0cc493772d47172c5a` erneut 30 native und
+17 Webfälle grün. Die 36 unveränderten direkten Ownerfälle bleiben durch
+acht unveränderte Quellenbindungen sowie unveränderte Choice-/Zone-/
+Shared-Runtime, CardSpecs, Lockfile und Testkonfiguration gebunden;
+keine Wiederholung allein aufgrund der Importkette.
+
+Erneut strikt 17 Native-/elf Web-Kernroots ohne Diagnose; erweiterte
+13 Web-Roots behalten genau dieselben elf Baseline-Diagnosen, weiterhin
+byteidentisch zum lokalen Ausgangsprotokoll. Kombinierte Gates:
+Struktur 1096/0 Zyklen, ChoiceSource 276, I18n 5986/3/74,
+Paketgrenzen 4955. Der kombinierte Modellstand hat 138 Dateien/
+28.159 Zeilen: +109 eigenes B14, +57 unabhängige main-Änderungen
+gegenüber 27.993, insgesamt +2482 gegenüber ursprünglich 25.677.
+Keine Gesamtreduktion; keine neue Browser-/CI-/Projektgesamtabnahme.
 
 138 Modell-TS/TSX-Dateien ohne Tests, physisch 27.993 → 28.102 Zeilen,
 +109 eigener Anteil, +2425 seit ursprünglichem Ausgang 25.677. Produkt

@@ -7,16 +7,24 @@ import {
   toRunnerTurn,
 } from "./mechanic-smoke-fixtures";
 
-export function boardMemberStart(copies = 2, seed = "mixed-board") {
+export function boardMemberStart(
+  copies = 2,
+  seed = "mixed-board",
+  prepare?: (state: GameState) => void,
+) {
   const corp = DEMO_DECKS.demo_corp_001;
+  const corpDeck = {
+    ...corp,
+    cards: [
+      ...corp.cards,
+      ...(copies > 0 ? [{ id: 59, quantity: copies }] : []),
+    ],
+  };
   const before = toRunnerTurn(
     createGameAfterSetup({
       seed,
       agendaPointsToWin: 7,
-      corpDeck: {
-        ...corp,
-        cards: [...corp.cards, { id: 59, quantity: copies }],
-      },
+      corpDeck,
       runnerDeck: DEMO_DECKS.demo_runner_001,
     }),
   );
@@ -24,9 +32,9 @@ export function boardMemberStart(copies = 2, seed = "mixed-board") {
     scoreCorpAgendaForTest(before, 59),
   ).sort();
   before.corp.scoreArea.reverse();
+  prepare?.(before);
   const start = apply(before, "runner", (a) => a.type === "end_turn");
-  const drawn = apply(start, "corp", (a) => a.type === "mandatory_draw");
-  return { before, sources, start, drawn };
+  return { before, sources, start, corpDeck };
 }
 
 export function answerBoardMember(state: GameState, accept: boolean) {

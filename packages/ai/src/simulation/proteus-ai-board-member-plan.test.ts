@@ -1,5 +1,10 @@
-import { createGameAfterSetup } from "@netgrid/engine";
+import {
+  createGameAfterSetup,
+  applyAction,
+  getLegalActions,
+} from "@netgrid/engine";
 import type { DeckDefinition, GameState } from "@netgrid/shared";
+import { boardMemberStart } from "../../../engine/src/test-fixtures/turn-start-continuations";
 import { describe, expect, it } from "vitest";
 
 import proteusDecksJson from "../../../../data/decks/proteus-playtest-decks-2026-05-25.json";
@@ -11,6 +16,47 @@ import { buildAiDecisionInput } from "../runtime/ai-decision-input";
 const AI_BOARD_MEMBER = 59;
 
 describe("Proteus AI Board Member offer plan", () => {
+  it("resolves both actual turn-start decisions before mandatory draw with the existing plan", () => {
+    const { sources, start, corpDeck } = boardMemberStart(
+      2,
+      "board-sequence-5",
+    );
+    let state = start;
+    resetResidentPlanPortfolioMemory();
+    for (const source of sources) {
+      const input = buildAiDecisionInput(state, "corp", {
+        ownDeckSnapshot: deckSnapshot(corpDeck),
+        decisionId: `${state.matchId}:board-native:${state.stateVersion}`,
+        profileId: "proteus-ai-board-member-plan",
+      });
+      expect(input.legalActions.map((a) => a.source)).toEqual([source, source]);
+      expect(input.legalActions.some((a) => a.type === "mandatory_draw")).toBe(
+        false,
+      );
+      const decision = chooseAiAction(input);
+      const offered = input.legalActions.find(
+        (a) => a.actionId === decision.actionId,
+      );
+      expect(offered?.payload?.actionEconomyAbility).toMatch(
+        /^(accept|decline)_extra_action_offer$/,
+      );
+      expect(decision.fallbackUsed).toBe(false);
+      if (!offered) throw Error("AI decision is not a current offer");
+      const response = applyAction(state, {
+        matchId: state.matchId,
+        side: "corp",
+        actionId: offered.actionId,
+        clientKnownStateVersion: state.stateVersion,
+      });
+      expect(response.ok).toBe(true);
+      state = response.state;
+      expect(state.corp.hq).toEqual(start.corp.hq);
+    }
+    expect(state.actionEconomy?.pendingOffer).toBeUndefined();
+    expect(
+      getLegalActions(state, "corp").some((a) => a.type === "mandatory_draw"),
+    ).toBe(true);
+  });
   it("accepts guaranteed Basic Credit capacity through corp.economy", () => {
     const { input } = offerInput("gain_credit");
     input.legalActions.forEach((action, index) => {
@@ -68,8 +114,8 @@ function offerInput(restriction: "gain_credit" | "draw_card") {
   });
   const source = corpCard(state, AI_BOARD_MEMBER);
   state.activeSide = "corp";
-  state.phase = "corp_action_phase";
-  state.timingPoint = "corp_action.main";
+  state.phase = "corp_draw_phase";
+  state.timingPoint = "corp_draw.mandatory_draw";
   state.corp.clicks = 3;
   state.actionEconomy = {
     pendingOffer: {

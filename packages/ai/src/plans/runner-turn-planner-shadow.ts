@@ -1018,6 +1018,17 @@ function boundaryForRunnerCandidate(
     ),
   };
   if (
+    candidate.semanticActionType === "turn_flow.pass_restricted_install_window"
+  ) {
+    return assessTurnObservationBoundary({
+      boundaryKind: "opponent_response_window",
+      remainingActionCapacity,
+      residualTurnValueBasis: "remaining_capacity",
+      immediateOutcomeCodes: ["runner_restricted_install_priority_passed"],
+      uncertainty: [{ code: "next_priority_requires_current_legal_actions" }],
+    });
+  }
+  if (
     candidate.actionType === "draw_card" ||
     (candidate.economyProjection?.cardsDrawn ?? 0) > 0
   ) {

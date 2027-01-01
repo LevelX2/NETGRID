@@ -13,6 +13,7 @@ import {
 import {
   corpStartOfTurnOptionalDrawProfile,
   corpStartOfTurnPureCreditProfile,
+  corpStartOfTurnRecurringCreditProfile,
 } from "./corp-canonical-card-facts";
 import { exactCurrentChoiceAction } from "./plan-bound-choice-contract";
 
@@ -196,6 +197,11 @@ function boundCorpStartOption(
   if (
     installed &&
     (corpStartOfTurnPureCreditProfile(installed.definitionId) ||
+      (installed.controller === "corp" &&
+        installed.known &&
+        corpStartOfTurnRecurringCreditProfile(installed.definitionId) &&
+        Number.isSafeInteger(installed.counters?.recurring_credit) &&
+        (installed.counters?.recurring_credit ?? 0) > 0) ||
       (hostedWithdrawalProfile(installed.definitionId) &&
         (installed.counters?.bit ?? 0) > 0) ||
       (installed.controller === "corp" &&

@@ -23,41 +23,13 @@ games show both the first signal and the last genuine choice in each case.
 ### Meister
 
 [Meister](architecture/ai/projekt-meister.md) aims to improve Maestro’s play
-while keeping response times practical. The [agreed design](architecture/ai/projekt-meister.md#verbindliches-zielbild-für-maestro)
-gives plan modules responsibility for proposing moves and assessing what
-remains possible, while the turn planner compares the Corp’s strategic options.
-Oldboy remains the default. The [first-stage checks](architecture/ai/projekt-meister.md#vergleichsstand-und-messungen-für-maestro)
-trace the opening and the damage counterplay, distinguish historical evidence
-from controlled replay and measure the cost of the current search.
-[Stage two](architecture/ai/projekt-meister.md#fortbau-und-freie-fortsetzung-in-etappe-2)
-reassesses scoring opportunities after ICE installation. With nine starting
-credits, Maestro funds the prepared fort on both remaining clicks in the
-controlled opening. The ordinary first search still selects HQ.
-Both [stage three search variants](architecture/ai/projekt-meister.md#suchverfahren-und-risikoprobe-in-etappe-3)
-find the funded remote from the first click in the reconstructed opening.
-Uniform search is the candidate for comparison against H. Guided
-search made the same choices on the matched development positions.
-The weighted opening was tested separately. In the [checks before stage four](architecture/ai/projekt-meister.md#auswahl-und-ausführung-im-zwischenschritt),
-Maestro can keep a safer improvement when a higher-priced option fails
-its own risk or funding check. The original recording failures are resolved.
-The simulator can reproduce H's previous selection on the current engine.
-In the controlled remote opening, uniform scores two points by the deadline
-even after the attack. The [64 paired development starts](architecture/ai/projekt-meister.md#nachzählung-auf-frischen-entwicklungsstarts)
-all completed with verified replays. In five starts, a tie among better
-admissible actions left a lower-rated suggestion in place. The win-rate
-effect remains open. The [comparison against H before stage two](architecture/ai/projekt-meister.md#zwischenvergleich-vor-der-ausweitung)
-uses 192 new paired starts. Development runs record decision times
-without a time cutoff. Search budgets, the 600-action cap and technical
-stops remain in force. The owner will set [response-time limits](architecture/ai/projekt-meister.md#entscheidungen-vor-dem-spielvergleich)
-before the final evaluation.
-Live play retains H's ordinary search. Stage four has not started.
-The resumed comparison stopped at start 028 with
-`corp_ice_destination:missing_result` in the ICE recording. The original
-Defense recommendation now keeps its own bound receipt when strategic
-selection chooses another route. All three procedures complete the original
-start with matching journals with and without extra diagnostics and verified
-replay. The 27 earlier pairs remain bound to their original source version.
-The series and win-rate evaluation remain pending.
+at practical response times while Oldboy remains the default.
+[Stage five](architecture/ai/projekt-meister.md#gegenproben-in-weiteren-deckfamilien-in-etappe-5)
+corrected a funding error shared by both Corp bots, and the playing-strength
+effect of Maestro’s own selection changes remains open.
+The [stage six comparison](architecture/ai/projekt-meister.md#vorbereitung-der-schlussprüfung-in-etappe-6)
+between regular H and its pre-stage-two selection is on hold at the owner’s
+request, with response-time limits open and all 1,280 pairs unplayed.
 
 ### Proper Engine
 
@@ -183,14 +155,25 @@ need separate completion rules. All three search cards already share
 selection and movement. Strategic Planning Group builds the same set
 twice when resolving one choice. Reuse remains a small follow-up.
 [P28](architecture/engine/proper-engine.md#lokale-abnahme-von-p28)
-confirmed three defects, now fixed in the worktree. Five rules
-questions remain open.
+confirmed three defects, now fixed on local `main`. The
+[five P28 decisions](architecture/engine/proper-engine.md#fachentscheidungen-zu-p28)
+identify four further corrections. The plan selection and direct hand
+growth contracts stand. No incorrect AI decision was reproduced in those
+two cases. The decisions and [four P2 orders](architecture/engine/proper-engine.md#p2-aufträge-u51-bis-u54)
+are on local `main` at `77510a938b`. U51 and U52 are integrated locally
+at `8825aa4d00`. Only remaining temporary credits are returned, and
+flatline stops further payments and pending rewards. U53 is integrated
+locally at `b2cdd9329a`. Each AI Board Member offer resolves before the
+mandatory draw. U54 passed local review in the worktree, including the
+five AI cases for priority between Edgerunner installs. The credit-gain
+check now skips fixture directories at every depth.
 [P29](architecture/engine/proper-engine.md#lokale-abnahme-von-p29)
 verified all 26 assigned paths and distinguished eight later changes.
 All 65 focused tests and an additional numbered Mystery Box offer check
 passed. Both reviews are on local `main` at `bb5cb44061`.
 [U48 to U50](architecture/engine/proper-engine.md#gemeinsame-lokale-abnahme-von-u48-bis-u50)
-passed 54 focused tests in the worktree. U48 handles protected ICE
+passed 54 focused tests and reached local `main` at `325d8a99e7`.
+U48 handles protected ICE
 during Demolition Run. U49 clears Pox, Fait Accompli and Spy counters
 when a remote collapses. U50 includes a local SQLite fix. Both players
 see the Viacox selection live, after reconnecting and in participant

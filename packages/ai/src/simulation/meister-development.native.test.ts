@@ -323,9 +323,10 @@ it.each([
     const ends = inflated.competition!.rows!.find(
       (row) => row.index === credit,
     )!.endings!;
-    Object.assign(ends[1]!, { total: agenda.total + 100 });
+    const sibling = ends.find((end) => end.path.includes("play_operation"))!;
+    Object.assign(sibling, { total: full.total + 1 });
     expect(() => validateCompetitionPriceReceipt(inflated)).toThrow(
-      "corp_explanation:comparison_coverage",
+      "corp_explanation:ending_price",
     );
   },
 );

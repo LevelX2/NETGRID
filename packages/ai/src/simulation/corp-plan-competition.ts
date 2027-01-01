@@ -823,6 +823,7 @@ export function preparePlanCompetition(
     import("./ai-simulation-config").AiSimulationConfig["corpOrderTrial"],
     { mode: "plan_competition" }
   >,
+  captureRezScenarios = false,
 ) {
   const {
     developmentDiscount: discount,
@@ -845,7 +846,7 @@ export function preparePlanCompetition(
     compareDefense?: DefenseComparison;
   } = {
     ...(discount !== undefined && scoreHorizon
-      ? { compareDefense: compareFundedDefense(discount, runs) }
+      ? { compareDefense: compareFundedDefense(discount, runs, captureRezScenarios) }
       : {}),
     ...(windows ? { windows } : {}),
     rootEnds: new WeakMap(),

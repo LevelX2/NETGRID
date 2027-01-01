@@ -38,6 +38,10 @@ import { boundRunnerBadPublicityResponse } from "../corp/defense/runner-bad-publ
 import { RUNNER_BAD_PUBLICITY_RESPONSE } from "@netgrid/shared";
 import { AUTOMATIC_TAG_AVOIDANCE_CHOICE } from "@netgrid/shared";
 import { selectedAutomaticTagAvoidanceCounterpayment } from "./automatic-tag-avoidance-choice";
+import {
+  isCorpMeatDamageBuyThroughChoice,
+  selectedCorpMeatDamageBuyThrough,
+} from "../corp/punish/meat-damage-buythrough";
 import { selectedRunnerRandomFortOptions } from "../runner/run-window/run-window-random-fort";
 import { selectedCorpCriticalPathOptions } from "./corp-critical-path-choice";
 import { selectedCorpMulticompileOptions } from "./corp-multicompile-choice";
@@ -3250,6 +3254,11 @@ export function selectedChoicesForDecision(
       "successful_run_credit_loss_spend",
     );
   }
+  if (isCorpMeatDamageBuyThroughChoice(input))
+    return resolved(
+      [selectedCorpMeatDamageBuyThrough(input, action, choice, selectableOptions)],
+      "corp_meat_damage_buythrough",
+    );
   if (input.side === "runner") {
     const recallProtection = selectedRunnerRecallProtection(input, action);
     if (recallProtection)

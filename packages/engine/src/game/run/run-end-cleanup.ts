@@ -54,6 +54,7 @@ import { recordFortSequenceResult } from "./fort-sequence-result";
 import { returnRunScopedHostedCredits } from "../payment/run-scoped-hosted-credits";
 import { cleanupCurrentAccessProtection } from "../state/maintenance-state";
 import { clearRunTrashCostModifiers } from "../../ability-engine/trash-cost-lifecycle";
+import { discardRunAtGameEnd } from "../../mechanics/discard-run-at-game-end";
 
 export function clearEncounterTemporaryTraceCredits(
   run: ActiveRun,
@@ -82,6 +83,16 @@ export function handleRunEndCleanup(
   // values must remain available while triggers and costs inspect them.
   const resumeAfterTag = tagContinuation !== undefined;
   const run = host.state.run;
+  // A terminal action may already have discarded the run. Never start a
+  // second mechanical completion; only clear a still-attached terminal run.
+  if (host.state.winner) {
+    if (run) discardRunAtGameEnd(host.state);
+    return {
+      handled: true,
+      runWasSuccessful: successful,
+      ...(run ? { serverId: run.attackedServerId, stateChanged: true } : {}),
+    };
+  }
   // Some printed effects succeed without opening a normal breach.
   if (!resumeAfterTag && run && successful)
     releaseRunDestinationLockOnSuccess(host.state, run, legalAction);
@@ -206,27 +217,22 @@ export function handleRunEndCleanup(
     run,
     legalAction,
   );
-  const spendCapShortfall = run
-    ? applyRunCreditSpendCapShortfall(host, run, legalAction)
-    : { handled: false, lostCredits: 0, shortfall: 0 };
-  if (run) {
+  let spendCapShortfall;
+  if (run && !host.state.winner) {
+    spendCapShortfall = applyRunCreditSpendCapShortfall(host, run, legalAction);
     settleRunnerRunCreditRepayments(host, run, legalAction);
-    queueHackCounterDecayForRunEnd(host.state);
   }
-  const runEndTrash = run
-    ? applyRunEndTrashUsedBreakers(
-        host,
-        run,
-        legalAction,
-        endTurnRunPair || sequenceRun.deferActionDebtConsumption === true,
-      )
-    : { handled: false };
-  if (!runEndTrash.handled)
-    finalizeRunEndCleanup(
-      host,
-      endTurnRunPair || sequenceRun.deferActionDebtConsumption === true,
-      legalAction,
-    );
+
+  // Core damage or a repayment can have ended the game. Keep the actual
+  // receipts and stop before opening another effect or consuming action debt.
+  if (host.state.winner) {
+    if (host.state.run) discardRunAtGameEnd(host.state);
+  } else {
+    const deferDebt = endTurnRunPair || sequenceRun.deferActionDebtConsumption === true;
+    if (run) queueHackCounterDecayForRunEnd(host.state);
+    if (!run || !applyRunEndTrashUsedBreakers(host, run, legalAction, deferDebt).handled)
+      finalizeRunEndCleanup(host, deferDebt, legalAction);
+  }
   return {
     handled: true,
     runWasSuccessful: successful,
@@ -243,7 +249,7 @@ export function handleRunEndCleanup(
     ...(temporary.unpreventableDamage !== undefined
       ? { unpreventableDamage: temporary.unpreventableDamage }
       : {}),
-    ...(spendCapShortfall.handled
+    ...(spendCapShortfall?.handled
       ? {
           runCreditSpendCapShortfall: spendCapShortfall.shortfall,
           lostCredits: spendCapShortfall.lostCredits,
@@ -258,7 +264,6 @@ export function handleRunEndCleanup(
     ...(fortBoundBreakerCounterAward.placedCounters !== undefined
       ? { placedCounters: fortBoundBreakerCounterAward.placedCounters }
       : {}),
-    ...(runEndTrash.handled ? { stateChanged: true } : {}),
 
     ...(legalAction?.payload ? { resolvedPayload: legalAction.payload } : {}),
     stateChanged: true,

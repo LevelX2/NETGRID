@@ -111,6 +111,8 @@ export type RestrictedActionGrantState = {
   binding: "consecutive" | "optional";
   grantedActions: number;
   remainingActions: number;
+  /** A paid-ability window between completed consecutive Corp installs. */
+  paidInstallWindow?: { priority: Side; opponentPassed: boolean };
   costProfile:
     | "normal_click"
     | "extra_click"

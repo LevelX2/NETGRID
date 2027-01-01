@@ -204,7 +204,10 @@ export const RUNNER_TURN_PLANNING_MODULE_COVERAGE: readonly RunnerTurnPlanningMo
       moduleId: "runner.complete_turn",
       horizonCapability: "current_turn_only",
       ownerKind: "turn_completion",
-      semanticActionPatterns: ["turn_flow.end_turn"],
+      semanticActionPatterns: [
+        "turn_flow.end_turn",
+        "turn_flow.pass_restricted_install_window",
+      ],
     },
   ] as const;
 

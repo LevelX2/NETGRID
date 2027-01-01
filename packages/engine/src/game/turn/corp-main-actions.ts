@@ -1,3 +1,4 @@
+import { restrictedInstallPaidWindow, restrictedInstallPaidOption } from "../../mechanics/restricted-install-paid-window";
 import {
   currentRestrictedActionGrant,
   RESTRICTED_ACTION_GRANT_KEYS,
@@ -608,7 +609,9 @@ export function buildCorpMainActions(
       ),
     ];
   }
-  if (state.corp.clicks > 0 && corpActionDebtPending(state) > 0)
+  const installWindow = restrictedInstallPaidWindow(state);
+  if (installWindow && installWindow.priority !== "corp") return [];
+  if (!installWindow && state.corp.clicks > 0 && corpActionDebtPending(state) > 0)
     return onlyRootRezSourceId === undefined
       ? [buildCorpForgoActionDebtAction(state)]
       : [];
@@ -619,11 +622,13 @@ export function buildCorpMainActions(
     if (!server) return [];
     const rez = rootRezAction(onlyRootRezSourceId, server.label);
     if (!rez) return [];
+    if (installWindow) return restrictedInstallPaidOption(rez) ? [rez] : [];
     if (state.corp.clicks <= 0) return [rez];
     if (edgerunnerTempsInstallActionsRemaining(state) > 0) return [];
     return filterActionsForRestrictedExtraActions(state, "corp", [rez]);
   }
-  actions.push(...corpIceReservePrepareActions(state), ...installedArchivesRecoveryActions(state));
+  if (!installWindow)
+    actions.push(...corpIceReservePrepareActions(state), ...installedArchivesRecoveryActions(state));
   for (const server of state.corp.servers) {
     for (const id of server.root) {
       const definition = definitionFor(state, id);
@@ -681,7 +686,7 @@ export function buildCorpMainActions(
       }
     }
   }
-  if (state.corp.clicks <= 0) {
+  if (installWindow || state.corp.clicks <= 0) {
     // Rezzing does not spend an action. This window remains open until the
     // Corp explicitly ends the turn, including after its last click.
     for (const server of state.corp.servers) {
@@ -689,6 +694,11 @@ export function buildCorpMainActions(
         const rezAction = rootRezAction(id, server.label);
         if (rezAction) actions.push(rezAction);
       }
+    }
+    // No HQ placement, operations or basic actions between installations.
+    if (installWindow) {
+      appendCorpInstalledAbilityActions(host, actions);
+      return actions.filter(restrictedInstallPaidOption);
     }
     // Paid abilities retain their ordinary window after the final action.
     // The common ability owner independently checks every printed cost.

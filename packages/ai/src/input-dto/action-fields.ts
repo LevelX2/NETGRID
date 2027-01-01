@@ -464,6 +464,7 @@ export const LEGAL_ACTION_PAYLOAD_KEYS = new Set<string>([
   "cardImplementationLifecycleLeavePlayPaymentAmount",
   "cardImplementationLifecycleLeavePlayPaymentStatus",
   "cardImplementationAdvancementCounterCost",
+  "cardImplementationAdvancementCashOutMaxUses",
   "cardImplementationAddsHostedCredits",
   "hostedCreditAddAmount",
   "hostedCreditPoolGroupSize",

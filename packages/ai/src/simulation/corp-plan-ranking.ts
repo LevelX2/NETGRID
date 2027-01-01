@@ -1564,6 +1564,7 @@ export function fundedTurnTie(
   prior: Price,
   choice: TurnChoice,
   preStage2 = false,
+  provedImprovement = false,
 ) {
   if (tied.length < 2) return;
   const { options, bindings } = choice;
@@ -1588,16 +1589,31 @@ export function fundedTurnTie(
     )
   )
     return;
+  // An exposed installation may have paid for its extra risk by scoring
+  // earlier. Use the same approval against the incumbent and all best
+  // holds of that copy. The diagnostic leaders after a veto have no proof.
+  const contested =
+    provedImprovement &&
+    !preStage2 &&
+    tied.every(
+      (r) =>
+        r.total > prior.total + 1e-9 &&
+        r.protected === false &&
+        r.contested &&
+        !r.hqTransfer &&
+        options[r.index]!.provider === "score" &&
+        options[r.index]!.investment === "install_card",
+    );
   const viable = tied.filter((r) => {
     const end = options[r.index]!.outlook;
     return (
       end?.stop === "turn_complete" &&
       end.after.free >= 0 &&
-      r.protected !== false &&
+      (r.protected !== false || contested) &&
       r.hqTransfer !== "unproved" &&
       (!r.attack.terminal || prior.attack.terminal) &&
       r.attack.maximum <= prior.attack.maximum &&
-      r.attack.exposure <= prior.attack.exposure &&
+      (r.attack.exposure <= prior.attack.exposure || contested) &&
       (!incumbent || freesCredits(end, base)) &&
       (margin === undefined ||
         (end.steps.length === 1 &&
@@ -1672,6 +1688,8 @@ export function fundedTurnTie(
     selected: best.index,
     method: "funded_turn" as const,
     target: "turn_complete" as const,
+    // The final risk check may name a different best hold.
+    ...(contested ? { installRisk: compareRisk(best, prior) } : {}),
     comparisons: tied
       .filter((r) => r !== best)
       .map((r) => ({
@@ -1796,7 +1814,8 @@ export function eligiblePlanPrices(
   const transfer = transferRankingRows(rows, reference);
   const prior = rows.find((row) => row.index === reference);
   const rejected: { index: number; reason: string }[] = [];
-  if (!prior || !comparison) return { ...transfer, rejected };
+  if (!prior || !comparison)
+    return { ...transfer, rejected, provedImprovement: false };
   const eligible = transfer.eligible.filter((row) => {
     if (row.total <= prior.total + 1e-9) return true;
     const review = reviewPlanSwitch(row, prior, rows, comparison);
@@ -1805,8 +1824,8 @@ export function eligiblePlanPrices(
     return false;
   });
   if (!eligible.some((row) => row.total > prior.total + 1e-9))
-    return { ...transfer, rejected: [] };
-  return { ...transfer, eligible, rejected };
+    return { ...transfer, rejected: [], provedImprovement: false };
+  return { ...transfer, eligible, rejected, provedImprovement: true };
 }
 
 export function rankCorpPlans(
@@ -1897,7 +1916,7 @@ export function rankCorpPlans(
     (!economicTie && freeComparison && independentActions && !soleRd
       ? (continuationTie(tied, prior, reviewedIndex) ??
         placementTie(tied, prior, rows, turn, preStage2) ??
-        (turn && fundedTurnTie(tied, prior, turn, preStage2)))
+        (turn && fundedTurnTie(tied, prior, turn, preStage2, pool.provedImprovement)))
       : undefined);
   const leaders = tieBreak
     ? [tieBreak.selected]

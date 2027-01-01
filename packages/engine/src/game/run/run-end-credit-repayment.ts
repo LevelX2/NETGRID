@@ -14,6 +14,7 @@ export function settleRunnerRunCreditRepayments(
   const obligations = run.runnerCreditRepaymentsAtRunEnd;
   if (!obligations?.length) return;
   delete run.runnerCreditRepaymentsAtRunEnd;
+  if (host.state.winner) return;
   const entries: Receipt["entries"] = [];
   for (const [incident, entry] of obligations.entries()) {
     const source = host.state.cardInstances[entry.sourceCardInstanceId];
@@ -31,7 +32,7 @@ export function settleRunnerRunCreditRepayments(
     loseRunnerCredits(host.state, entry.credits);
     const paid = available - host.state.runner.credits;
     let meatDamage: Receipt["entries"][number]["meatDamage"] = null;
-    if (entry.unpreventableMeatDamage && !host.state.winner) {
+    if (entry.unpreventableMeatDamage) {
       if (!host.damage.dealUnpreventableRunRepaymentMeatDamage)
         throw Error("run_end_repayment_damage_owner_missing");
       const summary = host.damage.dealUnpreventableRunRepaymentMeatDamage(
@@ -50,6 +51,7 @@ export function settleRunnerRunCreditRepayments(
       }
     }
     entries.push({ incident, sourceDefinitionId: entry.sourceDefinitionId, due: entry.credits, paid, meatDamage });
+    if (host.state.winner) break;
   }
   recordRunEndOutcome(host.state, action, {
     runCreditRepayment: { runId: run.runId, serverId: run.attackedServerId, entries },

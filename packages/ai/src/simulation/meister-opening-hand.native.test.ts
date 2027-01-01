@@ -1,7 +1,10 @@
 import { removeFromAllZones } from "../../../engine/src/game/state/zone-mutation";
 import { winningPacketChance } from "./corp-hand-outlook";
 import { placementTie } from "./corp-plan-ranking";
-import { getLegalActions, validateGameState } from "@netgrid/engine";
+import { createCorpTurnForecast, getLegalActions, validateGameState } from "@netgrid/engine";
+import { buildAiDecisionInput } from "../runtime/ai-decision-input";
+import { compareFundedDefense } from "./corp-funded-window";
+import { maestroPlanCompetition } from "../runtime/maestro";
 import type { GameState } from "@netgrid/shared";
 import { expect, it } from "vitest";
 import { RealEngineFixtureBuilder } from "../evaluation/real-engine-fixture-builder";
@@ -296,6 +299,43 @@ it("rechecks the whole second turn with the retained plan", () => {
   } finally {
     releaseAiMatchRuntime(start.matchId);
   }
+});
+
+it("bindet auch einen vollständig gestoppten Run an die eingeplante ICE-Aktivierung", () => {
+  const start = secondTurn(2);
+  const inner = openingCard(start, 444);
+  const state = play(
+    start,
+    read(start, "corp", "install_card", inner, "rd"),
+  );
+  const source = openingCard(state, 450);
+  const wall = read(state, "corp", "install_card", source, "rd");
+  const step = createCorpTurnForecast(state, true).start(wall.actionId);
+  if (!step.known || !step.runnerWindow.complete) throw Error("missing R&D quote");
+  const input = buildAiDecisionInput(state, "corp", {
+    difficulty: "hard",
+    profileId: "corp-maestro-v0.1-hard",
+    ownDeckSnapshot: corp,
+  });
+  const window = step.runnerWindow;
+  const measure = (detail: boolean) => {
+    const receipts = new WeakMap<object, import("../corp/defense/agenda-run-economy").RunEconomy>();
+    const quote = compareFundedDefense(
+      maestroPlanCompetition.developmentDiscount, receipts, detail,
+    )(input, window);
+    return { quote, receipt: receipts.get(window)! };
+  };
+  const plain = measure(false);
+  const observed = measure(true);
+  expect(observed.quote).toEqual(plain.quote);
+  expect(plain.receipt.rezScenarios).toBeUndefined();
+  expect(observed.receipt.direct.size).toBe(0);
+  const rd = observed.receipt.rezScenarios!.filter(s => s.server === "rd");
+  expect(rd.map(s => s.preparationClicks)).toEqual([0, 1, 2, 3]);
+  expect(rd.every(s => s.stops)).toBe(true);
+  // The added layer is only selected against a prepared attack.
+  expect(rd[0]!.selected).toEqual([{ source: inner, credits: 4 }]);
+  expect(rd.at(-1)!.selected).toContainEqual({ source, credits: 2 });
 });
 
 it.each([2, 5, 7, 8, 9, 10])(

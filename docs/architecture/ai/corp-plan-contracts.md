@@ -1120,12 +1120,29 @@ Zwischen Einstiegen gehen die fachlichen Vergleiche etwa zur Wertung,
 Wirtschaft und bereits geprüften Fortsetzung vor. Bleiben mehrere
 Spitzenwege über der Empfehlung, vergleicht
 [`fundedTurnTie`](../../../packages/ai/src/simulation/corp-plan-ranking.ts)
-die finanzierten Zugenden ohne erhöhtes Risiko. Es gelten zuerst die
+die finanzierten Zugenden grundsätzlich ohne erhöhtes Risiko. Es gelten zuerst die
 Kriterien von `compareTurnEnds`, dann die freien Credits. Bei weiterem
 Gleichstand kommt eine Kartenaktion vor einem einfachen Geldklick.
 Zuletzt entscheidet die gebundene Aktionskennung stabil. Der Beleg
 `funded_turn` nennt die ursprüngliche Spitze und je Alternative das
 entscheidende Merkmal.
+
+**Mehrere gleich gute Agendaeinbauten über der Empfehlung.** Sind alle
+führenden Befehle Einbauten des Wertungsplans mit `protected: false`,
+kann der Zugplaner zwischen ihnen wählen. Dafür muss jeder die
+[Wechselprüfung](../../../packages/ai/src/simulation/corp-plan-ranking.ts)
+gegen die bepreiste Empfehlung und alle besten Haltewege der betreffenden
+Kopie bestanden haben. Der Vorsprung muss strikt sein. Der Zug muss
+vollständig gemessen und die Wertung im nächsten Zug finanziert sein.
+Eine höhere Exposition ist nur zulässig, wenn der bereits berechnete
+Fortschritt durch frühere Wertung ihre Kosten übersteigt. Neue unmittelbare
+Niederlage, siegbringender Diebstahl und höherer erreichbarer Höchstverlust
+bleiben gesperrt. Der allgemeine Vergleich darf diese Freigabe weder
+erneut wegen fehlender Deckung verwerfen noch aus der bloß angezeigten
+Spitze abgelehnter Angebote folgern. Gleiche Befehle zählen einmal.
+Die [Gegenproben](../../../packages/ai/src/simulation/meister-contested-tie.native.test.ts)
+umfassen zwei Kopien, die Haltewege, einen sofortigen Angriff und einen
+Pass. Der historische Vergleich `pre_stage_2` behält seine frühere Wahl.
 
 Liegt die Empfehlung selbst an der Spitze, darf dieser Vergleich nur
 einen Geldklick, eine unmittelbare Einnahme oder eine bezahlte zusätzliche
@@ -3191,6 +3208,26 @@ Die private Engine-Auskunft muss die kostenlose Wertung derselben Agenda
 nach dem jeweiligen Einstieg erneut anbieten und den Kontostand belegen.
 Eine offene Auswahl, unbekannte Folgekosten oder ein erforderlicher
 ICE-Verkauf liefern hier keine gesicherte Einnahme.
+
+Für eine feste, klickfreie Auszahlung aus Entwicklungsmarkern der Quelle
+gibt die [Engine](../../../packages/engine/src/ability-engine/card-implementation-runtime-activated-targets.ts)
+im regulären Aktionsfenster der Corp die verbleibende Zahl identischer
+Nutzungen einschließlich der angebotenen Aktion an
+(`cardImplementationAdvancementCashOutMaxUses`). Die einzige Zahlung sind
+Marker der Quelle. Vor jeder Entnahme müssen sowohl die Kosten als auch
+der Mindestbestand gedeckt sein. Eine einmalige Fähigkeit erlaubt eine
+Nutzung. Andere Bedingungen, zusätzliche Kosten oder Wirkungen und
+abweichende Zeitfenster erhalten daraus keine Wiederholungszusage.
+
+Die [Einkommensprojektion](../../../packages/ai/src/actions/action-economy-projection.ts)
+reicht die Grenze als `maxCurrentTurnUses` an die vorhandene
+[Finanzierungssuche](../../../packages/ai/src/plans/funding-route.ts) weiter.
+Diese verrechnet Pfändungen je Zahlung. Übertragene Marker stehen der
+Geldquelle anschließend nicht mehr zur Verfügung. Jeder Einsatz braucht
+das neue Angebot derselben Quelle und die aktuelle freie Wertung am Ziel.
+Die Zahl der Nutzungen ist weder ein vorab ausgezahlter Betrag noch eine
+Bindung für den nächsten Schritt. Die [native Gegenprobe](../../../packages/ai/src/simulation/meister-counter-funding.native.test.ts)
+prüft Restbestand, fehlende Deckung, Pfändung und sofortigen Spielsieg.
 
 Nur wenn mindestens ein Weg die Schwelle im aktuellen Zug sicher erreicht,
 erhält `corp.economy` den Finanzierungsauftrag des Wertungsprojekts.
@@ -5356,6 +5393,23 @@ wahren Verlust von null gewinnt so derselbe Kandidat im zweiten Vergleich.
 Keine Wahrscheinlichkeit oder Sicherheit wird angenommen; fehlende Quote,
 Bestands- oder Zielbindung, unbekannte weitere oder positive Rivalen, gleiche
 oder höhere Rival-Ersparnis, Rez-Sperren und Zusatzkosten bleiben fail-closed.
+Daneben entscheidet ausschließlich der Gratis-Rez-Eigentümer in zwei
+eng begrenzten, separat bezeichneten Nutzenvergleichen bei weiterhin
+unbekanntem zentralem Zugriff: Eine zusätzliche äußerste, native
+Breaker-Sperrschicht vor einem bereits rezzten ETR kann gegenüber nominalen
+Rival-Ersparnissen an Servern mit exakt null Verlust vorgezogen werden.
+Sind dagegen die zentralen Schichten regulär für null Credits und ohne
+Zusatzkosten rezzbar, geben sie bei Rez belegte Einnahmen und stoppt der
+sichtbare direkte Pfad bereits bedingt ohne den unquotierten Installationsweg,
+kann der eindeutige feste positive Rival-Ersparnis-Kandidat gewählt werden.
+Dafür muss eine gebundene kostenlose Zugende-Transition bei null Klicks
+und ausreichender Liquidität für alle quotierten ICE vorliegen; keine
+noch offene Root-Rez-Ausgabe darf diese Annahme unterlaufen. In beiden
+Fällen bleiben unbekannte weitere oder positive Rival-Exposition,
+unvollständige Bindung, Sperren und nicht belegte Kosten strukturiert offen.
+Die bedingte Bewertung ersetzt nie die unbekannte tatsächliche
+Zugriffswahrscheinlichkeit; zusätzliche Agendapunktkosten bleiben eigene
+Kosten und werden nicht als Gratis-Credits verrechnet.
 Andere Nutzer der strikten Defense-Bedarfsbewertung bleiben unverändert.
 Eigene übrige
 Agenden und der öffentliche Runnerpfad liefern den Remote-/Archivesbedarf.
@@ -7380,7 +7434,15 @@ oder geschlossene, kostenlose Kartenreserve-Entnahmen. Ein fester nativer
 Startzug-Cashout mit anschließendem eigenen Leer-Trash ist ebenfalls bindbar,
 wenn der aktuelle rezzte Vorrat positiv ist und keine weitere Wirkung vorliegt.
 Eine Bedingung über den letzten Runnerzug bleibt unter den reinen Gewinnen
-unverändert. Der Helfer ordnet nur die Quellen; die Engine führt die tatsächliche
+unverändert. Auch die feste Auszahlung einer zuvor gefüllten
+*Investmentgesellschaft* ist so gebunden. Die bekannte, aktive eigene
+Quelle braucht einen positiven ganzzahligen Vorrat `recurring_credit`.
+Ihr öffentliches Kartenprofil schließt die erneute Umleitung von Gewinnen
+zu Zugbeginn und weitere gleichzeitige Wirkungen dieser Quelle aus.
+Der [native Test](../../../packages/ai/src/runtime/corp-start-income-order.native.test.ts)
+prüft beide Reihenfolgen mit *Braindance-Kampagne*, die getrennten
+Restbestände, den Pflichtnachzug und eine leere Quelle.
+Der Helfer ordnet nur die Quellen. Die Engine führt die tatsächliche
 Zahlung und einen etwaigen Quellentrash aus. Eine spätere optionale
 Mengenentscheidung bleibt im Wirtschaftsowner. Choice-ID, StateVersion, Aktion, Optionen und Quellen müssen
 exakt passen. Andere oder gemischte strategische Wirkungen erhalten dadurch
@@ -8232,6 +8294,20 @@ nur aggregierte Grenzen. Der bestehende Punish-Owner
 bewertet dieselbe Quote und bindet nach der tatsächlichen Antwort erneut.
 Kombinationen mit zusätzlichen Tagquellen, gekoppelten Präventions- oder
 Ersatzwirkungen behalten ihre ausdrückliche Quote-Grenze.
+
+Wenn die Engine bereits die Korp-Auswahl zum Durchlassen verhinderten
+Fleischschadens geöffnet hat, bleibt der einzelne aktuelle Resolve-Head im
+gebundenen `rules.window_resolution`-Fenster. Der spezialisierte
+[Schadensresolver](../../../packages/ai/src/corp/punish/meat-damage-buythrough.ts)
+verwendet ausschließlich die aktuelle typisierte `allow_meat_damage`-Menge
+und deren Engine-Preis, nicht Kartenname, private Hand oder neue Planwahl.
+Er wählt die kleinste angebotene Menge oberhalb der öffentlichen Handgröße;
+weitere Prävention oder Ersatz bleibt möglich, kein garantierter Flatline.
+Ohne solches Angebot und ohne gebundenen anderen Payoff ist die gültige
+Nullzahlung die bewusst konservative Entscheidung. Fehlende oder manipulierte
+Bindungen scheitern geschlossen. Die [native Regression](../../../packages/ai/src/corp/punish/meat-damage-buythrough.native.test.ts)
+prüft bezahlte und nicht bezahlte Originalmechanik, aktuelle Auswahl, Replay
+und ungültige Angebotsbindungen.
 
 Auch getaggtenabhängiger Meat-Schaden aus einer gescorten Agenda gehört in
 diese Quote-Anfragen. Die kanonische aktivierte Corp-Main-Fähigkeit liefert

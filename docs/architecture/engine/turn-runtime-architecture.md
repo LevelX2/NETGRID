@@ -24,7 +24,14 @@ Ereignisdaten werden daraus abgeleitet.
   noch reguläre Klicks verfügbar sind. Beim Stopp bleiben diese Klicks
   erhalten und ein ungenutzter temporärer Credit verfällt.
 - Edgerunner gewährt der Korp drei Installationen. Nur alle drei zusammen
-  lassen sich in eine Virusbereinigung umwandeln.
+  lassen sich in eine Virusbereinigung umwandeln. Nach der ersten und
+  zweiten Installation hat die Korp zuerst Priorität. Im [Fenster](../../../packages/engine/src/mechanics/restricted-install-paid-window.ts)
+  sind jeweils zulässige klickfreie Fähigkeiten möglich, bei der Korp
+  auch Asset-/Upgrade-Rez und Wertung. Eine Auswahl unterbricht das
+  Fenster. Zwei aufeinanderfolgende Pässe beenden es. Jede genutzte
+  Fähigkeit, jeder Rez und jede Wertung unterbrechen die Passfolge.
+  Nach zwei Pässen kann die Korp die nächste Installation durchführen oder
+  auf den Rest verzichten. Reguläre Klicks bleiben erhalten.
 - Die klickfreie Hardware-Installation ist optional. Die verbrauchte
   Berechtigung bleibt bis zum Zugende vermerkt, damit ein weiteres
   Exemplar der Quelle keine zweite Aktion gewähren kann.
@@ -361,6 +368,13 @@ Annahme und Verzicht durchlaufen dieselbe Auflösung. Erst nach der
 Antwort würfelt die nächste Quelle. Jeder angenommene Klick erhält eine
 eigene Bindung, auch bei gleicher Einschränkung.
 
+Alle Angebote werden in `corp_draw.mandatory_draw` vor der Pflichtziehung
+entschieden. Bis zur letzten Antwort stehen nur Annahme und Verzicht
+für die aktuelle Kopie zur Verfügung. Auch die automatische Ziehung und
+ein Ziehersatz warten. Entfällt die Ziehung vollständig, schließt die
+letzte Antwort den Zugbeginn ab. Angenommene Klicks bleiben während
+der Ziehphase gebunden und sind erst in der Aktionsphase nutzbar.
+
 Nach den übrigen Runner-Startquellen und Incubator ermittelt
 [`runner-start-virus-look.ts`](../../../packages/engine/src/game/turn/runner-start-virus-look.ts)
 die fälligen privaten Blicke aus den CardSpecs und den aktuellen
@@ -371,9 +385,8 @@ setzt nur diese Folge fort. Er startet weder die übrigen Zugbeginn-Effekte
 noch eine neue HQ-Stichprobe. Leere Zonen entfallen. Die Korp sieht
 Quelle, Zone und Anzahl, aber keine Auswahl des Runners.
 
-Beide Folgen sind Teil des Spielzustands. Der erste Wurf erfolgt weiterhin
-vor dem Pflichtziehen, die erste Entscheidung in der Korp-Hauptphase.
-Bei privaten Blicken kommt HQ vor F&E. Die offene Frage nach freier
+Beide Folgen sind Teil des Spielzustands. Bei privaten Blicken kommt HQ
+vor F&E. Die offene Frage nach freier
 Reihenfolge ist in [Proper Engine](proper-engine.md#ergebnisse-und-nächste-schritte-aus-rge-01)
 festgehalten.
 

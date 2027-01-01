@@ -1,3 +1,4 @@
+import { restrictedInstallPaidWindow } from "../mechanics/restricted-install-paid-window";
 import { concealedRunnerResourceExposureSlots } from "../mechanics/concealed-runner-resource-exposure";
 import {
   activatedRunnerIcebreakerCounterEffect,
@@ -116,7 +117,9 @@ export function pushActivatedCardImplementationActions(
   const timings =
     side === "corp"
       ? (["corp_main", "corp_paid"] as const)
-      : (["runner_main", "runner_paid"] as const);
+      : restrictedInstallPaidWindow(state)
+        ? (["runner_paid"] as const)
+        : (["runner_main", "runner_paid"] as const);
   pushActivatedCardImplementationActionsForTiming(
     deps,
     state,

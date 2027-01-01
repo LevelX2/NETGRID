@@ -54,7 +54,18 @@ type Line = {
   exposure: number;
 };
 export type RunLine = Readonly<Line>;
+// One conditional quote per physical entrance and preparation. An empty
+// selection is meaningful. Neither eligibility nor a budget is a rez.
+export type RezScenario = {
+  server: string;
+  preparationClicks: number;
+  entryCost: number;
+  runnerCredits: number;
+  selected: RunCharge["rezPlan"];
+  stops: boolean;
+};
 export type RunEconomy = {
+  rezScenarios?: RezScenario[];
   startingCredits: number;
   startingClicks: number;
   maximum?: Line;

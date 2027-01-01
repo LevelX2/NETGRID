@@ -1,6 +1,7 @@
 import type {
   ConditionalIcebreakerStrengthQuote,
   VisibleCard,
+  VisibleEffectiveIceRunQuote,
 } from "@netgrid/shared";
 import { cardImplementationForDefinitionId } from "../card-implementations/registry";
 import { isPublicRunnerInstalledModifier } from "./card-implementation-modifiers";
@@ -17,6 +18,144 @@ const modifiers = (card: VisibleCard) =>
           m.condition.kind === "encountered_ice_counter_at_least" &&
           isPublicRunnerInstalledModifier(m),
       );
+
+const activeReceivers = (rig: readonly VisibleCard[]) =>
+  rig
+    .filter(
+      (c) =>
+        c.type === "program" &&
+        c.subtypes?.includes("icebreaker") &&
+        !c.maintenance &&
+        c.rezzed !== false,
+    )
+    .map((c) => c.instanceId);
+const publicProgramCount = (rig: readonly VisibleCard[]) =>
+  rig.filter(
+    (c) =>
+      c.controller === "runner" &&
+      c.faceup === true &&
+      (c.type === "program" || c.installedAsRunnerProgram !== undefined),
+  ).length;
+
+/** The native accepted-augmentation quote owns its future counter state. We
+ * can prove departed sources contribute zero and rebind uniform native source
+ * amounts to active receivers; never infer its
+ * counter state from the ordinary ICE quote. Unknown keeps the whole projected
+ * rig from being admitted, rather than discarding the Corp's alternative. */
+function projectAugmentationStrength(
+  card: VisibleCard,
+  originalRig: readonly VisibleCard[],
+  projectedRig: readonly VisibleCard[],
+  originalSources: readonly string[],
+  sources: readonly string[],
+  stateVersion: number,
+): VisibleEffectiveIceRunQuote | undefined | null {
+  const branch = card.runnerFutureEncounterAugmentation;
+  if (!branch) return undefined;
+  const q = branch.conditionalIcebreakerStrength;
+  if (!q && originalSources.length === 0 && sources.length === 0) return branch;
+  if (
+    branch.iceInstanceId !== card.instanceId ||
+    branch.iceDefinitionId !== card.definitionId ||
+    (!q && originalSources.length > 0) ||
+    (q &&
+      (q.stateVersion !== stateVersion + 1 ||
+        q.iceInstanceId !== card.instanceId ||
+        q.iceDefinitionId !== card.definitionId ||
+        [...q.sourceCardInstanceIds].sort().join() !== originalSources.join() ||
+        q.contributions.some(
+          (c) =>
+            !originalSources.includes(c.sourceCardInstanceId) ||
+            !originalRig.some(
+              (target) => target.instanceId === c.targetCardInstanceId,
+            ),
+        )))
+  )
+    return null;
+  if (
+    branch.subroutines.some(
+      (sub) =>
+        sub.eligibleProgramTargetCount !== undefined &&
+        (sub.eligibleProgramTargetCount !== publicProgramCount(originalRig) ||
+          sub.eligibleProgramTargetCount !== publicProgramCount(projectedRig)),
+    )
+  )
+    return null;
+  if (sources.length === 0) {
+    if (
+      originalSources.some((id) =>
+        projectedRig.some((c) => c.instanceId === id),
+      )
+    )
+      return null;
+    const { conditionalIcebreakerStrength: removed, ...rest } = branch;
+    return rest;
+  }
+  if (!q || sources.some((id) => !originalSources.includes(id))) return null;
+  const before = activeReceivers(originalRig);
+  const after = activeReceivers(projectedRig);
+  const sameReceivers = [...before].sort().join() === [...after].sort().join();
+  const contributions: ConditionalIcebreakerStrengthQuote["contributions"] = [];
+  for (const id of sources) {
+    const old = originalRig.find((c) => c.instanceId === id)!;
+    const next = projectedRig.find((c) => c.instanceId === id)!;
+    if (
+      old.definitionId !== next.definitionId ||
+      old.maintenance !== next.maintenance ||
+      old.rezzed !== next.rezzed
+    )
+      return null;
+    const bound = q.contributions.filter((c) => c.sourceCardInstanceId === id);
+    if (sameReceivers) {
+      contributions.push(...bound);
+      continue;
+    }
+    if (old.maintenance || old.rezzed === false) {
+      if (bound.length) return null;
+      continue;
+    }
+    // The CardSpec grants the same conditional amount to every active breaker.
+    // One observed active receiver suffices to transport that *native branch*
+    // amount; an empty pre-rig, mixed target scope, or inconsistent receipt does not.
+    if (
+      !before.length ||
+      modifiers(old).some(
+        (m) =>
+          m.kind !== "icebreaker_strength" ||
+          m.target !== "own_active_installed_icebreakers",
+      )
+    )
+      return null;
+    const amounts = before.map((target) => {
+      const entries = bound.filter((c) => c.targetCardInstanceId === target);
+      return entries.length > 1 ? undefined : (entries[0]?.amount ?? 0);
+    });
+    const amount = amounts[0];
+    if (
+      amount === undefined ||
+      !Number.isSafeInteger(amount) ||
+      amount < 0 ||
+      amounts.some((n) => n !== amount) ||
+      bound.some((c) => !before.includes(c.targetCardInstanceId))
+    )
+      return null;
+    if (amount > 0)
+      for (const target of after)
+        contributions.push({
+          sourceCardInstanceId: id,
+          targetCardInstanceId: target,
+          amount,
+        });
+  }
+  return {
+    ...branch,
+    conditionalIcebreakerStrength: {
+      ...q,
+      sourceCardInstanceIds: [...sources],
+      contributions,
+    },
+  };
+}
 
 /** Marginal public encounter facts for an explicitly declared installed rig.
  * The owner binds installation, payment and MU separately. This does not
@@ -79,9 +218,26 @@ export function projectVisibleConditionalStrengthForRig(
   });
   const ice: VisibleCard[] = [];
   for (const card of iceCards) {
+    const branch = projectAugmentationStrength(
+      card,
+      originalRig,
+      rig,
+      originalSources,
+      ids,
+      stateVersion,
+    );
+    if (branch === null)
+      return {
+        status: "unknown",
+        reason: "unbound_current_conditional_strength",
+      };
+    const boundCard = {
+      ...card,
+      ...(branch ? { runnerFutureEncounterAugmentation: branch } : {}),
+    };
     const quote = card.effectiveRunQuote;
     if (!card.known || !quote) {
-      ice.push(structuredClone(card));
+      ice.push(structuredClone(boundCard));
       continue;
     }
     if (
@@ -109,7 +265,7 @@ export function projectVisibleConditionalStrengthForRig(
     if (!sources.length) {
       const { conditionalIcebreakerStrength: removed, ...rest } = quote;
       ice.push({
-        ...structuredClone(card),
+        ...structuredClone(boundCard),
         effectiveRunQuote: structuredClone(rest),
       });
       continue;
@@ -151,7 +307,7 @@ export function projectVisibleConditionalStrengthForRig(
       }
     }
     ice.push({
-      ...structuredClone(card),
+      ...structuredClone(boundCard),
       effectiveRunQuote: {
         ...structuredClone(quote),
         conditionalIcebreakerStrength: {

@@ -7,6 +7,7 @@ import { spendLimitSetup } from "../../../../tests/fixtures/chronicle-run-spend-
 import { chronicleServerLabel } from "./model/chronicle-public-location";
 import { coreRunEnd, deckHostTrace, hardwareTrace, heldRigTrash, jukeboxTrace, mixedRepaymentDamage, programLostOnLaterRun, protectedRigBackup, prototypeTrace, rigTrashAccess, rigTrashBackupWithChild, rigTrashHostedProgram, rigTrashJukebox, rigTrashProtection, sharedDeckTargets, spinChipSelection, spinChipTrace } from "../../../../tests/fixtures/chronicle-run-damage";
 import { basicInjectionRun, celeritineAutoInjectFixture } from "../../../../tests/cards/celeritine-auto-inject/fixture";
+import { terminalRepaymentFixture, terminalQueuedRewardFixture } from "../../../../tests/cards/celeritine-auto-inject/terminal-repayment-fixture";
 import { boostRun, celeritineBoosterFixture } from "../../../../tests/cards/celeritine-booster/fixture";
 import { apply, choose, offer } from "../../../../tests/maintenance-window/switchyard/fixture";
 import { addRunnerHandCard } from "../../../../tests/cards/electronic-interference/fixture";
@@ -1388,3 +1389,143 @@ it.each(["access", "marker", "accessFlatline", "trace", "partial", "spent", "bon
     }
   },
 );
+
+it.each(["booster", "injector"] as const)(
+  "shows only executed repayment before the first lethal hit (%s)",
+  (variant) => {
+    const f = terminalRepaymentFixture(variant);
+    const initial = f.first ?? f.initial,
+      ended = f.ended;
+    expect(initial.winner).toBeFalsy();
+    const source = variant === "booster" ? 1197 : 1277,
+      paid = variant === "booster" ? 6 : 3;
+    expect(ended.winner).toBe("corp");
+    expect(ended.runner.credits).toBe(paid);
+    expect(ended.pendingChoice).toBeUndefined();
+    for (const { events, end, t, titles, effects, render, impacts, visible } of repaymentViews(
+      initial,
+      ended,
+    )) {
+      expect(end.publicPayload.runCreditRepayment?.entries).toEqual([
+        expect.objectContaining({
+          incident: 0,
+          sourceDefinitionId: source,
+          due: paid,
+          paid,
+          meatDamage: expect.objectContaining({ amount: 1, cardsTrashed: 0, flatline: true }),
+        }),
+      ]);
+      const grouped = effects("archives");
+      const expected =
+        t("details.runCreditRepayment", { source: titles[source]!.title, due: paid, paid }) +
+        " " +
+        t("details.runCreditRepaymentDamage", { amount: 1 }) +
+        " " +
+        t("effect.flatline");
+      expect(
+        grouped.map((item) => ({ card: item.cardDefinitionId, title: item.title })),
+      ).toEqual([{ card: source, title: expected }]);
+      const standby = effects();
+      expect(standby).toHaveLength(1);
+      expect(standby[0]!.cardDefinitionId).toBe(source);
+      expect(damageAudioCuesForEvent(end.publicPayload)).toEqual([
+        { sound: "flatline", soundCount: 1 },
+      ]);
+      if (impacts)
+        expect(impacts).toMatchObject([
+          { sourceDefinitionId: source, amount: 1, cardsTrashed: 0, flatline: true },
+        ]);
+      // Match-end presentation suppresses new action cues; the real receipt
+      // remains in the chronicle and its lethal damage cue is still reported.
+      if (visible) expect(visible).toEqual([]);
+      for (const mode of modes) {
+        const text = render(events, mode);
+        expect(text.split(expected)).toHaveLength(2);
+        const unpaid = t("details.runCreditRepayment", {
+          source: titles[1277]!.title,
+          due: 3,
+          paid: 3,
+        });
+        expect(text.split(unpaid)).toHaveLength(variant === "booster" ? 1 : 2);
+      }
+    }
+  },
+);
+
+it("does not report repayment when earlier core damage already ended the run", () => {
+  const { initial, ended } = terminalRepaymentFixture("core");
+  expect(ended.winner).toBe("corp");
+  expect(ended.runner.credits).toBe(6);
+  for (const { events, end, t, titles, effects, render, impacts, visible } of repaymentViews(
+    initial,
+    ended,
+  )) {
+    expect(end.publicPayload.runCreditRepayment).toBeUndefined();
+    const items = effects("archives");
+    expect(items.filter((item) => item.cardDefinitionId === 1277)).toEqual([]);
+    expect(
+      items
+        .filter((item) => item.title.includes(t("effect.flatline")))
+        .map((item) => item.cardDefinitionId),
+    ).toEqual([310]);
+    if (visible) expect(visible).toEqual([]);
+    if (impacts)
+      expect(impacts).toMatchObject([{ sourceDefinitionId: 310, amount: 1, flatline: true }]);
+    expect(damageAudioCuesForEvent(end.publicPayload)).toEqual([
+      { sound: "flatline", soundCount: 1 },
+    ]);
+    for (const mode of modes) {
+      const text = render(events, mode);
+      expect(text).not.toContain(
+        t("details.runCreditRepayment", { source: titles[1277]!.title, due: 3, paid: 3 }),
+      );
+      expect(text).toContain(t("effect.flatline"));
+    }
+  }
+});
+
+it("does not report the queued Tokyo-Chiba reward after a lethal repayment", () => {
+  const { run, ended } = terminalQueuedRewardFixture();
+  expect(ended.winner).toBe("corp");
+  expect(ended.runner.credits).toBe(6);
+  expect(ended.corp.credits).toBe(run.corp.credits);
+  for (const { events, end, t, titles, effects, render, impacts, visible } of repaymentViews(
+    run,
+    ended,
+  )) {
+    const items = effects("rd");
+    const expected =
+      t("details.runCreditRepayment", { source: titles[1197]!.title, due: 6, paid: 6 }) +
+      " " +
+      t("details.runCreditRepaymentDamage", { amount: 1 }) +
+      " " +
+      t("effect.flatline");
+    expect(
+      items.filter((item) => item.cardDefinitionId === 1197).map((item) => item.title),
+    ).toEqual([expected]);
+    expect(items.filter((item) => item.cardDefinitionId === 583)).toEqual([]);
+    expect(end.publicPayload.resolvedEffects ?? []).not.toContainEqual(
+      expect.objectContaining({ sourceDefinitionId: 583, kind: "gain_credits" }),
+    );
+    if (visible) expect(visible).toEqual([]);
+    if (impacts)
+      expect(impacts).toMatchObject([{ sourceDefinitionId: 1197, amount: 1, flatline: true }]);
+    const standaloneSource = t("details.sourceAtRunEnd", {
+      source: titles[1197]!.title,
+      fort: chronicleServerLabel("rd", t),
+    });
+    const standalone =
+      t("details.runCreditRepayment", { source: standaloneSource, due: 6, paid: 6 }) +
+      " " +
+      t("details.runCreditRepaymentDamage", { amount: 1 }) +
+      " " +
+      t("effect.flatline");
+    // The test window begins after the run opening, so the standalone row must
+    // identify the fort and still mention the actual repayment only once.
+    for (const mode of modes) {
+      const text = render(events, mode);
+      expect(text.split(standalone)).toHaveLength(2);
+      expect(text).not.toContain(titles[583]!.title);
+    }
+  }
+});

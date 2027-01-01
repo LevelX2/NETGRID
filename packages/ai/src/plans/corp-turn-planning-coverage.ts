@@ -1,3 +1,4 @@
+import { isRestrictedInstallWindowPass } from "../actions/restricted-install-window";
 import type { AiDecisionInput } from "@netgrid/shared";
 
 import { actionMatchesCurrentDecision } from "../actions/current-legal-action";
@@ -198,7 +199,7 @@ const corpPlanOwners: readonly CorpTurnPlanningModuleCoverage[] =
       moduleId: "corp.complete_turn",
       horizonCapability: "current_turn_only",
       ownerKind: "turn_completion",
-      semanticActionPatterns: ["turn_flow.end_turn"],
+      semanticActionPatterns: ["turn_flow.end_turn", "turn_flow.pass_restricted_install_window"],
     },
   ] as const;
 
@@ -752,6 +753,36 @@ export function buildCorpTurnPlanningCoverageReport(params: {
             : {}),
           campaignQuoteStatus: "not_required",
           evidenceCodes: [disposition.evidenceCode],
+        };
+      }
+      // Passing now is not productive while a validated domain head can
+      // still use the current priority. This classifies the alternative;
+      // only the registered completion owner can materialize optional pass.
+      const currentPass =
+        candidate.semanticActionType === "turn_flow.pass_restricted_install_window"
+          ? params.input.legalActions.find((a) => a.actionId === candidate.actionId)
+          : undefined;
+      if (
+        currentPass &&
+        isRestrictedInstallWindowPass(currentPass) &&
+        actionMatchesCurrentDecision(params.input, currentPass) &&
+        !params.input.playerView.pendingChoice &&
+        !params.input.playerView.run &&
+        [...validHeadsByActionId.entries()].some(
+          ([id, heads]) => id !== candidate.actionId && heads.length > 0,
+        )
+      ) {
+        return {
+          actionId: candidate.actionId,
+          actionType: candidate.actionType,
+          semanticActionType: candidate.semanticActionType,
+          classification: "explicitly_nonproductive",
+          ownerModuleId: configuration.completeTurnModuleId,
+          horizonCapability: "current_turn_only",
+          campaignQuoteStatus: "not_required",
+          evidenceCodes: [
+            "restricted_install_window_pass_deferred_productive_owner_route",
+          ],
         };
       }
       if (

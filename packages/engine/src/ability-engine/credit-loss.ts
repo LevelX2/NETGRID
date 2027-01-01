@@ -59,6 +59,14 @@ export function executeCreditLoss(
       : [];
   if (sources.length && !addHostedCredits)
     throw Error("credit_loss_recovery_owner_missing");
+  // Run grants are part of the Corp's pool, not hosted credits. Forced
+  // loss consumes the non-run portion first (unlike voluntary payment).
+  // Settle both balances here, before any recovery or later credit gain.
+  if (side === "corp" && state.run?.corpRunTemporaryCredits) {
+    const runCredits = state.run.corpRunTemporaryCredits;
+    const freeCredits = state.corp.credits - runCredits.remaining;
+    runCredits.remaining -= Math.max(0, amount - freeCredits);
+  }
   state[side].credits -= amount;
   const resolvedEffects: ResolvedGameEffect[] = [];
   for (const id of sources) {

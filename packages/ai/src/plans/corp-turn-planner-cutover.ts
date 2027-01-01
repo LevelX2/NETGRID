@@ -1,3 +1,4 @@
+import { isRestrictedInstallWindowPass } from "../actions/restricted-install-window";
 import type { AiDecisionInput, AiTurnPlanningDebug } from "@netgrid/shared";
 
 import type { ActionSemanticCandidate } from "../action-semantic-candidate-types";
@@ -158,7 +159,8 @@ function requireCorpCompletionCertificate(
   result: TurnPlannerCutoverResult,
   turnKey: string,
 ): TurnPlannerCutoverResult {
-  if (result.head.moduleId !== "corp.complete_turn") return result;
+  if (result.head.moduleId !== `${params.input.side}.complete_turn`)
+    return result;
   const { playerView, legalActions } = params.input;
   const endTurnId = result.head.currentBinding.actionId;
   const endTurn = legalActions.find((action) => action.actionId === endTurnId);
@@ -168,6 +170,25 @@ function requireCorpCompletionCertificate(
   const unresolvedDispositionActionIds = remainingCoverage
     .filter((entry) => entry.classification !== "explicitly_nonproductive")
     .map((entry) => entry.actionId);
+  if (endTurn && isRestrictedInstallWindowPass(endTurn)) {
+    if (
+      !actionMatchesCurrentDecision(params.input, endTurn) ||
+      playerView.pendingChoice ||
+      playerView.run ||
+      remainingCoverage.length !== legalActions.length - 1 ||
+      unresolvedDispositionActionIds.length !== 0
+    ) {
+      throw cutoverFailure(
+        params.input,
+        "Restricted installation priority may be passed only after all current alternatives are expressly owner-declined.",
+      );
+    }
+    result.debug.evidenceCodes.push(
+      "restricted_install_window_owner_declines_verified",
+    );
+    return result;
+  }
+  if (params.input.side !== "corp") return result;
   const certificate = certifyCurrentTurnCompletion({
     ...(params.actionSet ? { actionSet: params.actionSet } : {}),
     input: params.input,

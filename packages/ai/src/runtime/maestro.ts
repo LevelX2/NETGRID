@@ -137,6 +137,7 @@ export function prepareMaestroSearch(
   { forecast, review }: ReturnType<typeof bindPlanForecast>,
   preview: IcePreview,
   searchMethod?: CorpSearchMethod,
+  captureRezScenarios = false,
 ) {
   const strategy: CorpStrategyProbe = {
     independentActions: {
@@ -184,6 +185,7 @@ export function prepareMaestroSearch(
         forecast,
         review(false, maestroPlanCompetition.developmentDiscount, true),
         maestroPlanCompetition,
+        captureRezScenarios,
       ),
     },
   };

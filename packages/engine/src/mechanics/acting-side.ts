@@ -1,3 +1,4 @@
+import { restrictedInstallPaidWindow } from "./restricted-install-paid-window";
 import type { GameState, Side } from "@netgrid/shared";
 
 /**
@@ -19,6 +20,8 @@ export function actingSide(state: GameState): Side | undefined {
     return undefined;
   const run = state.run;
   if (!run) {
+    const installWindow = restrictedInstallPaidWindow(state);
+    if(installWindow)return installWindow.priority;
     if (state.phase.startsWith("runner_")) return "runner";
     if (state.phase.startsWith("corp_")) return "corp";
     return undefined;

@@ -219,7 +219,13 @@ function isTurnBoundExtraActionGrantCurrent(
   grant: ActionEconomyGrant,
 ): boolean {
   if (grant.side !== state.activeSide) return false;
-  if (grant.side === "corp" && state.phase !== "corp_action_phase")
+  // Corp turn-start grants already belong to this turn while mandatory draw
+  // is still pending. They are only spendable through ordinary action offers.
+  if (
+    grant.side === "corp" &&
+    state.phase !== "corp_action_phase" &&
+    state.phase !== "corp_draw_phase"
+  )
     return false;
   if (grant.side === "runner" && state.phase !== "runner_action_phase")
     return false;
