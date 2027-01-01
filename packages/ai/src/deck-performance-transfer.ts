@@ -167,6 +167,7 @@ function validateEntry(entry: Entry, channel: Channel) {
     "draw",
     "obligation_debt_unpaid",
     "nevinyrral_left_play",
+    "card_effect",
     "unknown",
   ];
   check(

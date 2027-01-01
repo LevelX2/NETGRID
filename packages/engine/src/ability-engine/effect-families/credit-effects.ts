@@ -260,7 +260,9 @@ export function executeCreditEffect(input: CardEffectFamilyInput): boolean {
       const payer = runtime.recipientSide(context, effect.payer);
       const loseSide = runtime.recipientSide(context, effect.loseSide);
       const paid = runtime.spendCreditsIfAvailable(state, payer, effect.amount);
-      const winner = paid ? undefined : runtime.loseGame(state, loseSide);
+      const winner = paid
+        ? undefined
+        : runtime.loseGame(state, loseSide, "card_effect");
       publicPayload.creditsPaid =
         Number(publicPayload.creditsPaid ?? 0) + (paid ? effect.amount : 0);
       publicPayload.payCreditsOrLoseGameAmount = effect.amount;

@@ -1,4 +1,5 @@
 import type { ApiMatchInterruptionPolicy, ApiMatchPauseRequest } from "@netgrid/shared";
+import { gameResultReason } from "./game-result-reason";
 import { beginMatchInterruption, canAbortAbsentOpponent, dateAfter, matchInterruptionFor, matchInterruptionHidden, type StoredMatchInterruption, type StoredMatchDecisionActivity } from "./match-interruption";
 import { matchInterruptionPolicy } from "./match-interruption-policy";
 import { hasHumanAiRegularAction, humanAiPlayerSide, humanAiInterruptionFor, humanAiNextDeadline, humanAiResumeDeadline, humanAiOfflineExpired } from "./human-ai-interruption";
@@ -9089,7 +9090,7 @@ export class MultiplayerService {
       const reason: GameResultReason =
         lifecycleReason === "forfeit" || lifecycleReason === "time_expired"
           ? lifecycleReason
-          : resultReason(
+          : gameResultReason(
               state,
               winner,
               runnerAgendaPoints,
@@ -12560,7 +12561,7 @@ function matchResultSnapshotFor(
   const reason: ApiGameResultReason =
     lifecycleReason === "forfeit" || lifecycleReason === "time_expired"
       ? lifecycleReason
-      : resultReason(
+      : gameResultReason(
           state,
           winner,
           runnerAgendaPoints,
@@ -13126,26 +13127,6 @@ function participantDeckInputsForRecord(
       corpDeckSnapshot: clone(participants.player_b.corp),
     },
   };
-}
-
-function resultReason(
-  state: GameState,
-  winner: Side | "draw",
-  runnerAgendaPoints: number,
-  corpAgendaPoints: number,
-  agendaPointsToWin: number,
-): GameResultReason {
-  if (winner === "draw") return "draw";
-  if (state.gameEndReason === "bad_publicity_7") return "bad_publicity_7";
-  if (state.gameEndReason === "agenda_points") return "agenda_points";
-  if (state.gameEndReason === "corp_deck_empty") return "corp_deck_empty";
-  if (state.gameEndReason === "flatline") return "flatline";
-  if (
-    runnerAgendaPoints >= agendaPointsToWin ||
-    corpAgendaPoints >= agendaPointsToWin
-  )
-    return "agenda_points";
-  return "unknown";
 }
 
 function safeError(

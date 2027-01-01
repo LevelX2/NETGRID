@@ -235,6 +235,12 @@ describe("public games model", () => {
       "Sieg durch 7 Bad Publicity der Korp",
       "Bad Publicity",
     ],
+    [
+      "card_effect",
+      "corp",
+      "Sieg durch einen Karteneffekt",
+      "Karteneffekt",
+    ],
     ["draw", "draw", "Unentschieden", "Unentschieden"],
     ["unknown", "draw", "Abschlussart unbekannt", "Unbekannter Abschluss"],
   ])(

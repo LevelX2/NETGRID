@@ -89,6 +89,7 @@ export type GameEndReason =
   | "corp_deck_empty"
   | "flatline"
   | "nevinyrral_left_play"
+  | "card_effect"
   | "unknown";
 
 export type DamageType = "net" | "meat" | "core";

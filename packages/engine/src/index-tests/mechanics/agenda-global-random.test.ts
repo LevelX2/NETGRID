@@ -2903,12 +2903,12 @@ describe("V1.9.20 Global Modifier/Special-State WIP", () => {
       (action) => action.actionId === leavePlayAction.actionId,
     );
     expect(state.winner).toBe("corp");
-    expect(state.gameEndReason).toBe("unknown");
+    expect(state.gameEndReason).toBe("card_effect");
     expect(state.phase).toBe("game_over");
     expect(state.runner.credits).toBe(9);
     expect(state.eventLog.at(-1)?.publicPayload).toMatchObject({
       actionType: "end_turn",
-      gameEndReason: "unknown",
+      gameEndReason: "card_effect",
       resolvedEffects: expect.arrayContaining([
         expect.objectContaining({
           kind: "pay_credits_or_lose_game",

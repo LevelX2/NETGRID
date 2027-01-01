@@ -1,4 +1,5 @@
 import type {
+  GameEndReason,
   GameState,
   ResolvedGameEffect,
   ServerId,
@@ -30,7 +31,7 @@ export type CardEffectFamilyRuntime = {
     side: Side,
     amount: number,
   ) => boolean;
-  loseGame: (state: GameState, side: Side) => Winner;
+  loseGame: (state: GameState, side: Side, reason: GameEndReason) => Winner;
   publicEffectId: (
     context: CardEffectExecutionContext,
     index: number,
