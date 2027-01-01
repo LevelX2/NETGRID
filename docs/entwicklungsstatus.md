@@ -33,24 +33,20 @@ remains paused with 51 of 1,280 pairs complete.
 
 ### Proper Engine
 
-The [Proper Engine review](architecture/engine/proper-engine.md#gesamtbilanz-nach-u54)
-covers the original 1,637 files and the follow-up work through U54.
-Local `main` includes the Edgerunner timing and AI changes and the credit
-check fix at `97fcfb8f83`. All 36 initial high-severity findings are
-resolved. Of the 1,745 files at U54, 383 had changed and 108 were new
-since the initial review. Groups of matching production function bodies
-fell from 26 to four using the same formatting rules.
+The [Proper Engine review](architecture/engine/proper-engine.md#gesamtbilanz-nach-u62)
+covered all 1,637 original files. All 36 initial high-severity findings
+are resolved. Local `main` at `0d1c4fca06` includes [U61 and U62](architecture/engine/proper-engine.md#lokale-abnahme-von-u61-und-u62)
+for Corp planning after Edgerunner Temps and the funding preview for
+multiple repairs. Reviews through P35 are complete. Of 1,762 files,
+399 have changed and 125 are new since the initial review.
 
-[All five follow-up assignments](architecture/engine/proper-engine.md#verbleibende-optimierungspotenziale)
-passed local review. Local `main` includes U55 and U56 at `568dfcbd66`.
-P32 found no consistent benefit for full AI decisions.
-Local `main` includes [U57 through U60](architecture/engine/proper-engine.md#lokale-abnahme-von-u57-bis-u60)
-at `aeb50c0558`. [U61 and U62](architecture/engine/proper-engine.md#lokale-abnahme-von-u61-und-u62)
-passed local review for Corp planning after Edgerunner Temps and the
-funding preview for multiple repairs. The
-[temporary installation comparison](architecture/engine/proper-engine.md#gemeinsame-auswertung-von-p34-und-p35)
-confirmed duplicate lookups. P34 and P35 are complete. The current
-implementation stays in place because runtime gains varied across cases.
+Matching groups of named production functions fell from 26 to four.
+A separate scan found 12 groups among arrow functions, function expressions
+and methods. [Next steps](architecture/engine/proper-engine.md#verbleibende-optimierungspotenziale)
+include reviewing 15 production files changed by other projects since U54
+and checking repeated lookups in card options. Dot is working on U63,
+the type import cycle between Maestro forecasting and review in the AI
+package. The AI structure check still reports this cycle.
 
 ### Better Tests
 

@@ -6,14 +6,15 @@ Dieser Ordner enthält die aktuellen Architektur- und Strukturverträge der NETG
 
 ## Proper Engine
 
-Die [Gesamtbilanz von Proper Engine](proper-engine.md#gesamtbilanz-nach-u54)
-fasst Prüfumfang, gemeinsame Regelfunktionen und gemessene Einsparungen
-zusammen. Die [Korrekturen U57 bis U60](proper-engine.md#lokale-abnahme-von-u57-bis-u60)
-betreffen neue ICE-Passagen, Pflichtabgänge und die Herkunft und Kosten
-installierter Karten. [U61 und U62](proper-engine.md#lokale-abnahme-von-u61-und-u62)
+Die [Gesamtbilanz nach U62](proper-engine.md#gesamtbilanz-nach-u62)
+beschreibt die Erstprüfung, den aktuellen Bestand, gemeinsame
+Regelfunktionen und gemessene Einsparungen. [U61 und U62](proper-engine.md#lokale-abnahme-von-u61-und-u62)
 beheben Abbrüche der Korp-Planung nach Edgerunner und der
-Wartungsvorschau bei zwei überlasteten Zielen. Die [Messungen zur temporären Programminstallation](proper-engine.md#gemeinsame-auswertung-von-p34-und-p35)
-zeigen trotz weniger Zugriffe bisher keinen stabilen Laufzeitvorteil.
+Wartungsvorschau bei zwei überlasteten Zielen. Die
+[weitere Planung](proper-engine.md#verbleibende-optimierungspotenziale)
+trennt den KI-Importzyklus U63 von den nächsten Gegenproben und
+möglichen Vereinfachungen beim Aufbau von Optionen und Reparaturfolgen.
+
 Die [Zugarchitektur](turn-runtime-architecture.md) beschreibt unter anderem
 gebundene Aktionen und die Rückgabe installierter Programme. Die
 [Runarchitektur](run-runtime-architecture.md#öffentliche-vorschau-einer-umleitung)
