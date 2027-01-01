@@ -2904,7 +2904,6 @@
       "review": {
         "rdReveal": "Cartes de R&D révélées",
         "hqReveal": "Cartes du QG révélées",
-        "revealedHq": "Révélé depuis le QG",
         "finishViewing": "Terminer",
         "seen": "Compris",
         "accessed": "{actor, select, you {Vous avez accédé} runner {Le Runner a accédé} other {La Corpo a accédé}} à {root, select, yes {une amélioration} other {une carte}} {location}.",
@@ -2992,7 +2991,6 @@
         }
       },
       "close": "Fermer",
-      "nowFaceupArchives": "Maintenant face visible dans les archives",
       "damageType": {
         "net": "Dommages nets",
         "meat": "Dommages à la viande",

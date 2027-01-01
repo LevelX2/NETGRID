@@ -317,8 +317,8 @@ describe("run window layering", () => {
     expect(accessReviewModalSource).toContain(
       "/[.!?]$/.test(sourceLabel.trim())",
     );
-    expect(accessReviewModalSource).toContain("hasSingleRevealedCard");
-    expect(accessReviewModalSource).toContain("accessRevealSingleRevealedCard");
+    expect(selectorBlock(".reviewFooter")).toContain("position: sticky");
+    expect(selectorBlock(".exposeReviewCards")).toContain("flex-wrap: wrap");
   });
 
   it("keeps multiaccess reviews match-scoped and acknowledgment-driven", () => {

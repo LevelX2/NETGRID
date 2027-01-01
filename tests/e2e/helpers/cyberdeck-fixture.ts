@@ -21,6 +21,7 @@ export type DeckState = {
   emptyHeap?: boolean;
   heapCount?: number;
   accessDamage?: boolean;
+  review?: "archives" | "expose";
   archiveOpen?: number;
   archiveHidden?: number;
   locale?: "de" | "en" | "fr";
@@ -44,7 +45,7 @@ function script() {
         import de from "./messages/de.json";
         import en from "./messages/en.json";
         import fr from "./messages/fr.json";
-        import { AccessRevealModal } from "./features/actions/AccessReviewModals";
+        import { AccessRevealModal, ExposeReviewModal } from "./features/actions/AccessReviewModals";
         import { BoardField } from "./features/game-board/BoardField";
         import { BoardViewToggle } from "./features/game-board/BoardViewToggle";
         import { BoardLayoutContext, usePhoneBoard } from "./features/game-board/BoardLayout";
@@ -120,6 +121,17 @@ function script() {
                 <CardScaleSettingsContext.Provider value={{ boardPercent: 100, handPercent: 100, tooltipPercent: 100 }}>
                   <BoardLayoutContext.Provider value={{ phone, boardView, setBoardView }}>
                     <output data-testid="done" style={{ position: "fixed", bottom: 0, left: 0 }}>{done}</output>
+                    {state.review === "archives" && <AccessRevealModal
+                      reveal={{ eventId: 2, kind: "archives_reveal", actorSide: "runner", viewerSide: side,
+                        serverLabel: "Archiv", actions: [], revealedCards: archive, archivesRevealCount: archive.length,
+                        status: { kind: "archive", count: archive.length } }}
+                      displayMode="text-card" disabled={false} onAction={noop}
+                      onDismiss={() => setState({side})} />}
+                    {state.review === "expose" && <ExposeReviewModal
+                      review={{ eventId: 3, actorSide: "runner", viewerSide: side, cards: archive,
+                        title: "Cartes révélées", description: "Cartes des serveurs distants",
+                        serverLabels: archive.map((_, i) => "Remote " + (i + 1)) }}
+                      displayMode="text-card" onDismiss={() => setState({side})} />}
                     {state.accessDamage && <AccessRevealModal
                       reveal={{ eventId: 1, kind: "access", actorSide: "runner", viewerSide: side,
                         serverLabel: "HQ", accessOrigin: "hq", actions: [],

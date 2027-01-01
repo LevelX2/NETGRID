@@ -277,6 +277,14 @@ export function CardChoicePanel({
         className={`cardChoiceDialog ${ambienceClass} ${highlighted ? "cueHighlight" : ""}${readableCards ? " readableCards" : ""}${orderedSelection ? " orderedChoice" : ""}${installChoice && choice.options.length === 1 ? " singleInstall" : ""}`}
       >
         <header className="cardChoiceHeader">
+          <WindowEventIcon
+            side={choice.side}
+            kind={windowEventIconKindForChoice({
+              ambience,
+              source: choice.source,
+              title,
+            })}
+          />
           <div className="cardChoiceHeading">
             <p className="cardChoiceSource">
               <span>{t("sourceLabel")}</span>
@@ -302,14 +310,6 @@ export function CardChoicePanel({
           </div>
           <div className="cardChoiceHeaderControls">
             {inspection.controls}
-            <WindowEventIcon
-              side={choice.side}
-              kind={windowEventIconKindForChoice({
-                ambience,
-                source: choice.source,
-                title,
-              })}
-            />
             {hasDisplayOnlyOptions ? (
               <div
                 className="cardChoiceViewToggle"

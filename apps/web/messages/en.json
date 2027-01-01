@@ -2904,7 +2904,6 @@
       "review": {
         "rdReveal": "R&D reveal",
         "hqReveal": "HQ reveal",
-        "revealedHq": "Revealed from HQ",
         "finishViewing": "Finish viewing",
         "seen": "Got it",
         "accessed": "{actor, select, you {You} runner {The Runner} other {The Corp}} accessed {root, select, yes {an upgrade} other {a card}} {location}.",
@@ -2992,7 +2991,6 @@
         }
       },
       "close": "Close",
-      "nowFaceupArchives": "Now faceup in Archives",
       "damageType": {
         "net": "Net damage",
         "meat": "Meat damage",

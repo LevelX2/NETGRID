@@ -10,7 +10,7 @@ import {
   type SelectionId,
 } from "../../lib/presented-player-view";
 import { Award as AgendaIcon, Check, Eye, Trash2 } from "lucide-react";
-import { useRef } from "react";
+import { useRef, type CSSProperties } from "react";
 import { useModalFocus } from "../app-shell/useModalFocus";
 import { DialogCloseButton } from "../app-shell/DialogCloseButton";
 import type {
@@ -50,10 +50,43 @@ import {
   useCardDisplayTextResolver,
 } from "../cards/card-display-settings";
 
-const reviewCardPreviewStyle = {
-  justifySelf: "center",
-  width: "min(156px, 100%)",
-} as const;
+function reviewStyle(count: number): CSSProperties {
+  return { "--review-count": count } as CSSProperties;
+}
+
+function ReviewCards({
+  cards,
+  displayMode,
+  testId,
+  caption,
+}: {
+  cards: DisplayVisibleCard[];
+  displayMode: CardDisplayMode;
+  testId: string;
+  caption(card: DisplayVisibleCard, index: number): string | undefined;
+}) {
+  const displayText = useCardDisplayTextResolver();
+  return (
+    <div className="exposeReviewCards" data-testid={testId}>
+      {cards.map((card, index) => {
+        const detail = caption(card, index);
+        return (
+          <div className="exposeReviewCard" key={`${card.instanceId}-${index}`}>
+            <CardView card={card} displayMode={displayMode} preview />
+            <div className="exposeReviewCardText">
+              {card.known && (
+                <strong>
+                  {displayText(card.definitionId, card.title ?? "").title}
+                </strong>
+              )}
+              {detail && <span>{detail}</span>}
+            </div>
+          </div>
+        );
+      })}
+    </div>
+  );
+}
 
 export type EventWindowSourceCard = {
   definitionId: CardDefinitionId;
@@ -207,9 +240,7 @@ export function AccessRevealModal({
           : "cardRevealedBy",
         { source: sourceTitle! },
       )
-    : isHqAgendaReveal
-      ? t("review.revealedHq")
-      : undefined;
+    : undefined;
   const rdRevealLabel = t("review.rdReveal");
   const title = isGypsyReveal
     ? sourceTitle
@@ -248,8 +279,7 @@ export function AccessRevealModal({
               })
             : t("access");
   const visibleRevealedCards = reveal.revealedCards ?? [];
-  const singleRevealedCard =
-    visibleRevealedCards.length === 1 ? visibleRevealedCards[0] : null;
+  const review = reveal.kind !== "access" && !damageImpact;
   const revealedCardsTestId = isGypsyReveal
     ? "gypsy-rd-reveal-cards"
     : isSecurityPurgeReveal
@@ -302,9 +332,11 @@ export function AccessRevealModal({
       <section
         ref={dialogRef}
         tabIndex={-1}
-        className={`accessRevealPanel ${accessAmbienceClass}`}
+        className={`accessRevealPanel ${review ? "reviewPanel " : ""}${accessAmbienceClass}`}
+        style={review ? reviewStyle(visibleRevealedCards.length) : undefined}
       >
         <div className="accessRevealHeader">
+          {review && <WindowEventIcon kind="access" side={reveal.actorSide} />}
           <div className="accessRevealHeadingText">
             <p className="eyebrow">{eyebrow}</p>
             <h2 id="access-reveal-title">{title}</h2>
@@ -312,6 +344,9 @@ export function AccessRevealModal({
               <p className="accessRevealSource">{overview.source}</p>
             ) : null}
             <p>{description}</p>
+            {review && reveal.status?.kind !== "archive" && statusText && (
+              <p className="accessRevealStatus">{statusText}</p>
+            )}
           </div>
           <div className="accessRevealHeaderActions">
             {damageImpact ? null : (
@@ -324,66 +359,30 @@ export function AccessRevealModal({
           </div>
         </div>
         {progress ? <AccessProgressSummary progress={progress} /> : null}
-        {visibleRevealedCards.length > 1 ? (
-          <div className="exposeReviewCards" data-testid={revealedCardsTestId}>
-            {visibleRevealedCards.map((card, index) => (
-              <div
-                className="exposeReviewCard"
-                key={`${reveal.eventId}-${card.definitionId ?? card.instanceId}-${index}`}
-              >
-                <div style={reviewCardPreviewStyle}>
-                  <CardView card={card} displayMode={displayMode} preview />
-                </div>
-                <div className="exposeReviewCardText">
-                  <strong>
-                    {card.known
-                      ? displayText(card.definitionId, card.title ?? "").title
-                      : null}
-                  </strong>
-                  <span>
-                    {isGypsyReveal
-                      ? gypsyRevealCardStatus(card.type, index, t)
-                      : (revealedCardStatus ?? t("nowFaceupArchives"))}
-                  </span>
-                </div>
-              </div>
-            ))}
-          </div>
-        ) : null}
+        {review && visibleRevealedCards.length > 0 && (
+          <ReviewCards
+            cards={visibleRevealedCards}
+            displayMode={displayMode}
+            testId={revealedCardsTestId}
+            caption={(card, index) =>
+              isGypsyReveal
+                ? gypsyRevealCardStatus(card.type, index, t)
+                : revealedCardStatus
+            }
+          />
+        )}
         <div
-          className={`accessRevealBody${singleRevealedCard ? " hasSingleRevealedCard" : ""}${damageImpact ? " hasDamageImpact" : ""}`}
+          className={
+            review
+              ? "reviewFooter"
+              : `accessRevealBody${damageImpact ? " hasDamageImpact" : ""}`
+          }
         >
-          {reveal.card ? (
+          {reveal.card && (
             <div className="accessRevealCard">
               <CardView card={reveal.card} displayMode={displayMode} preview />
             </div>
-          ) : singleRevealedCard ? (
-            <div
-              className="accessRevealCard accessRevealSingleRevealedCard"
-              data-testid={revealedCardsTestId}
-            >
-              <CardView
-                card={singleRevealedCard}
-                displayMode={displayMode}
-                preview
-              />
-              <div className="exposeReviewCardText">
-                <strong>
-                  {singleRevealedCard.known
-                    ? displayText(
-                        singleRevealedCard.definitionId,
-                        singleRevealedCard.title ?? "",
-                      ).title
-                    : null}
-                </strong>
-                <span>
-                  {isGypsyReveal
-                    ? gypsyRevealCardStatus(singleRevealedCard.type, 0, t)
-                    : (revealedCardStatus ?? t("nowFaceupArchives"))}
-                </span>
-              </div>
-            </div>
-          ) : null}
+          )}
           <div className="accessRevealDecision">
             {damageImpact ? (
               <AccessDamageStage
@@ -399,22 +398,24 @@ export function AccessRevealModal({
               />
             ) : (
               <>
-                <WindowEventIcon
-                  side={reveal.actorSide}
-                  kind={
-                    outcome?.kind === "trashed"
-                      ? "trash"
-                      : outcome?.kind === "stolen"
-                        ? "agenda"
-                        : "access"
-                  }
-                />
-                {reveal.followupNotices?.map(notice => (
+                {!review && (
+                  <WindowEventIcon
+                    side={reveal.actorSide}
+                    kind={
+                      outcome?.kind === "trashed"
+                        ? "trash"
+                        : outcome?.kind === "stolen"
+                          ? "agenda"
+                          : "access"
+                    }
+                  />
+                )}
+                {reveal.followupNotices?.map((notice) => (
                   <p key={notice.kind} className="accessRevealStatus">
                     {accessNoticeText(t, notice)}
                   </p>
                 ))}
-                <p className="accessRevealStatus">{statusText}</p>
+                {!review && <p className="accessRevealStatus">{statusText}</p>}
                 <div className="accessRevealActions">
                   {choiceOptions.length > 0
                     ? choiceOptions.map((option) => (
@@ -501,7 +502,9 @@ export function AccessRevealModal({
                           ? t("confirmAgenda")
                           : reveal.dismissLabel
                             ? t(`review.${reveal.dismissLabel}`)
-                            : "OK"}
+                            : review
+                              ? t("continue")
+                              : "OK"}
                       </span>
                     </button>
                   ) : null}
@@ -626,10 +629,12 @@ export function ExposeReviewModal({
       <section
         ref={dialogRef}
         tabIndex={-1}
-        className={`accessRevealPanel exposeReviewPanel ${outermostIce ? "outermostIceReviewPanel " : ""}${interactionAmbienceClassName("access")}`}
+        className={`accessRevealPanel reviewPanel ${interactionAmbienceClassName("access")}`}
+        style={reviewStyle(review.cards.length)}
       >
         <div className="accessRevealHeader">
-          <div>
+          <WindowEventIcon kind="access" side={review.actorSide} />
+          <div className="accessRevealHeadingText">
             <p className="eyebrow">
               {outermostIce
                 ? displayText(
@@ -646,7 +651,6 @@ export function ExposeReviewModal({
             {outermostIce ? null : <p>{review.description}</p>}
           </div>
           <div className="accessRevealHeaderActions">
-            <WindowEventIcon kind="access" side={review.actorSide} />
             {outermostIce ? null : (
               <DialogCloseButton
                 buttonRef={closeRef}
@@ -656,29 +660,13 @@ export function ExposeReviewModal({
             )}
           </div>
         </div>
-        <div className="exposeReviewCards" data-testid="expose-review-cards">
-          {review.cards.map((card, index) => (
-            <div
-              className="exposeReviewCard"
-              key={`${review.eventId}-${card.definitionId ?? card.instanceId}-${index}`}
-            >
-              <div style={reviewCardPreviewStyle}>
-                <CardView card={card} displayMode={displayMode} preview />
-              </div>
-              <div className="exposeReviewCardText">
-                <strong>
-                  {card.known
-                    ? displayText(card.definitionId, card.title ?? "").title
-                    : null}
-                </strong>
-                {review.serverLabels[index] ? (
-                  <span>{review.serverLabels[index]}</span>
-                ) : null}
-              </div>
-            </div>
-          ))}
-        </div>
-        <div className="accessRevealActions exposeReviewActions">
+        <ReviewCards
+          cards={review.cards}
+          displayMode={displayMode}
+          testId="expose-review-cards"
+          caption={(_, index) => review.serverLabels[index]}
+        />
+        <div className="accessRevealActions reviewFooter">
           <button
             className="button primary"
             onClick={onDismiss}
