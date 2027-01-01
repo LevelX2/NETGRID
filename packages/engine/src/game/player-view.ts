@@ -32,7 +32,7 @@ export function selectCurrentPlayerView<T>(
       typeof options.publicEventLimit,
       options.publicEventLimit,
       options.publicTable === true,
-      options.includeCorpRemotePlanning === true,
+      options.includeCorpRemotePlanning ?? false,
       options.includeRunnerRootObservations === true,
     ]),
     () => projectCurrentPlayerView(state, side, options),

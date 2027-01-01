@@ -4,7 +4,7 @@ import type {
 } from "../simulation/corp-offer-deck";
 import type { CorpPositionFeatures } from "../simulation/corp-position-features";
 import { isRemoteServerId, type AiDecisionInput } from "@netgrid/shared";
-import { visibleInstalledRoot } from "../runtime/visible-server-cards";
+import { remoteCapacity } from "../corp/scoring-remote/scoring-remote-sites";
 import { punishExecutionForAction } from "../corp/punish/punish-route-facts";
 import { currentLegalActionsById } from "../actions/current-legal-action";
 import { hasCorpActionRiskProjection, readCorpActionRiskProjection } from "../corp/defense/corp-action-risk-projection";
@@ -705,17 +705,20 @@ export function singleAgendaOpening(input: AiDecisionInput) {
   );
 }
 
-function vacantFort(site: AiDecisionInput["playerView"]["servers"][number]) {
+function vacantFort(
+  input: AiDecisionInput,
+  site: AiDecisionInput["playerView"]["servers"][number],
+) {
   return (
     isRemoteServerId(site.id) &&
     site.ice.length > 0 &&
-    !visibleInstalledRoot(site).length
+    remoteCapacity(input.playerView, site) === "vacant"
   );
 }
 
 export function reusableAgendaSite(input: AiDecisionInput, server: string) {
   return input.playerView.servers.some(
-    (site) => site.id === server && vacantFort(site),
+    (site) => site.id === server && vacantFort(input, site),
   );
 }
 
@@ -723,7 +726,7 @@ export function canTransferAgenda(input: AiDecisionInput) {
   const view = input.playerView;
   return (
     singleAgendaOpening(input) ||
-    (view.servers.some(vacantFort) &&
+    (view.servers.some((site) => vacantFort(input, site)) &&
       view.own.gripOrHq.filter((c) => c.known && c.type === "agenda").length ===
         1)
   );

@@ -5,7 +5,7 @@ import {
   visibleRunnerNextTurnPreparationCreditGain,
   visibleRunnerPreparationIncomePerClick,
 } from "@netgrid/engine";
-import type { AiDecisionInput } from "@netgrid/shared";
+import { isRemoteServerId, type AiDecisionInput } from "@netgrid/shared";
 import type { CorpExactIceRezRouteProjection } from "../../runtime/corp-exact-ice-rez-route";
 import {
   assessBestFundedCorpScoreProtection,
@@ -21,7 +21,7 @@ import {
   compareExactProbabilities,
   type ExactProbability,
 } from "../../runtime/corp-score-protection-assessment";
-import { reusableScoreFort } from "../../corp-deck-playbook";
+import { remoteCapacity } from "../scoring-remote/scoring-remote-sites";
 import { decisionDerivedValue } from "../../decision-derived-cache";
 
 /** Conditional exposure of this exact terminal HQ agenda after a random shuffle.
@@ -609,7 +609,12 @@ export function vacantFortStopCost(
   server: AiDecisionInput["playerView"]["servers"][number],
   centralReserve: number,
 ) {
-  if (server.root.length && !reusableScoreFort(input, server.id)) return;
+  if (
+    isRemoteServerId(server.id)
+      ? remoteCapacity(input.playerView, server) !== "vacant"
+      : server.root.length > 0
+  )
+    return;
   const result = nextTurnFortProtection(input, server, {
     available: corpGeneralCredits(input.playerView.own),
     reserved: centralReserve,

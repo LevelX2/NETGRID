@@ -1,3 +1,4 @@
+import { remoteCapacity } from "../corp/scoring-remote/scoring-remote-sites";
 import type {
   CorpTurnForecast,
   CorpTurnOption,
@@ -687,7 +688,8 @@ export function positionOutlooks(
         s.clicksAfter > (i ? steps[i - 1]!.clicksAfter : before.clicks));
     const scoreSite = accelerators.size && head.payload?.placement === "ice" &&
       view.servers.find(s => isRemoteServerId(s.id) &&
-        !s.root.length && s.ice.some(c => c.instanceId === head.source));
+        remoteCapacity(view, s) === "vacant" &&
+        s.ice.some(c => c.instanceId === head.source));
     // A protected, still empty site can have a financing question even
     // without an agenda in HQ. Keep the unspent-credit line as a control.
     // This is a question for the existing end evaluator, not a fort bonus.
@@ -699,7 +701,7 @@ export function positionOutlooks(
       view.servers.find(
         (site) =>
           isRemoteServerId(site.id) &&
-          !site.root.length &&
+          remoteCapacity(view, site) === "vacant" &&
           site.ice.some((card) => card.instanceId === head.source),
       );
     const cashPath =

@@ -5,7 +5,7 @@ import {
   assessCorpAgendaWindowRisk,
   type AgendaRezLedger,
 } from "../corp/defense/corp-agenda-window-risk";
-import { visibleInstalledRoot } from "../runtime/visible-server-cards";
+import { remoteCapacity } from "../corp/scoring-remote/scoring-remote-sites";
 import {
   positionContinuation,
   type CorpPositionOutlook,
@@ -37,7 +37,7 @@ export function holdSiteQuote(
       if (
         !isRemoteServerId(site.id) ||
         !site.ice.length ||
-        visibleInstalledRoot(site).length
+        remoteCapacity(current.playerView, site) !== "vacant"
       )
         continue;
       const target = input.playerView.servers.some((s) => s.id === site.id)

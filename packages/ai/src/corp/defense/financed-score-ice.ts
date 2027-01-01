@@ -1,3 +1,4 @@
+import { remoteCapacity } from "../scoring-remote/scoring-remote-sites";
 import type {
   AiDecisionInput,
   LegalAction,
@@ -170,7 +171,7 @@ export function hasFinancedOpeningStop(
     const server = view.servers.find(
       (s) =>
         isRemoteServerId(s.id) &&
-        !s.root.length &&
+        remoteCapacity(view, s) === "vacant" &&
         s.ice.length === 1 &&
         s.ice[0]?.instanceId === action.payload?.targetCardId,
     );
@@ -314,7 +315,7 @@ function stagedScoreLease(
   const server = view.servers.find(
     (s) =>
       isRemoteServerId(s.id) &&
-      !s.root.length &&
+      remoteCapacity(view, s) === "vacant" &&
       s.ice.length === 1 &&
       s.ice[0]?.instanceId === action.payload?.targetCardId,
   );

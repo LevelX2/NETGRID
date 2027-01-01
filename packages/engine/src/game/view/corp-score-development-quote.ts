@@ -5,6 +5,7 @@ import {
   type GameState,
   type LegalAction,
 } from "@netgrid/shared";
+import { cardImplementationForDefinitionId } from "../../card-implementations/registry";
 import { maxHandSize } from "../../ability-engine/effective-values";
 import {
   installationQuotePrivateBoundaryCrossed,
@@ -17,6 +18,23 @@ import { corpMandatoryDrawCounts } from "../hidden-zone/corp-draw-counts";
 import { agendaPoints } from "../win-conditions";
 import { definitionFor } from "../state/card-server-lookup";
 import { visibleCorpScoreContinuationQuote } from "./visible-corp-score-continuation-quote";
+
+// A continuous modifier ceases with the installation. The native transition
+// recomputes all subsequent costs. A triggered effect is a separate boundary.
+function projectedDeparture(state: GameState, asset: string) {
+  const source = state.cardInstances[asset]!;
+  if (!source.rezzed) return true;
+  const card = cardImplementationForDefinitionId(source.definitionId);
+  return (
+    !!card?.modifiers?.length &&
+    card.modifiers.every(
+      (m) => m.kind === "rez_cost" || m.kind === "ice_strength",
+    ) &&
+    !Object.values(card.lifecycle ?? {}).some((effects) =>
+      Array.isArray(effects) ? effects.length : !!effects,
+    )
+  );
+}
 
 /** Run only legal deterministic segments. Nothing past a reaction or draw
  * becomes an executable action or a revealed outcome in the decision input. */
@@ -58,8 +76,7 @@ export function quoteCorpScoreDevelopment(
   if (bound.choiceRequirements?.length)
     return { ...binding, complete: false, reason: "unsupported_installation" };
   if (bound.payload?.rootReplacement) {
-    // A single dormant asset can leave through the native install transition.
-    // Active effects, departure draws and ambiguous slots require a fresh view.
+    // Require one unambiguous departure and stop before a draw or choice.
     const assets = state.corp.servers
       .find((fort) => fort.id === targetServerId)
       ?.root.filter((id) => definitionFor(state, id).type === "asset");
@@ -68,7 +85,7 @@ export function quoteCorpScoreDevelopment(
       bound.payload.rootReplacement !== "asset_to_agenda" ||
       bound.payload.rootDepartureDrawCount ||
       assets?.length !== 1 ||
-      state.cardInstances[assets[0]!]!.rezzed
+      !projectedDeparture(state, assets[0]!)
     )
       return {
         ...binding,

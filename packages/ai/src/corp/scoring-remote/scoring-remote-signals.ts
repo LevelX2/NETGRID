@@ -20,6 +20,7 @@ import {
 import type { RemoteDoctrineProfile } from "../../remote-doctrine-profile";
 
 import { isCorpOpeningTurnSerial } from "../../runtime/corp-opening-rush";
+import { remoteCapacity } from "./scoring-remote-sites";
 import { visibleAgendaInstallations } from "../../runtime/visible-agenda-facts";
 
 import { planInstanceIdForProposal } from "../../plans/plan-instance";
@@ -230,7 +231,11 @@ export function buildCorpScoringRemoteProjectSignals(
               : "reuse",
       cadenceOpen: cadence.open,
       band: doctrine.protectionTarget,
-      sites: [...remotes.map((s) => s.id), "new_remote"].map((server) => {
+      sites: [...remotes, undefined].map((fort) => {
+        const server = fort ? fort.id : "new_remote";
+        const capacity = fort
+          ? remoteCapacity(params.input.playerView, fort)
+          : "new";
         const leaseProjects = scoreSites
           .filter((p) => p.server === server)
           .map((p) => p.project);
@@ -239,7 +244,10 @@ export function buildCorpScoringRemoteProjectSignals(
             ? "new"
             : leaseProjects.length
               ? "lease"
-              : claims.some((c) => c.serverId === server)
+              : claims.some((c) => c.serverId === server) ||
+                  capacity === "blocked" ||
+                  (capacity === "replace" &&
+                    !visibleAgendaInstallations(params.input).hasAgenda)
                 ? "occupied"
                 : targetServerAvailability(
                       params.input,
@@ -251,6 +259,7 @@ export function buildCorpScoringRemoteProjectSignals(
                   : "uncertified";
         return {
           server,
+          capacity,
           leaseProjects,
           ...(selection?.competing
             ? {
@@ -520,7 +529,9 @@ function preferredReusableRemote(
     if (
       !isRemoteServerId(server.id) ||
       claims.some((c) => c.serverId === server.id) ||
-      !(hasAgenda ? targets.has(server.id) : quotedPlacement(input, server))
+      !(hasAgenda
+        ? targets.has(server.id)
+        : remoteCapacity(input.playerView, server) === "vacant")
     )
       return [];
     const maturity = maturityFor(server.id);
@@ -543,19 +554,6 @@ function preferredReusableRemote(
   )[0]?.server.id;
 }
 
-function quotedPlacement(
-  input: AiDecisionInput,
-  server: AiDecisionInput["playerView"]["servers"][number],
-): boolean | undefined {
-  const placement = server.corpAgendaRootPlacement;
-  if (
-    placement?.serverId === server.id &&
-    placement.stateVersion === input.playerView.stateVersion &&
-    typeof placement.canReceiveAgenda === "boolean"
-  )
-    return placement.canReceiveAgenda;
-}
-
 function targetServerAvailability(
   input: AiDecisionInput,
   serverId: string,
@@ -569,12 +567,15 @@ function targetServerAvailability(
   if (scoreSites.some((site) => site.server === serverId)) return "available";
   if (claims.some((claim) => claim.serverId === serverId)) return "unavailable";
 
-  const placement = quotedPlacement(input, server);
-  if (placement !== undefined) return placement ? "available" : "unavailable";
-
-  return visibleAgendaInstallations(input).targets.has(serverId)
-    ? "available"
-    : "unknown";
+  const capacity = remoteCapacity(input.playerView, server);
+  if (capacity === "vacant") return "available";
+  if (capacity === "blocked") return "unavailable";
+  // A concrete agenda can consider a replacement. Without one, the
+  // incumbent asset has not released the slot to the prebuild project.
+  const offers = visibleAgendaInstallations(input);
+  if (capacity === "replace")
+    return offers.hasAgenda ? "available" : "unavailable";
+  return offers.targets.has(serverId) ? "available" : "unknown";
 }
 
 type RemoteSupportReceipt = ReturnType<typeof appliedRemoteSupportReceipt>;

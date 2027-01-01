@@ -1,3 +1,4 @@
+import { remoteCapacity } from "../scoring-remote/scoring-remote-sites";
 import type { AiDecisionInput } from "@netgrid/shared";
 import { readCorpAgendaInstallTiming } from "../../actions/corp-agenda-install-score-horizon";
 import type { ActionSemanticCandidate } from "../../action-semantic-candidate-types";
@@ -102,7 +103,7 @@ export function withCorpAgendaSafekeeping(
   const lastClickCustody =
     input.playerView.own.clicks === 1 &&
     project.routeAssessment === "corp_last_click_score_install_deferred" &&
-    server.root.length === 0 &&
+    remoteCapacity(input.playerView, server) === "vacant" &&
     server.ice.length > 0 &&
     timing?.maximumCurrentTurnAdvances === 0 &&
     timing.advancementRequirement > timing.nextCorpTurnFlexibleClicks &&

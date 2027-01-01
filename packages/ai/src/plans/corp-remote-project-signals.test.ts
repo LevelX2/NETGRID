@@ -150,6 +150,7 @@ describe("resident Corp scoring remote project", () => {
       serverId: "r1",
       stateVersion: spent.stateVersion,
       canReceiveAgenda: true,
+      replacesAssets: false,
     });
     expect(
       getPlayerView(spent, "runner", {
@@ -225,6 +226,7 @@ describe("resident Corp scoring remote project", () => {
       serverId: "r2",
       stateVersion: waiting.playerView.stateVersion - 1,
       canReceiveAgenda: false,
+      replacesAssets: false,
     };
     const assessMaturityForServer = vi.fn();
     const [signal] = buildCorpScoringRemoteProjectSignals({
@@ -926,6 +928,7 @@ describe("resident Corp scoring remote project", () => {
       serverId: "r2" as const,
       stateVersion: 10,
       canReceiveAgenda: true,
+      replacesAssets: false,
     };
     expect(build(true).serverId).toBe("new_remote");
     site.corpAgendaRootPlacement = { ...placement, stateVersion: 9 };
@@ -1211,6 +1214,7 @@ function input(): AiDecisionInput {
     side: "corp",
     actionNumber: 10,
     playerView: {
+      side: "corp",
       stateVersion: 10,
       turnSerial: 8,
       own: {

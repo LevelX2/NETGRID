@@ -171,6 +171,12 @@ describe("corp score defense continuity", () => {
       id: "r1",
       label: "Remote 1",
       root: [],
+      corpAgendaRootPlacement: {
+        serverId: "r1",
+        stateVersion: 42,
+        canReceiveAgenda: true,
+        replacesAssets: false,
+      },
       ice: [
         {
           instanceId: "shock-r",
@@ -221,6 +227,15 @@ describe("corp score defense continuity", () => {
     expect(
       corpRemoteHasEngineQuotedFundableScoreFriction(input, "r1", 3),
     ).toBe(true);
+    input.playerView.servers[0]!.corpAgendaRootPlacement = {
+      serverId: "r1",
+      stateVersion: 41,
+      canReceiveAgenda: true,
+      replacesAssets: false,
+    };
+    expect(
+      corpRemoteHasEngineQuotedReusableScoreFriction(input, "r1"),
+    ).toBe(false);
   });
 
   it("does not force score reuse over a persistent remote root", () => {
@@ -228,6 +243,12 @@ describe("corp score defense continuity", () => {
     input.playerView.servers[0] = {
       id: "r1",
       label: "Remote 1",
+      corpAgendaRootPlacement: {
+        serverId: "r1",
+        stateVersion: 42,
+        canReceiveAgenda: true,
+        replacesAssets: true,
+      },
       root: [
         {
           instanceId: "economy-asset",
@@ -264,6 +285,7 @@ describe("corp score defense continuity", () => {
 function decisionInput(stateVersion: number): AiDecisionInput {
   return {
     playerView: {
+      side: "corp",
       stateVersion,
       own: {
         gripOrHq: [

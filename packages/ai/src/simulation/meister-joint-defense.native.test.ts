@@ -2,6 +2,7 @@ import { removeFromAllZones } from "../../../engine/src/game/state/zone-mutation
 import { releaseAiMatchRuntime } from "../runtime/match-runtime-memory";
 import { assessCorpTerminalAgendaDefense } from "../corp/defense/corp-terminal-agenda-defense";
 import {
+  createCorpTurnForecast,
   getLegalActions,
   getPlayerView,
   validateGameState,
@@ -235,7 +236,24 @@ it("keeps the affordable central selection when pricing the empty destination fo
   expect(bill.eligible).toContain(layer);
   const chosen = bill.alternatives[0]!;
   expect(chosen.paid).toMatchObject([{ server: "rd", credits: 5 }]);
-  const held = heldAgendaFacts({ input, agenda }, q.runnerWindow);
+  // The risk attached to a legal action proves payments, not a future
+  // placement. The planner uses the separate native turn forecast for both.
+  const riskOnly = heldAgendaFacts({ input, agenda }, q.runnerWindow);
+  if (riskOnly.status !== "known") throw Error("missing risk-only HQ facts");
+  expect(
+    holdSiteQuote(input, riskOnly.current, agenda, chosen.rez, bill.eligible)!(),
+  ).toEqual({ status: "unproved" });
+  const window = createCorpTurnForecast(root, true).wait();
+  if (!window.complete) throw Error(window.reason);
+  const target = window.projectedView.servers.find((s) => s.id === "r1")!;
+  expect(target.corpAgendaRootPlacement).toEqual({
+    serverId: target.id,
+    stateVersion: window.projectedView.stateVersion,
+    canReceiveAgenda: true,
+    replacesAssets: false,
+  });
+  expect(compareFundedDefense(0.5)(input, window).comparison).toEqual(bill);
+  const held = heldAgendaFacts({ input, agenda }, window);
   if (held.status !== "known") throw Error("missing HQ facts");
   expect(holdSiteQuote(input, held.current, agenda, chosen.rez)!()).toEqual({
     status: "unproved",

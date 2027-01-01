@@ -52,6 +52,7 @@ import { compareDrawOrder } from "./corp-draw-order";
 import { inspectIceSupply } from "./corp-ice-supply";
 import { profitableIceSearch, reviewIceSearch } from "./corp-ice-search";
 import { unconfirmedHqCover } from "./corp-planned-hq-draw";
+import { remoteCapacity } from "../corp/scoring-remote/scoring-remote-sites";
 import { earlyFortRefusal } from "./corp-early-fort";
 import {
   fortContribution,
@@ -1672,12 +1673,13 @@ export function preparePlanCompetition(
       if (old && priorRoot.hold && holding && installs && compareTurns &&
           s.input.profileId === "corp-maestro-v0.1-hard" &&
           v.servers.some(site => site.id === old.server && site.ice.length &&
-            !visibleInstalledRoot(site).length)) {
+            remoteCapacity(v, site) === "vacant")) {
         const path = options[reference]!.outlook!;
         const site = windows?.get(path.after);
         if (site?.complete && !site.projectedView.servers.some(other =>
             other.id !== old.server && isRemoteServerId(other.id) &&
-            other.ice.length && !visibleInstalledRoot(other).length) &&
+            other.ice.length &&
+            ["vacant", "unknown"].includes(remoteCapacity(site.projectedView, other))) &&
             path.steps.slice(1).every(step => step.type === "gain_credit")) {
           for (const row of rows) {
             const card = installs.get(row.index);
