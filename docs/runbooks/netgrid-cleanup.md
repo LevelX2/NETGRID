@@ -38,10 +38,21 @@ Status und der letzte Lauf maßgeblich. Eine Prüfung ohne fällige Partien trä
 Vor jeder Löschung die ausdrückliche Bestätigung für den betroffenen Umfang
 prüfen. Erst nach Wissensrückführung und Referenzprüfung bereinigen. Git hält
 die Historie. Aktive Dateien, dynamische Consumer, Gates, lokale Daten und
-benötigte Nachweise schützen. Eigene temporäre Ausgaben, Screenshots und
-Zwischenstände berücksichtigen. Unversionierte oder fremde Arbeit bei
-Unsicherheit erhalten. Laufende Server, ihre Builds, private Kartenquellen,
-Werkzeuge und Secrets schützen.
+benötigte Nachweise schützen. Unversionierte oder fremde Arbeit bei Unsicherheit
+erhalten. Laufende Server, ihre Builds, private Kartenquellen, Werkzeuge und
+Secrets schützen.
+
+Eigene temporäre Screenshots, Videos, Playwright-Traces und vergleichbare
+Testausgaben einschließlich aller Kopien auch außerhalb des Worktrees prüfen.
+Nur bei einem konkreten fachlichen Bedarf über den Abschluss hinaus um
+Aufbewahrung bitten. Dabei die Dateien und den Grund nennen, etwa einen
+offenen Darstellungsfehler, der sich nur anhand der Aufnahme nachvollziehen
+lässt. Ein Chatlink oder die eigene Einstufung als Nachweis genügt dafür nicht.
+
+Nur ausdrücklich vom Nutzer für diesen Zweck freigegebene Dateien aufbewahren.
+Bei `Ende` die übrigen eigenen temporären Ausgaben und Zwischenstände des
+Auftrags im bestätigten Umfang entfernen. Fehlt für eine Löschung die
+Bestätigung, diese gezielt einholen.
 
 Nach Integration und bei der täglichen Bereinigung beide Worktree-Orte prüfen
 (`C:\Users\Lui\.codex\worktrees` und `C:\Projekte\NETGRID-worktrees`).

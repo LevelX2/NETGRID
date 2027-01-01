@@ -354,6 +354,12 @@ anwenden. Aktive Worktrees, fremde Änderungen, Laufzeitdaten, Secrets,
 die zentrale KI-Evidence-Registry, ihre Backups und benötigte Nachweise
 schützen. Blockierte Reste vor Abschluss gemäß Runbook übergeben.
 
+Eigene temporäre Screenshots, Bildschirmaufnahmen, Playwright-Traces und
+vergleichbare Testausgaben nur über den Abschluss hinaus aufbewahren, wenn
+ein konkreter fachlicher Grund vorliegt und der Nutzer die Aufbewahrung
+der betreffenden Dateien ausdrücklich freigegeben hat. Nur bei begründetem
+Bedarf um Freigabe bitten. Das gilt auch für Kopien und im Chat verlinkte Dateien.
+
 ## Testbetrieb
 
 Vor Testauswahl, Erstellung oder Änderung von Prüfungen, Testausführung
