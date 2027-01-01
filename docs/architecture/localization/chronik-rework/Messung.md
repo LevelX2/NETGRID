@@ -807,3 +807,31 @@ Keine Gesamtreduktion. Tatsächliche spätere Übernahme und beide
 Upstreambestätigungen führen die privaten Integrationsnachweise.
 Keine Browser-, Undo-, CI-, Last-, Performance- oder Gesamtabnahme;
 weitere Familien und Modusrückbau bleiben offen.
+
+### Weiterer main-Abgleich vor der Nutzerpause
+
+Nach der bereits geprüften Pausendokumentation lief main mit Änderungen an
+Such-/Choice-Ownern, öffentlichen Bindungen und Shared-Parametern weiter.
+Main 81fdbaffdd57df5cdb27084662df3b1ebd090b0f wurde deshalb ebenfalls zuerst
+konfliktfrei in den eigenen Worktree übernommen. Kombinierter Prüfstand
+1a66a3f90228c57a2878dc2aea54c8d682619c0c, Baum 0b2985305480ab0a144211a5ee3e75f387616d79.
+Die erste Abnahme samt Architekturfindings bleibt quellengebunden gültig;
+das neue native Delta erhielt eigene enge Nachprüfungen.
+
+Dieselben 40 Native-/Shared- und 41 Webfälle sind erneut frisch grün;
+17/12 strikte Einstiege mit 2462/2739 tatsächlichen Programmdateien,
+Exit0 und keine Diagnose. Engine-Struktur1109/0, ChoiceSource275 und
+Paketgrenzen4971 frisch grün. Diese Werte gehören zum zweiten Mainstand;
+1110/0,276,4972 bleiben Ergebnisse des vorherigen Mainstands.
+I18n5994/3/74 anhand derselben85 unveränderten Checker-/Eingabeblobs
+wiederverwendet. Alle tatsächlichen vollständigen Logs, Konfigurationen,
+178 Quellbindungen je Prüfung und Zusammenführungsbelege bleiben privat
+unter CHR-06b.16-A-Main2-* erhalten. Der erste Helferstart scheiterte
+vor jedem Test am Git-Ausgabepuffer; nach dokumentierter reiner
+Helferkorrektur wurden unveränderte Selektoren und Sollwerte ausgeführt.
+
+Modell unverändert138/28298,+79 eigenesB16 und0fremdeModellzeilen seit28219,
++2621gegenUrsprung25677. Keine Gesamtreduktion. Tatsächliche abschließende
+unabhängige Prüfung und Übernahme stehen im privaten Integrationsnachweis;
+keine weitere Familie, breite Prüfung oder Gesamtabnahme. Die Nutzerpause
+und die dokumentierte Empfehlung zur Konsolidierung vor neuen Familien gelten.
