@@ -1,4 +1,4 @@
-import { expect, test } from "@playwright/test";
+import { expect, test, type Page, type WebSocketRoute } from "@playwright/test";
 import type { ApiCreateMatchResponse } from "../../packages/shared/src/index";
 import names from "../../apps/web/i18n/standard-deck-names.json" with { type: "json" };
 import deckCatalog from "../../data/decks/standard-deck-catalog-1.0.0.json" with { type: "json" };
@@ -42,6 +42,13 @@ function standardDeckName(snapshotId: string): string {
 
 const runnerDeckName = standardDeckName(PRODUCT_DEFAULT_RUNNER_SNAPSHOT_ID);
 const corpDeckName = standardDeckName(PRODUCT_DEFAULT_CORP_SNAPSHOT_ID);
+
+async function openInformation(page: Page) {
+  await page.getByRole("button", { name: /Partie und Meldungen öffnen/ }).click();
+  const dialog = page.getByRole("dialog", { name: "Partie und Meldungen" });
+  await expect(dialog).toBeVisible();
+  return dialog;
+}
 
 // No account and no shared state: each test opens its own guest contexts.
 test.describe("Spielablauf im Browser", () => {
@@ -88,13 +95,86 @@ test.describe("Spielablauf im Browser", () => {
         name: runnerDeckName,
       }),
     ).toBeVisible();
-    await page.locator(".matchDetailsToggle").click();
-    const details = page.locator("#match-details-strip");
-    await expect(details.locator(".matchStripNotice").first()).toContainText(
-      `Du spielst mit „${runnerDeckName}“.`,
-    );
-    await expect(details.locator("dl")).toContainText(runnerDeckName);
-    await expect(details).not.toContainText("Gegnerisches Deck");
+    const details = await openInformation(page);
+    await expect(details.locator(".informationPlayer.side-runner")).toContainText(runnerDeckName);
+    await expect(details.locator(".informationPlayer.side-corp span")).toHaveCount(0);
+    await details.getByRole("button", {name: "Meldungen", exact: true}).click();
+    await expect(details.locator(".noticeHistoryText")).toHaveText(["Spiel begonnen."]);
+  });
+
+  test("Deckfehler bleibt im Verlauf und erhält nach erneutem Laden einen übersetzten Abschluss", async ({ page }) => {
+    let available = false;
+    await page.route("**/api/decks/library", route => available
+      ? route.fulfill({ json: { decks: [] } })
+      : route.fulfill({ status: 503, json: { error: { message: "unavailable" } } }));
+    await openApp(page);
+    await page.getByRole("button", { name: "Decks", exact: true }).click();
+    const notice = page.locator(".informationNotice.error");
+    await notice.getByRole("button", { name: "Meldung einklappen" }).click();
+    await page.getByRole("button", { name: "Neues Spiel", exact: true }).click();
+    await expect(notice).toHaveCount(0);
+    await page.getByRole("button", { name: /Meldungen öffnen/ }).click();
+    const dialog = page.getByRole("dialog", { name: "Partie und Meldungen" });
+    await expect(dialog.getByText("Offen", { exact: true })).toBeVisible();
+    available = true;
+    await dialog.getByRole("button", { name: "Erneut laden" }).click();
+    await expect(dialog.getByText("Decks geladen.", { exact: true })).toBeVisible();
+    await expect(dialog.locator(".informationProblemState")).toHaveText(/Behoben am/);
+    await expect(dialog.getByRole("button", { name: "Erneut laden" })).toHaveCount(0);
+  });
+
+  test("Partie behält beim Neuladen die Startmeldung ohne falschen Ausfall", async ({ page }) => {
+    await openApp(page);
+    await page.getByTestId("play-mode-human-vs-ai").click();
+    await page.getByTestId("create-match").click();
+    await expect(page.getByTestId("active-game")).toBeVisible();
+    const initial = await openInformation(page);
+    const id = await initial.locator(".informationMatchId code").innerText();
+    await page.setViewportSize({width: 320, height: 720});
+    const row = initial.locator(".informationMatchId");
+    await expect(row.locator("code")).toBeInViewport({ratio: 1});
+    expect(await row.evaluate(element => element.scrollWidth <= element.clientWidth)).toBe(true);
+    await page.keyboard.press("Escape");
+    await Promise.all([
+      page.waitForEvent("load"),
+      page.evaluate(() => window.location.reload()),
+    ]);
+    await expect(page.getByRole("button", { name: /Verbunden.*Partie und Meldungen öffnen/ })).toBeVisible();
+    const dialog = await openInformation(page);
+    await expect(dialog.locator(".informationMatchId code")).toHaveText(id);
+    await dialog.getByRole("button", { name: "Meldungen", exact: true }).click();
+    await expect(dialog.locator(".noticeHistoryText")).toHaveText(["Spiel begonnen."]);
+  });
+
+  test("Verbindungswarnung bleibt bis zur bewussten Wiederverbindung bedienbar", async ({ page }) => {
+    const connections: WebSocketRoute[] = [];
+    await page.routeWebSocket(/\/ws(?:\?|$)/, socket => {
+      connections.push(socket);
+      socket.connectToServer();
+    });
+    await openApp(page);
+    await page.getByTestId("play-mode-human-vs-ai").click();
+    await page.getByTestId("create-match").click();
+    await expect(page.getByRole("button", { name: /Verbunden.*Partie und Meldungen öffnen/ })).toBeVisible();
+    const surface = page.locator(".informationCompactSlot");
+    await expect(surface).toHaveCount(0);
+    await connections[0]!.close({code: 1011});
+    await expect(surface.getByRole("alert")).toBeVisible();
+    await page.setViewportSize({width: 320, height: 720});
+    await expect(surface.getByRole("alert")).toBeInViewport({ratio: 1});
+    await surface.getByRole("button", {name: "Meldung einklappen"}).click();
+    await expect(surface.getByRole("button", {name: "Wieder verbinden"})).toHaveCount(0);
+    await surface.getByRole("button", {name: "Meldung ausklappen"}).click();
+    await surface.getByRole("button", {name: "Meldungen"}).click();
+    const history = page.getByRole("dialog", {name: "Partie und Meldungen"});
+    await expect(history.getByText("Offen", {exact: true})).toBeVisible();
+    await page.keyboard.press("Escape");
+    expect(connections).toHaveLength(1);
+    await surface.getByRole("button", {name: "Wieder verbinden"}).click();
+    await expect(surface.getByRole("status")).toContainText("Wiederverbindung abgeschlossen");
+    await expect(surface.getByRole("button", {name: "Wieder verbinden"})).toHaveCount(0);
+    await expect(surface).toHaveCount(0);
+    expect(connections).toHaveLength(2);
   });
 
   test("Spieleruhr gegen die KI pausiert im Hintergrund und läuft sichtbar weiter", async ({
@@ -136,14 +216,10 @@ test.describe("Spielablauf im Browser", () => {
     await createHumanVsAiGame(page, "v1-0-7-ai-desktop");
 
     await expectActiveBoardBasics(page);
-    await page.locator(".matchDetailsToggle").click();
-    const details = page.locator("#match-details-strip");
-    await expect(details).toContainText("Eigenes Deck");
-    await expect(details).toContainText("Gegnerisches Deck");
-    const fields = details.locator(":scope > :not(.matchStripNotice)");
-    await expect(fields.filter({ hasText: runnerDeckName })).toBeVisible();
-    await expect(fields.filter({ hasText: corpDeckName })).toBeVisible();
-    await page.locator(".matchDetailsToggle").click();
+    const details = await openInformation(page);
+    await expect(details.locator(".informationPlayer.side-runner")).toContainText(runnerDeckName);
+    await expect(details.locator(".informationPlayer.side-corp")).toContainText(corpDeckName);
+    await details.getByRole("button", {name: "Schließen"}).click();
     await expect(page.getByTestId("server-run-action").first()).toBeVisible();
     await expect(page.getByTestId("server-run-action").first()).toHaveAttribute(
       "aria-label",
@@ -473,14 +549,16 @@ test.describe("Spielablauf im Browser", () => {
           page.locator(`.sideStatusPanel.side-${other} [data-deck-icon]`),
         ).toHaveCount(0);
       }
-      await host.page.locator(".matchDetailsToggle").click();
-      const details = host.page.locator("#match-details-strip");
-      await expect(details).toContainText("Eigenes Deck");
-      await expect(details).not.toContainText("Gegnerisches Deck");
-      const fields = details.locator(":scope > :not(.matchStripNotice)");
-      await expect(fields.filter({ hasText: runnerDeckName })).toBeVisible();
-      await expect(fields.filter({ hasText: corpDeckName })).toHaveCount(0);
-      await host.page.locator(".matchDetailsToggle").click();
+      for (const [page, own, other, ownName, hiddenName] of [
+        [host.page, "runner", "corp", runnerDeckName, corpDeckName],
+        [joiner.page, "corp", "runner", corpDeckName, runnerDeckName],
+      ] as const) {
+        const details = await openInformation(page);
+        await expect(details.locator(".informationPlayer.side-" + own)).toContainText(ownName);
+        await expect(details.locator(".informationPlayer.side-" + other + " span")).toHaveCount(0);
+        await expect(details).not.toContainText(hiddenName);
+        await page.keyboard.press("Escape");
+      }
       await expectNoDomOrLocalStorageLeaks(host.page);
       await expectNoDomOrLocalStorageLeaks(joiner.page);
       expectNoServerPayloadLeaks(hostFrames);

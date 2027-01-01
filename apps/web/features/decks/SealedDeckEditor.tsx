@@ -1,6 +1,7 @@
 "use client";
 import {
   useEffect,
+  useCallback,
   useImperativeHandle,
   useMemo,
   useRef,
@@ -86,6 +87,7 @@ export function SealedDeckEditor({
   onRetryCatalog,
   onCopyToPersonal,
   onSessionChange,
+  onHistoryFeedback,
   onClosed,
   onDirtyChange,
   getReadyId,
@@ -105,6 +107,7 @@ export function SealedDeckEditor({
     | ((deck: EditableDeck) => Promise<EditableDeck | null>)
     | undefined;
   onSessionChange?(session: SealedSessionView): void;
+  onHistoryFeedback?(kind: "error" | "resolved" | "information" | "success", cause: string, text?: string): void;
   onClosed?(outcome: "cancelled" | "withdrawn" | "closed"): void;
   onDirtyChange?(dirty: boolean): void;
   getReadyId?(id: string): string | undefined;
@@ -121,6 +124,7 @@ export function SealedDeckEditor({
   };
 }) {
   const t = useTranslations("Sealed");
+  const historyFeedback = useCallback((kind: "error" | "resolved" | "information" | "success", operation: string, text?: string) => onHistoryFeedback?.(kind, `sealed:${initial.sessionId}:${operation}`, text), [onHistoryFeedback, initial.sessionId]);
   const locale = useLocale();
   const [view, setView] = useState(initial);
   const [mode, setMode] = useState<DeckEditorMode>(
@@ -287,6 +291,7 @@ export function SealedDeckEditor({
             return;
           }
           setRefreshError(undefined);
+          historyFeedback("resolved", "refresh");
           if (result.session.build?.state !== "waiting")
             setNotice((prev) => (prev === "beginWaiting" ? undefined : prev));
           onSessionChange?.(result.session);
@@ -301,12 +306,12 @@ export function SealedDeckEditor({
           setClosed(true);
           onClosed?.("closed");
         } else {
-          setRefreshError(
-            error instanceof AccountClientError &&
+          const key = error instanceof AccountClientError &&
               error.code === "sealed_registration_invalid"
               ? "startRegistrationInvalid"
-              : "requestFailed",
-          );
+              : "requestFailed";
+          setRefreshError(key);
+          historyFeedback("error", "refresh", t(key));
         }
       } finally {
         requesting = false;
@@ -316,7 +321,7 @@ export function SealedDeckEditor({
       active = false;
       window.clearInterval(timer);
     };
-  }, [view.sessionId, view.build?.state, closed, busy, dirty, onSessionChange]);
+  }, [view.sessionId, view.build?.state, closed, busy, dirty, onSessionChange, historyFeedback, t]);
   const fit = (deck: Pick<EditableDeck, "cards" | "side">) =>
     deckFitsSealedPool(deck, origins, phaseSides, ownDetails);
   const registered =
@@ -442,6 +447,7 @@ export function SealedDeckEditor({
     setExportText("");
   }
   async function mutate(
+    operation: string,
     action: () => Promise<
       { session: SealedSessionView; awaitingPeer?: true } | { withdrawn: true }
     >,
@@ -456,6 +462,7 @@ export function SealedDeckEditor({
     setStartError(undefined);
     try {
       const result = await action();
+      historyFeedback("resolved", operation);
       if ("withdrawn" in result) {
         setClosed(true);
         onClosed?.("withdrawn");
@@ -463,6 +470,7 @@ export function SealedDeckEditor({
       }
       setView(result.session);
       setRefreshError(undefined);
+      historyFeedback("resolved", "refresh");
       if (result.session.build?.state === "cancelled") {
         setClosed(true);
         onClosed?.("cancelled");
@@ -471,7 +479,9 @@ export function SealedDeckEditor({
       onSessionChange?.(result.session);
       setEdited(undefined);
       after?.(result.session);
-      setNotice(result.awaitingPeer ? "beginWaiting" : success);
+      const feedback = result.awaitingPeer ? "beginWaiting" : success;
+      setNotice(feedback);
+      if (feedback) historyFeedback(feedback === "draftSaved" || feedback === "copied" || feedback === "refreshConfirmed" ? "success" : "information", operation, t(feedback));
       return true;
     } catch (error) {
       if (
@@ -487,10 +497,10 @@ export function SealedDeckEditor({
         error.code === "sealed_registration_invalid"
       ) {
         setNotice("startRegistrationInvalid");
+        historyFeedback("error", operation, t("startRegistrationInvalid"));
         return false;
       }
-      setNotice(
-        error instanceof AccountClientError &&
+      const key = error instanceof AccountClientError &&
           [
             "sealed_quantity_exceeded",
             "sealed_card_not_owned",
@@ -512,8 +522,9 @@ export function SealedDeckEditor({
                 : error instanceof AccountClientError &&
                     error.code === "sealed_version_conflict"
                   ? "versionConflict"
-                  : "requestFailed",
-      );
+                  : "requestFailed";
+      setNotice(key);
+      historyFeedback("error", operation, t(key));
       return false;
     } finally {
       pending.current = false;
@@ -528,6 +539,7 @@ export function SealedDeckEditor({
     }
     const prior = new Set(view.drafts.map((record) => record.draftId));
     void mutate(
+      `create:${input.side}`,
       () => createSealedDraft(view.sessionId, input, csrf),
       (session) => {
         setSelectedId(
@@ -546,6 +558,7 @@ export function SealedDeckEditor({
       return false;
     }
     return mutate(
+      `save:${selectedRecord.draftId}`,
       () =>
         saveSealedDraft(
           view.sessionId,
@@ -620,6 +633,8 @@ export function SealedDeckEditor({
       setRefreshError(undefined);
       onSessionChange?.(result.session);
       setNotice("refreshConfirmed");
+      historyFeedback("resolved", "refresh");
+      historyFeedback("success", "refresh", t("refreshConfirmed"));
     } catch (error) {
       if (generation !== refreshEpoch.current) return;
       if (
@@ -628,7 +643,7 @@ export function SealedDeckEditor({
       ) {
         setClosed(true);
         onClosed?.("closed");
-      } else setNotice("refreshFailed");
+      } else { setNotice("refreshFailed"); historyFeedback("error", "refresh", t("refreshFailed")); }
     } finally {
       pending.current = false;
       setBusy(false);
@@ -636,7 +651,7 @@ export function SealedDeckEditor({
   }
   function register() {
     if (registerDisabled || !selectedRecord) return;
-    void mutate(() =>
+    void mutate(`register:${selectedRecord.draftId}`, () =>
       registerSealedDraft(
         view.sessionId,
         selectedRecord.draftId,
@@ -654,9 +669,9 @@ export function SealedDeckEditor({
     setNotice(undefined);
     void onCopyToPersonal(selectedSaved)
       .then((saved) => {
-        if (saved) setNotice("copied");
+        if (saved) { setNotice("copied"); historyFeedback("resolved", `copy:${selectedSaved.deckId}`); historyFeedback("success", `copy:${selectedSaved.deckId}`, t("copied")); }
       })
-      .catch((error: unknown) => setNotice(sealedCopyErrorKey(error)))
+      .catch((error: unknown) => { const key = sealedCopyErrorKey(error); setNotice(key); historyFeedback("error", `copy:${selectedSaved.deckId}`, t(key)); })
       .finally(() => {
         pending.current = false;
         setBusy(false);
@@ -683,7 +698,7 @@ export function SealedDeckEditor({
       onRefresh={() => void refreshManually()}
       onAction={(input) => {
         if (input.action === "cancel" && view.invitationPending) {
-          void mutate(() => withdrawSealedProposal(view.sessionId, csrf));
+          void mutate("withdraw", () => withdrawSealedProposal(view.sessionId, csrf));
           return;
         }
         const readyId =
@@ -695,6 +710,7 @@ export function SealedDeckEditor({
           return;
         }
         void mutate(
+          `build:${input.action}`,
           async () => {
             const result = await updateSealedBuild(
               view.sessionId,
@@ -713,6 +729,8 @@ export function SealedDeckEditor({
       }}
     />
   ) : null;
+  const visibleNotice = onHistoryFeedback && (notice === "draftSaved" || notice === "copied" || notice === "refreshConfirmed")
+    ? undefined : notice;
   if (build && (!build.poolVisible || build.state === "cancelled"))
     return (
       <section className="sealedEditorWorkspace" aria-label={t("privatePool")}>
@@ -724,17 +742,17 @@ export function SealedDeckEditor({
         >
           {buildControls}
           {refreshError ? <p role="alert">{t(refreshError)}</p> : null}
-          {notice ? (
+          {visibleNotice ? (
             <p
               role={
-                notice === "refreshConfirmed" ||
-                notice === "cancelRequested" ||
-                notice === "beginWaiting"
+                visibleNotice === "refreshConfirmed" ||
+                visibleNotice === "cancelRequested" ||
+                visibleNotice === "beginWaiting"
                   ? "status"
                   : "alert"
               }
             >
-              {t(notice)}
+              {t(visibleNotice)}
             </p>
           ) : null}
         </SealedEditorStatus>
@@ -742,9 +760,9 @@ export function SealedDeckEditor({
     );
   const actionFeedback = (
     <>
-      {notice ? (
+      {visibleNotice ? (
         <p
-          className={notice === "draftSaved" ? "sealedDraftSaved" : undefined}
+          className={visibleNotice === "draftSaved" ? "sealedDraftSaved" : undefined}
           role={
             (
               [
@@ -755,15 +773,15 @@ export function SealedDeckEditor({
                 "refreshConfirmed",
                 "cancelRequested",
               ] as const
-            ).some((key) => key === notice)
+            ).some((key) => key === visibleNotice)
               ? "status"
               : "alert"
           }
         >
           {t(
-            notice === "versionConflict" && dirty
+            visibleNotice === "versionConflict" && dirty
               ? "versionConflictDirty"
-              : notice,
+              : visibleNotice,
           )}
         </p>
       ) : null}
@@ -844,7 +862,7 @@ export function SealedDeckEditor({
         onStart={(variant) => {
           setStartError(undefined);
           play.onStart(view, variant, (code) =>
-            setStartError(sealedStartErrorKey(code)),
+            { const key = sealedStartErrorKey(code); setStartError(key); historyFeedback("error", "start", t(key)); },
           );
         }}
       />
@@ -958,7 +976,7 @@ export function SealedDeckEditor({
                   className="button"
                   disabled={busy || dirty || Boolean(registered)}
                   onClick={() =>
-                    void mutate(() =>
+                    void mutate(`select:${selectedRecord.draftId}`, () =>
                       updateSealedBuild(
                         view.sessionId,
                         {
@@ -984,7 +1002,7 @@ export function SealedDeckEditor({
                   className="button"
                   disabled={busy || dirty}
                   onClick={() =>
-                    void mutate(() =>
+                    void mutate(`unregister:${selectedRecord.deck.side}`, () =>
                       updateSealedBuild(
                         view.sessionId,
                         {
@@ -1098,6 +1116,7 @@ export function SealedDeckEditor({
               phaseSides.includes(selectedRecord.deck.side)
             )
               void mutate(
+                `delete:${selectedRecord.draftId}`,
                 () =>
                   deleteSealedDraft(
                     view.sessionId,

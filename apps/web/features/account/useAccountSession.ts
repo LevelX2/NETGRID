@@ -3,6 +3,7 @@
 import { useCallback, useContext, useEffect, useState } from "react";
 import { AccountRequired, returnToLogin } from "./PrivateAccess";
 import { useTranslations } from "use-intl/react";
+import { NOTICE_HISTORY_STORAGE_KEY } from "../../lib/storage-keys";
 import {
   AccountClientError,
   acceptAccountInvite,
@@ -51,6 +52,7 @@ export function useAccountSession() {
 
   const becomeGuest = useCallback(
     (error = "") => {
+      try { window.sessionStorage.removeItem(NOTICE_HISTORY_STORAGE_KEY); } catch { /* history component handles unavailable storage */ }
       if (required) return returnToLogin();
       setCsrfToken("");
       setState((current) => ({
@@ -87,6 +89,7 @@ export function useAccountSession() {
               result.reason.status === 401,
           )
         ) {
+          try { window.sessionStorage.removeItem(NOTICE_HISTORY_STORAGE_KEY); } catch { /* unavailable storage */ }
           window.location.replace("/");
           return;
         }

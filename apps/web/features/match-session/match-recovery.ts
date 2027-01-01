@@ -354,7 +354,7 @@ export function matchRecovery({
       return;
     }
     setRecentSession(null);
-    setNotice(noticeT("recentResuming"));
+    setNotice(noticeT("recentResuming"), "information");
     await restore(nextSession, "recent");
   };
   const discardRecentSession = () => {
@@ -368,10 +368,10 @@ export function matchRecovery({
     setRecentSession(nextRecentSession);
     if (nextRecentSession) {
       setRecoveryTabSelected(true);
-      setNotice(noticeT("storedDiscardedNext"));
+      setNotice(noticeT("storedDiscardedNext"), "information");
     } else {
       selectStartTab("host");
-      setNotice(noticeT("storedDiscardedNone"));
+      setNotice(noticeT("storedDiscardedNone"), "information");
     }
   };
   return {
