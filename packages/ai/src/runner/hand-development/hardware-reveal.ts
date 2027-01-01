@@ -1,3 +1,4 @@
+import { runnerDrawTaxCreditsRequired, visibleRunnerDrawTaxSourceCosts } from "@netgrid/engine";
 import { planningCardByDefinitionId } from "@netgrid/cards/planning";
 import type { AiDecisionInput, LegalAction } from "@netgrid/shared";
 import type { ActionSemanticCandidate } from "../../action-semantic-candidate-types";
@@ -48,7 +49,7 @@ export function hardwareRevealDevelopments(
     ) ? 100 : 0);
   const chosen = [...f.targets].filter((option) => {
     const quote = option.runnerDrawProjection!;
-    const tax = quote.projectedGrossDrawCount * quote.visibleDrawTaxSourceCount;
+    const tax = runnerDrawTaxCreditsRequired(quote.projectedGrossDrawCount, visibleRunnerDrawTaxSourceCosts(input.playerView.servers));
     return tax <= input.playerView.own.credits + f.effect.credits &&
       (quote.projectedNetHandDelta > 0 || f.effect.credits > tax);
   }).sort((a, b) => rank(a) - rank(b) || a.id.localeCompare(b.id))[0];

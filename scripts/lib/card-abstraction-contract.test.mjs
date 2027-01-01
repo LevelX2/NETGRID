@@ -1,9 +1,12 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
 import {
+  catalogCards,
   catalogDataLiteralRanges,
   findingFingerprint,
   guardRegressions,
+  singleCardEffectFindings,
+  singleCardEffects,
 } from "./card-abstraction-contract.mjs";
 
 const finding = {
@@ -152,4 +155,51 @@ test("rule comparisons and card-named kinds beside data remain outside the exemp
   assert.equal(exempt(text.indexOf("example-card")), true);
   assert.equal(exempt(text.indexOf('kind: "example-card"') + 7), false);
   assert.equal(exempt(text.lastIndexOf("example-card")), false);
+});
+
+test("every CardSpec yields its title and slug, independent of the ID format", () => {
+  const path = "packages/cards/src/specs/set/mw_c02_liquidity-release.card-spec.ts";
+  const spec = (id) => ({
+    path,
+    text: `cardDefinitionId: cardDefinitionId(${id}),\n title: "The \\"Big\\" One",`,
+  });
+  for (const id of ["7", '"onr_v1_7_example"'])
+    assert.deepEqual(catalogCards([spec(id)]), [
+      { title: 'The "Big" One', slug: "liquidity-release" },
+    ]);
+});
+test("an unreadable or empty catalog fails instead of checking nothing", () => {
+  assert.throws(() => catalogCards([]), /no CardSpecs/);
+  assert.throws(
+    () => catalogCards([{ path: "set/a_b.card-spec.ts", text: "name: 1" }]),
+    /cannot read set\/a_b/,
+  );
+});
+test("only an effect of exactly one card needs a reason", () => {
+  const cards = [
+    { cardDefinitionId: 1, abilities: [{ kind: "shared" }, { kind: "own" }] },
+    { cardDefinitionId: 2, abilities: [{ cost: { kind: "shared" } }], solo: {} },
+  ];
+  const actual = singleCardEffects(cards);
+  assert.deepEqual(
+    [...actual],
+    [
+      ["field:solo", 2],
+      ["kind:own", 1],
+    ],
+  );
+  assert.deepEqual(
+    singleCardEffectFindings(actual, {
+      existing: ["field:solo", "kind:shared"],
+      justified: { "kind:own": " " },
+    }),
+    { unexplained: ["kind:own"], resolved: ["kind:shared"] },
+  );
+  assert.deepEqual(
+    singleCardEffectFindings(actual, {
+      existing: ["field:solo"],
+      justified: { "kind:own": "Sonderstruktur der Karte" },
+    }),
+    { unexplained: [], resolved: [] },
+  );
 });

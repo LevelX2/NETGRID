@@ -1,9 +1,20 @@
 import { accessibleCreditText } from "../test-utils/markup";
 import { listPublicCardViews } from "@netgrid/cards/server";
-import { getPlayerView } from "@netgrid/engine";
+import {
+  getPlayerView,
+  buildMatchPlayerOffer,
+  applyMatchActionOffer,
+  hashState,
+  replayEvents,
+} from "@netgrid/engine";
 import { renderToStaticMarkup } from "react-dom/server";
 import { IntlProvider } from "use-intl/react";
-import { expect, it } from "vitest";
+import { afterEach, expect, it, vi } from "vitest";
+import { varyCardRule } from "../../../packages/engine/src/test-fixtures/card-rule-variant";
+import {
+  choiceOptionPresentationLabel,
+  choicePromptPresentationLabel,
+} from "./action-board-ui";
 import {
   CARD,
   CITY,
@@ -129,6 +140,133 @@ it.each(["de", "en", "fr"] as const)(
             expect(JSON.stringify(events)).not.toContain(top);
           }
         }
+      }
+    }
+  },
+);
+
+afterEach(() => vi.restoreAllMocks());
+
+it.each(
+  (["de", "en", "fr"] as const).flatMap((locale) =>
+    [0, 1, 2].map((price) => ({ locale, price })),
+  ),
+)(
+  "carries printed draw-tax price $price through native/numbered choices and both Chronicles in $locale",
+  ({ locale, price }) => {
+    varyCardRule(CITY, "remainingReplacementLongtail", { avoidTagCost: price });
+    const presentations = Object.fromEntries(
+      listPublicCardViews().map((card) => [
+        card.cardDefinitionId,
+        { title: card.localizations?.[locale]?.title ?? card.title },
+      ]),
+    );
+    for (const mode of [
+      "pay_credit",
+      "take_tag",
+      ...(price === 2 ? ["unfunded"] : []),
+    ]) {
+      const { state, sources } = fixture({ drawTax: true });
+      state.runner.credits = mode === "unfunded" ? 0 : Math.max(0, price - 1);
+      const initial = structuredClone(state),
+        start = state.eventLog.length;
+      const opened = play(state, sources[0]!);
+      const native = getPlayerView(opened, "runner"),
+        offered = buildMatchPlayerOffer(native);
+      const nativeChoice = native.pendingChoice!,
+        offeredChoice = offered.pendingChoice!;
+      const selectedMode = mode === "unfunded" ? "take_tag" : mode;
+      expect(getPlayerView(opened, "corp").pendingChoice).toBeUndefined();
+      for (const choice of [nativeChoice, offeredChoice]) {
+        expect(
+          choicePromptPresentationLabel(choice, locale, presentations),
+        ).toContain(String(price));
+        expect(
+          choice.options.every(
+            (option) => option.metadata?.creditCost === price,
+          ),
+        ).toBe(true);
+        const pay = choice.options.find((option) =>
+          "presentation" in option
+            ? option.presentation === "pay_credit"
+            : option.id === "pay_credit",
+        );
+        if (mode === "unfunded") expect(pay).toBeUndefined();
+        else
+          expect(
+            choiceOptionPresentationLabel(choice, pay!, locale, presentations),
+          ).toBe(
+            {
+              de: price === 1 ? "1 Credit zahlen" : `${price} Credits zahlen`,
+              en: price === 1 ? "Pay 1 credit" : `Pay ${price} credits`,
+              fr: price === 1 ? "Payer 1 crédit" : `Payer ${price} crédits`,
+            }[locale],
+          );
+      }
+      const completed = applyChoice(opened, "runner", selectedMode);
+      const offeredOption = offeredChoice.options.find(
+        (option) => option.presentation === selectedMode,
+      )!;
+      const result = applyMatchActionOffer(opened, {
+        matchId: opened.matchId,
+        side: "runner",
+        actionId: offered.legalActions.find(
+          (action) => action.type === "resolve_choice",
+        )!.actionId,
+        clientKnownStateVersion: opened.stateVersion,
+        clientKnownMatchVersion: opened.stateVersion + 1,
+        idempotencyKey: `draw-tax-${locale}-${price}-${mode}`,
+        selectedChoices: {
+          choiceId: offeredChoice.choiceId,
+          selectedOptionIds: [offeredOption.id],
+        },
+      });
+      if (!result.ok) throw Error(result.error.message);
+      expect(hashState(result.state)).toBe(hashState(completed));
+      expect(completed.runner.credits).toBe(
+        state.runner.credits + 1 - (mode === "pay_credit" ? price : 0),
+      );
+      expect(completed.runner.tags).toBe(mode === "pay_credit" ? 0 : 1);
+      const replay = replayEvents(
+        initial,
+        completed.eventLog.slice(initial.eventLog.length),
+      );
+      expect(replay.ok).toBe(true);
+      if (replay.ok) expect(hashState(replay.state)).toBe(hashState(completed));
+      for (const side of ["runner", "corp"] as const) {
+        const events = getPlayerView(completed, side).publicEvents.slice(start);
+        expect(events.at(-1)?.publicPayload).toMatchObject({
+          drawTaxCreditsPaid: mode === "pay_credit" ? price : 0,
+          drawTaxTagsAdded: mode === "pay_credit" ? 0 : 1,
+        });
+        const text = accessibleCreditText(
+          renderToStaticMarkup(
+            <IntlProvider
+              locale={locale}
+              messages={messages[locale]}
+              timeZone="UTC"
+            >
+              <ChroniclePanel
+                events={events}
+                side={side}
+                cardDetailsById={{}}
+                cardPresentationsById={presentations}
+                displayMode="text-card"
+                detailMode="simple"
+                cardLanguage="en"
+                onFocusCard={() => {}}
+              />
+            </IntlProvider>,
+          ),
+        );
+        expect(text).toContain(presentations[CITY]!.title);
+        expect(text).toMatch(
+          new RegExp(
+            `${mode === "pay_credit" ? price : 0}.*(Credit|credit|crédit)`,
+          ),
+        );
+        for (const id of initial.runner.stack)
+          expect(JSON.stringify(events)).not.toContain(JSON.stringify(id));
       }
     }
   },

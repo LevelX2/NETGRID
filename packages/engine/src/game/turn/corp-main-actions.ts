@@ -38,6 +38,7 @@ import type {
   CardScoredAgendaImplementation,
 } from "../../ability-engine/definition-types";
 import type { cardImplementationForDefinitionId } from "../../card-implementations/registry";
+import { obligationDebtTerms } from "../../mechanics/obligation-debt";
 import type { ScoredAgendaAbilityLegalActionResult } from "../corp/scored-agenda-abilities";
 import type { CorpSpecialDamageAbilityLegalActionResult } from "../corp/special-damage-abilities";
 import type { CostQuote } from "../payment/cost-quote";
@@ -763,22 +764,24 @@ export function buildCorpMainActions(
     ));
   }
   actions.push(buildCorpGainCreditAction(state));
+  const debtTerms =
+    activeObligationCount(state) > 0 ? obligationDebtTerms() : undefined;
   if (
-    activeObligationCount(state) > 0 &&
-    corpGeneralCreditAvailability(state) >= 12
+    debtTerms &&
+    corpGeneralCreditAvailability(state) >= debtTerms.removeDebtCost
   ) {
     actions.push(
       action(
         state,
         "corp",
         "trigger_ability",
-        "ACME Savings and Loan: 12 Credits zahlen und 1 Agenda-Punkt scoren",
+        `${debtTerms.sourceTitle}: ${debtTerms.removeDebtCost} Credits zahlen und ${debtTerms.agendaPointsOnRemove} Agenda-Punkt scoren`,
         "game_rule",
-        [{ clicks: 1, credits: 12 }],
+        [{ clicks: 1, credits: debtTerms.removeDebtCost }],
         {
           obligationDebtAbility: "remove_obligation",
-          obligationDebtCreditCost: 12,
-          obligationDebtScoreAgendaPoints: 1,
+          obligationDebtCreditCost: debtTerms.removeDebtCost,
+          obligationDebtScoreAgendaPoints: debtTerms.agendaPointsOnRemove,
           obligationDebtCountBefore: activeObligationCount(state),
         },
       ),

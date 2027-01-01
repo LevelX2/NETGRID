@@ -1,3 +1,5 @@
+import { heldPlacementCost } from "../corp/hand-management/hand-reserve";
+import { handPosition } from "../corp/hand-management/hand-inventory-facts";
 import { corpGeneralCredits } from "./corp-credit-obligation";
 import type { AiDecisionInput, PlayerView } from "@netgrid/shared";
 import type { CorpRunnerWindowRiskProjection } from "@netgrid/shared";
@@ -70,6 +72,7 @@ export function positionBoard(
   if (observe && next && risk)
     observe(observeAgendaWindow(input.playerView, next, risk));
   const own = v.own;
+  const hand = handPosition(v);
   const cash = corpGeneralCredits(own);
   const spendable = next ? corpGeneralCredits(next.own) : cash;
   const free = spendable - (attack?.rez ?? 0);
@@ -154,8 +157,19 @@ export function positionBoard(
         }
       : {}),
     activeIce: ice.filter((i) => i.rezzed).length,
-    pressureHQ: own.gripOrHq.filter((c) => c.type === "agenda").length,
-    overload: Math.max(0, own.gripOrHq.length - own.maxHandSize),
+    pressureHQ: hand.agendas,
+    overload: hand.discards,
+    ...(measureDevelopment
+      ? {
+          hand: {
+            ...hand,
+            placementCost:
+              attack && (hand.agendas || agendas)
+                ? heldPlacementCost(input, v, free)
+                : null,
+          },
+        }
+      : {}),
     attack,
     ...(choice?.comparison ? { defenseBudget: choice.comparison } : {}),
     window: attack

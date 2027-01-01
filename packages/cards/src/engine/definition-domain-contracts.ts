@@ -1387,7 +1387,7 @@ export type CardRunnerEventLongtailImplementation =
       kind: "search_stack_install_program_free_then_run_return_or_penalty";
       installCost: "free";
       shuffleAfterwards: true;
-      penaltyBase: 4;
+      penaltyBase: number;
       penaltyDamageType: Extract<DamageType, "meat">;
       visibility: Extract<EventVisibilityClass, "hidden_info_barrier">;
     }
@@ -1606,7 +1606,7 @@ export type CardScoredAgendaImplementation =
       alternativeCreditCost: 4;
       baseCreditCost: 2;
       agendaPointCost: 1;
-      randomHqDiscardCount: 1;
+      randomHqDiscardCount: number;
       handSizeReduction: 1;
       visibility: "hidden_info_barrier";
     })

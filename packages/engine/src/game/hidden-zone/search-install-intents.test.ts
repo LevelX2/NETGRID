@@ -5,13 +5,9 @@ import type {
 } from "@netgrid/shared";
 import { describe, expect, it } from "vitest";
 import {
-  buildRevealedStackNoProgramInstallResolvedPayload,
-  buildRevealedStackProgramInstallResolvedPayload,
   buildPaidStackProgramInstallMemoryDeferredPayload,
   buildPaidStackProgramInstallResolvedPayload,
   buildTemporaryProgramSearchInstallResolvedPayload,
-  createRevealedStackNoProgramInstallIntent,
-  resolveRevealedStackProgramInstallIntent,
   resolvePaidStackProgramInstallIntent,
   resolveTemporaryProgramSearchInstallIntent,
 } from "./search-install-intents";
@@ -20,7 +16,6 @@ const sourceDefinitionId = 271 as CardDefinitionId;
 const selectedCardId = "stack_program" as CardInstanceId;
 const selectedDefinitionId = 591 as CardDefinitionId;
 const sneakPreviewDefinitionId = 932244832 as CardDefinitionId;
-const mysterySourceCardId = "revealed_stack_program_install" as CardInstanceId;
 
 function choice(overrides: Partial<ChoiceRequest> = {}): ChoiceRequest {
   return {
@@ -267,125 +262,5 @@ describe("hidden-zone search/install intents", () => {
         defaultSourceDefinitionId: sneakPreviewDefinitionId,
       }),
     ).toThrow("Dieses Programm ist nicht mehr legal installierbar.");
-  });
-
-  it("builds a Mystery Box no-install plan for top cards without programs", () => {
-    const topCardIds = [
-      "top_event_1",
-      "top_event_2",
-      "top_event_3",
-    ] as CardInstanceId[];
-    const plan = createRevealedStackNoProgramInstallIntent({
-      sourceCardId: mysterySourceCardId,
-      topCardIds,
-      programCandidateIds: [],
-    });
-
-    expect(plan).toEqual({
-      sourceCardId: mysterySourceCardId,
-      topCardIds,
-      programCandidateIds: [],
-      destination: "install_program",
-      shuffleNeeded: true,
-      freeInstall: false,
-      sourceTrashNeeded: false,
-      revealTopCards: true,
-      showToCorp: true,
-      installedProgramCount: 0,
-      selfTrashed: false,
-    });
-    expect(
-      buildRevealedStackNoProgramInstallResolvedPayload(plan, {
-        randomCounterAfter: 4,
-      }),
-    ).toEqual({
-      programFound: false,
-      installedProgramCount: 0,
-      selfTrashed: false,
-      randomCounterAfter: 4,
-    });
-  });
-
-  it("builds a Mystery Box top-five program install plan", () => {
-    const topCardIds = [
-      selectedCardId,
-      "top_event",
-      "second_program",
-    ] as CardInstanceId[];
-    const plan = resolveRevealedStackProgramInstallIntent({
-      choice: choice({
-        source: `v1915.revealed_stack_program_install:${mysterySourceCardId}:${topCardIds.join(",")}:8`,
-      }),
-      selectedCardId,
-      topCardIds,
-      programCandidateIds: [selectedCardId, "second_program" as CardInstanceId],
-      selectedCardDefinition: {
-        id: selectedDefinitionId,
-        type: "program",
-      },
-    });
-
-    expect(plan).toEqual({
-      sourceCardId: mysterySourceCardId,
-      topCardIds,
-      programCandidateIds: [selectedCardId, "second_program"],
-      selectedCardId,
-      selectedCardDefinitionId: selectedDefinitionId,
-      destination: "install_program",
-      shuffleNeeded: true,
-      freeInstall: true,
-      sourceTrashNeeded: true,
-      revealTopCards: true,
-      showToCorp: true,
-      installedProgramCount: 1,
-      selfTrashed: true,
-    });
-    expect(
-      buildRevealedStackProgramInstallResolvedPayload(plan, {
-        randomCounterAfter: 5,
-      }),
-    ).toEqual({
-      v1915RunnerProgramAbility: "top5_program_install",
-      hiddenZoneBarrier: true,
-      hiddenZoneAction: "revealed_stack_program_install",
-      installedProgramDefinitionId: selectedDefinitionId,
-      installedProgramCount: 1,
-      selfTrashed: true,
-      randomCounterAfter: 5,
-    });
-  });
-
-  it("rejects invalid Mystery Box top-five install selections", () => {
-    expect(() =>
-      resolveRevealedStackProgramInstallIntent({
-        choice: choice({
-          source: `v1915.revealed_stack_program_install:${mysterySourceCardId}:top_event:8`,
-        }),
-        selectedCardId,
-        topCardIds: ["top_event" as CardInstanceId],
-        programCandidateIds: [selectedCardId],
-        selectedCardDefinition: {
-          id: selectedDefinitionId,
-          type: "program",
-        },
-      }),
-    ).toThrow("Das gewaehlte Programm liegt nicht mehr im Reveal-Fenster.");
-
-    expect(() =>
-      resolveRevealedStackProgramInstallIntent({
-        choice: choice({
-          source: `v1915.revealed_stack_program_install:${mysterySourceCardId}:${selectedCardId}:8`,
-        }),
-        selectedCardId,
-        topCardIds: [selectedCardId],
-        programCandidateIds: [selectedCardId],
-        selectedCardDefinition: {
-          id: 1318995192 as CardDefinitionId,
-          type: "event",
-        },
-      }),
-    ).toThrow(
-      "Der offengelegte Stack-Plan kann nur ein Programm installieren.",
-    );
   });
 });

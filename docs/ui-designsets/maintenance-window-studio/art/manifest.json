@@ -2805,6 +2805,70 @@
       "brief": "Der Roboter leuchtet dem Mechaniker bei der eigenen Wartung. Das Sparschwein in seiner Brust spuckt Geld und den passenden Plan aus.",
       "source": "card-spec",
       "printingId": "maintenance_window_mw-c75"
+    },
+    {
+      "id": "mw-c56-ddb027248f8b",
+      "cardId": "card:mw-c56",
+      "title": {
+        "de": "Außendienstbudget",
+        "en": "Field Operations Budget"
+      },
+      "artifactHash": "ddb027248f8b865875d9ed462d2ca8503dbea1a7f14f8e7cb1bb1faa258798e0",
+      "status": "draft",
+      "file": "mw-c56-ddb027248f8b.png",
+      "sha256": "ddb027248f8b865875d9ed462d2ca8503dbea1a7f14f8e7cb1bb1faa258798e0",
+      "promptFile": "mw-c56-ddb027248f8b.prompt.txt",
+      "brief": "Links zahlt die Spesenstelle aus. Für die Zustellung rechts braucht sie erst ein Fahndungsfoto.",
+      "source": "card-spec",
+      "printingId": "maintenance_window_mw-c56"
+    },
+    {
+      "id": "mw-r24-e26b9f24f785",
+      "cardId": "card:mw-r24",
+      "title": {
+        "de": "Auszahlung",
+        "en": "Cashout"
+      },
+      "artifactHash": "e26b9f24f7853489d680fe1978dc586410af7913c6e589b1532dd1ab826b71ba",
+      "status": "draft",
+      "file": "mw-r24-e26b9f24f785.png",
+      "sha256": "e26b9f24f7853489d680fe1978dc586410af7913c6e589b1532dd1ab826b71ba",
+      "promptFile": "mw-r24-e26b9f24f785.prompt.txt",
+      "brief": "Drei Münzen fallen, der Rollladen geht zu. Für diesen Run ist der Handel damit abgeschlossen.",
+      "source": "card-spec",
+      "printingId": "mw_r24_cashout"
+    },
+    {
+      "id": "mw-r68-e5d7a79cd706",
+      "cardId": "card:mw-r68",
+      "title": {
+        "de": "Ungeeichter Prüfadapter",
+        "en": "Uncalibrated Test Adapter"
+      },
+      "artifactHash": "e5d7a79cd706082ee6d9f1963b67637c0eca5968101bfc7067668fc8577c9d0b",
+      "status": "draft",
+      "file": "mw-r68-e5d7a79cd706.png",
+      "sha256": "e5d7a79cd706082ee6d9f1963b67637c0eca5968101bfc7067668fc8577c9d0b",
+      "promptFile": "mw-r68-e5d7a79cd706.prompt.txt",
+      "brief": "Der Zeiger steht auf der Kippe. Der Mann mit dem Prüfstempel hat vorsichtshalber die Augen verbunden.",
+      "source": "card-spec",
+      "printingId": "maintenance_window_mw-r68"
+    },
+    {
+      "id": "mw-r11-20d8e8c6b4b5",
+      "cardId": "card:mw-r11",
+      "title": {
+        "de": "Aster B-3",
+        "en": "Aster B-3"
+      },
+      "artifactHash": "20d8e8c6b4b579c39d70a95b452efdd994820be7edf95a4fbea821440523e708",
+      "status": "draft",
+      "file": "mw-r11-20d8e8c6b4b5.png",
+      "sha256": "20d8e8c6b4b579c39d70a95b452efdd994820be7edf95a4fbea821440523e708",
+      "promptFile": "mw-r11-20d8e8c6b4b5.prompt.txt",
+      "brief": "Drei Goldzähne sitzen im Wabengitter des Decks. Der erste Brecher bringt seine eigene Zange mit.",
+      "source": "card-spec",
+      "printingId": "mw_r11_buffer_core"
     }
   ]
 }

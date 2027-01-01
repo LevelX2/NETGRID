@@ -199,7 +199,11 @@ const corpPlanOwners: readonly CorpTurnPlanningModuleCoverage[] =
       moduleId: "corp.complete_turn",
       horizonCapability: "current_turn_only",
       ownerKind: "turn_completion",
-      semanticActionPatterns: ["turn_flow.end_turn", "turn_flow.pass_restricted_install_window"],
+      semanticActionPatterns: [
+        "turn_flow.end_turn",
+        "turn_flow.pass_restricted_install_window",
+        "turn_flow.stop_restricted_action_sequence",
+      ],
     },
   ] as const;
 

@@ -1,15 +1,11 @@
 import type { CardDefinitionId, CardInstanceId } from "@netgrid/shared";
 import { describe, expect, it } from "vitest";
 import {
-  createRevealedStackFreeProgramInstallInput,
   createTemporaryProgramFreeInstallInput,
   executeFreeProgramInstallPlan,
   type FreeProgramInstallExecutionInput,
 } from "./free-program-install-execution";
-import type {
-  RevealedStackProgramInstallExecutionPlan,
-  TemporaryProgramSearchInstallExecutionPlan,
-} from "./search-install-intents";
+import type { TemporaryProgramSearchInstallExecutionPlan } from "./search-install-intents";
 
 const programId = "program_1" as CardInstanceId;
 const sourceCardId = "source_card" as CardInstanceId;
@@ -30,27 +26,6 @@ function sneakPlan(
     freeInstall: true,
     temporaryReturnNeeded: true,
     isCardImplementationChoice: false,
-    ...overrides,
-  };
-}
-
-function mysteryPlan(
-  overrides: Partial<RevealedStackProgramInstallExecutionPlan> = {},
-): RevealedStackProgramInstallExecutionPlan {
-  return {
-    sourceCardId,
-    topCardIds: [programId],
-    programCandidateIds: [programId],
-    selectedCardId: programId,
-    selectedCardDefinitionId: programDefinitionId,
-    destination: "install_program",
-    shuffleNeeded: true,
-    freeInstall: true,
-    sourceTrashNeeded: true,
-    revealTopCards: true,
-    showToCorp: true,
-    installedProgramCount: 1,
-    selfTrashed: true,
     ...overrides,
   };
 }
@@ -114,37 +89,6 @@ describe("free program install execution", () => {
       sourceTrashNeeded: false,
       shuffleNeeded: false,
     });
-  });
-
-  it("carries Mystery Box source-trash and shuffle metadata", () => {
-    const plan = createRevealedStackFreeProgramInstallInput(mysteryPlan());
-
-    expect(plan).toEqual({
-      selectedProgramId: programId,
-      sourceZone: "stack",
-      sourceCardId,
-      freeInstall: true,
-      temporaryReturnNeeded: false,
-      sourceTrashNeeded: true,
-      shuffleNeeded: true,
-    });
-  });
-
-  it("rejects Mystery Box plans without an install target", () => {
-    expect(() =>
-      createRevealedStackFreeProgramInstallInput(
-        mysteryPlan({
-          selectedCardId: undefined,
-          selectedCardDefinitionId: undefined,
-          freeInstall: false,
-          sourceTrashNeeded: false,
-          installedProgramCount: 0,
-          selfTrashed: false,
-        }),
-      ),
-    ).toThrow(
-      "Der offengelegte Stack-Plan hat kein installiertes Programm im Plan.",
-    );
   });
 
   it("fails when the install callback does not return an installed id", () => {

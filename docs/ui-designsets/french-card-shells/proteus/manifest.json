@@ -703,11 +703,11 @@
       "collectorNumber": "P054",
       "title": "Anticorps Bel-Digmo",
       "art": "data/card-assets/localized/de/art/onr_proteus_054_bel-digmo-antibody.png",
-      "artSHA256": "377341891a7bc4a172e93fb3dfad49cd52c6ff306de57361e09da3a261d86016",
+      "artSHA256": "fdac162a89c62c6cf3d8a1a31b5d3d8cceea875b9daa50ce11ae7e6175fbc875",
       "frenchRulesSHA256": "122610b944a996c9040ee904b43fa5f3a25531e440ac020924590b9b0c3e14a6",
       "printedSpecSHA256": "5f6f96d0d063002406902d7fccd95314712bfc26b13bd15325f4ddddae755b24",
       "file": "onr_proteus_054_bel-digmo-antibody-fr-sans-titre.webp",
-      "sha256": "82b0ee64673dfd05a45a15e652275f48a09bd9d367074fbe7816902070d9afd9",
+      "sha256": "925e8c8c1f076ce3f9609b95ba0e5c064b102ee618b56ea75f12f8ebac0662a9",
       "ruleFont": 36
     },
     {
@@ -846,11 +846,11 @@
       "collectorNumber": "P065",
       "title": "Centre en réseau",
       "art": "data/card-assets/localized/de/art/onr_proteus_065_networked-center.png",
-      "artSHA256": "30eabad2caef9de0e59283b05f2fd60c17c50950acaf2f49e86f6a8437bbcb0f",
+      "artSHA256": "9fe36e23dd32cae8a35839abca2cdd06c53c2ca2bc0476981ceec738f56b76a3",
       "frenchRulesSHA256": "d04b474a3af4ad98fbe386aaae7f5231b74bdb809f8f198f9da88a4295403911",
       "printedSpecSHA256": "dce5ba31a446fd9e22977f5a26ad76e172a2f96053cec6e1be445db344ba1b6d",
       "file": "onr_proteus_065_networked-center-fr-sans-titre.webp",
-      "sha256": "6ad06cd9c7d94541409e347e01fba18b99aa41fbc296ce0b1b5247bc5f3933d9",
+      "sha256": "8e626c63dc789d4973a8716edbebf5747ad04f743d8c4dc267283b240902e9b7",
       "ruleFont": 36
     },
     {
@@ -1314,11 +1314,11 @@
       "collectorNumber": "P101",
       "title": "Tout le monde sur le pont",
       "art": "data/card-assets/runner-preps/art/onr_proteus_101_all-hands.png",
-      "artSHA256": "0b00dbd0e82abc152de1876730ce80b5aae20173bcd8ab9719f2552ebb7d5043",
+      "artSHA256": "36de8ec0088a551c87fa59791e378b0a636317b5629927311ba1fba9418bb4ae",
       "frenchRulesSHA256": "4ec206e30ca26e2446ca6888bd40dc6181db9c35fea14bf7353da26ccb2b7067",
       "printedSpecSHA256": "7638762d9935b024e7014a25d8b69d18febcb21dc01531e51af3d7f7f5fecdb4",
       "file": "onr_proteus_101_all-hands-fr-sans-titre.webp",
-      "sha256": "8a7a98373ebffabdbf93e9b0da1612b15c3dd2e5ae9883ea8b63660346d54420",
+      "sha256": "408102f36d0245d2af42b19b0ee201dcbe48e4fff0822e612e573ec10cdc0be3",
       "ruleFont": 36
     },
     {
@@ -1327,11 +1327,11 @@
       "collectorNumber": "P102",
       "title": "Chantage",
       "art": "data/card-assets/runner-preps/art/onr_proteus_102_blackmail.png",
-      "artSHA256": "a2d6a13160ddd881a0eec7956feee5aa00e8bf9a7a5034b6459c525e5f6dbb62",
+      "artSHA256": "7b6a772220554686436c2a84b4b4dff76483a04be45600a0a92194d0983a999a",
       "frenchRulesSHA256": "02b6ae335411877845929aceb4a98702c0f91f5d9161c2dfef8692bc15947320",
       "printedSpecSHA256": "f6f6d69068cf4907cbb6aec38d89123abd0dad5cd7a64bb4fb15f32d81984127",
       "file": "onr_proteus_102_blackmail-fr-sans-titre.webp",
-      "sha256": "afe14057bfb4355b786aaae029ce7085926429ec985151d27aaf9dc5fadb1cde",
+      "sha256": "80768824f0ef481c2480d92f447bbafd77291054cbf660ace85075106da46208",
       "ruleFont": 36
     },
     {
@@ -1886,11 +1886,11 @@
       "collectorNumber": "P145",
       "title": "Contrat de mercenaires",
       "art": "data/card-assets/runner-resources/art/onr_proteus_145_mercenary-subcontract.png",
-      "artSHA256": "35d1f63243639f3a331f69adc630e1ac43d0bd869eba02ba560834319d798400",
+      "artSHA256": "b596add340a7cc3052d131ebf5bcb99b068c5ff2e8d24557992369966d72ea86",
       "frenchRulesSHA256": "7c9cc79a399e4ad1cebbbb8c758d635f4fe01b71acc4d65f50adaf5d25afe0c0",
       "printedSpecSHA256": "8fda0ac4a84149e577f623674a96b436010671b93a030a065eb96d4a090f9699",
       "file": "onr_proteus_145_mercenary-subcontract-fr-sans-titre.webp",
-      "sha256": "35f751988027b014c5ff3df3a8dc34851740495ef9ab74a5754431f95558f682",
+      "sha256": "1ac52c1ba9c4d46b009b372f6025c3dd17987255c47937026c368addb653c1cb",
       "ruleFont": 36
     },
     {
@@ -1964,11 +1964,11 @@
       "collectorNumber": "P151",
       "title": "Interface crânienne Sunburst",
       "art": "data/card-assets/runner-hardware/art/onr_proteus_151_sunburst-cranial-interface.png",
-      "artSHA256": "2f50b6dfbb6ad0be40f1a55cdffdcba15e1f3ce37d82c9824eadd5bc64614cd9",
+      "artSHA256": "6a03191fea952da6156351729beeb6d03a7866749aafd50780209f2656db9401",
       "frenchRulesSHA256": "5f897a3367699a527d4541396b0defca03a84ad941444dc676e2889ee26d55b3",
       "printedSpecSHA256": "be76684653a44bbd7a782442bd80c137f4720f08674ae12c00125ba033fbd3ca",
       "file": "onr_proteus_151_sunburst-cranial-interface-fr-sans-titre.webp",
-      "sha256": "3ebaa68e73543a6afdd97de7d49ae9b0dff6c290731d86d596019fef631c15b8",
+      "sha256": "ee681bdafb1f0110b5c4bda5ff1942cf31378c5168b318614448da95639bd2c5",
       "ruleFont": 33.5
     },
     {

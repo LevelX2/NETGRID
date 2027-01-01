@@ -1365,8 +1365,11 @@ Einnahmen und HQ-Risiko. Die Schätzung beschreibt zwei Klicks. Jede
 bezahlbare, unbedingt wirkende Soforteinnahme zählt netto. Für die
 übrigen Karten ist ein normaler Geldklick die bedingte Annahme. Der
 Plan liefert weder eine Präferenz noch einen Vorsprung gegenüber einem
-anderen Plan. Der Schritt gelangt über das unabhängige Angebot in die
-Auswahl. Oldboys Vorauswahl bleibt unverändert.
+anderen Plan. Neben dem unabhängigen Angebot erhält Maestro dieselbe
+[Handauskunft](#handauskunft-für-freie-entscheidungen) auch bei einem
+Grundnachzug der Verteidigung oder der gezielten Suche. Entscheidend für
+den Vergleich mit Geld sind die freien Klicks und Pflichten. Oldboys
+Vorrangregeln bleiben unverändert.
 
 Der [gemeinsame Vergleich](../../../packages/ai/src/simulation/corp-hand-outlook.ts)
 prüft diesen wirtschaftlichen Vorteil nur bei freien Angeboten mit
@@ -1402,9 +1405,14 @@ verwendet im freien Vergleich den
 [abgeglichenen Restbestand](../../../packages/ai/src/corp/hand-management/stock-draw-terms.ts)
 ohne Kartenreihenfolge. Der spezielle Vergleich der Ziehreihenfolge bei
 einem ICE bleibt vorrangig. Für eine bedingte Alternative ersetzt ein
-früher Basisnachzug oder eine reine Ziehoperation einen Geldklick eines
-belegten Zugendes. Die übrigen Schritte müssen kostenlose Einbauten oder
-Geldklicks sein. Die Reserve für F&E muss auch nach dem Tausch ausreichen.
+früher Basisnachzug oder eine verlässlich berechnete Ziehoperation einen
+Geldklick eines belegten Zugendes. Die Rechnung zieht die Kosten ab und
+berücksichtigt eine feste gleichzeitige Gutschrift einmal. Weitere
+Kartenwirkungen, ein Ziehersatz oder eine Rückführung bleiben außerhalb
+dieser Rechnung. Die übrigen Schritte bestehen aus Grundgeld, kostenlosen
+Einbauten und gegebenenfalls einer belegten Soforteinnahme. Das gemessene
+HQ muss zur Rechnung passen. Pflichtziehung, Abwehr und eine im Zugende
+finanzierte Wertung mit einer gehaltenen Operation müssen gedeckt bleiben.
 Gleiche Hand-, Geld- und Wertparameter brauchen nur eine Rechnung.
 
 Der Abwurf zählt nach den verbliebenen Einbauten. Höchstens ein weiterer
@@ -9124,6 +9132,44 @@ importiert weder die Tactical-Registry noch den allgemeinen Choice-Dispatcher.
 
 ## 10. `corp.hand_and_agenda_management`
 
+### Handauskunft für freie Entscheidungen
+
+Das Modul [Hand und Agenden](../../../packages/ai/src/corp/hand-management/hand-outcomes.ts)
+beurteilt eine konkrete Aktion unabhängig davon, ob Oldboy sie für die
+Suche empfiehlt. Vor der Aktion zählen die bekannten
+Karten, freie Plätze, Agendapunkte, der aus der eigenen Liste und Sicht
+abgeglichene Restbestand, die Zugriffsannahme für HQ sowie die Ansprüche
+an die verwendete Karte. Der [Zugplaner](turn-campaign-planner.md#74-handinventar-und-cleanup-projektion)
+bindet die Antwort an dieselbe Variante wie die übrigen Pläne.
+
+Bei einem [Nachzug](../../../packages/ai/src/runtime/corp-draw-action-facts.ts)
+gelten Klickkosten, Zahlung, garantierter Zufluss, Nettoänderung in HQ und
+F&E, verbleibende Pflichtziehung und Abwurfbedarf. Bei unbekannter Wirkung
+bleibt die Schätzung offen. Treffer setzen einen bekannten Restbestand
+und einen Nachzug ohne Ersatz oder Rückführung voraus. Die [Wertung](../../../packages/ai/src/corp/score/score-start-draw-need.ts)
+prüft für ein geschütztes leeres Fort den Einbau noch in diesem Zug und
+die bis zum nächsten eigenen Zug finanzierbaren Fortschritte. Abwehr,
+Aktivierung und fällige Zahlungen mindern das Budget. Die Anzahl passender
+Kopien und die Teilmenge möglicher Siege hängen weder vom obersten
+Kartenplatz noch von der Empfehlung ab. Die gesonderte Erlaubnis, für
+einen möglichen Sieg die freiwillige Suchreserve zu nutzen, lässt die
+volle Pflichtziehung unberührt. Jeder Treffer braucht eine neue Prüfung
+nach dem tatsächlichen Ziehen.
+
+Für [Platz und Halten](../../../packages/ai/src/corp/hand-management/hand-reserve.ts)
+zählt jede bekannte frei verfügbare Karte ohne Agenda höchstens einmal.
+Konkret benötigte Karten für Wertung und dringende Abwehr sowie eine
+verbrauchte Operation entfallen. Genügt eine von mehreren austauschbaren
+Operationen für die einzige finanzierte Siegroute, bleibt eine Kopie
+reserviert. Eine bereits gebundene passende Karte deckt denselben Bedarf.
+Den Abwurf bestimmt erst die aktuelle Auswahl einschließlich der
+Archivgefahr. Ein vorbereitender Einbau für die Wertung behält seinen
+Auftrag, auch wenn er zugleich eine übervolle Hand entlastet. Nur für
+diesen Zweck freigegebene Umwandlungen kommen für den begrenzten Abbau
+des Überhangs in Betracht.
+
+### Gebundene Handentscheidungen
+
 Sinkt die Fortkapazität, bindet Handmanagement die aktuelle Pflichtauswahl
 an das betroffene Fort und den auslösenden öffentlichen Vorgang. Beim Trash
 durch den Runner müssen alle Kandidaten in der gegebenen Reihenfolge vorliegen.
@@ -9849,6 +9895,11 @@ Der Hand-Owner vergleicht die vollständigen legalen Abwurfgruppen anhand
 des verbleibenden HQ. Bis zu 128 Kombinationen werden vollständig verglichen.
 Bei größerem Überhang bleiben je Abwurfzahl und erreichbarer Archives-
 Punktklasse die besten acht Teilgruppen nach Planschutz und Haltekosten.
+Für jede finanzierte Kombination aus Siegagenda und benötigtem Werkzeug
+bleibt zusätzlich ihre beste noch passende Teilgruppe erhalten, falls
+die ersten acht sie sämtlich verwerfen. Dieselbe Gruppe kann mehrere
+Kombinationen sichern. Das [Grenzbeispiel](../../../packages/ai/src/runtime/corp-discard-choice-selection.test.ts)
+vergleicht sieben Abwürfe aus zwölf Karten bei fünf und sechs Credits.
 Die Trennung der Punktklassen garantiert, dass eine vorhandene
 nichtterminale Gruppe durch die Begrenzung nicht verloren geht. Choice,
 LegalAction, StateVersion und auswählbare Optionen müssen übereinstimmen.

@@ -1,4 +1,5 @@
 import { costForTraceAbility } from "./trace-ability-cost";
+import { linkReductionForCounters } from "../../mechanics/link-reduction-counters";
 import { addRunnerCausedBadPublicity } from "../../mechanics/runner-bad-publicity";
 import {
   RandomPurposeCode,
@@ -554,7 +555,7 @@ function resolveTraceCorpBid(
       ...(cryingCounterCount > 0
         ? {
             cryingCounterCount,
-            cryingLinkReduction: cryingCounterCount * 2,
+            cryingLinkReduction: linkReductionForCounters(cryingCounterCount),
           }
         : {}),
     };
@@ -607,7 +608,7 @@ function resolveTraceCorpBid(
     traceValue,
     runnerLink,
     ...(cryingCounterCount > 0
-      ? { cryingCounterCount, cryingLinkReduction: cryingCounterCount * 2 }
+      ? { cryingCounterCount, cryingLinkReduction: linkReductionForCounters(cryingCounterCount) }
       : {}),
     traceBaseLinkChoiceOpened: false,
   };
@@ -2106,8 +2107,9 @@ export function calculateRunnerLinkCore(host: TraceOrchestrationHost): number {
     "base_link",
     "static",
   );
-  const cryingReduction =
-    host.counters.cardCounter(state.runner.identity, "crying") * 2;
+  const cryingReduction = linkReductionForCounters(
+    host.counters.cardCounter(state.runner.identity, "crying"),
+  );
   const link = Math.max(0, baseLink + modifier - cryingReduction);
   if (!Number.isInteger(link) || link < 0)
     throw new Error("Runner-Link ist ungueltig.");

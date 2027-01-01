@@ -1,4 +1,5 @@
 import type { RandomPurpose } from "@netgrid/shared";
+import { traceCounterEffectDefinitionFor } from "../trace/runner-counter-effects";
 import type { RunnerDrawSummary } from "../../ability-engine/runner-draw-result";
 import type {
   CardDefinition,
@@ -194,9 +195,12 @@ export function handleCreditEconomyExecution(
     const removeAmount = Number(legalAction.payload?.removeCounterAmount ?? 0);
     if (!Number.isInteger(removeAmount) || removeAmount !== 1)
       throw new Error("Es wird genau 1 Crying-Counter entfernt.");
-    const cost = Number(legalAction.payload?.counterRemoveCreditCost ?? 2);
-    if (!Number.isInteger(cost) || cost !== 2)
-      throw new Error("Crying-Counter entfernen kostet genau 2 Credits.");
+    const cost = traceCounterEffectDefinitionFor("crying")?.removeCost;
+    if (
+      cost === undefined ||
+      legalAction.payload?.counterRemoveCreditCost !== cost
+    )
+      throw new Error("Die Kosten für den Crying-Counter sind veraltet.");
     host.credits.spend(state, "runner", cost);
     host.counters.spendCardCounter(
       state,

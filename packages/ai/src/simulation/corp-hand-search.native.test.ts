@@ -84,6 +84,40 @@ function finish(scene: Scene, player: Player) {
   verifyReplay(state, game.state);
 }
 
+it("assesses a second legal draw operation even after the search owner has stopped", () => {
+  const scene = position({ alreadyDrew: true, miss: true, operations: [500] });
+  const op = scene.input.legalActions.find((a) => a.type === "play_operation")!;
+  const old = observe(scene, "Oldboy");
+  const live = observe(scene, "H");
+  for (const result of [old, live])
+    expect(
+      result.rows.some((row) => row.reason === "draw_already_attempted"),
+    ).toBe(true);
+  const slot = live.choice.bindings.findIndex((b) => b.action === op.actionId);
+  expect(slot).toBeGreaterThanOrEqual(0);
+  const option = live.choice.options[slot]!;
+  expect(option.hand?.search).toBeUndefined();
+  expect(option.handEffect?.draw).toMatchObject({
+    status: "observation",
+    count: 2,
+    delta: 1,
+    cost: 0,
+    income: 1,
+    left: scene.state.corp.rd.length - 2,
+    clicks: 1,
+  });
+  // Controlled alternative, independent of which head won the comparison.
+  const offered = scene.game.perform(
+    "play_operation",
+    (a) => a.actionId === op.actionId,
+  );
+  expect(offered.actionId).toBe(op.actionId);
+  expect(scene.game.state.corp.credits).toBe(scene.state.corp.credits + 1);
+  expect(scene.game.state.corp.hq).toHaveLength(scene.state.corp.hq.length + 1);
+  expect(scene.game.state.corp.rd).toHaveLength(scene.state.corp.rd.length - 2);
+  verifyReplay(scene.state, scene.game.state);
+});
+
 for (const player of ["Oldboy", "H"] as const) {
   it.each([
     { hq: slow, remaining: undefined } as const,
@@ -98,7 +132,20 @@ for (const player of ["Oldboy", "H"] as const) {
         ...(remaining && { remaining }),
       });
       const result = observe(scene, player);
-      const { hand } = result.includes(result.basic.actionId);
+      const { hand, handEffect } = result.includes(result.basic.actionId);
+      if (player === "H") {
+        expect(handEffect?.draw).toMatchObject({
+          status: "observation",
+          count: 1,
+          cost: 0,
+          income: 0,
+          left: scene.state.corp.rd.length - 1,
+          preservesMandatory: true,
+          // The last-card exception to the usual buffer and the
+          // existence of a timely hit are separate questions.
+          supply: { nextScore: { copies: 1, matchpoint: 1 } },
+        });
+      }
       expect(hand?.search).toMatchObject({
         cardsDrawn: 1,
         netHandDelta: 1,
@@ -107,7 +154,12 @@ for (const player of ["Oldboy", "H"] as const) {
       const money = scene.input.legalActions.find(
         (a) => a.type === "gain_credit",
       )!;
-      expect(result.includes(money.actionId).role).toBe("economy");
+      const other = result.includes(money.actionId);
+      expect(other.role).toBe("economy");
+      if (player === "H") {
+        expect(other.handEffect?.before).toEqual(handEffect!.before);
+        expect(other.handEffect?.draw).toBeUndefined();
+      }
       expect(result.plan.selectedPlan).toMatchObject({
         moduleId: "corp.hand_and_agenda_management",
         phase: "search_agenda",
@@ -146,6 +198,16 @@ for (const player of ["Oldboy", "H"] as const) {
         provider: "action",
         investment: "draw_card",
         hand: null,
+        handEffect: {
+          before: { stock: 1 },
+          draw: {
+            status: "observation",
+            left: 0,
+            preservesMandatory: false,
+            mandatory: 1,
+            supply: { nextScore: null },
+          },
+        },
         outlook: { stop: "information_boundary" },
       });
       expect(
@@ -191,7 +253,28 @@ for (const player of ["Oldboy", "H"] as const) {
         creditsGained: income,
       });
       expect(plan.selectedPlan?.phase).toBe("search_agenda");
+      const effect = includes(action.actionId).handEffect;
       scene.game.apply(action);
+      if (player === "H") {
+        expect(effect).toMatchObject({
+          before: {
+            size: scene.state.corp.hq.length,
+            stock: scene.state.corp.rd.length,
+          },
+          source: { netChange: drawn - 1, copies: 1 },
+          draw: {
+            status: "observation",
+            count: drawn,
+            delta: drawn - 1,
+            income,
+            cost: 0,
+            left: scene.game.state.corp.rd.length,
+            size: scene.game.state.corp.hq.length,
+            clicks: scene.game.state.corp.clicks,
+            preservesMandatory: true,
+          },
+        });
+      }
       expect(scene.game.state.corp.credits).toBe(12 + income);
       expect(scene.game.state.corp.hq).not.toContain(action.source);
       expect(scene.game.state.corp.rd.length).toBe(

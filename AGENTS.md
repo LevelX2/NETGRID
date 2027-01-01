@@ -308,6 +308,11 @@ Umfang auf den aktuellen Stand bringen. Erforderliche Nachweise erhalten.
   Versandpflicht. Ein Versand erfordert einen neuen ausdrücklichen Auftrag.
 - Für alte Gmail-Berichte gilt der [Sicherungs- und Löschumfang](docs/runbooks/ai-selfplay-evidence-registry.md#berichtsablage-ohne-regelmäßigen-mailversand).
 - `docs/Berichte/` bleibt gemäß `.gitignore` ein lokaler Berichtsordner.
+- Für die zentrale KI-Messdatenbank projektweit nur die
+  [rollierende Sicherung](docs/runbooks/ai-selfplay-evidence-registry.md#bericht-und-sicherung)
+  mit `corepack pnpm selfplay:evidence -- backup` verwenden. Das gilt auch
+  für Worktrees, Skills und Automationen. Zusätzliche Kopien oder Archive
+  erfordern einen ausdrücklichen Nutzerauftrag für den konkreten Einzelfall.
 
 ## Git und lokale Artefakte
 

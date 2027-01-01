@@ -78,3 +78,56 @@ export function catalogDataLiteralRanges(path, text) {
   visit(source);
   return ranges;
 }
+
+/** Every CardSpec must yield a title. An unread catalog would check nothing. */
+export function catalogCards(specs) {
+  const cards = specs.map(({ path, text }) => {
+    const title = text.match(/\btitle:\s*"((?:[^"\\]|\\.)+)"/)?.[1];
+    const slug = path.match(/_([^/_]+)\.card-spec\.ts$/)?.[1];
+    if (!title || !slug)
+      throw new Error(`Card name guard cannot read ${path}.`);
+    return { title: JSON.parse(`"${title}"`), slug };
+  });
+  if (cards.length === 0)
+    throw new Error("Card name guard found no CardSpecs.");
+  return cards;
+}
+
+/** Effect kinds and top-level fields that exactly one card uses. */
+export function singleCardEffects(implementations) {
+  const cards = new Map();
+  const use = (key, id) => {
+    if (!cards.has(key)) cards.set(key, new Set());
+    cards.get(key).add(id);
+  };
+  const visit = (node, id) => {
+    if (node === null || typeof node !== "object") return;
+    if (typeof node.kind === "string") use(`kind:${node.kind}`, id);
+    for (const value of Object.values(node)) visit(value, id);
+  };
+  for (const { cardDefinitionId, ...rules } of implementations) {
+    for (const [field, rule] of Object.entries(rules))
+      if (rule !== undefined) use(`field:${field}`, cardDefinitionId);
+    visit(rules, cardDefinitionId);
+  }
+  return new Map(
+    [...cards]
+      .filter(([, ids]) => ids.size === 1)
+      .map(([key, ids]) => [key, [...ids][0]])
+      .sort(([left], [right]) => (left < right ? -1 : 1)),
+  );
+}
+
+/** A new effect for one card needs a reason. Entries may only leave `existing`. */
+export function singleCardEffectFindings(actual, baseline) {
+  const existing = new Set(baseline.existing);
+  const justified = new Map(Object.entries(baseline.justified));
+  return {
+    unexplained: [...actual.keys()].filter(
+      (key) => !existing.has(key) && !justified.get(key)?.trim(),
+    ),
+    resolved: [...existing, ...justified.keys()].filter(
+      (key) => !actual.has(key),
+    ),
+  };
+}

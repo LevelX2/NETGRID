@@ -360,6 +360,26 @@ const FLATLINE_REPLACEMENT_SOURCE_KEYS = new Set([
   "badPublicity",
 ]);
 
+const NUMERIC_REPLACEMENT_FIELDS = new Map<string, readonly string[]>([
+  [
+    "obligation_debt",
+    [
+      "agendaPointRezCost",
+      "gainCreditsOnRez",
+      "endTurnCreditDebt",
+      "removeDebtCost",
+      "agendaPointsOnRemove",
+    ],
+  ],
+  [
+    "basic_credit_diversion_to_recurring_credits",
+    ["hostedCreditsPerDivertedCredit", "startTurnTakeCredits"],
+  ],
+  ["runner_draw_tax_tag", ["avoidTagCost"]],
+  ["trace_bit_counter_pool_asset", ["addAfterTrace"]],
+  ["link_reduction_counter_upgrade", ["linkReductionPerCounter"]],
+]);
+
 /**
  * Validates a compile-time typed CardSpec's envelope, authority boundaries,
  * identities, references, and strict serialization. It intentionally does
@@ -425,6 +445,45 @@ export function assertCardSpecContract(spec: CardSpec): void {
   const engine = closedObject(root.engine, ENGINE_KEYS, "$cardSpec.engine");
   if (engine.schemaVersion !== "card-mechanical-spec-v1")
     invalid("$cardSpec.engine.schemaVersion", "invalid version");
+  const replacement = engine.remainingReplacementLongtail as
+    | Record<string, unknown>
+    | undefined;
+  for (const field of NUMERIC_REPLACEMENT_FIELDS.get(
+    String(replacement?.kind),
+  ) ?? []) {
+    const value = replacement?.[field];
+    const minimum = field === "agendaPointRezCost" ? 1 : 0;
+    if (!Number.isSafeInteger(value) || Number(value) < minimum)
+      invalid(
+        `$cardSpec.engine.remainingReplacementLongtail.${field}`,
+        minimum === 1
+          ? "must be a positive safe integer"
+          : "must be a nonnegative safe integer",
+      );
+  }
+  const eventRule = engine.runnerEventLongtail as
+    | Record<string, unknown>
+    | undefined;
+  if (
+    eventRule?.kind ===
+      "search_stack_install_program_free_then_run_return_or_penalty" &&
+    (!Number.isSafeInteger(eventRule.penaltyBase) ||
+      Number(eventRule.penaltyBase) < 0)
+  )
+    invalid(
+      "$cardSpec.engine.runnerEventLongtail.penaltyBase",
+      "must be a nonnegative safe integer",
+    );
+  const searchRule = engine.scoredAgenda as Record<string, unknown> | undefined;
+  if (
+    searchRule?.kind === "paid_rd_search_with_persistent_hand_size_cost" &&
+    (!Number.isSafeInteger(searchRule.randomHqDiscardCount) ||
+      Number(searchRule.randomHqDiscardCount) < 0)
+  )
+    invalid(
+      "$cardSpec.engine.scoredAgenda.randomHqDiscardCount",
+      "must be a nonnegative safe integer",
+    );
   const installRun = engine.runnerEventLongtail;
   if (
     installRun &&

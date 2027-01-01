@@ -720,13 +720,11 @@ export function resolveCorpRootRezEffect(
   const resolver = cardImplementationCorpRootRezResolver(definition);
   if (!resolver) return { handled: false, rezzedCardId: cardId };
   resolver.resolve(host.state);
-  if (isObligationDebtDefinition(definition.id)) {
-    const acmeLongtail =
-      remainingReplacementLongtailImplementationForDefinition(definition.id);
-    const gainedCredits =
-      acmeLongtail?.kind === "obligation_debt"
-        ? acmeLongtail.gainCreditsOnRez
-        : 12;
+  const debtRule = remainingReplacementLongtailImplementationForDefinition(
+    definition.id,
+  );
+  if (debtRule?.kind === "obligation_debt") {
+    const gainedCredits = debtRule.gainCreditsOnRez;
     if (host.state.pendingCorpCreditGainReplacement) {
       host.state.pendingCorpCreditGainReplacement.continuation = {
         kind: "corp_root_rez_obligation",
@@ -1173,13 +1171,6 @@ function remainingReplacementLongtailImplementationForDefinition(
 ) {
   return cardImplementationForDefinitionId(definitionId)
     ?.remainingReplacementLongtail;
-}
-
-function isObligationDebtDefinition(definitionId: number): boolean {
-  return (
-    remainingReplacementLongtailImplementationForDefinition(definitionId)
-      ?.kind === "obligation_debt"
-  );
 }
 
 function installedRezInterruptJackOutSourceIds(

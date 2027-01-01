@@ -232,6 +232,14 @@ die geprüften Rohlingdaten im französischen Manifest nachführen.
 Vor der Aktivierung prüfen, dass alle übrigen Sprachfassungen und
 Drucke unverändert geblieben sind.
 
+Bei MW-R68 („Ungeeichter Prüfadapter“) misst der allgemeine Studio-Satz
+für Französisch 26,5 px und unterschreitet damit die Mindestgröße. Für
+DE und EN jeweils `render-type-card-previews.mjs` mit `--normal-card-images`,
+`--require-impact-title` und dem jeweiligen `--locale` in getrennte
+Entwurfsordner ausgeben. Die französische Fassung über den oben beschriebenen
+Rohling- und Titelpfad mit [Barlow Condensed](../architecture/card-asset-retention-2026-07-10.md)
+setzen. So bleibt der vollständige französische Regeltext bei 33 px lesbar.
+
 Der einmalige historische 166-Karten-Übergabebefehl
 `prepare-maintenance-window-166-render.mjs` bleibt ausdrücklich Git-gebunden
 und wird nicht als aktueller Paketproduktionsweg umgedeutet. Für neue

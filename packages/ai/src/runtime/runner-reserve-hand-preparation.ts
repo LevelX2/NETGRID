@@ -1,3 +1,7 @@
+import {
+  runnerDrawTaxCreditsRequired,
+  visibleRunnerDrawTaxSourceCosts,
+} from "@netgrid/engine";
 import type { AiDecisionInput } from "@netgrid/shared";
 import { actionMatchesCurrentDecision } from "../actions/current-legal-action";
 import type { ActionSemanticCandidate } from "../action-semantic-candidate-types";
@@ -62,7 +66,10 @@ export function runnerReserveHandPreparation(
   );
   const drawCreditCost =
     draw.costs.reduce((sum, cost) => sum + (cost.credits ?? 0), 0) +
-    projection.projectedGrossDrawCount * projection.visibleDrawTaxSourceCount;
+    runnerDrawTaxCreditsRequired(
+      projection.projectedGrossDrawCount,
+      visibleRunnerDrawTaxSourceCosts(input.playerView.servers),
+    );
   if (
     ![drawClickCost, drawCreditCost].every(Number.isSafeInteger) ||
     drawClickCost <= 0 ||

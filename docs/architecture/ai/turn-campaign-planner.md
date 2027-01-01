@@ -2244,6 +2244,26 @@ Inventar abgeglichen. Der Corp-TurnPlanner übernimmt sie beim Aufbau
 seines Projektionsframes. Nach neuen Informationen oder einer tatsächlichen
 Handänderung gilt das Inventar des neuen Engine-Zustands.
 
+Im freien [Strategievergleich](../../../packages/ai/src/plans/corp-strategy-choice.ts)
+beschreibt `hand` den Beitrag des ausführenden Handplans. Die
+[fachliche Auskunft](corp-plan-contracts.md#handauskunft-für-freie-entscheidungen)
+in `handEffect` gehört zum tatsächlich verglichenen Kandidaten. Sie
+erreicht auch den Nachzug für eine Zentrale und freie Befehle ohne
+empfehlendes Modul. Beide können dieselbe Handwirkung haben. Ein
+fehlender Suchzweck sperrt die fachliche Auskunft nicht.
+
+Die [Vorschau](../../../packages/ai/src/plans/corp-position-value.ts)
+ermittelt Handgröße, Limit, Überhang, Agendaanteil, Punkte und Vorrat
+je Stellung neu. Für eine gehaltene Siegkombination prüft sie die nach
+der Abwehr nötigen Credits. Eine bloße Auswechslung eines Geldklicks
+darf diese Kombination nicht stillschweigend verlieren. Beim unbekannten
+Nachzug bleibt die Vorschau vor der Beobachtung stehen. Der
+[Vergleich](../../../packages/ai/src/simulation/corp-hand-outlook.ts)
+kann den Effekt unter ausgewiesenen Annahmen gegen ein erreichtes Zugende
+rechnen. Die [Nachprüfung](../../../packages/ai/src/simulation/corp-plan-comparison-explanation.ts)
+gleicht die Rechnung mit Aktion, Ziehmenge, Zahlung, Einnahme, Handgröße
+und Limit ab. Die nächste Wahl entsteht nach der Beobachtung neu.
+
 Die Einstufung beruht auf typisierten Claims und Action-Dispositionen.
 `assessment_unknown` bleibt unverändert sichtbar und macht die Abdeckung
 unvollständig. Diagnosetexte beschreiben die Einstufung. Die tatsächliche

@@ -372,10 +372,6 @@ type TestHostOptions = {
     handled: boolean;
     actionType?: LegalAction["type"];
   };
-  handleHiddenZoneTriggerExecution?: (legalAction: LegalAction) => {
-    handled: boolean;
-    actionType?: LegalAction["type"];
-  };
 };
 
 function testHost(
@@ -468,11 +464,6 @@ function testHost(
     counterUtility: {
       handleCounterUtilityTriggerExecution:
         options.handleCounterUtilityTriggerExecution ??
-        (() => ({ handled: false })),
-    },
-    hiddenZone: {
-      handleHiddenZoneTriggerExecution:
-        options.handleHiddenZoneTriggerExecution ??
         (() => ({ handled: false })),
     },
   };

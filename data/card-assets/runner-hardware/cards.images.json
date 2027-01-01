@@ -790,11 +790,12 @@
       },
       "artwork": {
         "file": "art/onr_v1_134_mram-chip.png",
-        "sha256": "5e93b6e4494353dfd18394d1b6889313c939f3f7a7b93ecb00a36c7ba01a3c41"
+        "sha256": "d5808d2cb7a3102f3465a231b73820f4e8b57c4a4a48937db0c7a0d1df81dc20"
       },
       "de": {
-        "file": "generated-runner-hardware/onr_v1_134_mram-chip-de-80d8c0322b68d65f.webp",
-        "sha256": "80d8c0322b68d65f1f5482bc2f9ff80440a2bc15b2b71b3dae10014a1f89f93e",
+        "file": "generated-runner-hardware/onr_v1_134_mram-chip-de-b21949aad447be61.webp",
+        "sha256": "b21949aad447be61c1a68dca275b146081e360ac08f6df1ba26d6ce0ddc011ec",
+        "byteSize": 616788,
         "layout": {
           "ruleFont": 36,
           "titleFont": 57,
@@ -802,12 +803,12 @@
           "bottom": 702.64,
           "limit": 977,
           "lineCount": 1
-        },
-        "byteSize": 461008
+        }
       },
       "en": {
-        "file": "generated-runner-hardware/onr_v1_134_mram-chip-en-c31a39de9b52c168.webp",
-        "sha256": "c31a39de9b52c168ec50f1b5449fab27bacf8c2f6dfc4732a27bf9a17af1e292",
+        "file": "generated-runner-hardware/onr_v1_134_mram-chip-en-ce7928dfa9dbe8ea.webp",
+        "sha256": "ce7928dfa9dbe8ea0406a2b460e75a876c292aaddc042797cf9b1aea2a63d654",
+        "byteSize": 616418,
         "layout": {
           "ruleFont": 36,
           "titleFont": 57,
@@ -815,13 +816,12 @@
           "bottom": 702.64,
           "limit": 977,
           "lineCount": 1
-        },
-        "byteSize": 462152
+        }
       },
       "fr": {
-        "file": "generated-runner-hardware/onr_v1_134_mram-chip-fr-c5f51b9f7d09a2a8.webp",
-        "sha256": "c5f51b9f7d09a2a8c5c68d5fefa1f8ed6fb4135731490f0b158ff71633c6ad16",
-        "byteSize": 462670
+        "file": "generated-runner-hardware/onr_v1_134_mram-chip-fr-9d15372241524aa1.webp",
+        "sha256": "9d15372241524aa1baa5fbef61ff37a0fbc30e6b029f5da3a8cee48b9ca70a79",
+        "byteSize": 616106
       }
     },
     {
@@ -943,11 +943,12 @@
       },
       "artwork": {
         "file": "art/onr_v1_137_parraline-5750.png",
-        "sha256": "4c294dcd895e31c5e91af1287926aa9c6059b511712681aeecb496a25d51422e"
+        "sha256": "e43ce4e6822095047ae53f19f19ce8a61c24c495a83721c7de607df25fd75d9a"
       },
       "de": {
-        "file": "generated-runner-hardware/onr_v1_137_parraline-5750-de-852723fc0d1a4d09.webp",
-        "sha256": "852723fc0d1a4d092c021db75a6a132d643d013ad6592291ff98cb7a5878105f",
+        "file": "generated-runner-hardware/onr_v1_137_parraline-5750-de-39a7a57e310a4d56.webp",
+        "sha256": "39a7a57e310a4d5660d3be45fe5d2013c5937e79cf905a1a1afc68acc292afd6",
+        "byteSize": 563308,
         "layout": {
           "ruleFont": 31,
           "titleFont": 57,
@@ -955,12 +956,12 @@
           "bottom": 901.35,
           "limit": 977,
           "lineCount": 6
-        },
-        "byteSize": 307784
+        }
       },
       "en": {
-        "file": "generated-runner-hardware/onr_v1_137_parraline-5750-en-a097ebc7ea0428cb.webp",
-        "sha256": "a097ebc7ea0428cb4fac30c3faec39be3375846ec60bcc58efb230c123639314",
+        "file": "generated-runner-hardware/onr_v1_137_parraline-5750-en-6d8e1869ae3e15ff.webp",
+        "sha256": "6d8e1869ae3e15ff0ef5139a212dc7d869aa8c5e932525e20a591389944e9e00",
+        "byteSize": 561588,
         "layout": {
           "ruleFont": 31,
           "titleFont": 57,
@@ -968,13 +969,12 @@
           "bottom": 901.35,
           "limit": 977,
           "lineCount": 6
-        },
-        "byteSize": 309836
+        }
       },
       "fr": {
-        "file": "generated-runner-hardware/onr_v1_137_parraline-5750-fr-c01d523128dd8e20.webp",
-        "sha256": "c01d523128dd8e20adcf157d89774829f9dcd3b6de38878c285715eca3e0985c",
-        "byteSize": 303722
+        "file": "generated-runner-hardware/onr_v1_137_parraline-5750-fr-7c4a400131ee0593.webp",
+        "sha256": "7c4a400131ee0593b0fb27b7ae964c5729c1627c7aec7256e5712fa1fae33e8b",
+        "byteSize": 560258
       }
     },
     {
@@ -1759,11 +1759,12 @@
       },
       "artwork": {
         "file": "art/onr_proteus_151_sunburst-cranial-interface.png",
-        "sha256": "2f50b6dfbb6ad0be40f1a55cdffdcba15e1f3ce37d82c9824eadd5bc64614cd9"
+        "sha256": "6a03191fea952da6156351729beeb6d03a7866749aafd50780209f2656db9401"
       },
       "de": {
-        "file": "generated-runner-hardware/onr_proteus_151_sunburst-cranial-interface-de-4d1a1b2fa4ead477.webp",
-        "sha256": "4d1a1b2fa4ead4776ce8bc808711d17756bbe5d175791d8160394c4bfb2c170c",
+        "file": "generated-runner-hardware/onr_proteus_151_sunburst-cranial-interface-de-7cbcd240d04f8b17.webp",
+        "sha256": "7cbcd240d04f8b17a8b9eb356257c3415d763761578bc0b539a926caeb8f52a9",
+        "byteSize": 547762,
         "layout": {
           "ruleFont": 29.5,
           "titleFont": 40.5,
@@ -1771,12 +1772,12 @@
           "bottom": 890.0749999999999,
           "limit": 977,
           "lineCount": 6
-        },
-        "byteSize": 545542
+        }
       },
       "en": {
-        "file": "generated-runner-hardware/onr_proteus_151_sunburst-cranial-interface-en-382e446f92bcea97.webp",
-        "sha256": "382e446f92bcea97ff15af1c7fb19ad2553c20f67a404f8e1904c4b2c5a9a6c8",
+        "file": "generated-runner-hardware/onr_proteus_151_sunburst-cranial-interface-en-aa3dda1c7429a83c.webp",
+        "sha256": "aa3dda1c7429a83c98d6404cedc3560db471c37d4a44177674651fd5e0810f48",
+        "byteSize": 550390,
         "layout": {
           "ruleFont": 29.5,
           "titleFont": 47,
@@ -1784,13 +1785,12 @@
           "bottom": 890.0749999999999,
           "limit": 977,
           "lineCount": 6
-        },
-        "byteSize": 546542
+        }
       },
       "fr": {
-        "file": "generated-runner-hardware/onr_proteus_151_sunburst-cranial-interface-fr-320537efc0859e02.webp",
-        "sha256": "320537efc0859e0279acff0c72ab410250b37b12e3ed3ad0025e0c100b290f69",
-        "byteSize": 536890
+        "file": "generated-runner-hardware/onr_proteus_151_sunburst-cranial-interface-fr-9c27c150aa43f389.webp",
+        "sha256": "9c27c150aa43f389ca1336e732e7e2bb131dcd33ad0414e24621d374d51e3a6e",
+        "byteSize": 548836
       }
     },
     {

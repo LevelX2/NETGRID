@@ -1,4 +1,5 @@
 import { costForTraceAbility } from "../trace/trace-ability-cost";
+import { linkReductionForCounters } from "../../mechanics/link-reduction-counters";
 import { runnerInstalledCardIds } from "../../mechanics/runner-installed-cards";
 import { runnerBaseLinkAfterResourceRestrictions } from "../run/runner-trace-subroutine-restriction";
 import { CARD_DEFINITIONS_BY_ID } from "../../card-definitions";
@@ -46,13 +47,9 @@ function runnerCoreLink(state: GameState): number {
         modifier.duration === "static",
     )
     .reduce((total, modifier) => total + modifier.amount, 0);
-  const cryingReduction =
-    Math.max(
-      0,
-      Math.floor(
-        state.cardInstances[state.runner.identity]?.counters?.crying ?? 0,
-      ),
-    ) * 2;
+  const cryingReduction = linkReductionForCounters(
+    state.cardInstances[state.runner.identity]?.counters?.crying ?? 0,
+  );
   return Math.max(0, baseLink + staticModifier - cryingReduction);
 }
 

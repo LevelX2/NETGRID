@@ -758,7 +758,16 @@ export function configureFlowRuntimeBootstrap() {
       }
       return { handled: true, stateChanged: true };
     }
-    const penalty = 4 + Math.max(0, Math.floor(pending.installCostPenalty));
+    const rule = cardImplementationForDefinitionId(
+      pending.sourceDefinitionId,
+    )?.runnerEventLongtail;
+    if (
+      rule?.kind !==
+      "search_stack_install_program_free_then_run_return_or_penalty"
+    )
+      throw new Error("temporary_install_run_penalty_rule_missing");
+    const penalty =
+      rule.penaltyBase + Math.max(0, Math.floor(pending.installCostPenalty));
     const paid = Math.min(state.runner.credits, penalty);
     if (paid > 0) spendCredits(state, "runner", paid);
     const unpaid = penalty - paid;
@@ -766,7 +775,7 @@ export function configureFlowRuntimeBootstrap() {
     if (unpaid > 0) {
       damageSummary = doDamage(state, {
         damageId: `${run.runId}.${pending.sourceDefinitionId}.test_spin_penalty`,
-        damageType: "meat",
+        damageType: rule.penaltyDamageType,
         amount: unpaid,
         source: `run_end:${pending.sourceDefinitionId}`,
         randomSource: ["c", pending.sourceDefinitionId],

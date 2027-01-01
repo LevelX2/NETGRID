@@ -29,7 +29,6 @@ import {
   handleCounterUtilityTriggerExecution,
   type CounterUtilityTriggerExecutionHost,
 } from "../abilities/counter-utility-trigger-execution";
-import { handleHiddenZoneTriggerExecution } from "../abilities/hidden-zone-trigger-execution";
 import {
   handleRunFortTriggerExecution,
   type RunFortTriggerExecutionHost,
@@ -318,13 +317,6 @@ export function createTriggerAbilityRuntimeHosts(
         handleCounterUtilityTriggerExecution: (legalAction) =>
           handleCounterUtilityTriggerExecution(
             counterUtilityTriggerExecutionHost(state),
-            legalAction,
-          ),
-      },
-      hiddenZone: {
-        handleHiddenZoneTriggerExecution: (legalAction) =>
-          handleHiddenZoneTriggerExecution(
-            deps.hiddenZoneSearchActivationHandlerHost(state, legalAction),
             legalAction,
           ),
       },

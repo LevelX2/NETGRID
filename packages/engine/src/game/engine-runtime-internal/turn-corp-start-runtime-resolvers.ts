@@ -906,8 +906,17 @@ export function createTurnCorpStartRuntimeResolvers(
       cardCounter(state, sourceId, "recurring_credit") > 0
     ) {
       const definition = definitionFor(state, sourceId);
-      spendCardCounter(state, sourceId, "recurring_credit", 1);
-      credits(state, "corp", 1, {
+      const rule = cardImplementationForDefinitionId(
+        definition.id,
+      )?.remainingReplacementLongtail;
+      if (rule?.kind !== "basic_credit_diversion_to_recurring_credits")
+        throw new Error("installed_economy_credit_rule_missing");
+      const taken = Math.min(
+        rule.startTurnTakeCredits,
+        cardCounter(state, sourceId, "recurring_credit"),
+      );
+      spendCardCounter(state, sourceId, "recurring_credit", taken);
+      credits(state, "corp", taken, {
         kind: "turn_effect",
         sourceDefinitionId: definition.id,
         sourceCardId: sourceId,
@@ -922,7 +931,7 @@ export function createTurnCorpStartRuntimeResolvers(
         ...links.automaticGainCreditsEffect(
           `corp.start.installed_economy_credit.${sourceId}`,
           "corp",
-          1,
+          taken,
           definition.id,
           sourceId,
         ),
@@ -936,7 +945,7 @@ export function createTurnCorpStartRuntimeResolvers(
         amount: remainingCounters,
         reason: "installed_economy_start_of_corp_turn",
         counterType: "recurring_credit",
-        removedCounterAmount: 1,
+        removedCounterAmount: taken,
         remainingCounters,
         sourceDefinitionId: definition.id,
         sourceCardInstanceId: sourceId,

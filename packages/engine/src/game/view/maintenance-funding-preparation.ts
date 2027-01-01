@@ -4,12 +4,11 @@ import {
   type LegalAction,
   type RunnerMaintenanceFundingOption,
 } from "@netgrid/shared";
+import { maintenanceRepairActions } from "../access/maintenance-access-protection";
 import {
-  maintenanceRepairActions,
-  executeMaintenanceAction,
-} from "../access/maintenance-access-protection";
-import { cloneGameStateForAction } from "../apply-action-state";
-import { installationQuotePrivateBoundaryCrossed } from "../action-quote-projection";
+  maintenanceRepairPrefixInterrupted,
+  projectSettledMaintenanceRepairPrefix,
+} from "./maintenance-repair-prefix";
 import { visibleRunnerRunContinuationBoard } from "./runner-run-continuation-board";
 export type MaintenanceRestoredFunctionQuoter = (
   before: GameState,
@@ -39,30 +38,19 @@ export function maintenanceFundingPreparations(
     funding: number,
     cost: { clicks: number; credits: number; poolCredits: number },
   ) {
-    if (
-      path.length >= 3 ||
-      current.runner.clicks === 0 ||
-      current.pendingChoice ||
-      current.eventModificationWindow ||
-      current.winner ||
-      current.pendingNormalMaintenanceRewards?.remaining.length
-    )
+    if (maintenanceRepairPrefixInterrupted(current)) {
+      interrupted = true;
       return;
+    }
+    if (path.length >= 3 || current.runner.clicks === 0) return;
     for (const repair of maintenanceRepairActions(current)) {
       if (path.some((s) => s.action.source === repair.source)) continue;
       if (++visits > 64) {
         exhausted = true;
         return;
       }
-      const paid = cloneGameStateForAction(current);
-      if (!executeMaintenanceAction(paid, structuredClone(repair)))
-        throw Error("maintenance_funding_prefix_unbound");
-      if (
-        paid.pendingChoice ||
-        paid.eventModificationWindow ||
-        paid.winner ||
-        installationQuotePrivateBoundaryCrossed(current, paid, repair.source)
-      ) {
+      const paid = projectSettledMaintenanceRepairPrefix(current, repair);
+      if (!paid) {
         interrupted = true;
         return;
       }

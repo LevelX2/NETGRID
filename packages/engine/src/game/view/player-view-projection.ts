@@ -1,3 +1,4 @@
+import { obligationDebtCreditsDue } from "../../mechanics/obligation-debt";
 import { visibleMismatchedPumpBreakerIds } from "./visible-pump-mismatch";
 import { visibleDeferredRunnerDamage } from "./visible-deferred-runner-damage";
 import { runnerAgendaWinBlocked } from "../install/runner-agenda-score-license";
@@ -1047,7 +1048,7 @@ export function buildPlayerViewProjection(
           state.activeObligationDebtCount > 0
             ? {
                 corpEndTurnCreditObligation: {
-                  creditsDue: state.activeObligationDebtCount,
+                  creditsDue: obligationDebtCreditsDue(state),
                   expiresAtStateVersion: state.stateVersion,
                   deadline: "end_of_corp_turn" as const,
                   consequence: "lose_game" as const,

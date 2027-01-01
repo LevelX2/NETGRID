@@ -309,14 +309,17 @@ it("does not present the optional Back Online run until both wear decisions and 
   replay(f.initial, decline);
 });
 
-it.each([true, false])(
-  "existing real hardware-trash prevention completes before wear choice (prevent=%s)",
-  (prevent) => {
+it.each([
+  [true, 1],
+  [false, 1],
+  [true, 2],
+  [false, 2],
+] as const)(
+  "hardware-trash prevention completes before wear choice (prevent=%s, targets=%i)",
+  (prevent, targetCount) => {
     const f = maintenanceDeparturePosition(2);
     let state = f.state;
-    // This prepared interruption board has exactly one overloaded card;
-    // unrelated multi-repair funding-quote recursion is not part of this test.
-    delete state.cardInstances[f.targets[1]!]!.maintenance;
+    if (targetCount === 1) delete state.cardInstances[f.targets[1]!]!.maintenance;
     const install = (definition: number, id: string) => {
       addRunnerFixtureGripCard(state, definition, id);
       state = installPreparedRunnerFixtureCard(state, id);

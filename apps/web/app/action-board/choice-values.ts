@@ -69,3 +69,18 @@ export const LEGACY_CHOICE_CARD_IDS = {
   satelliteMonitors: 25,
   worm: 286,
 } as const;
+
+/** Both alternatives retain the printed price, including when payment is unavailable. */
+export function runnerDrawTaxCreditCost(
+  choice: NonNullable<PlayerView["pendingChoice"]>,
+): number {
+  const cost = choice.options[0]?.metadata?.creditCost;
+  if (
+    typeof cost !== "number" ||
+    !Number.isSafeInteger(cost) ||
+    cost < 0 ||
+    choice.options.some((option) => option.metadata?.creditCost !== cost)
+  )
+    throw Error("runner_draw_tax_presentation_price_missing");
+  return cost;
+}

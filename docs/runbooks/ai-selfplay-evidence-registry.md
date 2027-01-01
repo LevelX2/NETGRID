@@ -603,7 +603,6 @@ corepack pnpm selfplay:evidence -- register-reporting-series --input <series.jso
 corepack pnpm selfplay:evidence -- get-reporting-series --series-id <series-id> --output <series-state.json>
 corepack pnpm selfplay:evidence -- export-report --report-id latest --output <bericht.html>
 corepack pnpm selfplay:evidence -- backup
-corepack pnpm selfplay:evidence -- backup --output <backup.sqlite>
 corepack pnpm selfplay:evidence -- check --json
 ```
 
@@ -679,20 +678,40 @@ Inhalte in Registry und Sicherung prüfen.
 
 ## Bericht und Sicherung
 
-Mit [lokalem Arbeitsordner](netgrid-cleanup.md#lokale-arbeitsverzeichnisse-für-entwicklungsjobs)
-legt `corepack pnpm selfplay:evidence -- backup` bei jedem Aufruf eine
-neue Sicherung unter `Backups/AI-Evidence/registry-<Datum>-<ID>/evidence.sqlite`
-an. Den zurückgegebenen `outputPath` im Nachweis festhalten. Der reguläre
-Set-Spielversuch verwendet diesen Pfad für die anschließende Kontrolle.
-Bei einem isolierten Set-Spielversuch mit eigener Datenbank bleibt das
-Sicherungsziel bei den Testdaten.
+Die zentrale KI-Messdatenbank hat projektweit genau eine rollierende
+Vollsicherung im [lokalen Arbeitsordner](netgrid-cleanup.md#lokale-arbeitsverzeichnisse-für-entwicklungsjobs)
+unter `Backups/AI-Evidence/deck-lab-rolling.sqlite`. Für Selbstspiel,
+Berichtsabschluss, Set-Spielversuch, Decklabor, Einzelübernahme und Wartung
+denselben Aufruf verwenden, auch aus anderen Worktrees.
 
-Ohne konfigurierten Arbeitsordner ist ein ausdrückliches `--output` nötig.
-Ein angegebenes Ziel hat immer Vorrang. Die CLI öffnet die Quelldatenbank
-nur lesend, nutzt die SQLite-Online-Sicherung und prüft das Ergebnis mit
-`quick_check` und `foreign_key_check`. Eine fehlende Quelle ist ein Fehler.
-Die aktuelle Registry bleibt im Hauptcheckout. Der fachliche Abgleich von
-Berichtsstand und Paarungen bleibt erforderlich.
+```powershell
+corepack pnpm selfplay:evidence -- backup
+```
+
+Der Befehl liefert den absoluten `outputPath`. Skripte verwenden
+`backupEvidenceRegistry(db)` aus `scripts/lib/evidence-backup.mjs`.
+Die tatsächliche Quelldatei bestimmt das Ziel, auch bei `--db` und
+`NETGRID_SELFPLAY_EVIDENCE_DB`. Fehlt der konfigurierte Arbeitsordner
+oder die Quelle, den Fehler beheben. Keine Ersatzkopie anlegen. Eine
+isolierte Testdatenbank erhält ihre eigene überschreibbare Datei
+`<Datenbank>.isolated-backup.sqlite` bei den Testdaten.
+
+Alle Schreiber teilen sich eine Sperre. SQLite erstellt den neuen Stand
+vorübergehend im Zielverzeichnis. Erst nach `quick_check`, Fremdschlüssel-,
+Schema- und Bestandsprüfung ersetzt die geschlossene Datei atomar den
+vorigen Stand. Bei Fehlern bleibt der vorige Stand bestehen. Die CLI öffnet
+die Quelle zur Sicherung und zur Kontrolle nur lesend. Der Set-Spielversuch
+prüft die eigenen Paarungen und den Jobabschluss vor dem Austausch und
+dokumentiert den Hash dieses Stands. Spätere Aktualisierungen ändern den
+Dateiinhalt. Der Pfad allein belegt keinen historischen Stand.
+
+**Zusatzsicherung nur auf ausdrücklichen Nutzerauftrag für den Einzelfall.**
+Erst dann `corepack pnpm selfplay:evidence -- backup --additional --output <neue-Datei.sqlite>`
+verwenden. Ziel und Schalter sind gemeinsam erforderlich. Das Ziel muss neu
+sein und darf keine reservierte Datei sein. Die rollierende Sicherung bleibt
+unverändert. Kein Dauerauftrag, Skill, älterer Arbeitsstand oder Skript gibt
+eine Zusatzkopie frei. Keine datierten Verzeichnisse, eigenen Datenbankkopien
+oder zusätzlichen Archive der Registry anlegen.
 
 Metaserienberichte werden nach jeder abgeschlossenen Paarung als geprüfte
 eigenständige HTML-Dateien unter `docs/Berichte/` im primären Checkout abgelegt.
@@ -783,8 +802,8 @@ der Datenbank mit `export-report` rekonstruiert werden. Für die manuell nutzbar
 HTML-Fassung ist `docs/Berichte/` der Standardpfad; temporäre Auswertungsexporte
 liegen weiterhin unter `data/local/`. Beide Verzeichnisse werden nicht versioniert.
 
-Nach einem abgeschlossenen Berichtsblock wird eine SQLite-Online-Sicherung der
-kompakten Registry erstellt. Erst danach werden ausschließlich die großen
+Nach einem abgeschlossenen Berichtsblock wird die rollierende Sicherung der
+kompakten Registry aktualisiert. Erst danach werden ausschließlich die großen
 blockeigenen Matchdatenbanken samt WAL-/SHM-Dateien gelöscht. Die Registry und
 ihre Sicherung gehören nie zu diesem Cleanup.
 
