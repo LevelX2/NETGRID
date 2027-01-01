@@ -76,10 +76,10 @@ all retry restrictions before replaying a case.
 
 Der [Chronik-Rework](architecture/localization/chronik-rework/Projektblatt.md)
 führt Live-Spiel und Replay auf gemeinsame Ereignisfolgen zurück.
-Mehrere Such-, Installations- und Rücknahmefamilien sind unabhängig
-abgenommen; weitere Familien, Konsolidierung und Gesamtabnahme bleiben offen.
-Die weitere Umsetzung und der automatische Dot-Zyklus sind auf Nutzerwunsch
-am geprüften Integrationspunkt pausiert.
+Nach den ersten Such-, Installations- und Rücknahmefamilien haben gemeinsame
+Ergebnisbausteine und der Rückbau wiederholter Ausgaben Vorrang.
+Der Dot-Zyklus prüft das Kernziel je Paket und regelmäßig über mehrere
+Pakete hinweg, die Gesamtabnahme steht noch aus.
 
 ## Paused projects
 

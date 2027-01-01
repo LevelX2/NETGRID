@@ -39,9 +39,9 @@ Journal bleibt vollständig; es wird nicht durch die sichtbare Chronik ersetzt.
 | Produktstand | Gemeinsame Suche, Stack-Inspektionsliste, öffentliche Stackvorlage und gewählte Mehrfachaufdeckung einschließlich Fortvorwahl, tatsächliche HQ-Breach-Aufdeckung und beide Scope-Parameter einschließlich echter Heap-Grant-Quelle sowie öffentliche Agenda-Vorlage mit tatsächlicher Installations-/Rez-/Trashfolge und direkte Stack→Rig-Programminstallation mit gebundenem Heap-Grant, MU, Preis und Reserve sowie temporäre Stack-/Heap-Programminstallation mit eigenständiger späterer Zugendrückgabe sind lokal unabhängig abgenommen. Vorhandene native/Shared-Belege und dieselbe Ergebnisliste führen die tatsächlichen Folgen. Auch der bestehende Korp-Archives→HQ-Owner ist mit vier Profilen an denselben Native-/Shared-/Ergebnislistenpfad angeschlossen und lokal unabhängig abgenommen. Auch die unmittelbare Runner-Rücknahme Heap beziehungsweise Hosted-Top nach Grip ist auf derselben Pipeline lokal unabhängig abgenommen. CHR-06b.16 ergänzt die atomare öffentliche Heap→Rig-Installation als geschlossenes Profil des gemeinsamen direkten Installationsbelegs. Die atomare öffentliche Heap→Rig-Installation ist lokal unabhängig abgenommen. Aktuelle main-Abgleiche und tatsächliche Übernahmebelege führt das Wiederaufnahmejournal. Weitere Familien und Gesamtabnahme bleiben offen |
 | Eigener Arbeitsbereich | `codex/chronik-rework` in `C:/Users/Lui/.codex/worktrees/chronik-rework/NETGRID`; main entwickelt sich durch andere Threads weiter |
 | Gesamtgoal | Das persistente Gesamtgoal wurde vom Nutzer gelöscht. Die weitere Umsetzung erfolgt über den ausdrücklich neu beauftragten Dot-Paketzyklus; kein paralleles lokales Umsetzungsgoal |
-| Gesonderter Paketzyklus | Auf Nutzerwunsch am geprüften Integrationspunkt pausiert. Das bestehende 30-Minuten-Heartbeat ist PAUSED; kein weiteres Dot-Paket und keine weitere Umsetzung bis zu neuem Nutzerfokus. |
+| Gesonderter Paketzyklus | Wiederaufnahme über den bestehenden 30-Minuten-Zyklus. Genau eine P2-Einheit für Dot, lokale Gegenprüfung und Rückintegration durch Codex. [Kernziel und Reihenfolge](#vorrang-für-gemeinsame-ergebnisbausteine-und-rückbau) führen vor dem weiteren Familienausbau. |
 | Letzte vollständig abgenommene sichtbare Chronikfunktion | CHR-06b.16 A: atomare öffentliche Heap→Rig-Installation im bestehenden direkten Installationsbeleg. Tatsächliche Quell-RFG, Aktivierung, Installationszahlung einschließlich Null, Host- und Zielplatzierung stehen einmal im gemeinsamen Ergebnislistenpfad; unabhängige Folgen bleiben erhalten. Drei Produktreviews und Paketabschluss unabhängig bestanden. Nach den aktuellen main-Abgleichen dieselben 40 Native-/Shared- und 41 Webfälle erneut grün; strikte 17/12 Einstiege mit 2462/2739 Dateien ohne Diagnose. [Nachweise und Grenzen](Messung.md). |
-| Aktuelles Arbeitspaket | [CHR-06b.16 A](https://chatgpt.com/space/page_fc882ae143008191a6106c35dc64306d) ist lokal unabhängig abgenommen; eigener Produktcommit 1b3995c50bcd8692ec016da52fccf932c38933b6. Nach dem ersten main-Abgleich wurde auch main 81fdbaffdd57df5cdb27084662df3b1ebd090b0f mit weiterem Such-/Choice-Delta konfliktfrei zuerst im eigenen Arbeitsbranch integriert und mit denselben engen Fällen geprüft. Aktueller Abschlussreview, tatsächliche Übernahme und Upstreambestätigung führen privates Wiederaufnahmejournal und Space. Danach Nutzerpause ohne Folgeauftrag; weitere Familien und Gesamtabnahme bleiben offen. |
+| Aktuelles Arbeitspaket | CHR-05a.3 führt die Ausgabe von Installation, Preis und Ziel zusammen und baut die ersetzten Sonderzweige ab. Letzter abgenommener Produktstand ist [CHR-06b.16](https://chatgpt.com/space/page_fc882ae143008191a6106c35dc64306d), mit ae5d873 integriert und gesichert. |
 | Produktumfang | Nach main-Abgleich: 138 Modell-TS/TSX-Dateien ohne Tests, 28298 physische Zeilen. Seit 28.219: +79 eigenes CHR-06b.16 und 0 fremder Main-Anteil; +2621 gegenüber Ursprung 25.677. Eigenes Produkt: 26 Pfade +587/−130; Tests/Fixtures: vier Pfade +844/−6. Dokumentation getrennt. Keine Gesamtreduktion; [Messung](Messung.md). |
 | Gesamtabdeckung | Offen; zusätzliche Familien, Pilot-Gesamtabnahmen, Bediennachweise, Modusrückbau und Abschlussaudit dürfen nicht aus Einzelpaketen abgeleitet werden |
 
@@ -93,20 +93,8 @@ keine mögliche Einsparung.
   lokalen und der im Ablauf enthaltenen Angaben wiederholt sich in zwei
   [Shared-Lesern](../../../../packages/shared/src/chronicle-receipt.ts).
 
-**Empfohlene Gegenprobe vor einer weiteren Familie.** Direkte Installation,
-Installation nach Suche und nach öffentlicher Stackvorlage sollen aus
-einmal geprüften öffentlichen Fakten dieselben Bausteine für Zahlung,
-Installation, Ziel und Mischen nutzen, soweit die jeweilige Folge eintritt.
-Eine gemeinsame Auswertung ordnet Quelle, Reihenfolge, offene Fragen,
-Aktionsmarke, unabhängige Folgen und Diagnosen zu. Panel und Einzelansicht
-nutzen dieses Ergebnis. Regelprüfung, Sichtrechte, Zahlungszweck,
-Unterbrechungen und spätere Rückgaben bleiben fachlich getrennt.
-
-Die Probe ist gelungen, wenn eine weitere Kombination mit bereits
-unterstützter Bindung ohne neuen Familienzweig im Web und ohne neue
-Übersetzung auskommt, die bisherigen Sollausgaben in beiden Sichten und
-drei Sprachen erhalten bleiben und der Produktcode insgesamt schrumpft.
-Die Empfehlung ist offen. Umsetzung und Dot-Zyklus bleiben pausiert.
+Die [Prüfung des Kernziels](#regelmäßige-prüfung-des-kernziels)
+ist bei jedem Paket und regelmäßig über mehrere Pakete verbindlich.
 
 CHR-01 bis CHR-03 haben Bestand, Messbasis, strukturierte Zug-/Runzuordnung,
 Lieferabgleich, öffentliche Bindungen und Sicht-/Transportproben geschaffen.
@@ -606,11 +594,78 @@ vor dem weiteren Familienausbau vorgezogen. Die Zahlungs-/Gewinnabnahme
 von CHR-04 sowie die Pilotabnahmen CHR-05b/c bleiben eigenständig.
 CHR-12.9 bezeichnet Hinweise; `04a.12.9` ist ein eigener Zahlungsfall.
 
-Nach jeder Teilabnahme die nächste offene Aufgabe anhand der Migrationskarte
-und des aktuellen Paketstands auswählen. Bekannte Varianten verwenden
-ihren gemeinsamen Owner. Die Reihenfolge darf keinen noch offenen Pfad
-durch eine globale Fertigmeldung verdecken. Weitere bei der Bestandsaufnahme
-belegte Wege gehören als Teilpakete in denselben Gesamtumfang.
+### Vorrang für gemeinsame Ergebnisbausteine und Rückbau
+
+Das Ziel ist eine Chronik, die neue Kombinationen bereits unterstützter
+öffentlicher Folgen ohne zusätzliche Karten- oder Ablaufzweige darstellt.
+Der nächste Auftrag richtet sich nach der wiederholten Entscheidung im
+Code. Karten sind Gegenproben. Vor weiteren Familien gilt diese Reihenfolge.
+
+1. **CHR-05a.3 · Installation, Zahlung und Ziel.** In der bestehenden
+   Ergebnisliste direkte Stack-Installation, Installation nach Suche und
+   nach öffentlicher Stackvorlage auf dieselbe Ausgabe für Karte und
+   tatsächlichen Installationspreis führen. Die doppelte ICE-/Untertyp-
+   Ausgabe für direkte Stack- und Heap-Installation zusammenführen.
+   Die ersetzten Sonderzweige im selben Schritt zurückbauen. Eine weitere
+   zulässige Kombination mit bereits belegter Bindung ohne Änderung am
+   Produktcode oder Sprachkatalog nachweisen.
+2. **CHR-05a.4 · Zahlungszweck und weitere gemeinsame Folgen.** Die
+   verbleibenden wiederholten Ausgaben für belegte Zahlungen und Mischen
+   nach fachlicher Bedeutung bündeln. Danach Bewegungen anhand der
+   tatsächlichen Überschneidungen prüfen. Nullzahlung, fehlender Beleg,
+   Reservierung, Aktivierung und Installationspreis auseinanderhalten.
+   Identische unabhängige Folgen bleiben getrennt. Jeden Zuschnitt mit
+   dem Rückbau der ersetzten Darstellung verbinden.
+3. **CHR-05a.5 · Einmalige Auswertung.** Einzelereignis und Folge aus
+   den streng geprüften Fakten einmal planen. Quelle, Aktionsmarke,
+   offene oder ersetzte Zeile, bereits erklärte Fakten, Restfolgen und
+   Diagnose für Panel und Einzelansicht gemeinsam bestimmen. Parallele
+   Entscheidungen und überflüssige Bindungen nur bei gleicher fachlicher
+   Bedeutung abbauen. Die gemeinsame Belegbindung in Shared separat
+   gegenprüfen, falls nach dem Rückbau noch doppelte Arbeit verbleibt.
+
+Die Schritte dürfen bei Bedarf in einzeln abnehmbare Einheiten zerlegt
+werden. Nur die jeweils erste offene Einheit erhält einen Dot-Auftrag.
+Die bestehenden strengen Leser, Sichtrechte und die Autorität der Engine
+bleiben erhalten. Keine allgemeine Feldsammlung, zweite Pipeline, Abfrage
+von Kartennamen oder Umbenennung eines Einzelfalls in ein Profil als Lösung.
+
+### Regelmäßige Prüfung des Kernziels
+
+- **Vor dem Auftrag** benennt Codex das konkrete Kernziel und die
+  Gegenprobe. Für Konsolidierungen sind die wiederholte Entscheidung,
+  mindestens zwei bestehende Verbraucher, die zu ersetzenden Zweige und
+  eine weitere zulässige Kombination anzugeben. Bei echten Erstfällen
+  die fachliche Lücke belegen, vorhandene Bausteine wiederverwenden und
+  Unterschiede aus Regel, Sicht oder Zeitpunkt begründen. Reine
+  Prüfaufträge weisen das überprüfte Verhalten und die Grenzen aus.
+- **Bei jeder Rückgabe und vor der Übernahme** prüft ein neuer unabhängiger,
+  rein lesender Reviewer die tatsächlichen Aufrufpfade und den Diff gegen
+  diese Vorgaben. Bei Konsolidierungen muss die zusätzliche Kombination
+  mit denselben Bausteinen und unveränderten Übersetzungen auskommen.
+  Rückbau und gemeinsame Verwendung im selben Paket nachweisen. Bestehende
+  unabhängige Sollwerte für beide Seiten und DE/EN/FR bleiben erhalten.
+- **Je Paket** im vorhandenen Nachweis die entfernten und neu entstandenen
+  Entscheidungen, die Gegenprobe und den Nettoumfang je Schicht festhalten.
+  Produktcode über alle betroffenen Schichten und Webmodell getrennt
+  vergleichen. Tests, Hilfen, Kataloge und Dokumentation separat ausweisen.
+  Die Rückbaupakete müssen insgesamt Produktcode einsparen. Verlagerung,
+  Zeilenverdichtung oder abgeschwächte Prüfungen zählen nicht.
+- **Nach jeweils drei abgenommenen Produktpaketen** ab dem Neustart sowie
+  vor jedem Familienwechsel und am Ende des Rückbaus prüft ein weiterer
+  unabhängiger Architekturreview den kumulierten Stand seit dem letzten
+  Vergleich und gegenüber der Ausgangsbasis. Zusammenfallende Prüfungen
+  bündeln. Auch später gilt dieser Rhythmus. Erste Basis ist `ae5d873`
+  mit 28.298 Modellzeilen, ursprünglicher Vergleich 25.677. Der private
+  Arbeitsstand führt Paketanzahl, Vergleichscommit und Ergebnis.
+- **Bei Abweichung** keine Abnahme und kein weiterer Familienauftrag.
+  Die Ursache auf derselben Auftragsseite nacharbeiten lassen und die
+  Korrektur frisch prüfen. Bei einem übergreifenden Befund hat die
+  Konsolidierung vor der nächsten Erweiterung Vorrang. Erst nach bestandener
+  Gegenprobe und Gesamtprüfung des Rückbaus wieder offene Familien aus der
+  Migrationskarte wählen. Auch dort muss jede neue Darstellung eine bisher
+  fehlende fachliche Information erfordern. Grüne Funktionstests allein
+  belegen die Einhaltung des Kernziels nicht.
 
 ## Prüfungen und entscheidende Gegenproben
 
@@ -689,17 +744,13 @@ weniger übertragene Daten noch kürzere Laufzeit.
 - Abgenommenen Paketstand lokal committen und mit seinem geprüften Baum
   sichern. Prüfergebnis, Scope, Grenzen und nächste Handlung müssen ohne
   Ursprungsdialog nachvollziehbar sein.
-- Der zuvor beauftragte Dot-Zyklus ist auf Nutzerwunsch pausiert.
-  Erst nach einem neuen ausdrücklichen Nutzerauftrag gilt wieder das
-  vereinbarte Verfahren: Dot setzt eine kleine P2-Einheit um; Codex
-  prüft alle 30 Minuten auf Rückgabe, testet gezielt, nimmt unabhängig
-  ab, übernimmt lokal nach main, pusht normal auf beide bestehenden
-  Upstreams und reiht genau eine nächste ausführbare P2-Einheit ein.
-  Der geprüfte Cloud-Ausgangsstand wird dann auf dem eigenen Chronikbranch
-  bereitgestellt. Eine Dot-Lieferung ist keine lokale Abnahme; ungeprüfte
-  Kandidaten werden weder übernommen noch als Fortschritt gezählt.
-  B16 wurde als ae5d873 nach main und auf beide Upstreams übertragen.
-  Der Space-Auftrag ist abgenommen. Es gibt keinen Folgeauftrag.
+- Der Nutzer hat den bestehenden 30-Minuten-Zyklus wieder beauftragt.
+  Dot bearbeitet genau eine P2-Einheit. Codex prüft die tatsächliche
+  Rückgabe, nimmt sie nach gezielten Prüfungen und unabhängigen Reviews
+  lokal ab, integriert nach main und sichert auf beiden bestehenden
+  Upstreams. Dann die nächste Einheit gemäß Kernzielprüfung einreihen.
+  Die Auftragsseite führt die feste erreichbare Basis. Eine Cloudlieferung
+  bleibt bis zur lokalen Abnahme offen.
 - Vor Integration prüfen, ob der Commit bereits in main enthalten ist.
   Sonst aktuellen main im eigenen Worktree abgleichen, beide Absichten
   erhalten und nur betroffene Zusammenführungspfade gezielt nachprüfen.
@@ -709,9 +760,7 @@ weniger übertragene Daten noch kürzere Laufzeit.
   Folgeauftragsrechte. Ein Nutzerstopp hat Vorrang.
 
 Das gelöschte Gesamtgoal wird nicht als lokaler Direktauftrag fortgeführt.
-Auch der Dot-Zyklus bleibt bis zu neuem ausdrücklichem Nutzerauftrag
-pausiert; allein der oben beschriebene B16-Abschluss bleibt beauftragt.
-Bei einer späteren Fortsetzung erhält Dot nur die jeweilige Einheit.
+Dot erhält nur die jeweils ausdrücklich eingegrenzte Einheit.
 PRs und Veröffentlichungen außerhalb der ausdrücklich beauftragten normalen
 GitHub-Sicherung bleiben ausgeschlossen. Worktree- und Reviewregeln gelten weiter.
 
