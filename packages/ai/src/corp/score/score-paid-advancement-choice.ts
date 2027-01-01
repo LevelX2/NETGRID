@@ -9,6 +9,7 @@ import type { ActionSemanticCandidate } from "../../action-semantic-candidate-ty
 import type { CorpScoreProjectSignal } from "../../plans/corp-score-contracts";
 import type { ResidentPlanPortfolio } from "../../plans/resident-plan-portfolio";
 import { exactCurrentChoiceAction } from "../../runtime/plan-bound-choice-contract";
+import { agendaScoreWinsMatch } from "../../runtime/visible-agenda-facts";
 
 export type PaidAdvancementChoiceBinding = {
   actionId: string;
@@ -116,10 +117,7 @@ export function scorePaidAdvancementChoiceSignals(
       );
       const amount = Number(count);
       const closes = missing > 0 && amount >= missing;
-      const terminal =
-        closes &&
-        input.playerView.own.agendaPoints + card.agendaPoints >=
-          input.playerView.agendaPointsToWin;
+      const terminal = closes && agendaScoreWinsMatch(input, card);
       // Costs are sunk. Preserve the chosen score target when still legal; else
       // prefer a terminal/ready agenda, then useful progress per remaining marker.
       const value =

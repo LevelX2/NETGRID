@@ -20,6 +20,7 @@ import {
   compareCorpAgendaInstallWindow,
   type CorpAgendaWindowObserver,
 } from "./score-agenda-window-comparison";
+import { agendaScoreWinsMatch } from "../../runtime/visible-agenda-facts";
 
 export type SafekeepingReview = {
   action: string;
@@ -516,9 +517,7 @@ export function corpSafekeepingProjectsWithoutAdvance(
       actionIds: [],
       phase: "hold_safekept_agenda",
       sameTurnCloseout: false,
-      terminalScore:
-        input.playerView.own.agendaPoints + agenda.agendaPoints >=
-        input.playerView.agendaPointsToWin,
+      terminalScore: agendaScoreWinsMatch(input, agenda),
       feasible: false,
       evidenceCode: "corp_agenda_safekeeping_requires_current_quote",
     };

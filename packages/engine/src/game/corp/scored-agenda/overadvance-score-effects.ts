@@ -3,7 +3,7 @@ import type {
   CardInstanceId,
   LegalAction,
 } from "@netgrid/shared";
-import { overadvanceAgendaPointBonus } from "../../../ability-engine/overadvance-agenda-points";
+import { scoredAgendaPointBonus } from "../../../ability-engine/scored-agenda-point-bonus";
 import type { CardScoredAgendaImplementation } from "../../../ability-engine/definition-types";
 import { applySequencePayloadPatch } from "./scored-agenda-sequence-types";
 import type { ScoredAgendaFlowHost } from "./scored-agenda-flow-host";
@@ -25,10 +25,10 @@ export function applyOveradvanceScoreEffects(
   let overadvancedBy = 0;
   if (scoredAgenda?.kind === "overadvance_bonus_agenda_points") {
     overadvancedBy = excessAdvancements(instanceBefore, requiredDifficulty);
-    bonusAgendaPoints = overadvanceAgendaPointBonus(
+    bonusAgendaPoints = scoredAgendaPointBonus(
+      scoredAgenda,
       instanceBefore.advancementCounters,
       requiredDifficulty,
-      scoredAgenda.perExcessAdvancementCounters,
     );
     host.counters.setCardCounter(cardId, "agenda", bonusAgendaPoints);
     if (legalAction) {

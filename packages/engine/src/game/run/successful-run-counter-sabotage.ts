@@ -10,9 +10,9 @@ import {
 } from "@netgrid/shared";
 import { onPlayAbilityBindingForDefinition } from "../../ability-engine/card-capability-binding";
 import { advancementTargetIds } from "../../mechanics/corp-development";
+import { installedCorpPosition } from "../../mechanics/installed-corp-position";
 import {
   appendPublicCounterMutation,
-  installedCorpPosition,
   publicCounterMutation,
 } from "../../mechanics/public-counter-mutations";
 import { selectedChoiceIds } from "../choices/choice-validation";

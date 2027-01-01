@@ -85,6 +85,7 @@ import {
 } from "../../runtime/visible-action-facts";
 import {
   requireVisibleAgendaAdvancementRequirement,
+  agendaScoreWinsMatch,
   requireVisibleAgendaPoints,
   requireVisibleCardDefinition,
   visibleHqAgendas,
@@ -422,9 +423,7 @@ export function corpRemoteCreationUnlockScoreProjects(
         actionIds: [candidate.actionId],
         phase: "unlock_remote_creation",
         sameTurnCloseout: false,
-        terminalScore:
-          input.playerView.own.agendaPoints + agendaPoints >=
-          input.playerView.agendaPointsToWin,
+        terminalScore: agendaScoreWinsMatch(input, card),
         feasible: true,
         evidenceCode: `corp_score_remote_creation_lock_removal:${card.instanceId}:new_remote`,
       },
@@ -556,9 +555,7 @@ export function scoreProjectForCandidate(
       scorelineFeasibility,
       candidate.actionId,
     );
-    const matchpointTarget =
-      input.playerView.own.agendaPoints + agendaPoints >=
-      input.playerView.agendaPointsToWin;
+    const matchpointTarget = agendaScoreWinsMatch(input, agenda);
     const scoreActionSemanticsKnown = hasExactNonNegativeCostProfile(candidate);
     const protectionNeed =
       serverId !== undefined && !sameTurnCloseout && scoreActionSemanticsKnown
@@ -1261,9 +1258,7 @@ export function scoreProjectForCandidate(
     const scoreDrawHorizonSafe =
       candidate.semanticActionType !== "score.agenda" ||
       corpScorePreservesMandatoryDrawHorizon(input, candidate, installedCard);
-    const matchpointTarget =
-      input.playerView.own.agendaPoints + agendaPoints >=
-      input.playerView.agendaPointsToWin;
+    const matchpointTarget = agendaScoreWinsMatch(input, installedCard);
     const lastViableDeckoutMatchpointWindow =
       candidate.semanticActionType === "score.advance_card" &&
       matchpointTarget &&

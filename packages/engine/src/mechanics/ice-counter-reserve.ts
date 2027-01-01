@@ -10,9 +10,9 @@ import {
 } from "@netgrid/shared";
 import { cardImplementationForDefinitionId } from "../card-implementations/registry";
 import { cardCounter, setCardCounter } from "../game/state/turn-flags-counters";
+import { installedCorpPosition } from "./installed-corp-position";
 import {
   appendPublicCounterMutation,
-  installedCorpPosition,
   publicCounterMutation,
 } from "./public-counter-mutations";
 import { isCurrentTemporaryIceEncounter } from "./temporary-ice-encounter";

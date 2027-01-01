@@ -1,6 +1,6 @@
 import { sumIdentityModifiers } from "../state/identity-modifier-amount";
 import { clickCostForAction, creditCostForAction } from "../payment/cost-quote";
-import { installedCorpPosition } from "../../mechanics/public-counter-mutations";
+import { installedCorpPosition } from "../../mechanics/installed-corp-position";
 import { appendFortVirusCounterEffect, fortVirusCounterRemaining, isAttackedServerVirusCounterTarget, isBoundBrokenIceVirusCounterTarget } from "../run/run-end-counter-triggers";
 import { beginTraceHardwareTrash, hardwareOutcome, recordHardwareTrace } from "../trace/hardware-trace";
 import { returnActingSide } from "../../mechanics/acting-side";

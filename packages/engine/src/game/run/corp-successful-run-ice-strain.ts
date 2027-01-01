@@ -7,7 +7,10 @@ import type {
 } from "@netgrid/shared";
 import { executeCreditLoss } from "../../ability-engine/credit-loss";
 import { cardImplementationForDefinitionId } from "../../card-implementations/registry";
-import { installedCorpPosition, publicCounterMutation } from "../../mechanics/public-counter-mutations";
+import { installedCorpPosition } from "../../mechanics/installed-corp-position";
+import {
+  publicCounterMutation,
+} from "../../mechanics/public-counter-mutations";
 import { selectedChoiceIds } from "../choices/choice-validation";
 import { definitionFor } from "../state/card-server-lookup";
 import { currentEffectiveIceStrength } from "../state/current-effective-ice-strength";

@@ -1813,7 +1813,7 @@ bleibt deren Auswahl erhalten. Ein bisher freies Fort kann dadurch
 zusätzliche Ausgaben erfordern. Bereits ausgeschlossene Aktivierungen
 vor den Zentralen dürfen dabei nicht wieder in die Rechnung gelangen.
 
-**Fortplatz bei freier Wahl.** Die [private Zugvorschau](../../../packages/engine/src/game/view/corp-action-risk-projection.ts)
+**Fortplatz bei freier Wahl.** Die [private Zugvorschau](../../../packages/engine/src/game/view/corp-turn-forecast.ts)
 führt die Platzangabe der Engine nach dem jeweiligen Schritt und für
 das Runner-Fenster mit. Sie bleibt aus den Risikodaten der legalen
 Aktionen heraus. Diese Daten gehen in die Kennungen der Planvorschläge
