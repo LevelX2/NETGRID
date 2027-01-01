@@ -7532,9 +7532,16 @@ Restbestände, den Pflichtnachzug und eine leere Quelle.
 Der Helfer ordnet nur die Quellen. Die Engine führt die tatsächliche
 Zahlung und einen etwaigen Quellentrash aus. Eine spätere optionale
 Mengenentscheidung bleibt im Wirtschaftsowner. Choice-ID, StateVersion, Aktion, Optionen und Quellen müssen
-exakt passen. Andere oder gemischte strategische Wirkungen erhalten dadurch
-keine Auswahlbefugnis. Dieser begrenzte Kommutativitätsnachweis ersetzt keine
-Economy-Route und prognostiziert keinen künftigen Ertrag.
+exakt passen. Sind verschiedene Wirkungen zugleich fällig, gilt eine feste
+Rangfolge: ICE-Reparatur, Credits, Aktionen, ICE-Konvoi, Ziehen, Agenden
+zeigen, ICE aus der Reserve, Entwicklung gegen Überladung. Ist diese
+Entwicklung fällig, kommt die ICE-Reserve vor dem Ziehen. Die Rangfolge
+trifft keine strategische Wahl und prognostiziert keinen Ertrag: Ziehen,
+Zeigen und Installieren entscheidet der jeweilige Owner im eigenen Fenster.
+Eine unbekannte Quelle bleibt ungebunden und beendet die Entscheidung mit
+`window_origin_missing`. Jede Karte mit Wirkung am Zugbeginn braucht deshalb
+auf beiden Seiten eine Einordnung. `turn-start-order-coverage.native.test.ts`
+prüft das für Runner und Korp.
 Native Ausführung und Bindungsgrenzen stehen unter
 `tests/maintenance-window/cycles-for-lease/ai.native.test.ts` sowie die native
 Kombination bewertete Agenda und endlicher Kampagnenvorrat in

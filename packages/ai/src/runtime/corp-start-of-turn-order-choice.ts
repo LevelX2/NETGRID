@@ -5,12 +5,10 @@ import {
   automaticFiniteHostedWithdrawalProfile,
   hostedWithdrawalProfile,
 } from "../corp/economy/hosted-credit-reserve-facts";
-import {
-  iceReserveProfile,
-  corpIceReserveStartOrder,
-} from "../corp/defense/ice-reserve";
+import { iceReserveProfile } from "../corp/defense/ice-reserve";
 
 import {
+  corpStartOfTurnAutomaticEffect,
   corpStartOfTurnOptionalDrawProfile,
   corpStartOfTurnPureCreditProfile,
   corpStartOfTurnRecurringCreditProfile,
@@ -30,6 +28,8 @@ type BoundCorpStartOption = Readonly<{
   orderClass:
     | "optional_draw"
     | "pure_credit_gain"
+    | "action_gain"
+    | "hq_agenda_reveal"
     | "optional_ice_install"
     | "optional_ice_repair"
     | "optional_ice_convoy"
@@ -37,10 +37,9 @@ type BoundCorpStartOption = Readonly<{
 }>;
 
 /**
- * Completes mandatory Engine ordering for equivalent optional-draw copies or
- * a complete set of commuting pure credit gains. It makes no strategic choice;
- * later optional draws and hosted withdrawal amounts remain with their plan owner.
- * Reserve sources delegate their ordering policy to Defense after these bindings.
+ * Completes the mandatory Engine ordering of every due source it can bind.
+ * It makes no strategic choice: optional draws, installations, reveals and
+ * hosted withdrawal amounts remain with their own later decision.
  */
 export function selectedCorpStartOfTurnOrderChoiceOptionId(
   input: AiDecisionInput,
@@ -98,46 +97,26 @@ export function selectedCorpStartOfTurnOrderChoiceOptionId(
       a.sourceCardInstanceId.localeCompare(b.sourceCardInstanceId),
     )[0]?.optionId;
   }
-  if (complete.some((option) => option.orderClass === "optional_advancement")) {
-    // Resolve resources/geometry before committing a click and liquid credits.
-    const priority = {
-      pure_credit_gain: 0,
-      optional_ice_install: 1,
-      optional_draw: 2,
-      optional_advancement: 3,
-      optional_ice_repair: 0,
-      optional_ice_convoy: 1,
-    } as const;
-    return complete.sort(
-      (a, b) =>
-        priority[a.orderClass] - priority[b.orderClass] ||
-        a.sourceCardInstanceId.localeCompare(b.sourceCardInstanceId),
-    )[0]?.optionId;
-  }
-  if (complete.some((option) => option.orderClass === "optional_ice_install"))
-    return corpIceReserveStartOrder(
-      complete.flatMap((o) =>
-        o.orderClass === "optional_ice_repair" ||
-        o.orderClass === "optional_ice_convoy" ||
-        o.orderClass === "optional_advancement"
-          ? []
-          : [{ ...o, orderClass: o.orderClass }],
-      ),
-    );
-  if (
-    new Set(complete.map((option) => option.sourceCardInstanceId)).size !==
-      complete.length ||
-    !(
-      complete.every((option) => option.orderClass === "pure_credit_gain") ||
-      (complete.every((option) => option.orderClass === "optional_draw") &&
-        new Set(complete.map((option) => option.definitionId)).size === 1 &&
-        new Set(complete.map((option) => option.drawCount)).size === 1)
-    )
-  ) {
-    return undefined;
-  }
-  return complete.sort((left, right) =>
-    left.sourceCardInstanceId.localeCompare(right.sourceCardInstanceId),
+  // Resources first: credits and actions depend on nothing else. Draws may add
+  // an agenda to show. A present overload advancement commits a click and
+  // liquid credits, so it comes last, after the fort geometry is settled.
+  const installFirst = complete.some(
+    (option) => option.orderClass === "optional_advancement",
+  );
+  const priority: Record<BoundCorpStartOption["orderClass"], number> = {
+    optional_ice_repair: 0,
+    pure_credit_gain: 1,
+    action_gain: 2,
+    optional_ice_convoy: 3,
+    optional_draw: 5,
+    hq_agenda_reveal: 6,
+    optional_ice_install: installFirst ? 4 : 7,
+    optional_advancement: 8,
+  };
+  return complete.sort(
+    (left, right) =>
+      priority[left.orderClass] - priority[right.orderClass] ||
+      left.sourceCardInstanceId.localeCompare(right.sourceCardInstanceId),
   )[0]?.optionId;
 }
 
@@ -244,6 +223,15 @@ function boundCorpStartOption(
       orderClass: "pure_credit_gain",
     };
   const reserveSource = installed ?? source;
+  const automatic = corpStartOfTurnAutomaticEffect(reserveSource);
+  if (reserveSource?.definitionId !== undefined && automatic)
+    return {
+      optionId: option.id,
+      sourceCardInstanceId: reserveSource.instanceId,
+      definitionId: reserveSource.definitionId,
+      drawCount: 0,
+      orderClass: automatic,
+    };
   const reserve = iceReserveProfile(reserveSource?.definitionId);
   if (
     reserveSource?.definitionId &&
