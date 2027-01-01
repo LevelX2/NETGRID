@@ -1,3 +1,4 @@
+import { corpRunFortPassWindowKey, corpRunRootRezWindowKey } from "./run-window-pass-key";
 import { hasRunEncounterInterventionKind } from "../../mechanics/run-encounter-intervention-kind";
 import {
   bindChoiceSource,
@@ -563,17 +564,7 @@ export function isCorpRunRootRezWindowOpen(host: RunRezWindowHost): boolean {
   return corpRunRootRezActionsAvailable(host);
 }
 
-export function corpRunFortPassWindowKey(run: ActiveRun): string {
-  return `fort-pass:${corpRunRootRezWindowKey(run)}`;
-}
-
-export function corpRunRootRezWindowKey(run: ActiveRun): string {
-  const position =
-    run.position.kind === "ice"
-      ? `ice:${run.position.serverId}:${run.position.iceIndex}`
-      : `server:${run.position.serverId}`;
-  return `${run.runId}:${position}`;
-}
+export { corpRunFortPassWindowKey, corpRunRootRezWindowKey } from "./run-window-pass-key";
 
 /** An ability used in the movement window can consume its last remaining offer.
  * The window then stays open until the Corp passes, as it does after a rez. */
