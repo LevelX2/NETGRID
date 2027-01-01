@@ -1,5 +1,10 @@
 import type { CorpTurnOption, CorpTurnStep } from "@netgrid/engine";
-import type { AiDecisionInput, LegalAction } from "@netgrid/shared";
+import {
+  isRemoteServerId,
+  type AiDecisionInput,
+  type LegalAction,
+} from "@netgrid/shared";
+import { remoteCapacity } from "../corp/scoring-remote/scoring-remote-sites";
 import { visibleInstalledRoot } from "../visible-installed-root";
 import type { describeStrategyLine } from "./corp-strategic-offers";
 
@@ -16,6 +21,52 @@ type Entry = {
     > | null;
   };
 };
+
+// For an unbound installation, ask Score about each agenda at the
+// actual site, even without an earlier funding request. The owner
+// rechecks costs after any intervening receipt.
+export function freeAgendaAfterIce(
+  input: AiDecisionInput,
+  entry: Pick<Line, "recipient" | "binding">,
+  head: LegalAction,
+  path: readonly Pick<CorpTurnOption, "source" | "server">[],
+  view: View,
+  move: CorpTurnOption,
+) {
+  if (
+    move.type !== "install_card" ||
+    !move.server ||
+    !isRemoteServerId(move.server) ||
+    !view.own.clicks ||
+    entry.recipient ||
+    entry.binding.need !== null ||
+    entry.binding.plan !== entry.binding.root ||
+    !view.own.gripOrHq.some(
+      (card) => card.instanceId === move.source && card.type === "agenda",
+    )
+  )
+    return false;
+
+  const site = view.servers.find((s) => s.id === move.server);
+  if (!site || remoteCapacity(view, site) !== "vacant") return false;
+  const matchesSite = (requested: unknown) =>
+    requested === site.id ||
+    (requested === "new_remote" &&
+      !input.playerView.servers.some((s) => s.id === site.id));
+  return site.ice.some(
+    ({ instanceId }) =>
+      (head.type === "install_card" &&
+        head.payload?.placement === "ice" &&
+        head.source === instanceId &&
+        matchesSite(head.payload.serverId)) ||
+      (path.some(
+        (step) => step.source === instanceId && matchesSite(step.server),
+      ) &&
+        input.playerView.own.gripOrHq.some(
+          (card) => card.instanceId === instanceId && card.type === "ice",
+        )),
+  );
+}
 
 // Resolve the exact server created by the ICE, even when the HQ agenda
 // and other copies can also be installed at a different new remote.

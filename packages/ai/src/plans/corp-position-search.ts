@@ -51,6 +51,7 @@ import {
 } from "./corp-search-schedule";
 import {
   agendaAfterIce,
+  freeAgendaAfterIce,
   type AgendaAfterIceReview,
 } from "./corp-agenda-after-ice";
 type Entry = ReturnType<typeof describeStrategyLine>;
@@ -1080,6 +1081,15 @@ export function positionOutlooks(
           view.own.gripOrHq.some(
             (card) => card.instanceId === source && card.type === "ice",
           );
+        const preparedScore =
+          fairComparison &&
+          collection === "competition" &&
+          !!planCheck &&
+          freeAgendaAfterIce(input, entry, head, n.path, view, move);
+        // A newly discovered sibling shares the ordinary installation
+        // rank. Preserve the existing queue order among earlier offers.
+        const additionalAgenda =
+          preparedScore && !place && offered < 0 && !fundedTarget;
         const fortAsset =
           emptyFort &&
           !n.path.length &&
@@ -1107,7 +1117,10 @@ export function positionOutlooks(
                           ? 2.75
                           : build || place
                             ? 3.5
-                            : (offered >= 0 || fundedTarget || fortAsset) &&
+                            : (offered >= 0 ||
+                                fundedTarget ||
+                                fortAsset ||
+                                additionalAgenda) &&
                                 type !== "gain_credit"
                               ? 3
                               : type === "gain_credit"
@@ -1118,7 +1131,7 @@ export function positionOutlooks(
             ? ("purge" as const)
             : build || renewedCover
               ? ("defense" as const)
-              : place || accelerate
+              : place || accelerate || additionalAgenda
                 ? ("score" as const)
                 : preparedOperation ||
                     ordinaryIncome ||
@@ -1284,7 +1297,8 @@ export function positionOutlooks(
             place: directFort,
             scorePoints: freshAgenda ? freshAgenda.agendaPoints : undefined,
             accelerate,
-            offeredAgenda,
+            additionalAgenda,
+            reviewSameRank: offeredAgenda || preparedScore,
             exposed,
             coverCost,
             fundedCentral,
@@ -1296,6 +1310,7 @@ export function positionOutlooks(
         (a, b) =>
           a.rank - b.rank ||
           Number(b.exposed) - Number(a.exposed) ||
+          Number(a.additionalAgenda) - Number(b.additionalAgenda) ||
           (a.scorePoints !== undefined && b.scorePoints !== undefined
             ? b.scorePoints - a.scorePoints
             : 0) ||
@@ -1328,7 +1343,7 @@ export function positionOutlooks(
       }
       const admitted =
         !searchPlan && branches.find((x) => x.rank === option.rank);
-      if (admitted && !option.offeredAgenda) {
+      if (admitted && !option.reviewSameRank) {
         if (fairComparison && b.review)
           b.review.pruned = (b.review.pruned ?? 0) + 1;
         skippedReasons?.set(
@@ -1407,7 +1422,7 @@ export function positionOutlooks(
           continue;
         }
       }
-      // Another funded copy or site may share a rank with a different
+      // Another approved copy or site may share a rank with a different
       // investment. Keep the original three branches and spend only
       // residual visits on its separately approved installation.
       if (admitted) (laterInstalls ??= []).push(option);
