@@ -16,6 +16,7 @@ import {
   readScopeExposureReaction,
   readAgendaPurgePayment,
   readTemporaryProgramInstallShape,
+  readCorpArchivesRecoveryShape,
 } from "./chronicle-sequence";
 
 const rollBindingKeys = ["originStateVersion", "sourceDefinitionId", "turnSerial", "sourceOrdinal", "runAttempts", "dieFaces", "tagOn"];
@@ -522,6 +523,100 @@ function temporaryLocalCore(event:PublicGameEvent){
 const mirrorsMatch=(p:PublicEventPayload,keys:readonly string[])=>keys.every(key=>sameDirectMirror(p,key));
 const ids=(x:unknown):x is import("./identifiers").CardDefinitionId[]=>Array.isArray(x)&&x.every(isCardDefinitionId);
 
+const recoveryFlatOnly=(p:PublicEventPayload,keys:readonly string[])=>keys.every(key=>p.targets?.[key]===undefined&&p.amounts?.[key]===undefined);
+const recoveryOwnFlatFields=[
+ "actor","actionType","hiddenZoneAction","corpArchivesRecoveryPhase","corpArchivesRecoveryReveal","corpArchivesRecoveryLocal","choiceKind",
+ "corpOperationOrigin","corpOperationHostDefinitionId","corpOperationHostPlayCredits","corpOperationHostPlayActions",
+ "installedArchivesRecovery","installedArchivesRecoveryCredits","installedArchivesRecoveryActions","movedCount",
+ "archivesRevealCount","archivesRevealDefinitionIds","archivesRevealTitles","actionCostClicks","turnActionOrdinalStart","turnActionOrdinalEnd","normalCreditsSpent","creditChanges",
+] as const;
+function recoveryLocalCore(event:PublicGameEvent){
+  const local=event.publicPayload.corpArchivesRecoveryLocal,p=event.publicPayload;
+  if(!record(local)||!exactKeys(local,["sourceDefinitionId","originStateVersion","step","turnSerial","receipt"])||!isCardDefinitionId(local.sourceDefinitionId)||!positiveInteger(local.originStateVersion)||!integer(local.step)||local.originStateVersion+local.step!==event.stateVersionAfter||local.turnSerial!==event.turnSerial||p.actor!=="corp"||!record(local.receipt)||local.receipt.kind!=="corpArchivesRecovery")return;
+  if(local.receipt.phase==="opened"?(local.step!==0||!(event.type==="play_operation"||event.type==="trigger_ability")):(local.receipt.phase!=="completed"||local.step!==1||event.type!=="resolve_choice"))return;
+  return local;
+}
+function recoveryFamilyClaims(event:PublicGameEvent){
+  const supplied=event.publicPayload.chronicleParts;
+  if(supplied===undefined)return [];
+  if(!Array.isArray(supplied))return;
+  return supplied.filter(part=>record(part)&&record(part.receipt)&&part.receipt.kind==="corpArchivesRecovery");
+}
+function recoverySourceMatches(event:PublicGameEvent,sourceDefinitionId:number){
+  const claims=recoveryFamilyClaims(event);
+  return !!claims&&claims.every(part=>part.sourceDefinitionId===sourceDefinitionId);
+}
+/** Only an actual, parseable opening can dispute an independent paid fact;
+ * malformed grouping coordinates or a non-opening part are not payment evidence. */
+function recoveryPaidFactMatches(event:PublicGameEvent,key:"paidCredits"|"paidClicks",value:number){
+  const claims=recoveryFamilyClaims(event);
+  return !!claims&&claims.every(part=>{
+    const receipt=readCorpArchivesRecoveryShape(part.receipt);
+    return receipt?.phase!=="opened"||receipt[key]===value;
+  });
+}
+/** When a family part is supplied it must independently agree about
+ * public disclosure. A malformed grouping clock does not grant publicity;
+ * an absent part may still retain the native local/flat receipt. */
+function recoveryPublicationMatches(event:PublicGameEvent,local:NonNullable<ReturnType<typeof recoveryLocalCore>>){
+  const claims=recoveryFamilyClaims(event);
+  if(!claims)return false;
+  if(!claims.length)return true;
+  const own=readCorpArchivesRecoveryShape(local.receipt);
+  return own?.phase==="completed"&&claims.every(part=>{
+    const receipt=readCorpArchivesRecoveryShape(part.receipt);
+    return part.owner==="corp"&&part.startId===CHRONICLE_START_SLOTS.corpArchivesRecovery&&part.sourceDefinitionId===local.sourceDefinitionId&&receipt?.phase==="completed"&&receipt.profile.revealToRunner&&JSON.stringify(receipt.profile)===JSON.stringify(own.profile)&&JSON.stringify(receipt.revealedDefinitionIds)===JSON.stringify(own.revealedDefinitionIds)&&JSON.stringify(receipt.revealedTitles)===JSON.stringify(own.revealedTitles);
+  });
+}
+export function readCorpArchivesRecoveryIndependentFacts(event:PublicGameEvent){
+  const local=recoveryLocalCore(event),p=event.publicPayload;
+  const facts:{sourceDefinitionId?:import("./identifiers").CardDefinitionId;paidCredits?:number;paidClicks?:number;actionUse?:{clicks:number;start:number;end:number};payment?:{credits:number;clicks:number};movement?:{movedCount:number;revealedDefinitionIds?:import("./identifiers").CardDefinitionId[];revealedTitles?:string[]}}={};
+  if(!local)return facts;
+  const r=local.receipt;
+  if(recoverySourceMatches(event,local.sourceDefinitionId)&&p.sourceDefinitionId===local.sourceDefinitionId&&mirrorsMatch(p,["sourceDefinitionId"])&&p.amounts?.sourceDefinitionId===undefined&&(event.type!=="play_operation"||p.cardDefinitionId===local.sourceDefinitionId&&mirrorsMatch(p,["cardDefinitionId"])))facts.sourceDefinitionId=local.sourceDefinitionId;
+  if(r.phase==="opened"){
+    if(integer(r.paidCredits)&&p.normalCreditsSpent===r.paidCredits&&recoveryFlatOnly(p,["normalCreditsSpent"])&&recoveryPaidFactMatches(event,"paidCredits",r.paidCredits))facts.paidCredits=r.paidCredits;
+    if(positiveInteger(r.paidClicks)&&p.actionCostClicks===r.paidClicks&&recoveryFlatOnly(p,["actionCostClicks"])&&recoveryPaidFactMatches(event,"paidClicks",r.paidClicks)){
+      facts.paidClicks=r.paidClicks;
+      const start=p.turnActionOrdinalStart,end=p.turnActionOrdinalEnd;
+      if(positiveInteger(start)&&positiveInteger(end)&&end-start+1===r.paidClicks&&recoveryFlatOnly(p,["turnActionOrdinalStart","turnActionOrdinalEnd"]))facts.actionUse={clicks:r.paidClicks,start,end};
+    }
+    if(facts.paidCredits!==undefined&&facts.paidClicks!==undefined)facts.payment={credits:facts.paidCredits,clicks:facts.paidClicks};
+  }else if(r.phase==="completed"&&integer(r.movedCount)&&p.movedCount===r.movedCount&&p.hiddenZoneAction==="v1922_corp_archives_to_hq"&&recoveryFlatOnly(p,["movedCount","hiddenZoneAction"])){
+    const movement:NonNullable<typeof facts.movement>={movedCount:r.movedCount};
+    if(p.corpArchivesRecoveryReveal===true&&recoveryFlatOnly(p,["corpArchivesRecoveryReveal"])&&readCorpArchivesRecoveryShape(r)?.profile.revealToRunner===true&&recoveryPublicationMatches(event,local)&&ids(r.revealedDefinitionIds)&&Array.isArray(r.revealedTitles)&&r.revealedTitles.every(x=>typeof x==="string"&&x.length>0)&&r.revealedDefinitionIds.length===r.movedCount&&r.revealedTitles.length===r.movedCount&&p.archivesRevealCount===r.movedCount&&p.archivesRevealDefinitionIds===r.revealedDefinitionIds.join(",")&&p.archivesRevealTitles===r.revealedTitles.join("|")&&recoveryFlatOnly(p,["archivesRevealCount","archivesRevealDefinitionIds","archivesRevealTitles"])){
+      movement.revealedDefinitionIds=r.revealedDefinitionIds;movement.revealedTitles=r.revealedTitles;
+    }
+    facts.movement=movement;
+  }
+  return facts;
+}
+export function readCorpArchivesRecoveryLocal(event:PublicGameEvent){
+  const local=recoveryLocalCore(event),p=event.publicPayload;if(!local)return;
+  const receipt=readCorpArchivesRecoveryShape(local.receipt),facts=readCorpArchivesRecoveryIndependentFacts(event);
+  if(!receipt||facts.sourceDefinitionId!==local.sourceDefinitionId||p.actionType!==event.type||p.hiddenZoneAction!=="v1922_corp_archives_to_hq"||p.corpArchivesRecoveryPhase!==receipt.phase||!recoveryFlatOnly(p,recoveryOwnFlatFields)||p.amounts?.sourceDefinitionId!==undefined||p.amounts?.cardDefinitionId!==undefined||!mirrorsMatch(p,["sourceDefinitionId","cardDefinitionId"]))return;
+  if(["publicRevealDefinitionId","publicRevealDefinitionIds","publicRevealTitles","revealedCardInstanceIds","publicRevealKind","revealKind","archivesRevealAgendaDefinitionIds","eligibleCount","corpOperationHostId","targetCardDefinitionId","targetCardDefinitionIds"].some(key=>p[key as keyof PublicEventPayload]!==undefined||!mirrorsMatch(p,[key])))return;
+  if(receipt.phase==="opened"){
+    if(!facts.payment||!facts.actionUse||p.choiceKind!==undefined||p.corpArchivesRecoveryReveal!==undefined||p.movedCount!==undefined||p.archivesRevealCount!==undefined||p.archivesRevealDefinitionIds!==undefined||p.archivesRevealTitles!==undefined)return;
+    const activation=receipt.profile.mode==="activation";
+    if(activation?(event.type!=="trigger_ability"||p.installedArchivesRecovery!==true||p.installedArchivesRecoveryCredits!==receipt.paidCredits||p.installedArchivesRecoveryActions!==receipt.paidClicks||p.cardDefinitionId!==undefined):(event.type!=="play_operation"||p.installedArchivesRecovery!==undefined||p.installedArchivesRecoveryCredits!==undefined||p.installedArchivesRecoveryActions!==undefined))return;
+    if(receipt.origin.kind==="scored_agenda_hosted"){
+      if(p.corpOperationOrigin!=="scored_agenda_hosted"||p.corpOperationHostDefinitionId!==receipt.origin.hostDefinitionId||p.corpOperationHostPlayCredits!==receipt.paidCredits||p.corpOperationHostPlayActions!==receipt.paidClicks)return;
+    }else if(p.corpOperationOrigin!==undefined||p.corpOperationHostDefinitionId!==undefined||p.corpOperationHostPlayCredits!==undefined||p.corpOperationHostPlayActions!==undefined)return;
+  }else{
+    if(!facts.movement||p.normalCreditsSpent!==undefined||p.actionCostClicks!==undefined||p.turnActionOrdinalStart!==undefined||p.turnActionOrdinalEnd!==undefined||p.choiceKind!=="select_cards"||p.cardDefinitionId!==undefined||p.corpOperationOrigin!==undefined||p.corpOperationHostDefinitionId!==undefined||p.corpOperationHostPlayCredits!==undefined||p.corpOperationHostPlayActions!==undefined||p.installedArchivesRecoveryCredits!==undefined||p.installedArchivesRecoveryActions!==undefined||(receipt.profile.mode==="activation"?p.installedArchivesRecovery!==true:p.installedArchivesRecovery!==undefined))return;
+    if(receipt.profile.revealToRunner?!facts.movement.revealedDefinitionIds:p.corpArchivesRecoveryReveal!==undefined||p.archivesRevealCount!==undefined||p.archivesRevealDefinitionIds!==undefined||p.archivesRevealTitles!==undefined)return;
+  }
+  return {...receipt,sourceDefinitionId:local.sourceDefinitionId};
+}
+export function readCorpArchivesRecoveryReceipt(event:PublicGameEvent,input:PublicChroniclePart){
+  const part=readPublicChroniclePart(input),local=recoveryLocalCore(event),valid=readCorpArchivesRecoveryLocal(event);
+  if(!part||part.receipt.kind!=="corpArchivesRecovery"||!local||!valid||part.owner!=="corp"||part.startId!==CHRONICLE_START_SLOTS.corpArchivesRecovery||part.sourceDefinitionId!==local.sourceDefinitionId||part.step!==local.step||part.originStateVersion!==local.originStateVersion||part.status!==(valid.phase==="opened"?"open":"completed"))return;
+  const {sourceDefinitionId,...receipt}=valid;
+  if(JSON.stringify(part.receipt)!==JSON.stringify(receipt))return;
+  return valid;
+}
+
 export type TemporaryProgramInstallIndependentFacts={
   payment?:{credits:number;clicks:number};
   installed?:{zone:"stack"|"heap";definitionId:import("./identifiers").CardDefinitionId;creditsPaid:0;shuffled:true};
@@ -806,7 +901,7 @@ export function chronicleReceiptSlot(
   const { kind, effectId } = value.receipt;
   if (kind === "stackInspection" && integer(value.originStateVersion) && integer(value.startId))
     return `stackInspection:${value.originStateVersion}:${value.startId}`;
-  if (kind === "temporaryProgramInstall" || kind === "directStackInstall" || kind === "agendaPurge" || kind === "exposure" || kind === "freeMaintenance" || kind === "discardPriceHq" || kind === "revealedSearchInstall" || kind === "revealedStackInstall") return kind;
+  if (kind === "corpArchivesRecovery" || kind === "temporaryProgramInstall" || kind === "directStackInstall" || kind === "agendaPurge" || kind === "exposure" || kind === "freeMaintenance" || kind === "discardPriceHq" || kind === "revealedSearchInstall" || kind === "revealedStackInstall") return kind;
   if (kind === "turnStartTagRoll") return typeof value.receipt.phase === "string" ? `turnStartTagRoll:${value.receipt.phase}` : kind;
   if (kind === "completionDraw") {
     const { profile, phase } = value.receipt;
@@ -859,6 +954,10 @@ export function chronicleReceiptBinding(
   event?: PublicGameEvent,
 ): string | undefined {
   const { receipt, sourceDefinitionId, owner, status, step } = part;
+  if(receipt.kind==="corpArchivesRecovery"){
+    if(!event||!readCorpArchivesRecoveryReceipt(event,part))return;
+    return JSON.stringify([receipt.kind,sourceDefinitionId,receipt.profile,event.turnSerial]);
+  }
   if(receipt.kind==="temporaryProgramInstall") {
     if(!event||!readTemporaryProgramInstallReceipt(event,part))return;
     return JSON.stringify([receipt.kind,sourceDefinitionId,event.turnSerial]);
@@ -1206,6 +1305,7 @@ export function isValidWithdrawalReceipt(
 
 /** Questions settle on an answer; cumulative progress settles on completion. */
 export function chronicleReceiptPresentationRole(receipt: PublicChroniclePart["receipt"]) {
+  if(receipt.kind==="corpArchivesRecovery")return receipt.phase==="opened"?"question":"outcome";
   if(receipt.kind==="temporaryProgramInstall")return receipt.phase==="installed"||receipt.phase==="returned"?"outcome":"cumulative";
   if (receipt.kind === "directStackInstall") return receipt.phase === "installed" || receipt.phase === "unavailable" ? "outcome" : "cumulative";
   if (receipt.kind === "agendaPurge") return receipt.phase === "resolved" ? "outcome" : "question";
@@ -1239,6 +1339,7 @@ export function chronicleReceiptTransitionValid(
   before: PublicEventPayload, after: PublicEventPayload,
 ): boolean {
   const a = prior.receipt, b = part.receipt;
+  if(a.kind==="corpArchivesRecovery"||b.kind==="corpArchivesRecovery")return a.kind==="corpArchivesRecovery"&&b.kind==="corpArchivesRecovery"&&a.phase==="opened"&&b.phase==="completed"&&JSON.stringify(a.profile)===JSON.stringify(b.profile);
   if(a.kind==="temporaryProgramInstall"||b.kind==="temporaryProgramInstall"){
     if(a.kind!=="temporaryProgramInstall"||b.kind!=="temporaryProgramInstall")return false;
     return a.phase==="source"?b.phase==="selection":a.phase==="selection"?b.phase==="memory"||b.phase==="installed":a.phase==="memory"&&b.phase==="installed";

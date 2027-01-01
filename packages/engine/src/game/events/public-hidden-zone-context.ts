@@ -108,6 +108,11 @@ export function applyPublicHiddenZoneContext(
     context.runnerPileShuffleCount = legalAction.payload.runnerPileShuffleCount;
   }
   const p = legalAction.payload;
+  if(legalAction.corpArchivesRecoveryChronicle?.receipt.phase==="opened"&&typeof p?.normalCreditsSpent==="number")
+    context.normalCreditsSpent=p.normalCreditsSpent;
+  if(legalAction.corpArchivesRecoveryChronicle?.receipt.phase==="completed"&&p?.corpArchivesRecoveryReveal===true)
+    context.corpArchivesRecoveryReveal=true;
+
   // Only the chosen, revealed ICE and its public position are observable.
   // Never publish the physical target id from the private selection.
   if (typeof p?.scoredAgendaFreeRezChoiceOpened === "boolean") {

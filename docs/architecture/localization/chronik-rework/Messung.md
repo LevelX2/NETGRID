@@ -427,3 +427,73 @@ Keine allgemeine Hostingmigration, historische Replay-Reparatur, Test-Spin-
 Umstellung, interaktive Browser-, CI-, Undo-, Performance- oder Gesamtabnahme.
 Die gebundene N2-Fassung ist lokal unabhängig fachlich abgenommen.
 Die anschließende Git-Integration wird getrennt im Projektstand geführt.
+
+## CHR-06b.14 – gemeinsame Archives→HQ-Rücknahme
+
+Feste Basis `6e5c9387fd2f5b545222b23cf69001402d28a5b4`, Baum
+`cb204536cc2ce52d03de1f13e46eb1873a13b530`, gebundene Migrationskarte
+`b1a8b181bd90840539d4b57c15dfbb472426b05e`.
+Die Dot-Rückgabe nennt 66 eindeutige gezielte native Prüfungen: 26 aktuelle Familienfälle,
+36 bestehende direkte Ownerfälle und vier exakt ausgewählte native
+Karten-/Revalidierungsnachbarn. Reale aktuelle HQ- und gehostete
+Operationsangebote, tatsächliche Zuschläge, installierte Aktivierung,
+private und öffentliche Rücknahme, freiwillige Nullwahl, zwei Nutzungen,
+gebundene Auswahl, JSON und Replay werden von kontrollierten beschädigten
+Zuständen und direkten Ownerproben getrennt. Bisherige Zwischenstände
+mit fehlenden Quellen vor Teststart sind kein Produktbefund; die
+gebundenen Originalquellen wurden exakt aus der Basis ergänzt.
+
+Die Dot-Rückgabe nennt 17 eindeutige gezielte Webprüfungen: neun neue vollständige Matrizen
+und acht gebundene bestehende B14-/B13-Kontrolltitel. Unabhängig vorgegebene
+vollständige geordnete RowDTOs und gerenderte Zeilen, Überschrift,
+Diagnose und Badge über DE/EN/FR, Runner/Korp/serverprojizierte Beobachter,
+simple/medium/full einschließlich JSON, tatsächlicher Replays, Ausschnitten,
+Lücken, getrennten gleichen Folgen und Delivery/Revision. Der reguläre
+lokale Webtest rendert Komponenten, er ist keine interaktive Browserabnahme.
+Kontrolliert beschädigte Quellen-, Zahlungs-, Mengen-, Sicht- und
+Aktionsmarkenbelege bleiben von gespielten Pfaden getrennt. Ein vollständig
+kohärent verschobener Ordinalbereich ist ohne unabhängigen absoluten
+Ordinalbeleg nicht nachweisbar; geprüft sind die tatsächlichen nativen
+Badgewerte, widersprüchliche Klickzahl/Spanne und unzulässige Spiegel.
+
+Cloudnachweis: Native strikt 17 explizite Roots mit tatsächlichen Imports: Exit 0.
+Web strikt 11 Kernroots einschließlich aller geänderten Produkt-TS/TSX,
+neuem Matrix-Test und unveränderten echten Next-/I18n-Deklarationen: Exit 0.
+Die umfassendere gezielte Web-Konfiguration mit 13 Roots bleibt Exit 2:
+11 TS2345-Diagnosen in sechs unveränderten UI-Dateien. Die isolierte
+exakte Ausgangsbasis (12 Roots, nur der neue Test fehlt) ergibt
+byteidentische Diagnosen, SHA256
+`57b5c3048477793be969e38c48adad0ad1a7c58d97a0c72c634a08019aaf4d90`.
+Kein neuer Typbefund, aber keine Behauptung einer fehlerfreien 13-Root-
+oder vollständigen Paketprüfung. Engine-Struktur 1094/0 Zyklen,
+ChoiceSource-Selbsttest 21 und 276 Arten, Paketgrenzen 4949 Dateien,
+I18n 5981/3/74 grün. Unabhängige Reviews der Herkunfts-, Sicht-,
+Alias- und Aktionsmarkenbindung am finalen Stand; die abschließende lokale Paketabnahme ist bestanden. Git-Integration bleibt offen. Vollständige gebundene Rohprotokolle, Konfigurationen, Diff
+und genaue Befehle auf der privaten Auftragsseite.
+
+**Lokale Codex-Nachprüfung auf unveränderten Produkt-/Testquellen.**
+66 native und 17 Webfälle tatsächlich lokal grün; neue unabhängige
+Native-, Shared- und Web-Produktreviews bestanden. Zwei strukturell
+unprojizierbare Rohfixtures belegen vollständigen unveränderten Input,
+result.state und gleiche Projektionsfehler vor/nach der Ablehnung,
+keine tatsächlichen Spielersichten. Im lokalen Familienlauf erscheinen
+dafür vier Projektionsdiagnosen; die projektierbaren Gegenproben prüfen
+echte Sichten. Actor-/Action-Negativproben sind unter `targets` gerendert;
+`amounts` verwendet dieselbe Shared-Ablehnung, ohne separate
+gerenderte Einzelfallbehauptung.
+
+Lokal 17 Native-Roots und elf Web-Kernroots samt tatsächlichen Imports
+ohne Diagnose. Unveränderte native Konfiguration in einem eigenen nur
+JSON enthaltenden Prüfverzeichnis; tatsächlicher Rootumfang geprüft.
+Erweiterte 13 Web-Roots und die zuvor geprüfte exakte zwölf-Root-Basis:
+je Exit 2, dieselben elf TS2345-Diagnosen. Die Windows-Protokolle sind
+byteidentisch, 1816 Bytes/SHA256
+`d93ae6f301318c4446abb4c9165d1ab48bc1985a1105e8583cca26fba617791a`.
+Lokale Gates: Struktur 1094/0 Zyklen, ChoiceSource 276, Paketgrenzen 4951,
+I18n 5981/3/74 grün. Keine vollständige Typ- oder Projektgesamtabnahme.
+
+138 Modell-TS/TSX-Dateien ohne Tests, physisch 27.993 → 28.102 Zeilen,
++109 eigener Anteil, +2425 seit ursprünglichem Ausgang 25.677. Produkt
+25 Pfade +452/−48; Tests/Fixtures 5 Pfade +584/−10; Dokumentation getrennt.
+Keine Verlagerung als Einsparung, keine Gesamtreduktion. Keine interaktive
+Browser-, CI-, Undo-, Transportlast-, Performance- oder Gesamtabnahme.

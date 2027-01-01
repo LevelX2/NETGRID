@@ -26,6 +26,11 @@ export function hasRevealedStackInstallClaim(p: PublicEventPayload) {
     (Array.isArray(p.chronicleParts) && p.chronicleParts.some(part => part?.receipt?.kind === "revealedStackInstall"));
 }
 
+/** A current receipt marker establishes ownership, not a valid primary fact. */
+export function hasCorpArchivesRecoveryClaim(p:PublicEventPayload){
+  return p.corpArchivesRecoveryPhase!==undefined||p.corpArchivesRecoveryLocal!==undefined||p.corpArchivesRecoveryReveal!==undefined||
+    (Array.isArray(p.chronicleParts)&&p.chronicleParts.some(part=>part?.receipt?.kind==="corpArchivesRecovery"));
+}
 // Only the display copy carries facts from earlier steps. Keep the final event's
 // identity, grouping and effects, including reactions with a different source.
 export type ChoiceEvent = PublicGameEvent & {
@@ -39,6 +44,7 @@ export type ChoiceEvent = PublicGameEvent & {
   agendaPurgePrimaryHandled?: true;
   directStackInstallPrimaryHandled?: true;
   temporaryProgramInstallPrimaryHandled?: true;
+  corpArchivesRecoveryPrimaryHandled?: true;
   hqBreachExposurePrimaryHandled?: true;
   /** Exact effects already represented by a verified primary receipt of this event. */
   primaryClaimedEffectIds?: ReadonlySet<number>;

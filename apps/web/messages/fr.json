@@ -3763,6 +3763,12 @@
   },
   "Chronicle": {
     "resultList": {
+      "archivesRecoverySelect": "Choisir {filter, select, ice {une glace} upgrade {une extension} other {une carte}} des Archives à placer dans le HQ",
+      "archivesRecoverySelectAny": "Choisir autant de glaces que souhaité dans les Archives à placer dans le HQ",
+      "archivesRecoveryNone": "Aucune carte des Archives placée dans le HQ",
+      "archivesRecoveryMoved": "{count, plural, one {# carte des Archives placée} other {# cartes des Archives placées}} dans le HQ",
+      "archivesRecoveryRevealed": "Cartes révélées puis placées des Archives dans le HQ ({count}) : {cards}",
+      "archivesRecoveryHosted": "Jouée depuis {host}",
       "temporarySource": "Choisir la source de l’installation temporaire de programme",
       "temporarySelection": "Choisir un programme",
       "temporaryInstalled": "{program} installé temporairement et gratuitement dans la station {origin}",

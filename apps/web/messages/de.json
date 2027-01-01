@@ -3763,6 +3763,12 @@
   },
   "Chronicle": {
     "resultList": {
+      "archivesRecoverySelect": "{filter, select, ice {ICE} upgrade {Upgrade} other {Karte}} aus dem Archiv für die Rücknahme nach HQ auswählen",
+      "archivesRecoverySelectAny": "Beliebig viele ICE aus dem Archiv für die Rücknahme nach HQ auswählen",
+      "archivesRecoveryNone": "Keine Karte aus dem Archiv nach HQ genommen",
+      "archivesRecoveryMoved": "{count, plural, one {# Karte} other {# Karten}} aus dem Archiv nach HQ genommen",
+      "archivesRecoveryRevealed": "Aus dem Archiv vorgezeigt und nach HQ genommen ({count}): {cards}",
+      "archivesRecoveryHosted": "Von {host} gespielt",
       "temporarySource": "Quelle für die temporäre Programminstallation auswählen",
       "temporarySelection": "Programm auswählen",
       "temporaryInstalled": "{program} kostenlos und temporär {origin} im Rig installiert",

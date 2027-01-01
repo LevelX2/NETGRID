@@ -290,6 +290,7 @@ export type LegalAction = EncounterActionTargets & {
   revealedSearchInstallChronicle?: { cursor: ChronicleFlowCursor; sourceDefinitionId: CardDefinitionId; receipt: import("./chronicle-sequence").RevealedSearchInstallReceipt };
   discardPriceHqChronicle?: { cursor: ChronicleFlowCursor; sourceDefinitionId: CardDefinitionId; phase: import("./chronicle-sequence").DiscardPriceHqReceiptPhase };
   temporaryProgramInstallPaid?: {credits: number; clicks: number};
+  corpArchivesRecoveryChronicle?: {cursor:ChronicleFlowCursor;sourceDefinitionId:CardDefinitionId;receipt:import("./chronicle-sequence").CorpArchivesRecoveryReceipt};
   temporaryProgramInstallChronicle?: {cursor:ChronicleFlowCursor;sourceDefinitionId:CardDefinitionId;receipt:import("./chronicle-sequence").TemporaryProgramInstallReceipt};
   directStackInstallChronicle?: { cursor: ChronicleFlowCursor; sourceDefinitionId: CardDefinitionId; receipt: import("./chronicle-sequence").DirectStackInstallReceipt };
   agendaPurgeChronicle?: { cursor: ChronicleFlowCursor; sourceDefinitionId: CardDefinitionId; receipt: import("./chronicle-sequence").AgendaPurgeReceipt };

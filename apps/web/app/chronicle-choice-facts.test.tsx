@@ -374,15 +374,24 @@ it.each([22, 1014] as const)("keeps native public Archive names and comma titles
     expect(JSON.stringify(event)).not.toMatch(/privatePayload|selectedCardIds/);
     for (const locale of locales) {
       const view = presentation(listPublicCardViews(), locale, side), item = view.show(event);
-      for (const id of recovered) {
-        expect([item.title, item.description].join(" ")).toContain(testCardTitle(id, locale));
-        expect(view.render([event], "full")).toContain(testCardTitle(id, locale));
-      }
+      expect(item.resultLines).toEqual([{
+        key:"archivesRecovery:moved",
+        text:view.translate("resultList.archivesRecoveryRevealed",{
+          count:recovered.length,cards:recovered.map(id=>testCardTitle(id,locale)).join(", "),
+        }),
+        cardDefinitionIds:recovered,
+      }]);
+      for (const id of recovered) expect(view.render([event], "full")).toContain(testCardTitle(id, locale));
       const partial = { ...view.cardPresentationsById };
       for (const id of recovered) delete partial[id];
       const result = formatChronicleEvent(event, side, { translate: view.translate, cardPresentationsById: partial });
-      for (const id of recovered)
-        expect([result.title, result.description].join(" ")).toContain(testCardTitle(id, "en"));
+      expect(result.resultLines).toEqual([{
+        key:"archivesRecovery:moved",
+        text:view.translate("resultList.archivesRecoveryRevealed",{
+          count:recovered.length,cards:recovered.map(id=>testCardTitle(id,"en")).join(", "),
+        }),
+        cardDefinitionIds:recovered,
+      }]);
     }
   }
 });

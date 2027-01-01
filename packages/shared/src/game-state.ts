@@ -221,6 +221,21 @@ export type GameState = {
   baseline: RulesBaseline;
   traceRulesProfile?: TraceRulesProfile;
   stateVersion: number;
+  /** Actual paid Archives-recovery origin. Private and hash-relevant until resolution. */
+  corpArchivesRecoveryOrigin?: {
+    sourceCardId: CardInstanceId;
+    sourceDefinitionId: CardDefinitionId;
+    sourceCapability: string;
+    openingActionId: string;
+    originStateVersion: number;
+    turnSerial: number;
+    profile: import("./chronicle-sequence").CorpArchivesRecoveryProfile;
+    origin: import("./chronicle-sequence").CorpArchivesRecoveryOrigin;
+    installedServerId?: Exclude<ServerId,"new_remote">;
+    hostCardId?: CardInstanceId;
+    paidCredits: number;
+    paidClicks: number;
+  };
   turnSerial?: number;
   /** Number of public installation references issued so far. */
   publicInstallationCount?: number;

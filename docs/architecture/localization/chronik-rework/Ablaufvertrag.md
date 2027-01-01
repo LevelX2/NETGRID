@@ -959,3 +959,25 @@ unveränderten übrigen lokalen Aktionen, Marken und Folgen. Kein neuer
 allgemeiner Hosting-/Suchowner, keine neue kostenlose B12-Familie und keine
 Übertragung auf Test Spin. Lokale Integration/Abnahme bleibt eine separate
 Prüfung.
+
+### Archives→HQ-Rücknahme
+
+Der bestehende mechanische Owner `corp_archives_to_hq` behandelt
+Operations- und installierte Aktivierungsquellen über dasselbe Profil.
+Die tatsächliche HQ-/Agenda-Herkunft bzw. Serverplatzierung, tatsächliche
+Zahlung, Quellaktion und private gebundene Wahl werden an den zuständigen
+nativen Einstiegspunkten erfasst; `corp-archives-recovery-origin.ts`
+prüft die aktuelle Phase, Disposition und vollständige Optionsbindung.
+Die Wahl verbraucht ihren Kontext erst nach der wirklichen Bewegung.
+Der öffentliche Beleg kennt keine private Quellinstanz, Grant-IDs oder
+Kandidaten. Eine freiwillige Nullwahl ist ein geschlossener Beleg,
+kein zweiter Primärverbrauch. Die tatsächliche Zahlung wird unabhängig
+vom Netto-Creditdelta berichtet; der Aktionsmarkenbereich muss zu seiner
+belegten Klickzahl passen. Der bestehende gemeinsame Cursor, Shared-Leser,
+Sammler und ResultList-Owner übernehmen nur die verifizierten eigenen
+Primärinformationen. Bei widersprüchlichen Familienbelegen bleiben nur
+jeweils unabhängig bestätigte Quellen-, Zahlungs- und Bewegungsfakten
+und sonstige gültige Folgen erhalten. Private Identitäten werden nie aus
+Mengen, späteren Kartenpositionen oder vermeintlich gleichwertigen
+Aliasfeldern abgeleitet. Die tatsächliche öffentliche Reveal-Reihenfolge
+wird nur durch den vorhandenen Bewegungsowner veröffentlicht.

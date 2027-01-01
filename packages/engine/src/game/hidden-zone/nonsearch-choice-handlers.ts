@@ -1,3 +1,4 @@
+import { currentRecoveryCandidates, recoveryBindingError, reportRecoveryOpening, reportRecoveryCompletion } from "./corp-archives-recovery-origin";
 import {
   selectedBidAmount,
   selectedChoiceCardIds,
@@ -60,7 +61,12 @@ export type HiddenZoneNonSearchChoiceHandlerHost = {
     | "pendingChoice"
     | "stateVersion"
     | "activeSide"
+    | "phase"
+    | "timingPoint"
+    | "run"
     | "secretSpendGuessRunSecret"
+    | "corpArchivesRecoveryOrigin"
+    | "turnSerial"
   >;
   legalAction: LegalAction;
   playerAction?: PlayerAction;
@@ -187,11 +193,8 @@ export function startCorpArchivesToHqChoice(
   if (!isCorpArchivesToHqSource(host, sourceCardId))
     throw new Error("Die Archives-Quelle ist nicht Off-Site Backups.");
   const utility = corpArchivesToHqUtility(host, sourceCardId);
-  const archiveCards = host.state.corp.archives.filter(
-    (cardId) =>
-      cardId !== sourceCardId &&
-      corpArchivesToHqFilterMatches(host, cardId, utility),
-  );
+  if(!host.state.corpArchivesRecoveryOrigin||host.state.corpArchivesRecoveryOrigin.sourceCardId!==sourceCardId)throw Error("archives_recovery_source_unbound");
+  const archiveCards=currentRecoveryCandidates(host.state,sourceCardId,host.state.corpArchivesRecoveryOrigin.profile,id=>host.cards.definitionFor(id).type);
   if (archiveCards.length === 0) {
     host.legalAction.payload = {
       ...(host.legalAction.payload ?? {}),
@@ -208,6 +211,7 @@ export function startCorpArchivesToHqChoice(
           }
         : {}),
     };
+    delete host.state.corpArchivesRecoveryOrigin;
     return;
   }
   const maxSelections =
@@ -237,6 +241,7 @@ export function startCorpArchivesToHqChoice(
     stateVersion: host.state.stateVersion + 1,
     visibility: "hidden_info_barrier",
   };
+  reportRecoveryOpening(host.state,host.legalAction);
   host.legalAction.payload = {
     ...(host.legalAction.payload ?? {}),
     hiddenZoneBarrier: true,
@@ -647,29 +652,18 @@ function resolveCorpArchivesToHqChoice(
       "Die V1.9.22-Archives-Choice gehoert nicht zu Off-Site Backups.",
     );
   const utility = corpArchivesToHqUtility(host, sourceCardId);
-  if (utility?.activatedRecovery) {
-    const source = host.state.cardInstances[sourceCardId];
-    if (
-      !source?.rezzed ||
-      !source.faceup ||
-      source.owner !== "corp" ||
-      source.controller !== "corp" ||
-      source.maintenance === true ||
-      source.zone.side !== "corp" ||
-      source.zone.zone !== "serverRoot" ||
-      !host.state.corp.servers.some((s) => s.root.includes(sourceCardId)) ||
-      host.state.activeSide !== "corp"
-    )
-      throw Error("activated_archives_recovery_source_changed");
-  }
+  const error=recoveryBindingError(host.state,id=>corpArchivesToHqUtility(host,id),id=>host.cards.definitionFor(id).type);
+  if(error)throw Error(error);
   const selectedIds = selectedChoiceCardIds(choice, requirePlayerAction(host));
   const selectedSet = new Set(selectedIds);
   const maxSelections = utility?.maxSelections === "all" ? Infinity : 1;
   if (
+    selectedIds.length < (utility?.maxSelections === "all" ? 0 : 1) ||
     selectedIds.length > maxSelections ||
     selectedSet.size !== selectedIds.length ||
     selectedIds.some(
       (cardId) =>
+        cardId===sourceCardId ||
         !host.state.corp.archives.includes(cardId) ||
         !corpArchivesToHqFilterMatches(host, cardId, utility),
     )
@@ -687,6 +681,7 @@ function resolveCorpArchivesToHqChoice(
       rezzed: false,
     };
   }
+  reportRecoveryCompletion(host.state,host.legalAction,selectedIds,id=>host.cards.definitionFor(id).title);
   delete host.state.pendingChoice;
   const payload = {
     hiddenZoneBarrier: true,
@@ -696,6 +691,7 @@ function resolveCorpArchivesToHqChoice(
     ...(utility?.activatedRecovery ? { installedArchivesRecovery: true } : {}),
     ...(utility?.revealToRunner
       ? {
+          corpArchivesRecoveryReveal: true,
           archivesRevealCount: selectedIds.length,
           archivesRevealDefinitionIds: selectedIds
             .map((cardId) => host.cards.definitionFor(cardId).id)
