@@ -3232,7 +3232,7 @@
         "corp": "Corp"
       },
       "offline": "Offline",
-      "tagHelp": "Tags identify the Runner. Many tags enable stronger follow-up actions by the Corp against the Runner or their resources.",
+      "tagHelp": "“Remove tag” costs 1 action and 2 credits. If it’s missing, gain enough credits first, for example with “Take credit”. Tags help the Corp act against the Runner and their resources.",
       "coreDamageHelp": "Core damage persists until a card effect expressly removes it. It reduces the maximum hand size and is caused by effects that explicitly deal core damage.",
       "deciding": "Deciding",
       "waiting": "Waiting",

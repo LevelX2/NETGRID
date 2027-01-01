@@ -3232,7 +3232,7 @@
         "corp": "Korp"
       },
       "offline": "Offline",
-      "tagHelp": "Tags markieren den Runner. Viele Tags erlauben der Korp stärkere Folgeaktionen gegen den Runner oder seine Ressourcen.",
+      "tagHelp": "„Tag entfernen“ kostet 1 Aktion und 2 Credits. Fehlt die Aktion, sammle zuerst genug Credits, etwa mit „Credit nehmen“. Tags helfen der Korp, gegen den Runner und seine Ressourcen vorzugehen.",
       "coreDamageHelp": "Core Damage bleibt bestehen, bis ein Karteneffekt ihn ausdrücklich entfernt. Er senkt die maximale Handkartenzahl und entsteht durch Effekte, die ausdrücklich Core Damage verursachen.",
       "deciding": "Entscheidet",
       "waiting": "Wartet",
