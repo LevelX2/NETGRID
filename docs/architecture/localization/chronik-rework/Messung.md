@@ -777,6 +777,33 @@ ChoiceSource 276 Kinds, Paketgrenzen 4966 lokale Dateien und I18n
 4964 bleibt ein getrennter Beleg; der frühere Cloud-Choice-Selbsttest
 21 ist kein neuer lokaler Lauf. Drei getrennte frische unabhängige
 Native-, Shared- und Web-Produktreviews sind bestanden. Abschließendes
-Paketreview und Integration bleiben offen. Die oben dokumentierte
+Paketreview und aktueller main-Abgleich sind nachfolgend belegt. Die oben dokumentierte
 Modellbilanz 138/28298 (+79 eigen) und alle fachlichen Grenzen bleiben
 unverändert; keine Browser-, Undo-, CI-, Last-, Performance- oder Gesamtabnahme.
+
+### CHR-06b.16 A nach aktuellem main-Abgleich
+
+Abgenommener eigener Produktcommit 1b3995c50bcd8692ec016da52fccf932c38933b6.
+Main 98f3cc87213ab19c41d2ab419a04236b380cd83d wurde zuerst konfliktfrei
+in den Arbeitsbranch übernommen. Prüfstand 2e638283d575b6ffe035ed9fc1699ce220701c9a,
+Baum c58efc8a21f16eca1ba03f645f98f6ddb37a30ca. Eigene und fremde Änderungen
+sind jeweils blobgenau erhalten; der unabhängige Integrationsreview ist bestanden.
+
+Wegen geänderter gemeinsamer Lifecycle-, Zahlungs-, Quote-, Sicht- und
+Präsentationsabhängigkeiten dieselben 40 Native-/Sharedfälle und 41 Webfälle
+lokal erneut gezielt ausgeführt, alle grün. Keine zusätzlichen 16-/10-Cloud-
+Teilmengen und keine gesonderten neuen Rootfälle hinzugezählt. Dieselben
+17 Native-/Shared-Einstiege mit 2463 tatsächlichen Programmdateien und
+zwölf Web-Einstiege mit 2740 Dateien: Exit 0, keine Diagnose.
+Engine-Struktur 1110 Produktionsdateien/0 Zyklen, ChoiceSource 276 und
+Paketgrenzen 4972 frisch grün. Cloud 4964 und lokaler A-Stand 4966 bleiben
+getrennte frühere Belege. I18n 5994/3/74 anhand identischer 85 Checker-/
+Eingabeblobs quellengebunden wiederverwendet, kein erneuter Lauf behauptet.
+
+Modell 138/28298 physische Zeilen; +79 eigenes B16,
+0 fremde Modellzeilen seit Basis 28219, +2621 gegenüber Ursprung25677.
+Produkt-, Test-/Fixture- und Dokumentationsbilanz bleiben getrennt.
+Keine Gesamtreduktion. Tatsächliche spätere Übernahme und beide
+Upstreambestätigungen führen die privaten Integrationsnachweise.
+Keine Browser-, Undo-, CI-, Last-, Performance- oder Gesamtabnahme;
+weitere Familien und Modusrückbau bleiben offen.

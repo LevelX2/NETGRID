@@ -2033,4 +2033,4 @@ Widersprüche bleiben begrenzt; ohne Primärbeleg Diagnose, keine Rekonstruktion
 Nicht gebundene fremde oder verdeckte Identitäten bleiben ausgeschlossen.
 Der bisherige Stackzweig behält seine strengen Phasenbindungen; Programmswap
 und weitere Familien bleiben außerhalb. [Auftrag und Lieferstatus](https://chatgpt.com/space/page_fc882ae143008191a6106c35dc64306d);
-[Cloud-Prüfungen und Grenzen](Messung.md). Lokal 40 Native-/Shared- und 41 Webfälle grün, strikte 17/12 Einstiege mit 2459/2736 Dateien ohne Diagnose; drei frische unabhängige Produktreviews bestanden. Abschließendes Paketreview und Integration bleiben offen.
+[Cloud-Prüfungen und Grenzen](Messung.md). Lokal 40 Native-/Shared- und 41 Webfälle grün, strikte 17/12 Einstiege mit 2459/2736 Dateien ohne Diagnose; drei frische unabhängige Produktreviews bestanden. Frischer Paketabschlussreview und konfliktfreier aktueller main-Abgleich sind unabhängig bestanden. Nach dem Abgleich dieselben 40/41 Fälle und strikten 17/12 Einstiege erneut grün. Tatsächliche Übernahme und Upstreambestätigung werden im privaten Integrationsnachweis geführt.
