@@ -1,3 +1,4 @@
+import { hiddenTwin } from "../../test-fixtures/hidden-information-twin";
 import { serializedDefinitionReferences } from "../../test-fixtures/serialized-definition-references";
 import { describe, expect, it } from "vitest";
 import { cardSpecSourceRefByDefinitionId } from "@netgrid/cards/engine";
@@ -597,6 +598,7 @@ describe("V1.9.13 Damage/Prevention/Replacement Longtail", () => {
     expect(preventOptionId).toBeDefined();
     state = applyChoice(state, "runner", String(preventOptionId));
     expect(state.runner.heap.length).toBe(0);
+    expect(getPlayerView(state, "runner").publicEvents.at(-1)!.publicPayload.runnerDamageLosses).toBeUndefined();
     expect(state.eventLog.at(-1)?.publicPayload).toMatchObject({
       actionType: "resolve_choice",
       eventModificationDecision: "apply",
@@ -636,8 +638,23 @@ describe("V1.9.13 Damage/Prevention/Replacement Longtail", () => {
         action.type === "start_run" && action.payload?.serverId === "rd",
     );
     state = apply(state, "runner", (action) => action.type === "access_card");
+    const beforeHit = state;
     state = applyChoice(state, "corp", "pay");
     expect(state.runner.grip.length).toBe(gripBefore - 3);
+    const lost = state.runner.heap.at(-1)!;
+    const swapped = beforeHit.runner.stack.find(id =>
+      beforeHit.cardInstances[id]!.definitionId !== beforeHit.cardInstances[lost]!.definitionId,
+    )!;
+    const twin = applyChoice(hiddenTwin(beforeHit, lost, swapped), "corp", "pay");
+    expect(twin.eventLog.at(-1)!.publicPayload).toEqual(state.eventLog.at(-1)!.publicPayload);
+    expect(getPlayerView(twin, "runner").publicEvents.at(-1)!.publicPayload.runnerDamageLosses?.at(-1))
+      .toBe(beforeHit.cardInstances[swapped]!.definitionId);
+    const losses = state.runner.heap.slice(-3).map(id => state.cardInstances[id]!.definitionId);
+    expect(getPlayerView(state, "runner").publicEvents.at(-1)!.publicPayload.runnerDamageLosses).toEqual(losses);
+    expect(state.eventLog.at(-1)!.publicPayload).not.toHaveProperty("runnerDamageLosses");
+    expect(getPlayerView(state, "corp").publicEvents.at(-1)!.publicPayload).not.toHaveProperty("runnerDamageLosses");
+    expect(getPlayerView(state, "runner", { publicTable: true }).publicEvents.at(-1)!.publicPayload)
+      .not.toHaveProperty("runnerDamageLosses");
     expect(state.eventLog.at(-1)?.publicPayload).toMatchObject({
       damageResolved: true,
       damageType: "net",
@@ -707,6 +724,8 @@ describe("V1.9.13 Damage/Prevention/Replacement Longtail", () => {
     expect(state.executionStack).toBeUndefined();
     expect(state.pendingChoice).toBeUndefined();
     expect(state.runner.grip).toHaveLength(0);
+    const expectedLosses = flatline ? undefined : initial.runner.grip.map(id => initial.cardInstances[id]!.definitionId);
+    expect(getPlayerView(state, "runner").publicEvents.at(-1)!.publicPayload.runnerDamageLosses).toEqual(expectedLosses);
     expect(state.eventLog.at(-1)?.publicPayload).toMatchObject({
       imminentEventId: eventId,
       damageType: "net",
@@ -737,6 +756,7 @@ describe("V1.9.13 Damage/Prevention/Replacement Longtail", () => {
     const replay = replayEvents(initial, state.eventLog.slice(replayStart));
     expect(replay.ok).toBe(true);
     expect(hashState(replay.state)).toBe(hashState(state));
+    expect(getPlayerView(replay.state, "runner").publicEvents.at(-1)!.publicPayload.runnerDamageLosses).toEqual(expectedLosses);
   });
 
   it.each(["avoid", "pass"] as const)(

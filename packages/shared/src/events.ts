@@ -477,6 +477,8 @@ export type PublicEventPayload = Partial<AccessProgress> & {
   runBecameSuccessful?: true;
   actor?: Side;
   traceId?: TraceId;
+  /** Runner projection only. Actual losses in damage order, excluding lethal hits. */
+  runnerDamageLosses?: CardDefinitionId[];
   damageCannotBePrevented?: boolean;
   /** Only a completed damage step uses the action's actual damage fields.
    * During a choice they may instead describe an earlier run-end payment.

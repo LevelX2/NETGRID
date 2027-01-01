@@ -197,7 +197,7 @@ import {
   projectEngineEventToPublicEvent,
   projectReplayEventsForPerspective,
   type ReplayPerspective,
-  type ConnectionGripReveal,
+  type ConnectionGripReceipt,
   type ServerEventRecord,
 } from "./event-projection";
 import {
@@ -593,7 +593,7 @@ export type StoredMatch = {
   /** Prefix preceding the SQL-bounded public tail; never part of player payloads. */
   publicHistoryPrefix?: PublicEventHistorySummary;
   /** Recipient receipts for the current connection window only. */
-  connectionGripReveals?: Map<MatchEventId, ConnectionGripReveal>;
+  connectionGripReceipts?: Map<MatchEventId, ConnectionGripReceipt>;
 };
 
 export type AiDecisionTraceRecord = {

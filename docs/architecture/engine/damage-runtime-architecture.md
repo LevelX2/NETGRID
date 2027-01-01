@@ -78,6 +78,12 @@ Verträge direkt.
   `damageAmount` gibt den vollen unverhinderten Schaden an, `cardsTrashed`
   die Zahl der abgelegten Karten. `runnerGripBefore` und `runnerGripAfter`
   geben die tatsächlichen Handgrößen vor und nach dem Treffer an.
+- `doDamage` erfasst bei überlebten Treffern die tatsächlich ausgewählten
+  Kartendefinitionen in Abwurfreihenfolge. `buildEvent` bindet sie ausschließlich
+  an `privatePayload.runner.runnerDamageLosses`. Die Runner-Sicht ordnet sie
+  in der Reihenfolge der [Schadensmeldungen](../ui/ui-structure-guide.md)
+  zu. Der öffentliche Verlauf, die Korp und Zuschauer erhalten diese Zuordnung
+  nicht. Weitere Hand- oder Heap-Bewegungen ändern sie nicht.
 - Kandidaten werden vor dem Öffnen eines Fensters stabil sortiert und im
   Fensterzustand gespeichert. Choice-Auflösung revalidiert Quelle und Kosten,
   leitet aber die Reihenfolge nicht aus veränderlicher Registry-Iteration neu

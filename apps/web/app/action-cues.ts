@@ -125,6 +125,7 @@ export function filterActionCues(
 export type DamageImpactCue = PublicEventIdentity & {
   cueId: string;
   viewerSide: Side;
+  lostCards?: CardDefinitionId[];
   damageType: "net" | "meat" | "core";
   amount: number;
   cardsTrashed?: number;
@@ -798,7 +799,18 @@ export function deriveDamageImpactCues(
   const visibleCards = visibleCardsByDefinition(input.playerView);
   return eventsAfter(input.events, input.lastPresentedEventId).flatMap(event => {
     if (breakCostReceiptProblem(event, { cardPresentationsById: input.contextByEventId?.[event.eventId]?.cardPresentationsById })) return [];
-    return damageHits(event.publicPayload).map(({ key, ...hit }): DamageImpactCue => {
+    const hits = damageHits(event.publicPayload);
+    const losses = input.viewerSide === "runner" ? event.publicPayload.runnerDamageLosses : undefined;
+    // The native selection records one card per point of surviving damage.
+    // Keep the same order as the windows, including run-end hits and packets.
+    let offset = 0;
+    return hits.map(({ key, ...hit }): DamageImpactCue => {
+      const lostCards = losses && !hit.flatline && hit.amount > 0
+        ? losses.slice(offset, offset + hit.amount) : undefined;
+      if (lostCards) {
+        if (lostCards.length !== hit.amount) throw Error("runner_damage_loss_count_mismatch");
+        offset += hit.amount;
+      }
       const payload = event.publicPayload;
       const cause = hit.sourceDefinitionId ?? (payload.imminentEventType === "damage"
         ? cardDefinitionIdValue(payload.eventModificationCauseDefinitionId) : undefined);
@@ -818,6 +830,7 @@ export function deriveDamageImpactCues(
         ...publicEventIdentity(event),
         viewerSide: input.viewerSide,
         ...hit,
+        ...(lostCards ? { lostCards } : {}),
         ...(runnerMaxHandSizeAfter !== undefined ? { runnerMaxHandSizeAfter } : {}),
         ...source,
       };

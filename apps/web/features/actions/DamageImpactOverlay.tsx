@@ -3,6 +3,7 @@ import { useTranslations } from "use-intl/react";
 
 import type { DamageImpactCue } from "../../app/action-cues";
 import { interactionAmbienceClassName } from "../../app/action-board-ui";
+import { DamageLostCards } from "./DamageLostCards";
 import { DamageImpactMeter } from "./DamageImpactMeter";
 import { WindowEventIcon } from "./WindowEventIcon";
 import { useCardDisplayTextResolver } from "../cards/card-display-settings";
@@ -82,6 +83,7 @@ export function DamageImpactOverlay({
           {coreDetail ? <small>{coreDetail}</small> : null}
         </div>
       ) : null}
+      <DamageLostCards key={cue.cueId} cue={cue} />
       <div className="damageImpactFooter">
         {queued > 0 ? <small>{t("queued", { count: queued })}</small> : null}
         <button

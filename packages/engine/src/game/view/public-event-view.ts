@@ -1,3 +1,4 @@
+import { projectRunnerDamageLosses } from "../damage/damage-losses";
 import { projectPrivateForcedGripReveals } from "../events/private-forced-grip-reveal";
 import { eventCardFields } from "../events/public-card-bindings";
 // ARCH-6 read-only View-Helfer.
@@ -43,6 +44,8 @@ export function toPublicEventForSide(
     Object.assign(publicEvent.publicPayload, privateProjection);
   }
   if (!publicTable) publicEvent = projectPrivateForcedGripReveals(event, viewerSide, publicEvent);
+  if (!publicTable && viewerSide === "runner" && event.publicPayload.damageResolved === true)
+    publicEvent = projectRunnerDamageLosses(event, publicEvent);
   const paymentOrigin = runnerPaymentOriginForSide(event, viewerSide);
   if (paymentOrigin !== undefined) {
     publicEvent.publicPayload.runnerCostPenaltySupportOriginalActionId =
@@ -55,6 +58,10 @@ export function redactPublicEventForSide(
   event: PublicGameEvent,
   viewerSide: Side,
 ): PublicGameEvent {
+  if (viewerSide === "corp" && event.publicPayload.runnerDamageLosses !== undefined) {
+    const { runnerDamageLosses: _private, ...publicPayload } = event.publicPayload;
+    event = { ...event, publicPayload };
+  }
   const actor = event.publicPayload.actor;
   const actionType = event.publicPayload.actionType;
   if (

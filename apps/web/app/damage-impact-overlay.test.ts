@@ -66,6 +66,11 @@ describe("DamageImpactOverlay", () => {
     expect(fatal).toContain("Flatline");
     expect(fatal).toContain("3 → 0 Karten auf der Hand");
   });
+  it("omits card details on flatline and outside the Runner view", () => {
+    const losses = { ...cue, lostCards: [213, 304] };
+    expect(render({ ...losses, flatline: true })).not.toContain("damageLostCards");
+    expect(render({ ...losses, viewerSide: "corp" })).not.toContain("damageLostCards");
+  });
   it("presents damage once and blocks AI until the hit is acknowledged", () => {
     const presentation = damagePresentation(cue, cue);
     expect(render(presentation.standaloneDamageImpact)).toBe("");

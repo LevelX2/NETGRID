@@ -336,6 +336,10 @@ describe("event-window card names follow the card language", () => {
               details, [], "runner",
             )!;
             expect(impacts).toHaveLength(2);
+            const losses = ended.runner.heap.slice(-2).map(id => ended.cardInstances[id]!.definitionId);
+            expect(impacts.map(hit => hit.lostCards)).toEqual(
+              viewerSide === "runner" ? losses.map(id => [id]) : [undefined, undefined],
+            );
             for (const [i, id] of ([1197, 1277] as const).entries()) {
               const cue = impacts[i]!;
               expect(cue.sourceDefinitionId).toBe(id);
@@ -360,6 +364,7 @@ describe("event-window card names follow the card language", () => {
             actionType: "access_card",
             cardDefinitionId: 637,
             title: titles[637].en,
+            runnerDamageLosses: [304, 304],
             damageResolved: true,
             damageType: "net",
             damageAmount: 2,
@@ -400,6 +405,14 @@ describe("event-window card names follow the card language", () => {
             cardLanguage,
           );
           const stage = markup.split('data-testid="access-damage-stage"')[1]!;
+          for (const window of [standalone, stage]) {
+            expect(window).toContain(messages[locale].Actions.damage.lostCards);
+            expect(window.match(/class="damageLostCard"/g)).toHaveLength(2);
+            expect(window).toContain(titles[304][cardLanguage]);
+            expect(window).toContain(messages[locale].Catalog.sheet.expand);
+            expect(window).toContain("variant=thumb");
+            expect(window).not.toContain("variant=full");
+          }
           expect(stage).toContain(titles[637][cardLanguage]);
           expect(stage).not.toContain(titles[428][cardLanguage]);
         });
