@@ -1,6 +1,6 @@
 import { currentRunBypassesIce } from "../run-analysis/current-run-bypass";
 import { visibleInstalledRoot } from "./visible-server-cards";
-import { isRemoteServerId } from "@netgrid/shared";
+import { isRemoteServerId, traceSuccessEndsRun } from "@netgrid/shared";
 import {
   requireVisibleTraceRulesProfile,
   visibleRunnerPathTraceContext,
@@ -710,17 +710,11 @@ function traceEffectRequiresAccessGuarantee(
   input: AiDecisionInput,
   effect: ReturnType<typeof traceSuccessEffectForVisibleSubroutine>,
 ): boolean {
-  if (!effect || effect.type === "none") return false;
-  switch (effect.type) {
-    case "end_run_and_run_lock":
-    case "end_run_trash_program_and_run_lock":
-    case "end_run_trash_hardware_and_unpreventable_meat_damage":
-      return true;
-    case "net_damage":
-      return effect.amount >= input.playerView.own.gripOrHq.length;
-    default:
-      return false;
-  }
+  return (
+    traceSuccessEndsRun(effect) ||
+    (effect?.type === "net_damage" &&
+      effect.amount >= input.playerView.own.gripOrHq.length)
+  );
 }
 
 function cheapestDirectBreakSequence(params: {

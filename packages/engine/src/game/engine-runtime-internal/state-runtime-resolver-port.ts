@@ -100,12 +100,6 @@ export type StateRuntimeResolverPort = {
     counterType: CounterType,
     amount: number,
   ) => VisibleCounterPayload;
-  spendVisibleCardCounter: (
-    state: GameState,
-    cardId: CardInstanceId,
-    counterType: CounterType,
-    amount: number,
-  ) => VisibleCounterPayload;
   totalCounters: (state: GameState, counterType: CounterType) => number;
   installedVirusCounterPurgePreserveSourceIds: (
     state: GameState,

@@ -138,7 +138,6 @@ export type GameCardImplementationRuntimeDepsHost = {
       sourceDefinitionId: CardDefinition["id"],
     ) => void;
     scoreSourceAsAgenda: CardImplementationRuntimeDependencies["scoreSourceAsAgenda"];
-    installedAdvanceableCorpCardTargetCount: CardImplementationRuntimeDependencies["installedAdvanceableCorpCardTargetCount"];
     moveAdvancementCounterOptionCount: CardImplementationRuntimeDependencies["moveAdvancementCounterOptionCount"];
     discardRandomCorpHqCards: (
       state: RuntimeState,

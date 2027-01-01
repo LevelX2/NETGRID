@@ -189,6 +189,10 @@ export type {
   VisibleTraceStartReactionQuote,
   VisibleTraceState,
 } from "./trace-view";
+export {
+  traceSuccessEndsRun,
+  traceSuccessLocksRuns,
+} from "./trace-success-run-result";
 export type {
   PlayerView,
   CorpCurrentCentralAccessQuote,

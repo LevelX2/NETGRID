@@ -20,7 +20,7 @@ import {
   bindChoiceSource,
   isChoiceSourceOf,
 } from "@netgrid/shared";
-import { fixedPlayCostCredits, playCostForDefinition } from "../payment";
+import { playCostForDefinition } from "../payment";
 import { selectedChoiceIds } from "../choices/choice-validation";
 import { definitionFor, mustInstance } from "../state/card-server-lookup";
 import {
@@ -34,8 +34,6 @@ import { credits } from "../state/economy-mutation";
 import { addCardCounter, cardCounter } from "../state/turn-flags-counters";
 import { buildLegalAction as action } from "../turn/action-builders";
 import { openRunnerInstalledTrashPreventionWindow } from "../damage/damage-core";
-import { onPlayCardImplementationEffects } from "../play/corp-operation-resolution";
-import { scoreConversionCapabilityPayloadForEffects } from "../../ability-engine/card-implementation-runtime-activated-targets";
 import {
   hiddenRunnerResourceSlotId,
   isConcealedRunnerResource,
@@ -750,27 +748,6 @@ export function createCorpRuntimeResolvers(
     };
   }
 
-  function advancementPlacementLegalActions(
-    state: GameState,
-    cardId: CardInstanceId,
-    definition: CardDefinition,
-  ): LegalAction[] {
-    const scoreConversionPayload = scoreConversionCapabilityPayloadForEffects(
-      onPlayCardImplementationEffects(definition),
-    );
-    return [
-      action(
-        state,
-        "corp",
-        "play_operation",
-        `${definition.title} spielen`,
-        cardId,
-        [{ clicks: 1, credits: fixedPlayCostCredits(definition) }],
-        { cardId, ...scoreConversionPayload },
-      ),
-    ];
-  }
-
   function resolveAgendaCounterOperation(
     state: GameState,
     legalAction: LegalAction,
@@ -1244,7 +1221,6 @@ export function createCorpRuntimeResolvers(
     resolveRunnerResourceMultiTrashOperation,
     startRunnerInstalledMultiTrashChoice,
     resolveRunnerInstalledMultiTrashChoice,
-    advancementPlacementLegalActions,
     resolveAgendaCounterOperation,
     resolveAdvancementPlacementOperation,
     advancementPlacementOptions,

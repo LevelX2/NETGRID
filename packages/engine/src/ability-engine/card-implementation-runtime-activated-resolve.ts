@@ -885,10 +885,8 @@ export function resolveActivatedCardImplementationAbility(
       addCurrentEncounterAdditionalSubroutine: (input) =>
         deps.addCurrentEncounterAdditionalSubroutine(
           state,
-          legalAction,
           match.cardId,
           match.definition.id,
-          match.definition.title,
           input,
         ),
       copySameFortIceSubroutineForRun: () => {

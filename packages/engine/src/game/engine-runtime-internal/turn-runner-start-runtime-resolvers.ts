@@ -92,7 +92,6 @@ type TurnRunnerStartRuntimeResolvers = Pick<
   | "startRunnerTurn"
   | "returnCorpTemporaryInstallRezCredits"
   | "untapRunnerCardsAtTurnStart"
-  | "resolveDelayedAccessEffects"
   | "applyRunnerStartOfTurnEffects"
   | "applyStartTurnRandomEffectTables"
   | "applyRunnerStartTurnActionEconomyEffects"
@@ -234,14 +233,6 @@ export function createTurnRunnerStartRuntimeResolvers(
       if (!instance?.tapped) continue;
       state.cardInstances[cardId] = { ...instance, tapped: false };
     }
-  }
-
-  function resolveDelayedAccessEffects(
-    state: GameState,
-    effects?: AutomaticEffectCollector,
-  ): void {
-    for (const sourceId of delayedAgendaAccessStartSourceIds(state))
-      resolveDelayedAgendaAccessStartSource(state, sourceId, effects);
   }
 
   function applyRunnerStartOfTurnEffects(
@@ -1107,7 +1098,6 @@ export function createTurnRunnerStartRuntimeResolvers(
     startRunnerTurn,
     returnCorpTemporaryInstallRezCredits,
     untapRunnerCardsAtTurnStart,
-    resolveDelayedAccessEffects,
     applyRunnerStartOfTurnEffects,
     applyStartTurnRandomEffectTables,
     applyRunnerStartTurnActionEconomyEffects,

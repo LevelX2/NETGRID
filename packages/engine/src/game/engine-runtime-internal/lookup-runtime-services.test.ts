@@ -42,7 +42,6 @@ it("keeps installed-definition presence side-specific, independent of activation
   check();
   addInstalledRunnerProgramForTest(state, runnerDefinition, "lookup-runner-two");
   addRezzedCorpIceForTest(state, corpDefinition, "rd", "lookup-corp-two");
-  expect(lookup.runnerInstalledCardCountByDefinition(state, runnerDefinition)).toBe(2);
   check();
 });
 

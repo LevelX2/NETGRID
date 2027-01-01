@@ -133,7 +133,6 @@ export type CardImplementationRuntimeExtendedDependencies = {
   rezzedIceTargetCount: (state: GameState) => number;
   unrezzedIceTargetCount: (state: GameState) => number;
   rezzedBlackIceTargetCount: (state: GameState) => number;
-  installedAdvanceableCorpCardTargetCount: (state: GameState) => number;
   moveAdvancementCounterOptionCount: (
     state: GameState,
     sourceCardId: CardInstanceId,
@@ -141,7 +140,6 @@ export type CardImplementationRuntimeExtendedDependencies = {
     maxAmount: number | "all",
     minimumAmount: 0 | 1,
   ) => number;
-  corpHqCardCount: (state: GameState) => number;
   runnerValuPakInstallableProgramCount: (state: GameState) => number;
   startPayRezCostToTrashRezzedIceChoice: (
     state: GameState,
@@ -389,10 +387,8 @@ export type CardImplementationRuntimeExtendedDependencies = {
   ) => CardEffectAdvancementChoiceResult;
   addCurrentEncounterAdditionalSubroutine: (
     state: GameState,
-    legalAction: LegalAction,
     sourceCardId: CardInstanceId,
     sourceDefinitionId: CardDefinition["id"],
-    sourceTitle: string,
     input: {
       subroutineKind: "end_the_run" | "end_the_run_unless_runner_pays";
       amount?: number;

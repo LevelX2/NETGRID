@@ -269,12 +269,6 @@ export function createCardRuntimeResolvers(
     return cardImplementationForDefinitionId(definition.id)?.variableRez;
   }
 
-  function runnerEventLongtailKindForDefinition(
-    definition: CardDefinition,
-  ): CardRunnerEventLongtailImplementation["kind"] | undefined {
-    return runnerEventLongtailForDefinition(definition)?.kind;
-  }
-
   type GripInstallTemporaryCreditLongtail = Extract<
     CardRunnerEventLongtailImplementation,
     { kind: "grip_install_program_or_hardware_with_temporary_credits" }
@@ -1173,7 +1167,6 @@ export function createCardRuntimeResolvers(
     requiresDataFortInstallTarget,
     runnerEventLongtailForDefinition,
     variableRezForDefinition,
-    runnerEventLongtailKindForDefinition,
     hiddenReplacementLongtailForDefinition,
     cardImplementationRunnerEventResolver,
     printedCostCardImplementationMakeRunEffect,

@@ -37,6 +37,10 @@ Die früheren Runtime-Delegate-Dateien, der dynamische Delegate-Store und der De
 
 `runtime-port-contracts.ts`, `runtime-port-bindings.ts` und die fachlichen Runtime-Portmodule müssen ohne `any` bleiben. Die deklarativen Portmodule dürfen keine ausführbaren Runtime-Statements enthalten.
 
+Jeder Export aus `runtime-port-bindings.ts` braucht einen Nutzer. Tests zählen
+als Nutzer, weil sie darüber die zusammengesetzte Engine erreichen. Funktionen,
+die nur ihre eigene Gruppe aufruft, gehören nicht in diese Datei.
+
 Innerhalb von `game/engine-runtime-internal/` darf das stabile `deps`-Objekt nicht per Object-Destructuring als Momentaufnahme eingefroren werden. Factories müssen spätere Vervollständigung der Komposition weiterhin über das gemeinsame Dependency-Objekt sehen.
 
 ### Ability-Verträge

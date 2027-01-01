@@ -168,6 +168,22 @@ it("does not pay four credits for a weak current toll against a rich Runner", ()
   ).not.toContain(RASMIN);
 });
 
+it.each([
+  ["Fragmentation Storm", 458],
+  ["Cinderella", 440],
+  ["Homewrecker", 460],
+])("quotes the certain run end of %s before it is rezzed", (_title, id) => {
+  const s = fixture("fixed_trace", 0);
+  const ice = s.corp.servers.find((server) => server.id === "hq")!.ice[0]!;
+  s.cardInstances[ice]!.definitionId = id;
+  s.corp.credits = 20;
+  const source = getPlayerView(s, "corp").servers.find((x) => x.id === "hq")!
+    .ice[0]!;
+  expect(source.currentTraceIceRezQuotes).toEqual([
+    expect.objectContaining({ runnerCanBreak: false, guaranteedRunEnd: true }),
+  ]);
+});
+
 it("quotes and rezzes a fixed trace that the public Runner cannot beat", () => {
   let s = fixture("fixed_trace", 5);
   const initial = structuredClone(s);

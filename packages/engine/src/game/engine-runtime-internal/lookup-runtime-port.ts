@@ -8,7 +8,6 @@ import type {
 } from "@netgrid/shared";
 import type {
   CardCorpUtilityImplementation,
-  CardFortCapacityModifierImplementation,
   CardInstallCapabilityImplementation,
   CardLeavePlayCleanupImplementation,
   CardVirusCounterImplementation,
@@ -65,14 +64,6 @@ export type LookupRuntimePort = {
     side: Side,
     definitionId: CardDefinitionId,
   ) => boolean;
-  runnerInstalledCardCountByDefinition: (
-    state: GameState,
-    definitionId: CardDefinitionId,
-  ) => number;
-  installedVirusCounterTotalForDefinition: (
-    state: GameState,
-    definitionId: CardDefinitionId,
-  ) => number;
   virusCounterImplementationForDefinition: (
     definitionId: CardDefinitionId,
   ) => CardVirusCounterImplementation | undefined;
@@ -97,11 +88,6 @@ export type LookupRuntimePort = {
     kind: CardInstallCapabilityImplementation["kind"],
   ) => boolean;
   rootInstallRezzesOnInstall: (definition: CardDefinition) => boolean;
-  mustInstallInsideSubsidiaryDataFort: (definition: CardDefinition) => boolean;
-  fortCapacityModifiersForCard: (
-    state: GameState,
-    cardId: CardInstanceId,
-  ) => readonly CardFortCapacityModifierImplementation[];
   leavePlayCleanupImplementationsForCard: (
     state: GameState,
     cardId: CardInstanceId,
