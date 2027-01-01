@@ -1,7 +1,4 @@
-import {
-  independentCorpActionFrames,
-  withMaestroDrawOpportunity,
-} from "./plan-first/corp";
+import { independentCorpActionFrames } from "./plan-first/corp";
 import {
   resolveCorpInvestmentGainWindow,
   bindSelectedCorpInvestmentGain,
@@ -325,12 +322,6 @@ export function choosePlanFirstLiveAction(
               }
             : undefined,
         );
-  if (
-    !boundEngineWindow &&
-    input.side === "corp" &&
-    options.corpStrategyRequest?.independentActions
-  )
-    context = withMaestroDrawOpportunity(context);
   rememberCurrentStrategicIntent(input, options);
   let turnPlannerCutover: TurnPlannerCutoverResult | undefined;
   let turnPlanningDebug: AiTurnPlanningDebug | undefined;

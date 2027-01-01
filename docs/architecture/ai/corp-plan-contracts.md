@@ -1336,6 +1336,37 @@ Quellen bleiben bei fehlender Gesamtdeckung offen. Eine Auswahl setzt
 keine Sperre für den tatsächlichen Run. H muss dann neu entscheiden.
 Oldboys Planauswahl und die Engine-Freigaben bleiben unverändert.
 
+#### Freier Nachzug gegen Grundgeld
+
+[Hand und Agenden](../../../packages/ai/src/corp/hand-management/independent-draw.ts)
+liefert für Maestro einen aktuell ausführbaren Grundnachzug mit verbleibenden
+Klicks, Handlimit, Pflichtziehreserve, bekanntem Restbestand, bezahlbaren
+Einnahmen und HQ-Risiko. Die Schätzung beschreibt zwei Klicks. Jede
+bezahlbare, unbedingt wirkende Soforteinnahme zählt netto. Für die
+übrigen Karten ist ein normaler Geldklick die bedingte Annahme. Der
+Plan liefert weder eine Präferenz noch einen Vorsprung gegenüber einem
+anderen Plan. Der Schritt gelangt über das unabhängige Angebot in die
+Auswahl. Oldboys Vorauswahl bleibt unverändert.
+
+Der [gemeinsame Vergleich](../../../packages/ai/src/simulation/corp-hand-outlook.ts)
+prüft diesen wirtschaftlichen Vorteil nur bei freien Angeboten mit
+gleichen Pflichten und einer vollständig gemessenen Folge aus mindestens
+zwei ungebundenen Geldklicks als Referenz. Auch wenn nur dieser Geldweg
+messbar ist, kann der geschätzte Nachzug mit ihm konkurrieren. Die
+zwei ersten tatsächlichen Geldeingänge bestimmen die Vergleichsgröße.
+Bei einem Fehltreffer müssen die finanzierte Abwehr und ein gemessener
+Bedarf gedeckt bleiben. Offenes HQ-Risiko, ein zusätzlicher Abwurf,
+eine bessere gemessene Stellung oder ein gleich bewerteter Weg mit
+geringerem Punkteverlust schließen diesen Geldvergleich aus.
+
+Maestro verlangt einen strikten Vorsprung vor Grundgeld zuzüglich des
+höchsten belegten bedingten Mehrertrags unter den gleich bewerteten
+Wegen. Bei Gleichstand bleibt die reguläre Wahl. Das ist eine
+wirtschaftliche Abwägung zwischen bedingten Erträgen mit unterschiedlichen
+Fristen. Eine Kampagne kann vorher verloren gehen. Die Rechnung schreibt
+weder eine Auszahlung noch eine künftige Kartenaktion fest. Nach dem
+Ziehen bindet die Planung die nächste Aktion aus der neuen Sicht.
+
 #### Handplatz und frühes Ziehen
 
 Bei mindestens drei Klicks, voller oder übervoller Hand ohne Agenda,

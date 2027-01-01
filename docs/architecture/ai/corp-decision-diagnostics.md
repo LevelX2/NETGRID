@@ -2233,6 +2233,14 @@ den gemessenen Anfang, `slot` dessen Platz in der erweiterten Endauswahl.
 Wert. `actionReviews.conditionalValue` ist ein Erwartungswert. Erst
 `reason: conditional_draw` und die konkrete Auswahl belegen den Wechsel.
 
+Für den [freien Nachzug gegen Grundgeld](corp-plan-contracts.md#freier-nachzug-gegen-grundgeld)
+zeigt `stockIncome` den bedingten Ertrag als Bruch, den gemessenen Ertrag
+der beiden Geldklicks und den konkurrierenden Mehrertrag in Credits.
+`preferred` kennzeichnet den strikten Vorsprung. Die gemessenen
+`leaders` können eine andere Aktion nennen. Die verdeckte Karte erhält
+keinen gemessenen Endwert. Bei einem einzigen gemessenen Geldweg bleibt
+`rows` leer (`null`).
+
 Bei einer Agenda auf der Hand nennt `terms.held` die gehaltenen Punkte
 und die bereits eingerechnete Exposition. `iceChance` gilt für jedes ICE,
 `stopChance` nur für die im Szenario bezahlbaren Stopps. `installChance`

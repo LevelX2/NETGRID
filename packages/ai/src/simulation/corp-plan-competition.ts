@@ -2,7 +2,7 @@ import type { RunEconomy } from "../corp/defense/agenda-run-economy";
 import { reviewRunEconomy } from "./corp-run-economy-review";
 import { compareFundedDefense, type DefenseComparison } from "./corp-funded-window";
 import { drawInventory } from "../corp/hand-management/stock-draw-terms";
-import { beatsHeldDraw, preparedHand, reviewHandDraws } from "./corp-hand-outlook";
+import { beatsHeldDraw, compareStockIncome, preparedHand, reviewHandDraws } from "./corp-hand-outlook";
 import { assessRootPlacement } from "../corp/defense/root-placement-value";
 import type { CorpTurnForecast, CorpTurnStep } from "@netgrid/engine";
 import { isRemoteServerId, type AiDecisionInput, type LegalAction } from "@netgrid/shared";
@@ -1003,13 +1003,19 @@ export function preparePlanCompetition(
               ...open("single_known"),
             },
           };
+        const stockIncome =
+          boundary === "single_known" && slots[0] === reference && !partial &&
+          independentActions && freeComparison
+            ? compareStockIncome(facts.alternatives, reference, null)
+            : undefined;
         return {
           ...comparisonOptions,
           receipt: {
             basis: "turn",
             hidden,
             ...searchEvidence,
-            ...open(boundary),
+            ...open(stockIncome?.preferred ? "conditional_draw" : boundary),
+            ...(stockIncome ? { stockIncome } : {}),
           },
         };
       }
@@ -1895,6 +1901,13 @@ export function preparePlanCompetition(
         if (tie || prefersMeasuredPlan(rows, ranked.leaders, measuredSearch, options, iceSearch?.estimate))
           ranked.reason = "change";
       }
+      const stockIncome =
+        independentActions && freeComparison && !partial && !drawOrder &&
+        !preferIce && drawReview?.preferred === undefined && !ranked.tieBreak &&
+        (ranked.reason === "reference" || ranked.reason === "tie" ||
+          (ranked.reason === "change" && ranked.economicTie))
+          ? compareStockIncome(options, reference, rows, drawReview)
+          : undefined;
       const offense = singleProject
         ? reviewOffense(rows, reference)
         : undefined;
@@ -1932,6 +1945,10 @@ export function preparePlanCompetition(
           ...(scoreOverSearch ? { scoreOverSearch } : {}),
           ...(measuredSearch ? { measuredSearch } : {}),
           ...(iceSearch ? { iceSearch } : {}),
+          ...(stockIncome ? {
+            stockIncome,
+            ...(stockIncome.preferred ? { reason: "conditional_draw" } : {}),
+          } : {}),
           ...(preferIce ? { preferredIce: iceSearch.index, reason: "conditional_draw" } : {}),
           ...(drawReview
             ? {

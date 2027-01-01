@@ -8,7 +8,6 @@ import {
   corpGeneralCredits,
   currentCorpCreditObligation,
 } from "../../plans/corp-credit-obligation";
-import type { CorpPlanDomain } from "../../plans/corp-tactical-plan-contracts";
 import {
   corpFundedCentralProtectionReserve,
   corpServerAgendaExposure,
@@ -74,7 +73,6 @@ function ownStockOpportunity(
   agendaCount: number,
 ) {
   const { input } = context,
-    d = context.domain as CorpPlanDomain,
     own = input.playerView.own;
   let incomeCopies = 0,
     agendaCopies = 0,
@@ -134,24 +132,6 @@ function ownStockOpportunity(
   const basic = context.actionCandidates.find((c) =>
     corpExactCurrentBasicLiquidCreditCandidate(input, c),
   );
-  const noOtherPurpose =
-    !d.economyNeeds.some(
-      (n) =>
-        n.actionIds.length &&
-        !(n.kind === "develop_liquidity" && n.residualCapacityOnly),
-    ) &&
-    !d.handManagement.some(
-      (n) =>
-        n.phase !== "independent_draw" &&
-        n.routeAllowed !== false &&
-        n.actionIds.length,
-    ) &&
-    !d.scoreProjects.some((p) => p.feasible && p.actionIds?.length) &&
-    !d.defenseNeeds.some((n) =>
-      n.kind === "generic" ? n.actionIds?.length : !!n.actionId,
-    ) &&
-    !d.ambushes.some((p) => p.actionIds.length) &&
-    !d.punishCampaigns.some((p) => p.feasible);
   // Model only the next two free clicks. On a non-income draw the
   // conditional fallback is the ordinary basic credit; this is not a
   // prediction of a hidden card, future legal offer, or agenda outcome.
@@ -266,29 +246,15 @@ function ownStockOpportunity(
           ? "additional_discard"
           : (agendaCount || agendaCopies) && !safeAgendaDraw
             ? "hq_agenda_exposure_unpriced"
-            : !noOtherPurpose
-              ? "other_owner_purpose"
-              : activeDiversion ||
-                  (own.corpCreditGainDebt ?? 0) ||
-                  (own.installRezOnlyCredits ?? 0)
-                ? "conditional_credit_source"
-                : basic?.economyProjection?.netLiquidCreditGain !== 1
-                  ? "no_current_basic_credit_baseline"
-                  : corpGeneralCredits(own) < reserve
-                    ? "liquidity_reserve"
-                    : null;
-  const eligible =
-    blocked === null &&
-    ratio !== null &&
-    ratio.numerator > 2 * ratio.denominator;
-  const strict =
-    incomeCopies === own.stackOrRdCount &&
-    minimumPrintedNet > 2 &&
-    affordableCopies === incomeCopies;
-  const incrementalCredits = ratio
-    ? ratio.numerator / ratio.denominator - 2
-    : 0;
-
+            : activeDiversion ||
+                (own.corpCreditGainDebt ?? 0) ||
+                (own.installRezOnlyCredits ?? 0)
+              ? "conditional_credit_source"
+              : basic?.economyProjection?.netLiquidCreditGain !== 1
+                ? "no_current_basic_credit_baseline"
+                : corpGeneralCredits(own) < reserve
+                  ? "liquidity_reserve"
+                  : null;
   return {
     ...base,
     requiredLiquidReserve: reserve,
@@ -299,26 +265,10 @@ function ownStockOpportunity(
       reason: blocked,
       affordableCopies,
       fallbackCreditNet: 1,
-      twoActionCreditBaseline: 2,
       expectedTwoActionNet: ratio,
       hqRisk,
       revalidateAfterDraw: true as const,
     },
-    preference: eligible
-      ? {
-          kind: strict
-            ? ("strict_stock_lower_bound" as const)
-            : ("mixed_stock_estimate" as const),
-          ...(strict
-            ? { conditionalMinimumTwoActionNet: minimumPrintedNet }
-            : { conditionalExpectedTwoActionNet: ratio! }),
-          ordinaryTwoCreditNet: 2,
-          incrementalCredits: strict
-            ? minimumPrintedNet - 2
-            : incrementalCredits,
-          revalidateAfterDraw: true as const,
-        }
-      : null,
   };
 }
 export function independentCorpDraw(
@@ -351,25 +301,20 @@ export function independentCorpDraw(
       handPlanId: `maestro-independent-draw:${actionId}`,
       actionIds: [actionId],
       exactActionRoute: true,
-      agendaCount: own.gripOrHq.filter((c) => c.known && c.type === "agenda")
-        .length,
+      agendaCount,
       handSize: own.gripOrHq.length,
       maximumHandSize: own.maxHandSize,
       priorityClass: "P6",
-      value: opportunity.preference?.incrementalCredits ?? 0,
+      value: 0,
       concretePurposeCode:
         "Observe one legally drawn own card, then replan without predicting its identity.",
-      evidenceCode: opportunity.preference
-        ? "corp_independent_draw_own_stock_credit_opportunity"
-        : "corp_independent_draw_observation",
+      evidenceCode: "corp_independent_draw_observation",
       independentDraw: {
         actionId,
         stateVersion: input.playerView.stateVersion,
         stockKnown: stock !== undefined,
         remaining: own.stackOrRdCount,
-        extraDiscards:
-          Math.max(0, own.gripOrHq.length + 1 - own.maxHandSize) -
-          Math.max(0, own.gripOrHq.length - own.maxHandSize),
+        extraDiscards,
         remainingClicksAfter: own.clicks - 1,
         ...opportunity,
       },

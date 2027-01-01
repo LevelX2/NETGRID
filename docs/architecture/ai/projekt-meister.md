@@ -68,6 +68,8 @@ Für die Reihenfolge der Suche und den Umgang mit bedingter ICE-Abwehr
 ergeben die Gegenproben keine allgemeine Änderung. H bleibt die reguläre
 Suche. Die Spielstärke ist offen.
 
+**Die [erste Überarbeitung des Handmoduls](#freier-nachzug-im-handmodul)** trennt die Auskunft über einen freien Nachzug von Maestros wirtschaftlicher Wahl. Sie gehört zu einem neuen Entwicklungsstand.
+
 **Etappe 6 pausiert nach [Paar 53](#unterbrechungen-der-schlussprüfung).**
 Im Vergleich des heutigen H mit der Auswahl vor Etappe 2 sind
 51 von 1.280 Paaren vollständig geprüft. Die Korrektur der Runner-KI
@@ -419,6 +421,56 @@ mit derselben sichtbaren Ausgangslage. Erst danach unterscheiden sich
 die Folgeentscheidungen. Die gezogene Operation bringt vier Credits,
 im anderen Fall nimmt H einen Credit. Nach jedem ausgeführten Schritt
 prüfen die Module die Angebote und Kosten erneut.
+
+### Freier Nachzug im Handmodul
+
+**Erster Schritt der Modulüberarbeitung.** Bei einem freien Grundnachzug
+hat die Handplanung früher selbst geprüft, ob die erwartete Einnahme
+zwei Geldklicks übertrifft. Dann konnte der Nachzug schon vor dem
+Vergleich an die Stelle des Geldwegs treten. Gegen diese offene Referenz
+konnte die Kampagne in den beiden neuen Kontrollfällen nicht gewinnen.
+
+Jetzt meldet [Hand und Agenden](corp-plan-contracts.md#freier-nachzug-gegen-grundgeld)
+den legalen Schritt und die Chancen und Risiken aus dem eigenen Restbestand.
+Der Geldweg bleibt im Vergleich. Maestro berücksichtigt auch den bedingten
+Mehrertrag einer konkurrierenden Kampagne. Erst die gezogene Karte
+erlaubt die nächste Entscheidung. Oldboy behält seine Vorauswahl.
+
+[Kontrollstellungen](../../../packages/ai/src/simulation/meister-stock.native.test.ts)
+mit zwei freien Klicks und 13 Corp-Credits. Bei sechs Runner-Credits
+kostet das Beseitigen der *Braindance-Kampagne* einen zusätzlichen
+Geldklick. Bei gleichem Stellungswert bietet die Kampagne in der
+Wirtschaftsrechnung einen bedingten Mehrertrag von einem Credit gegenüber
+Grundgeld. Die Zahlen für den Nachzug gelten bei einer bezahlbaren
+Soforteinnahme oder einem Geldklick bei einem Fehltreffer.
+
+| Ertrag des Nachzugs mit Folgeklick | Maestro vor der Änderung | Maestro jetzt | Oldboy |
+| --- | --- | --- | --- |
+| 22/7 Credits | Ziehen | Ziehen | Grundgeld |
+| 23/8 Credits | Ziehen | Kampagne | Grundgeld |
+| 18/6 Credits | Ziehen | Kampagne bei Gleichstand | Grundgeld |
+
+Für die beiden letzten Zeilen wurde der ausführbare Ausgangscode aus
+`c5898b4562` mit denselben Teststellungen im Speicher geprüft. Bei
+normaler und umgekehrter Angebotsreihenfolge blieb der Nachzug damals
+die Empfehlung und die ausgeführte Wahl. Heute gewinnt jeweils die
+Kampagne. Die Ausführung mit der Engine und das Replay bestätigen die
+Aktionen. Die erste Zeile prüft zusätzlich zwei verschiedene oberste
+Karten bei identischer Corp-Sicht.
+
+Mit zwölf Runner-Credits entfällt in den letzten beiden Stellungen
+der belegte Kampagnenvorteil. Maestro zieht. Die Fälle zeigen den
+Einfluss der Alternative. Die Kampagne braucht mehrere Auszahlungen,
+der Nachzug kann das Ziel verfehlen. Welche Wahl mehr Partien gewinnt,
+ist offen. Die Zuständigkeiten für gezielte Agendasuche, Handentlastung
+und Pflichtauswahlen bleiben bestehen.
+
+**Folge für die Schlussprüfung.** Die 51 geprüften Paare bleiben ihrem
+bisherigen Vergleich zugeordnet. Die neue Spielweise darf nicht in diese
+Serie eingemischt werden. Vor einem eigenen Spielstärkenachweis zuerst
+an Entwicklungsstellungen prüfen, wie oft sich der ausgeführte Befehl
+ändert und welche Folgen bis zur nächsten relevanten Entscheidung
+eintreten. Ergebnisse der pausierten Schlussprüfung bleiben unberührt.
 
 ### Was sich seit der Modulprüfung geändert hat
 
