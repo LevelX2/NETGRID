@@ -299,7 +299,7 @@ export function lateCorpCampaignRezActions(input: AiDecisionInput) {
     signal.kind === "develop_campaign" &&
     signal.phase === "rez" &&
     signal.cadence.kind === "automatic_start_of_turn" &&
-    (signal.deferredStart?.recommendable ||
+    (signal.deferredStart !== undefined ||
       (signal.payback.projectedNetCredits > 0 &&
         signal.riskAdjustment?.protectionState ===
           "protected_not_contestable")) &&

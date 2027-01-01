@@ -29,7 +29,9 @@ paused at pair 53 with 51 of 1,280 pairs complete.
 The Runner fix passed replay at the failing decision, and all completed
 pairs will be retained on resumption.
 The [free draw comparison](architecture/ai/projekt-meister.md#freier-nachzug-im-handmodul)
-changes Maestro’s choice between income and a campaign. The paused
+and [campaign funding](architecture/ai/projekt-meister.md#finanzierung-verdeckter-kampagnen)
+let Maestro compare a draw with an installation financed by the next
+basic credit action. The actual rez is decided separately. The paused
 comparison remains tied to its original playing policy.
 
 ### Proper Engine

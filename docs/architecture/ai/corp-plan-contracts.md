@@ -7361,19 +7361,35 @@ Replay mit veralteten StateHashes nachzuladen.
 Die Implementierung liegt unter `packages/ai/src/corp/economy/`.
 
 Für eine [verdeckt eingebaute Kampagne](../../../packages/ai/src/corp/economy/deferred-start-campaign.ts)
-unterscheidet H den Verlust vor dem Rez, den Verlust nach dem Rez vor
-der ersten Auszahlung und den ersten bedingt positiven Rückfluss.
-Der ausgewählte Zugendpfad liefert das freie Geld nach Abwehr. Der
-Runner bezahlt den Trashpreis nur bei tatsächlicher Entsorgung.
+liefert Economy den Preis des späteren Rez, die erforderliche Reserve,
+die anfängliche Finanzierungslücke und die sichtbaren Kosten für Zugriff
+und Entsorgung. Die Rechnung unterscheidet den Verlust vor dem Rez, den
+Verlust nach dem Rez vor der ersten Auszahlung und den ersten bedingt
+positiven Rückfluss. Der Runner bezahlt nur bei tatsächlicher Entsorgung.
+Bei einer Investition durch umgeleitete Credits meldet Economy außerdem,
+welchen Schutz eine spätere Einzahlung braucht. Die reguläre Vorauswahl
+und die bezahlten Reaktionen prüfen ihre Zulassung getrennt von dieser
+Auskunft. Der freie Vergleich erhält keine Empfehlung des Moduls.
 
-Bei wirtschaftlichem Gleichstand ohne schlechteres Risiko darf H auch
-einen in weniger als einem Runner-Zug bezahlbaren Trash als aufwendig
+Bei wirtschaftlichem Gleichstand ohne schlechteres Risiko darf
+[Maestros Vergleich](../../../packages/ai/src/simulation/corp-plan-competition.ts)
+auch einen in weniger als einem Runner-Zug bezahlbaren Trash als aufwendig
 einordnen. Der Einbau muss ohne Creditausgabe möglich sein. Der sichtbare
 Weg für Zugriff und Trash muss mehr Klicks und Credits als der Einbau
-verlangen. Der Rez muss sowohl nach den aktuellen Reserven als auch am
-gemessenen Ende finanzierbar sein. Diese zusätzliche Heuristik gilt nur
-für den vollständig gemessenen inaktiven Einbau ohne Rez im Ausblick.
-Sie ändert weder die allgemeinen Gewichte noch die spätere Rez-Freigabe.
+verlangen. Für diesen Klickvorteil gilt Folgendes.
+
+- Der gewählte Weg endet vollständig gemessen, mit verdecktem Einbau
+  und ohne Rez. Eine anfängliche Lücke darf nur eine Folge nachgewiesener
+  Grundgeldaktionen im selben Zug schließen. Jede kostet einen Klick,
+  keine Credits und erhöht den Bestand um genau einen Credit.
+- Am Zugende müssen die allgemeinen Credits den Rez und die Reserve
+  decken. Auch nach der projizierten Abwehr muss der Rez bezahlbar sein.
+  Beide Prüfungen können dasselbe ICE betreffen. Die Beträge werden
+  deshalb getrennt geprüft.
+- Der Mehrertrag bleibt bedingt. Künftige Auszahlungen und Zahlschritte
+  anderer Wege finanzieren den Rez nicht. Das tatsächliche bezahlte
+  Fenster entscheidet erneut über die Freigabe. Die allgemeinen Gewichte
+  und die Kriterien für geschützte Kampagnen bleiben unverändert.
 
 Die [Geldaufträge](../../../packages/ai/src/plans/corp-funding-orders.ts)
 führen beim gemeinsamen Vergleich den garantierten Nettoertrag und

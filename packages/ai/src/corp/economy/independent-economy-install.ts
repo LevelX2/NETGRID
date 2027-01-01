@@ -200,7 +200,7 @@ export function independentEconomyInstall(
           trashCredits,
           futureRezFundingGap,
           fundingDelayTurns,
-          comparisonOnly: true,
+          requiredLiquidReserve,
         })
       : undefined;
   const investmentEstimate =
@@ -219,7 +219,6 @@ export function independentEconomyInstall(
             "rezCredits" in quote
               ? "current_post_install_quote"
               : "printed_conditional",
-          comparisonOnly: true,
         })
       : undefined;
   const comparisonInstall: CorpIndependentEconomyInstall = {

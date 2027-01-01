@@ -697,6 +697,52 @@ export function planPriceSlots(
   return { hidden, slots, boundary };
 }
 
+function compareInactiveCampaign(
+  campaign: Parameters<typeof inactiveCampaignTerms>[0],
+  { immediate, outlook }: CorpStrategicInput["alternatives"][number],
+): EconomicOpportunity["inactiveCampaign"] {
+  if (
+    !outlook?.steps[0]?.inactiveRoot ||
+    outlook.stop !== "turn_complete" ||
+    outlook.limited ||
+    !outlook.after.attack ||
+    outlook.after.window !== "measured" ||
+    outlook.steps.some((step) => step.type === "rez_card")
+  )
+    return;
+  const { steps, after } = outlook;
+  const terms = inactiveCampaignTerms(campaign, after);
+  const effort = campaign.trashEffort;
+  // A positive starting gap requires a verified source in the same line.
+  // A projected balance alone does not establish how it was funded.
+  const covered =
+    terms.initialGap === 0 ||
+    (campaign.fundingDelayTurns === 0 &&
+      steps.length - 1 >= terms.initialGap &&
+      steps.every((step, i) =>
+        i === 0 ||
+        (step.type === "gain_credit" &&
+          !step.financed &&
+          step.clicks === 1 &&
+          step.credits === 0 &&
+          step.cashAfter === steps[i - 1]!.cashAfter + 1),
+      ));
+  return {
+    ...terms,
+    fundedClickAdvantage:
+      covered &&
+      terms.fundingGapAfterDefense === 0 &&
+      terms.fundingGapAfterReserve === 0 &&
+      (effort.route === "readily_paid_trash" ||
+        effort.route === "full_turn_paid_trash") &&
+      effort.totalClicks !== null &&
+      effort.totalClicks > immediate.clicks &&
+      effort.paymentIfTrashed > immediate.credits &&
+      immediate.credits === 0 &&
+      immediate.clicks > 0,
+  };
+}
+
 export function economicOpportunityForOffer(option: CorpStrategicInput["alternatives"][number]): EconomicOpportunity | undefined {
   if (option.funding?.kind === "remaining_capacity")
     return {
@@ -710,20 +756,19 @@ export function economicOpportunityForOffer(option: CorpStrategicInput["alternat
   const investment =
     option.campaign?.deferredInvestment ?? independent?.investment;
   if (campaign) {
-    const end = option.outlook;
-    const inactiveCampaign =
-      end?.steps[0]?.inactiveRoot &&
-      end.stop === "turn_complete" &&
-      !end.limited &&
-      end.after.attack &&
-      end.after.window === "measured" &&
-      !end.steps.some((step) => step.type === "rez_card")
-        ? inactiveCampaignTerms(campaign, option.immediate, end.after.free)
-        : undefined;
+    const inactiveCampaign = compareInactiveCampaign(campaign, option);
+    const effort = campaign.trashEffort;
+    // A protected or delayed investment and the click trade for an exposed
+    // setup have different evidence. Neither supplies current cash.
+    const protectedOrCostly =
+      effort.route === "visible_protected" ||
+      effort.route === "funded_ice" ||
+      effort.route === "not_visible_payable" ||
+      effort.route === "full_turn_paid_trash";
     return {
       kind: "deferred_campaign",
       status:
-        campaign.recommendable || inactiveCampaign?.fundedClickAdvantage
+        protectedOrCostly || inactiveCampaign?.fundedClickAdvantage
           ? "conditional"
           : "unpriced",
       reason: campaign.trashEffort.route,

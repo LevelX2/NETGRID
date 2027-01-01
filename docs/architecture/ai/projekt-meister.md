@@ -68,7 +68,10 @@ Für die Reihenfolge der Suche und den Umgang mit bedingter ICE-Abwehr
 ergeben die Gegenproben keine allgemeine Änderung. H bleibt die reguläre
 Suche. Die Spielstärke ist offen.
 
-**Die [erste Überarbeitung des Handmoduls](#freier-nachzug-im-handmodul)** trennt die Auskunft über einen freien Nachzug von Maestros wirtschaftlicher Wahl. Sie gehört zu einem neuen Entwicklungsstand.
+**Modulüberarbeitung.** Beim [freien Nachzug](#freier-nachzug-im-handmodul)
+und bei der [Finanzierung verdeckter Kampagnen](#finanzierung-verdeckter-kampagnen)
+liefern die Module die Grundlagen für Maestros Vergleich. Oldboy behält
+seine Vorauswahl. Beide Änderungen gehören zu einem neuen Entwicklungsstand.
 
 **Etappe 6 pausiert nach [Paar 53](#unterbrechungen-der-schlussprüfung).**
 Im Vergleich des heutigen H mit der Auswahl vor Etappe 2 sind
@@ -471,6 +474,53 @@ Serie eingemischt werden. Vor einem eigenen Spielstärkenachweis zuerst
 an Entwicklungsstellungen prüfen, wie oft sich der ausgeführte Befehl
 ändert und welche Folgen bis zur nächsten relevanten Entscheidung
 eintreten. Ergebnisse der pausierten Schlussprüfung bleiben unberührt.
+
+### Finanzierung verdeckter Kampagnen
+
+**Zweiter Schritt der Modulüberarbeitung.** Die [Wirtschaft](corp-plan-contracts.md#6-corpeconomy)
+meldet für die *Braindance-Kampagne* wie für andere endliche Kampagnen
+mit automatischer Auszahlung die Kosten, Rückflüsse, nötigen Reserven
+und den sichtbaren Aufwand zum Entsorgen. Die bisherige Empfehlung
+für Oldboy entfällt als Eingabe für den freien Vergleich. Maestro
+entscheidet selbst, ob der mögliche Mehrertrag bei gleichwertiger
+Stellung und Abwehr den Ausschlag gibt.
+
+Früher genügte bereits eine Lücke direkt nach dem Einbau, um den
+Klickvorteil einer angreifbaren Kampagne zu verwerfen. Jetzt zählt,
+ob Grundgeld in derselben vollständig durchgerechneten Fortsetzung
+die Lücke schließt. Die Reserve und die Kosten der erwarteten Abwehr
+müssen jeweils gedeckt bleiben. Die Kampagne muss dafür noch nichts
+ausgezahlt haben.
+
+**Zwei freie Klicks im Vergleich mit `2a82395eb1`.** Der bisherige
+Code und die neue Fassung liefen auf denselben synthetischen Stellungen.
+Die Folgeklicks wurden jeweils mit erhaltenem Plangedächtnis gewählt.
+
+- [Elf Corp-Credits und fünf Runner-Credits](../../../packages/ai/src/simulation/meister-money-clicks.native.test.ts).
+  Ein Geldklick reicht für sechs Credits Rez und sechs Credits Reserve.
+  Maestro baut jetzt vor dem Geldklick ein. Vorher nahm er zuerst Geld
+  und baute dann ein. In beiden Fällen endet die Klickfolge mit zwölf
+  Credits und verdeckter Kampagne. Bei zehn Credits zu Beginn bleibt
+  die Lücke nach dem Einbau zu groß. Maestro nimmt zweimal Geld.
+- [Sechs Credits auf beiden Seiten](../../../packages/ai/src/simulation/meister-stock.native.test.ts).
+  In F&E liegen sechs Einkommenskarten und zwei ICE. Die Reserve beträgt
+  einen Credit. Bei 23/8 Credits erwartetem Ertrag für Nachzug und
+  Folgeklick wechselt Maestro von Nachzug zu Einbau. Der zweite Klick
+  bringt in beiden gespielten Folgen einen Credit. Am Ende hat die Corp
+  sieben Credits und jetzt zwei statt vier Karten in HQ. Mit nur einem
+  ICE in F&E (22/7 Credits) oder zwölf Runner-Credits bleibt es beim
+  Nachzug. Oldboy beginnt in diesen Stellungen mit Geld.
+
+**Spätes Fenster.** Die Kontrolle im zweiten Beispiel setzt das
+[späte Angebot gegen einen menschlichen Runner](turn-campaign-planner.md)
+voraus. Der gemeinsame Reaktionsplaner prüft dort die neue Lage. Zieht der Runner
+vier Karten und behält seine sechs Credits, bleibt die Kampagne verdeckt.
+Gibt er vier Credits für einen Einbau aus und zieht dreimal, aktiviert die
+Corp die Kampagne im angebotenen späten Fenster. Ein Credit bleibt.
+Beide Verläufe sind mit Engine und Replay geprüft. Für eine Simulation
+ohne dieses Fenster folgt daraus keine Aktivierung. Der mögliche
+Mehrertrag von einem Credit setzt vier Auszahlungen voraus. Ob der
+Einbau häufiger zum Sieg führt als der Nachzug, bleibt offen.
 
 ### Was sich seit der Modulprüfung geändert hat
 
