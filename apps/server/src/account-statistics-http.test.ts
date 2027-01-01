@@ -170,6 +170,8 @@ describe("private account statistics HTTP API", () => {
       );
       expect(JSON.parse(recentResultsText)).toMatchObject({
         schemaVersion: "netgrid-personal-recent-results-v1",
+        statistics: { totals: { losses: 1, gamesPlayed: 1 } },
+        history: { entries: [{ matchId: created.matchId, side: "runner", outcome: "loss" }] },
         results: [
           {
             matchId: created.matchId,
@@ -182,6 +184,24 @@ describe("private account statistics HTTP API", () => {
         /sessionToken|reconnectToken|tokenHash|cardInstances|privateDeck/i,
       );
       expect(recentResultsText).not.toContain(secondCreated.matchId);
+      const pageOnly = await fetch(
+        `${baseUrl}/api/account/recent-results?pageOnly=1&outcome=loss`,
+        { headers: { cookie } },
+      );
+      expect(await pageOnly.json()).toMatchObject({
+        statistics: null,
+        history: { entries: [{ matchId: created.matchId }] },
+        results: [{ matchId: created.matchId }],
+      });
+      const filtered = await fetch(
+        `${baseUrl}/api/account/recent-results?period=all&outcome=win&opponentKind=ai&side=runner`,
+        { headers: { cookie } },
+      );
+      expect(await filtered.json()).toMatchObject({
+        statistics: { filters: { outcome: "win", side: "runner", opponentKind: "ai" }, totals: { gamesPlayed: 0 } },
+        history: { entries: [] },
+        results: [],
+      });
       const secondRecentResultsText = await (
         await fetch(`${baseUrl}/api/account/recent-results?limit=20`, {
           headers: { cookie: secondCookie },

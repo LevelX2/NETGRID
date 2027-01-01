@@ -13,7 +13,6 @@ import {
 import type { ReturnTypeOfUseAccountSession } from "./account-types";
 import type { ConfirmationDialogRequest } from "../app-shell/ConfirmationDialog";
 import { AccountEmailForm } from "./AccountEmailForm";
-import { AccountStatisticsPanel } from "./AccountStatisticsPanel";
 import { PortraitPicker } from "./PortraitPicker";
 import { PlayerIdentity } from "./PlayerPortrait";
 import { useProfilePortrait } from "../settings/ProfilePreferences";
@@ -175,15 +174,6 @@ export function AccountPanel({
                 <dd>{formatDate(accountSession.session?.expiresAt, locale)}</dd>
               </div>
             </dl>
-          </div>
-        </details>
-        <details className="accountSegment" {...section("statistics")}>
-          <summary>{t("statistics")}</summary>
-          <div className="accountSegmentContent">
-            <AccountStatisticsPanel
-              displayName={accountSession.account.displayName}
-              accountId={accountSession.account.accountId}
-            />
           </div>
         </details>
         {accountSession.error ? (

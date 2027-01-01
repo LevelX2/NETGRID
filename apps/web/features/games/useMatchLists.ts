@@ -4,12 +4,10 @@ import { useEffect, useRef, useState } from "react";
 import type {
   ApiAccountActiveMatch,
   ApiAccountActiveMatches,
-  ApiRecentResultEntry,
 } from "@netgrid/shared";
 import {
   fetchPublicMatches,
   ServerConnectionError,
-  fetchPersonalRecentGameResults,
   type PublicMatchEntry,
 } from "../../lib/client-api";
 import {
@@ -55,7 +53,6 @@ export function useMatchLists({
     },
     "sessionStorage",
   );
-  const resultsRequest = useRef(0);
   const [openLanMatches, setOpenLanMatches] = useState<PublicMatchEntry[]>([]);
   const [openLanLoading, setOpenLanLoading] = useState(false);
   const [serverUnavailable, setServerUnavailable] = useState(false);
@@ -75,15 +72,6 @@ export function useMatchLists({
   const ownRequestId = useRef(0);
   const publicVersion = useRef<string>(undefined);
   const ownVersion = useRef<string>(undefined);
-  const [recentGameResults, setRecentGameResults] = useState<
-    ApiRecentResultEntry[]
-  >([]);
-  const [recentGameResultsLoading, setRecentGameResultsLoading] =
-    useState(false);
-  const [recentGameResultsError, setRecentGameResultsError] = useState("");
-  const [recentGameResultsUpdatedAt, setRecentGameResultsUpdatedAt] = useState<
-    string | null
-  >(null);
   const refreshOpenLanMatches = async (silent = false) => {
     if (accessBlocked) return;
     const id = ++requestId.current;
@@ -143,39 +131,7 @@ export function useMatchLists({
     }
   };
 
-  const refreshRecentGameResults = async () => {
-    if (!accountId) {
-      setRecentGameResults([]);
-      setRecentGameResultsError("");
-      setRecentGameResultsUpdatedAt(null);
-      return;
-    }
-    const id = ++resultsRequest.current;
-    setRecentGameResultsLoading(true);
-    setRecentGameResultsError("");
-    try {
-      const response = await fetchPersonalRecentGameResults();
-      if (id !== resultsRequest.current) return;
-      if (response.error) {
-        setRecentGameResults([]);
-        setRecentGameResultsError(noticeT("recentGameResultsLoadFailed"));
-        return;
-      }
-      setRecentGameResults(response.results ?? []);
-      setRecentGameResultsUpdatedAt(new Date().toISOString());
-    } catch {
-      if (id !== resultsRequest.current) return;
-      setRecentGameResults([]);
-      setRecentGameResultsError(noticeT("recentGameResultsLoadFailed"));
-    } finally {
-      if (id === resultsRequest.current) setRecentGameResultsLoading(false);
-    }
-  };
   useEffect(() => {
-    resultsRequest.current++;
-    setRecentGameResults([]);
-    setRecentGameResultsError("");
-    setRecentGameResultsUpdatedAt(null);
     setServerUnavailable(false);
     setOwned(undefined);
     setOpenLanMatches([]);
@@ -241,20 +197,6 @@ export function useMatchLists({
       ownRequestId.current++;
     };
   }, [ownVisible, matchId, accountId, sessionId, accessBlocked]);
-  useEffect(() => {
-    if (entryTab !== "recent" || hasActivePlayerView || !accountId) return;
-    void refreshRecentGameResults();
-  }, [entryTab, hasActivePlayerView, matchId, accountId]);
-  useEffect(() => {
-    if (
-      activeMatchWorkspace !== "recent" ||
-      !hasActivePlayerView ||
-      !matchId ||
-      !accountId
-    )
-      return;
-    void refreshRecentGameResults();
-  }, [activeMatchWorkspace, hasActivePlayerView, matchId, accountId]);
   return {
     publicGamesSettings: selection.value,
     setPublicGamesSettings: selection.setValue,
@@ -272,10 +214,5 @@ export function useMatchLists({
       !accessBlocked && owned?.accountId === accountId
         ? owned?.capacity
         : undefined,
-    recentGameResults,
-    recentGameResultsLoading,
-    recentGameResultsError,
-    recentGameResultsUpdatedAt,
-    refreshRecentGameResults,
   };
 }
