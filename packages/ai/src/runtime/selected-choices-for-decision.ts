@@ -253,7 +253,6 @@ import type { StrategicIntentState } from "../strategic-intent-state";
 import { selectedBidChoiceOptionId } from "./bid-choice-option";
 import { selectableChoiceOptions } from "./choice-option";
 import { corpInstalledHardwareTrashOperationProfile } from "./corp-canonical-card-facts";
-import { selectedCorpHardwareTrashChoiceOptionIds } from "./corp-hardware-trash-choice";
 import { selectedCorpHqRetainPayment } from "../corp/hand-management/hq-retain-payment-choice";
 import { isCorpHqRetainPaymentChoice } from "./corp-hq-retain-payment-facts";
 import { selectedCorpProgramTrashChoiceOptionIds } from "./corp-program-trash-choice";
@@ -2498,22 +2497,6 @@ export function selectedChoicesForDecision(
       ),
       "corp_agenda_purge_install_targets",
     );
-  }
-  if (
-    input.side === "corp" &&
-    choice.kind === "select_cards" &&
-    choice.source === "card_implementation.runner_installed_multi_trash" &&
-    corpInstalledHardwareTrashOperationProfile(choice.sourceCardDefinitionId)
-  ) {
-    const selected = selectedCorpHardwareTrashChoiceOptionIds(input, action);
-    if (!selected) {
-      throw unresolvedChoiceFailure(
-        input,
-        action,
-        "Preserve the exact public installed-hardware target set, variable-X cardinality, state version and resolve-choice LegalAction binding.",
-      );
-    }
-    return resolved(selected, "corp_hardware_trash_by_counter");
   }
   if (
     input.side === "corp" &&

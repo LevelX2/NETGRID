@@ -1,4 +1,5 @@
 import { isBoundChoiceSource } from "@netgrid/shared";
+import { immediatePunishOrder } from "./punish-selected-route";
 import type { CorpPunishCampaignSignal } from "./punish-types";
 import type { AiDecisionInput, LegalAction } from "@netgrid/shared";
 import type { PlanExecutionOrigin } from "../../plans/plan-continuation";
@@ -28,8 +29,14 @@ export function resolveCorpPunishTraceWindow(
   const signal = (
     leaf?.moduleState as { signal?: CorpPunishCampaignSignal } | undefined
   )?.signal;
-  if (!leaf?.parentInstanceId || !signal?.routeContract?.traceBidBinding)
+  if (
+    !leaf ||
+    (!signal?.routeContract?.traceBidBinding &&
+      signal?.routeContract?.order?.[0]?.kind !== "trace_tag")
+  )
     return undefined;
+  if (!leaf.parentInstanceId)
+    throw invalidPricedPunishTrace(input, leaf.instanceId);
   const action = input.legalActions.find(
     (offer) => offer.type === "resolve_choice",
   );
@@ -83,9 +90,7 @@ export function boundCorpPunishTraceChoices(
       )
     : [];
   const [option] = options;
-  const root = portfolio?.instances.find(
-    (instance) => instance.instanceId === origin.rootPlanInstanceId,
-  );
+  const order = immediatePunishOrder(portfolio, input.playerView.stateVersion);
   if (
     origin.rootPlanInstanceId !== leaf.parentInstanceId ||
     origin.side !== "corp" ||
@@ -93,7 +98,11 @@ export function boundCorpPunishTraceChoices(
     origin.timingPoint !== input.playerView.timingPoint ||
     origin.windowKind !== "trace" ||
     origin.windowId !== String(trace.traceId) ||
-    !root ||
+    order?.leaf.instanceId !== leaf.instanceId ||
+    order.head.kind !== "trace_tag" ||
+    order.issued.traceBidBinding?.amount !== binding.amount ||
+    order.head.sourceCardInstanceId !== binding.sourceCardInstanceId ||
+    order.head.sourceCardDefinitionId !== binding.sourceDefinitionId ||
     !Number.isSafeInteger(binding.amount) ||
     binding.amount < 0 ||
     exactCurrentChoiceAction(input, choice) !== action ||

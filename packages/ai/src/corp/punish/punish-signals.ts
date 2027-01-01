@@ -33,7 +33,10 @@ import { currentLegalActionsById } from "../../actions/current-legal-action";
 import { semanticCandidatesByAction } from "../../actions/semantic-candidate-index";
 import { punishOrder, requiredPunishCredits } from "./punish-outlook";
 import { punishCampaignPriority } from "./punish-priority";
-import { punishRouteFundingActions, punishRouteOutcome } from "./punish-route-facts";
+import {
+  punishRouteFundingActions,
+  punishRouteProjection,
+} from "./punish-route-facts";
 import {
   type AiDecisionInput,
   type CorpPunishRouteQuote,
@@ -363,8 +366,11 @@ function selectQuotedPunishSignal(
 ): CorpPunishCampaignSignal | undefined {
   const ranked = routes
     .map((route) => {
-      const outcome = punishRouteOutcome(input, route);
-      const opportunity = assessQuotedPunishOpportunity(route, outcome);
+      const projection = punishRouteProjection(input, route);
+      const opportunity = assessQuotedPunishOpportunity(
+        route,
+        projection?.outcome,
+      );
       return {
         route,
         opportunity,
@@ -374,7 +380,7 @@ function selectQuotedPunishSignal(
           campaignId,
           route,
           opportunity,
-          outcome,
+          projection,
         ),
       };
     })
@@ -532,7 +538,7 @@ const QUOTED_PUNISH_PRIORITY_RANK = {
  */
 function assessQuotedPunishOpportunity(
   route: CorpPunishRouteQuote,
-  outcome: ReturnType<typeof punishRouteOutcome>,
+  outcome: NonNullable<CorpPunishCampaignSignal["routeContract"]>["outcome"],
 ): QuotedPunishOpportunityAssessment {
   if (!outcome)
     return {
@@ -777,8 +783,9 @@ function quotedPunishSignal(
   campaignId: string,
   route: CorpPunishRouteQuote,
   opportunity: QuotedPunishOpportunityAssessment,
-  outcome: ReturnType<typeof punishRouteOutcome>,
+  projection: ReturnType<typeof punishRouteProjection>,
 ): CorpPunishCampaignSignal {
+  const outcome = projection?.outcome;
   const head = route.steps[0]!;
   const actionable = opportunity.disposition === "opportunity";
   const headActionId = head.currentLegalAction?.actionId;
@@ -894,7 +901,10 @@ function quotedPunishSignal(
       horizon,
       executionNeedId,
       fundingNeedId,
-      order: punishOrder(route),
+      order: punishOrder(
+        route,
+        horizon === "execute" ? projection?.headTargets : undefined,
+      ),
       ...(horizon === "execute" &&
       route.traceBid?.sourceStepId === head.stepId &&
       currentHeadAvailable
