@@ -249,6 +249,51 @@ it.each(["de","en","fr"] as const)("direct Stack: actual second and third return
  }
 },30_000);
 
+// Native actions from a synthetically prepared zero-credit position; the
+// clipped deliveries below deliberately omit actual events, not recreate them.
+it.each(["de","en","fr"] as const)("direct Stack: unaffordable third combination preserves only locally bound results (%s)",locale=>{
+ const f=ready({installed:3,credits:0}),[remaining,first,second]=f.programs as [string,string,string];
+ expect(f.programs.map(id=>f.s.cardInstances[id]!.definitionId)).toEqual([226,266,267]);
+ expect(f.s.cardInstances[f.expensive]!.definitionId).toBe(268);
+ const opening=play(f.s,f.source);
+ for(const id of f.programs){const o=opening.pendingChoice!.options.find(o=>o.id===`card_${id}`);expect(o).toBeDefined();expect(o!.selectable).not.toBe(false);}
+ const selection=pick(opening,[first,second]);
+ expect(selection.runner.rig.programs).toEqual([remaining]);
+ expect(selection.runner.stack).toEqual(expect.arrayContaining([first,second,f.expensive]));
+ expect(selection.randomCounter).toBeGreaterThan(opening.randomCounter);
+ const candidate=selection.pendingChoice!.options.find(o=>o.id===`card_${f.expensive}`);
+ expect(candidate).toBeDefined();expect(candidate!.selectable).not.toBe(false);
+ const after=pick(selection,[f.expensive]);
+ expect(after.runner.rig.programs).toEqual([remaining]);
+ expect(after.runner.stack).toEqual(expect.arrayContaining([first,second,f.expensive]));
+ expect(after.runner.credits).toBe(0);expect(after.runner.clicks).toBe(f.s.runner.clicks-1);
+ expect(after.randomCounter).toBeGreaterThan(selection.randomCounter);
+ const replay=replayEvents(f.s,after.eventLog.slice(f.s.eventLog.length));
+ expect(replay.ok).toBe(true);expect(replay.actualFinalStateHash).toBe(hashState(after));
+ const u=ui(locale),head=u.heading(1068,"played"),source=u.heading(1068,"source");
+ const returned=[row("direct:uninstalled",u.t("resultList.directReturned",{cards:[266,267].map(u.card).join(", ")}),[266,267]),row("direct:preShuffle",u.t("details.searchShuffled"))];
+ const result=u.result(null,0,[0,2]),full=[...returned,...result],openRows=[u.progress("directUninstall")];
+ for(const side of sides){
+  const events=project(after,f.s,side),[start,middle,last]=events as [PublicGameEvent,PublicGameEvent,PublicGameEvent];
+  expect(events).toHaveLength(3);
+  expect(readDirectStackInstallReceipt(middle,ownPart(middle))).toMatchObject({phase:"selection",uninstalledDefinitionIds:[266,267],preShuffled:true});
+  expect(readDirectStackInstallReceipt(last,ownPart(last))).toMatchObject({phase:"unavailable",reserveSpent:0,reserveReturned:2});
+  expect(publicChronicleCardDefinitionIds(last)).not.toContain(268);
+  const pending=[...returned,u.progress("searchOpen")];
+  u.structured([start,middle],[{title:head,rows:pending,ordinal:1}],[]);
+  u.direct(middle,side,{title:source,rows:pending});u.panel([start,middle],side,pending,[head],[1],[]);
+  u.structured(events,[{title:head,rows:full,ordinal:1}],[]);
+  u.direct(last,side,{title:source,rows:result});
+  u.panel(events,side,full,[head],[1],[],undefined,project(replay.state,f.s,side));
+  const cut:D[]=[{event:last,code:"missing_start"}];
+  u.structured([last],[{title:source,rows:result}],cut);u.panel([last],side,result,[source],[],cut);
+  const gap:D[]=[{event:start,code:"step_gap"}];
+  u.structured([start,last],[{title:head,rows:openRows,ordinal:1},{title:source,rows:result}],gap);
+  u.panel([start,last],side,[...result,...openRows],[source,head],[1],gap);
+  for(const mode of modes){const html=u.render([last],side,mode);expect(html).not.toContain(u.card(268));expect(html).not.toContain(f.expensive);}
+ }
+},30_000);
+
 const mutate=(e:PublicGameEvent,changes:Partial<PublicGameEvent["publicPayload"]>)=>({...e,publicPayload:{...e.publicPayload,...changes}});
 const ownPart=(e:PublicGameEvent)=>e.publicPayload.chronicleParts!.find(p=>p.receipt.kind==="directStackInstall")!;
 it.each(["de","en","fr"] as const)("direct Stack: exact negative claims, local effects, cuts, gaps and delivery (%s)",locale=>{

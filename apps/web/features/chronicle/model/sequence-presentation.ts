@@ -12,7 +12,7 @@ import {
   type PublicGameEvent,
 } from "@netgrid/shared";
 import { discardPriceHqFacts, discardPriceHqTitles, isCompletedDiscardPriceHqReview } from "./chronicle-discard-price-hq";
-import { chronicleResultListPresentation, hasRevealedSearchInstallClaim, revealedSearchInstallRenderable, hasStackInspectionPrimary, hasStackInspectionClaim, stackInspectionRenderable, revealedStackInstallRenderable, hasChosenExposureClaim, chosenExposurePart, hasAgendaPurgeClaim, agendaPurgePart, hasDirectStackInstallClaim, directStackInstallPart, hasTemporaryProgramInstallClaim, temporaryProgramInstallPart, hasCorpArchivesRecoveryEventClaim, corpArchivesRecoveryPart, hasRunnerGripReturnClaim, runnerGripReturnPart } from "./result-list";
+import { chronicleResultListPresentation, hasRevealedSearchInstallClaim, revealedSearchInstallRenderable, hasStackInspectionPrimary, hasStackInspectionClaim, stackInspectionRenderable, revealedStackInstallRenderable, hasChosenExposureClaim, chosenExposurePart, hasAgendaPurgeClaim, agendaPurgePart } from "./result-list";
 import { hasRevealedStackInstallClaim, type ChoiceEvent } from "./resolved-choices";
 import { turnStartTagRollReceipts, turnStartTagRollRejectedClaims, turnStartTagRollConflictAt, turnStartTagRollReceivedPresentation } from "./chronicle-turn-start-order";
 import type { PublicCardPresentationsById } from "../../cards/public-card-presentation";
@@ -124,11 +124,8 @@ export function chronicleSequencePresentation(events: readonly PublicGameEvent[]
     const hasStackReveal = hasRevealedStackInstallClaim(p);
     const hasChosenExposure = hasChosenExposureClaim(event);
     const hasAgendaPurge = hasAgendaPurgeClaim(event);
-    const hasDirectStack=hasDirectStackInstallClaim(event);
-    const hasTemporaryProgram=hasTemporaryProgramInstallClaim(event);
-    const hasArchivesRecovery=hasCorpArchivesRecoveryEventClaim(event);
-    const hasGripReturn = hasRunnerGripReturnClaim(event);
-    if (!hasSearch && !hasHq && !hasInspection && !hasStackReveal && !hasChosenExposure && !hasAgendaPurge && !hasDirectStack && !hasTemporaryProgram && !hasArchivesRecovery && !hasGripReturn && !gain && !withdrawal && !p.chronicleParts && !p.crashEverettChoiceOpened && p.crashEverettDisposition === undefined && !hasRoll) continue;
+    const localPrimaries=resultLists.localPrimaries(event);
+    if (!hasSearch && !hasHq && !hasInspection && !hasStackReveal && !hasChosenExposure && !hasAgendaPurge && !localPrimaries.length && !gain && !withdrawal && !p.chronicleParts && !p.crashEverettChoiceOpened && p.crashEverettDisposition === undefined && !hasRoll) continue;
     const order = byEventId.get(eventId)?.map(step => step.part.receipt.kind) ?? [];
     const claims = Array.isArray(p.chronicleParts)
       ? p.chronicleParts.map(part => part?.receipt?.kind) : [];
@@ -154,10 +151,11 @@ export function chronicleSequencePresentation(events: readonly PublicGameEvent[]
       if (!parts.length) diagnose("invalid_part");
       else if (!part || !revealedStackInstallRenderable(event,part,cards,language)) diagnose("invalid_receipt");
     }
-    if(hasDirectStack){if(!claims.includes("directStackInstall"))diagnose("invalid_part");else if(!directStackInstallPart(event))diagnose("invalid_receipt");}
-    if(hasArchivesRecovery){if(!claims.includes("corpArchivesRecovery"))diagnose("invalid_part");else if(!corpArchivesRecoveryPart(event))diagnose("invalid_receipt");}
-    if (hasGripReturn) { if (!claims.includes("runnerGripReturn")) diagnose("invalid_part"); else if (!runnerGripReturnPart(event)) diagnose("invalid_receipt"); }
-    if(hasTemporaryProgram){if(!claims.includes("temporaryProgramInstall"))diagnose("invalid_part");else if(!temporaryProgramInstallPart(event))diagnose("invalid_receipt");}
+    // Keep diagnostic order stable for multiple competing local claims.
+    for(const kind of ["directStackInstall","corpArchivesRecovery","runnerGripReturn","temporaryProgramInstall"] as const){
+      const local=localPrimaries.find(result=>result.owner.kind===kind);
+      if(local){if(!claims.includes(kind))diagnose("invalid_part");else if(!local.part)diagnose("invalid_receipt");}
+    }
     if (hasAgendaPurge) {
       if (!claims.includes("agendaPurge")) diagnose("invalid_part");
       else if (!agendaPurgePart(event,cards,language)) diagnose("invalid_receipt");

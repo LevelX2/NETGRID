@@ -1,5 +1,5 @@
 import {
-  isCardDefinitionId, readPublicChroniclePart, readRevealedSearchInstallReceipt, readRevealedStackInstallReceipt, readStackInspectionReceipt, readChosenExposureReceipt, readScopeExposureReaction, readAgendaPurgeReceipt, readAgendaPurgePayment, readDirectStackInstallReturns, readDirectStackInstallPayment, readDirectStackInstallReceipt, readTemporaryProgramInstallReceipt, readTemporaryProgramInstallLocal, readTemporaryProgramInstallIndependentFacts, publicEventIdentity,
+  isCardDefinitionId, readPublicChroniclePart, readRevealedSearchInstallReceipt, readRevealedStackInstallReceipt, readStackInspectionReceipt, readChosenExposureReceipt, readScopeExposureReaction, readAgendaPurgeReceipt, readAgendaPurgePayment, readDirectStackInstallReturns, readDirectStackInstallPayment, readDirectStackInstallReceipt, readTemporaryProgramInstallReceipt, readTemporaryProgramInstallLocal, readTemporaryProgramInstallIndependentFacts, publicEventIdentity, samePublicEvent,
   type TemporaryProgramInstallReceipt, type TemporaryProgramReturnResult, type CorpArchivesRecoveryReceipt,
   readCorpArchivesRecoveryReceipt, readCorpArchivesRecoveryIndependentFacts,
   readRunnerGripReturnReceipt, readRunnerGripReturnIndependentFacts,
@@ -16,7 +16,7 @@ import {
 } from "@netgrid/shared";
 import { publicCardTitle, type PublicCardPresentationsById } from "../../cards/public-card-presentation";
 import { chronicleServerLabel, exposedInstalledPosition } from "./chronicle-public-location";
-import type { ChronicleItem, ChronicleResultLine, ChronicleTranslate } from "./types";
+import type { ChronicleActionUse, ChronicleItem, ChronicleResultLine, ChronicleTranslate } from "./types";
 import { hasRevealedStackInstallClaim, hasCorpArchivesRecoveryClaim, hasCorpArchivesRecoveryEventClaim, hasRunnerGripReturnClaim, hasDirectHeapInstallClaim, hasDirectHeapInstallOwner, hasDirectStackInstallStackMarker, type ChoiceEvent } from "./resolved-choices";
 import type { CardLanguage } from "../../settings/settings-model";
 import { actionUseFromPayload, formatActionUse } from "./action-use";
@@ -333,33 +333,42 @@ export function hasDirectStackInstallClaim(event:ChoiceEvent) {
   if(hasDirectHeapInstallPrimary(p))return hasDirectHeapInstallClaim(event)||hasDirectStackInstallStackMarker(p);
   return p.directStackInstallPhase!==undefined || p.directStackInstallLocal!==undefined || p.hiddenZoneAction==="p3_38_search_stack_install" || (Array.isArray(p.chronicleParts)&&p.chronicleParts.some(part=>part?.receipt?.kind==="directStackInstall"));
 }
-export function directStackInstallPart(event:PublicGameEvent) {
-  const raw=(Array.isArray(event.publicPayload.chronicleParts)?event.publicPayload.chronicleParts:[]).filter(part=>part?.receipt?.kind==="directStackInstall");
+function readUniqueLocalPart<T>(event:PublicGameEvent, kind:PublicChroniclePart["receipt"]["kind"], read:(event:PublicGameEvent,part:PublicChroniclePart)=>T|undefined) {
+  const raw=(Array.isArray(event.publicPayload.chronicleParts)?event.publicPayload.chronicleParts:[]).filter(part=>part?.receipt?.kind===kind);
   const part=raw.length===1?readPublicChroniclePart(raw[0]):undefined;
-  const facts=part&&readDirectStackInstallReceipt(event,part);
+  const facts=part&&read(event,part);
   return part&&facts?{part,facts}:undefined;
+}
+export function directStackInstallPart(event:PublicGameEvent) {
+  return readUniqueLocalPart(event,"directStackInstall",readDirectStackInstallReceipt);
 }
 function directHeapFacts(event:ChoiceEvent) {
   return readDirectStackInstallIndependentFacts({...event,publicPayload:event.ownPayload??event.publicPayload});
 }
-export function directStackInstallLocalSource(event:ChoiceEvent) {
-  return hasDirectHeapInstallClaim(event)?directHeapFacts(event).sourceDefinitionId:undefined;
+function factActionUse(use:Pick<ChronicleActionUse,"clicks"|"start"|"end">|undefined,t?:ChronicleTranslate) {
+  return use?formatActionUse(use.clicks,use.start,use.end,t):undefined;
 }
-export function directStackInstallLocalActionUse(event:ChoiceEvent,t?:ChronicleTranslate) {
-  if(hasDirectHeapInstallClaim(event)){
-    const use=directHeapFacts(event).actionUse;
-    return use?formatActionUse(use.clicks,use.start,use.end,t):undefined;
-  }
+function directLocalFacts(event:ChoiceEvent){
+  return hasDirectHeapInstallClaim(event)?directHeapFacts(event):undefined;
+}
+export function directStackInstallLocalSource(event:ChoiceEvent) {
+  return directLocalFacts(event)?.sourceDefinitionId;
+}
+function directLocalAction(event:ChoiceEvent,t:ChronicleTranslate|undefined,facts:ReturnType<typeof directLocalFacts>) {
+  if(facts)return factActionUse(facts.actionUse,t);
   const p=event.publicPayload;
   if(!hasDirectStackInstallClaim(event)||p.actor!=="runner"||(p.actionType!==undefined&&p.actionType!==event.type))return;
   return actionUseFromPayload(p,t);
+}
+export function directStackInstallLocalActionUse(event:ChoiceEvent,t?:ChronicleTranslate) {
+  return directLocalAction(event,t,directLocalFacts(event));
 }
 function addDirectInstallTarget(add:(key:string,text:string,ids?:CardDefinitionId[])=>void,target:DirectStackInstallTarget|null|undefined,t:ChronicleTranslate,cards?:PublicCardPresentationsById) {
   if(target?.kind==="ice")add("direct:target",t("resultList.directTargetAt",{target:exposedInstalledPosition(target.serverId,"ice",target.position-1,t)+(target.definitionId===undefined?"":` (${cardName(target.definitionId,cards,t)})`)}),target.definitionId===undefined?[]:[target.definitionId]);
   else if(target?.kind==="subtype")add("direct:target",t("details.installedProgramSubtype",{subtype:t(`details.subtype_${target.subtype}`)}));
 }
-function directHeapRows(event:ChoiceEvent,t:ChronicleTranslate,cards?:PublicCardPresentationsById):ChronicleResultLine[]{
-  const facts=directHeapFacts(event),rows:ChronicleResultLine[]=[];
+function directHeapRows(event:ChoiceEvent,t:ChronicleTranslate,cards?:PublicCardPresentationsById,facts=directHeapFacts(event)):ChronicleResultLine[]{
+  const rows:ChronicleResultLine[]=[];
   const add=(key:string,text:string,cardDefinitionIds:CardDefinitionId[]=[])=>rows.push({key,text,cardDefinitionIds});
   if(facts.sourceRemoved)add("direct:sourceRemoved",t("resultList.directSourceRemoved"));
   if(facts.paidCredits!==undefined&&facts.paidCredits>0)add("direct:paid",t("resultList.paid",{amount:facts.paidCredits}));
@@ -390,8 +399,8 @@ function directStackReturnRows(ids: readonly CardDefinitionId[], t: ChronicleTra
   ];
 }
 /** Local actual payment facts remain independent of accepting a broken primary claim. */
-export function directStackInstallLocalRows(event:ChoiceEvent,t:ChronicleTranslate,cards?:PublicCardPresentationsById):ChronicleResultLine[]{
-  if(hasDirectHeapInstallClaim(event))return directHeapRows(event,t,cards);
+function directStackInstallLocalRows(facts:ReturnType<typeof directLocalFacts>,t:ChronicleTranslate,cards:PublicCardPresentationsById|undefined,event:ChoiceEvent):ChronicleResultLine[]{
+  if(facts)return directHeapRows(event,t,cards,facts);
   if(!hasDirectStackInstallClaim(event)||event.publicPayload.actor!=="runner")return [];
   const rows:ChronicleResultLine[]=[];
   const local={...event,publicPayload:event.ownPayload??event.publicPayload};
@@ -408,10 +417,7 @@ export function hasTemporaryProgramInstallClaim(event: ChoiceEvent) {
   return p.temporaryProgramInstallLocal!==undefined&&!hasDirectHeapInstallOwner(event);
 }
 export function temporaryProgramInstallPart(event:PublicGameEvent) {
-  const raw=(Array.isArray(event.publicPayload.chronicleParts)?event.publicPayload.chronicleParts:[]).filter(part=>part?.receipt?.kind==="temporaryProgramInstall");
-  const part=raw.length===1?readPublicChroniclePart(raw[0]):undefined;
-  const facts=part&&readTemporaryProgramInstallReceipt(event,part);
-  return part&&facts?{part,facts}:undefined;
+  return readUniqueLocalPart(event,"temporaryProgramInstall",readTemporaryProgramInstallReceipt);
 }
 export function temporaryProgramInstallLocalActionUse(event:ChoiceEvent,t?:ChronicleTranslate) {
   const local={...event,publicPayload:event.ownPayload??event.publicPayload};const p=local.publicPayload;
@@ -450,24 +456,26 @@ function temporaryPrimaryRows(facts:TemporaryProgramInstallReceipt,t:ChronicleTr
 }
 export { hasCorpArchivesRecoveryClaim, hasCorpArchivesRecoveryEventClaim };
 export function corpArchivesRecoveryPart(event:PublicGameEvent) {
-  const raw=(Array.isArray(event.publicPayload.chronicleParts)?event.publicPayload.chronicleParts:[]).filter(part=>part?.receipt?.kind==="corpArchivesRecovery");
-  const part=raw.length===1?readPublicChroniclePart(raw[0]):undefined;
-  const facts=part&&readCorpArchivesRecoveryReceipt(event,part);
-  return part&&facts?{part,facts}:undefined;
+  return readUniqueLocalPart(event,"corpArchivesRecovery",readCorpArchivesRecoveryReceipt);
+}
+function archivesLocalFacts(event:ChoiceEvent) {
+  const local={...event,publicPayload:event.ownPayload??event.publicPayload};
+  return hasCorpArchivesRecoveryClaim(local.publicPayload)?readCorpArchivesRecoveryIndependentFacts(local):{};
+}
+function archivesSource(event:ChoiceEvent,facts:ArchivesIndependent){
+  return event.type==="play_operation"||event.type==="trigger_ability"?facts.sourceDefinitionId:undefined;
 }
 export function corpArchivesRecoveryLocalSource(event:ChoiceEvent){
-  const local={...event,publicPayload:event.ownPayload??event.publicPayload};
-  return hasCorpArchivesRecoveryClaim(local.publicPayload)&&(event.type==="play_operation"||event.type==="trigger_ability")
-    ?readCorpArchivesRecoveryIndependentFacts(local).sourceDefinitionId:undefined;
+  return archivesSource(event,archivesLocalFacts(event));
+}
+function archivesAction(event:ChoiceEvent,t:ChronicleTranslate|undefined,facts:ArchivesIndependent) {
+  const p=event.ownPayload??event.publicPayload;
+  if(p.actor!=="corp"||(event.type!=="play_operation"&&event.type!=="trigger_ability")||
+    (p.actionType!==undefined&&p.actionType!==event.type))return;
+  return factActionUse(facts.actionUse,t);
 }
 export function corpArchivesRecoveryLocalActionUse(event:ChoiceEvent,t?:ChronicleTranslate) {
-  const local={...event,publicPayload:event.ownPayload??event.publicPayload};
-  const p=local.publicPayload;
-  if(!hasCorpArchivesRecoveryClaim(p)||p.actor!=="corp"||
-    (event.type!=="play_operation"&&event.type!=="trigger_ability")||
-    (p.actionType!==undefined&&p.actionType!==event.type))return;
-  const {actionUse}=readCorpArchivesRecoveryIndependentFacts(local);
-  return actionUse?formatActionUse(actionUse.clicks,actionUse.start,actionUse.end,t):undefined;
+  return archivesAction(event,t,archivesLocalFacts(event));
 }
 type ArchivesIndependent=ReturnType<typeof readCorpArchivesRecoveryIndependentFacts>;
 function corpArchivesRecoveryRows(facts:ArchivesIndependent,t:ChronicleTranslate,cards?:PublicCardPresentationsById):ChronicleResultLine[]{
@@ -483,20 +491,15 @@ function corpArchivesRecoveryRows(facts:ArchivesIndependent,t:ChronicleTranslate
   }
   return rows;
 }
-export function corpArchivesRecoveryLocalRows(event:ChoiceEvent,t:ChronicleTranslate,cards?:PublicCardPresentationsById):ChronicleResultLine[]{
-  const local={...event,publicPayload:event.ownPayload??event.publicPayload};
-  return hasCorpArchivesRecoveryClaim(local.publicPayload)?corpArchivesRecoveryRows(readCorpArchivesRecoveryIndependentFacts(local),t,cards):[];
+function corpArchivesRecoveryLocalRows(facts:ArchivesIndependent,t:ChronicleTranslate,cards?:PublicCardPresentationsById):ChronicleResultLine[]{
+  return corpArchivesRecoveryRows(facts,t,cards);
 }
 function corpArchivesRecoveryPrimaryRows(facts:CorpArchivesRecoveryReceipt,t:ChronicleTranslate,cards?:PublicCardPresentationsById):ChronicleResultLine[]{
   return corpArchivesRecoveryRows(facts.phase==="opened"?{paidCredits:facts.paidCredits}:{movement:{movedCount:facts.movedCount,...("revealedDefinitionIds" in facts?{revealedDefinitionIds:facts.revealedDefinitionIds,revealedTitles:facts.revealedTitles}:{})}},t,cards);
 }
 export { hasRunnerGripReturnClaim };
-export function runnerGripReturnPart(event: PublicGameEvent) {
-  const raw = (Array.isArray(event.publicPayload.chronicleParts) ? event.publicPayload.chronicleParts : [])
-    .filter(part => part?.receipt?.kind === "runnerGripReturn");
-  const part = raw.length === 1 ? readPublicChroniclePart(raw[0]) : undefined;
-  const facts = part && readRunnerGripReturnReceipt(event, part);
-  return part && facts ? { part, facts } : undefined;
+export function runnerGripReturnPart(event:PublicGameEvent) {
+  return readUniqueLocalPart(event,"runnerGripReturn",readRunnerGripReturnReceipt);
 }
 
 function gripReturnLocalFacts(event: ChoiceEvent) {
@@ -506,8 +509,7 @@ export function runnerGripReturnLocalSource(event: ChoiceEvent) {
   return gripReturnLocalFacts(event).sourceDefinitionId;
 }
 export function runnerGripReturnLocalActionUse(event: ChoiceEvent, t?: ChronicleTranslate) {
-  const { actionUse } = gripReturnLocalFacts(event);
-  return actionUse ? formatActionUse(actionUse.clicks, actionUse.start, actionUse.end, t) : undefined;
+  return factActionUse(gripReturnLocalFacts(event).actionUse,t);
 }
 function runnerGripReturnRows(facts: ReturnType<typeof readRunnerGripReturnIndependentFacts>, t: ChronicleTranslate, cards?: PublicCardPresentationsById): ChronicleResultLine[] {
   const rows: ChronicleResultLine[] = [];
@@ -523,16 +525,76 @@ function runnerGripReturnRows(facts: ReturnType<typeof readRunnerGripReturnIndep
   }
   return rows;
 }
-export function runnerGripReturnLocalRows(event: ChoiceEvent, t: ChronicleTranslate, cards?: PublicCardPresentationsById) {
-  return runnerGripReturnRows(gripReturnLocalFacts(event), t, cards);
+function runnerGripReturnLocalRows(facts:ReturnType<typeof gripReturnLocalFacts>,t:ChronicleTranslate,cards?:PublicCardPresentationsById) {
+  return runnerGripReturnRows(facts,t,cards);
 }
 
-function supported(step: ChronicleStep, event: PublicGameEvent, cards?: PublicCardPresentationsById, language?: CardLanguage) {
+/** Bind the existing independent reader to this output only, not a second grouping pass. */
+function bindLocalEvidence<T>(read:(event:ChoiceEvent)=>T,
+  action:(event:ChoiceEvent,t:ChronicleTranslate,facts:T)=>ReturnType<typeof directStackInstallLocalActionUse>,
+  rows:(facts:T,t:ChronicleTranslate,cards:PublicCardPresentationsById|undefined,event:ChoiceEvent)=>ChronicleResultLine[],
+  source:(event:ChoiceEvent,facts:T)=>CardDefinitionId|undefined, describesAction:(facts:T)=>boolean) {
+  return (event:ChoiceEvent,t:ChronicleTranslate,cards?:PublicCardPresentationsById)=>{
+    const facts=read(event);
+    return {action:()=>action(event,t,facts),rows:()=>rows(facts,t,cards,event),source:()=>source(event,facts),describesAction:describesAction(facts)};
+  };
+}
+const localOwners = [
+  {kind:"directStackInstall", claims:hasDirectStackInstallClaim, read:directStackInstallPart, diagnostic:"direct-stack-install-invalid",
+    evidence:bindLocalEvidence(directLocalFacts,directLocalAction,directStackInstallLocalRows,(_event,facts)=>facts?.sourceDefinitionId,facts=>facts!==undefined)},
+  {kind:"runnerGripReturn", claims:hasRunnerGripReturnClaim, read:runnerGripReturnPart, diagnostic:"runner-grip-return-invalid",
+    evidence:bindLocalEvidence(gripReturnLocalFacts,(_event,t,facts)=>factActionUse(facts.actionUse,t),runnerGripReturnLocalRows,(_event,facts)=>facts.sourceDefinitionId,()=>true)},
+  {kind:"corpArchivesRecovery", claims:hasCorpArchivesRecoveryEventClaim, read:corpArchivesRecoveryPart, diagnostic:"corp-archives-recovery-invalid",
+    evidence:bindLocalEvidence(archivesLocalFacts,archivesAction,corpArchivesRecoveryLocalRows,archivesSource,()=>true)},
+  {kind:"temporaryProgramInstall", claims:hasTemporaryProgramInstallClaim, read:temporaryProgramInstallPart, diagnostic:"temporary-program-install-invalid",
+    evidence:bindLocalEvidence(()=>undefined,temporaryProgramInstallLocalActionUse,(_facts,t,cards,event)=>temporaryProgramInstallLocalRows(event,t,cards),()=>undefined,()=>false)},
+] as const;
+type LocalOwner=typeof localOwners[number];
+type LocalKind=LocalOwner["kind"];
+const primaryKey=(kind:LocalKind)=>`${kind}Primary` as const;
+const handledKey=(kind:LocalKind)=>`${kind}PrimaryHandled` as const;
+export function localResultOwners(event:ChoiceEvent, handled:boolean) {
+  return localOwners.filter(owner=>handled?event[handledKey(owner.kind)]:!event[handledKey(owner.kind)]&&owner.claims(event));
+}
+// Preserve the existing view precedence without dropping other independently
+// claimed owners in the panel. Registration order is a separate concern.
+export function localResultPresentation(event:ChoiceEvent, claims:Claims|undefined, owners:readonly LocalOwner[], t:ChronicleTranslate, cards?:PublicCardPresentationsById, suppressAction=false) {
+  const owner=owners.find(candidate=>candidate.kind!=="directStackInstall")??owners[0];
+  if(!owner)return;
+  const evidence=new Map<LocalOwner,ReturnType<LocalOwner["evidence"]>>();
+  const read=(candidate:LocalOwner)=>{
+    const result=evidence.get(candidate)??candidate.evidence(event,t,cards);
+    evidence.set(candidate,result);return result;
+  };
+  const actionUse=suppressAction?undefined:read(owner).action();
+  const part=claims?.[primaryKey(owner.kind)];
+  const residuals=owners.filter(candidate=>!claims?.[primaryKey(candidate.kind)]).map(candidate=>({
+    rows:()=>read(candidate).rows(),source:()=>read(candidate).source(),
+  }));
+  return {owner,part,actionUse,residuals,
+    rows:()=>part?[]:read(owner).rows(),
+    describesSource:()=>owners.some(candidate=>{const facts=read(candidate);return facts.source()!==undefined||!!actionUse&&facts.describesAction;})};
+}
+function localPrimaryResults(event:PublicGameEvent) {
+  return localOwners.flatMap(owner=>owner.claims(event)?[{owner,part:owner.read(event)?.part}]:[]);
+}
+type LocalPrimaryResult = ReturnType<typeof localPrimaryResults>[number];
+function localActionSource(part:PublicChroniclePart) {
+  return !(part.receipt.kind==="temporaryProgramInstall"&&part.receipt.phase==="returned");
+}
+function claimLocalPrimary(claims:Claims, kind:LocalKind, part:PublicChroniclePart, source:CardDefinitionId) {
+  claims[primaryKey(kind)]=part;
+  if(localActionSource(part))claims.actionSourceDefinitionId=source;
+}
+function localOwnsAction(part:PublicChroniclePart) {
+  const receipt=part.receipt;
+  return receipt.kind==="runnerGripReturn" || part.step===0 &&
+    (receipt.kind==="directStackInstall" || receipt.kind==="corpArchivesRecovery"&&receipt.phase==="opened" ||
+      receipt.kind==="temporaryProgramInstall"&&receipt.phase==="source");
+}
+function supported(step: ChronicleStep, event: PublicGameEvent, local:readonly LocalPrimaryResult[], cards?: PublicCardPresentationsById, language?: CardLanguage) {
   const receipt = step.part.receipt;
-  if(receipt.kind==="directStackInstall")return !!directStackInstallPart(event);
-  if(receipt.kind==="temporaryProgramInstall")return !!temporaryProgramInstallPart(event);
-  if(receipt.kind==="corpArchivesRecovery")return !!corpArchivesRecoveryPart(event);
-  if(receipt.kind==="runnerGripReturn")return !!runnerGripReturnPart(event);
+  if(localOwners.some(owner=>owner.kind===receipt.kind))return samePublicEvent(event,step.event)&&local.some(result=>result.owner.kind===receipt.kind&&result.part!==undefined);
   if (receipt.kind === "agendaPurge") return !!agendaPurgePart(event,cards,language);
   if (receipt.kind === "stackInspection") return stackInspectionRenderable(event,step.part,cards,language);
   if (receipt.kind === "revealedStackInstall") return revealedStackInstallRenderable(event,step.part,cards,language);
@@ -550,6 +612,13 @@ export function chronicleResultListPresentation(
   matchesPrimary?: (event: PublicGameEvent, part: PublicChroniclePart) => boolean,
 ) {
   const byId = new Map(events.map(event => [event.eventId, event]));
+  // Scoped to this exact public view and invocation; never reuse a different revision.
+  const localByEvent=new Map(events.map(event=>[event,localPrimaryResults(event)]));
+  const localPrimaries=(event:PublicGameEvent)=>localByEvent.get(event)??[];
+  const nativeFor=(event:PublicGameEvent)=>{
+    const native=byId.get(event.eventId);
+    return native&&samePublicEvent(native,event)?native:event;
+  };
   const listsByAnchor = new Map<MatchEventId, ResultListPlan[]>();
   const claimsByEvent = new Map<MatchEventId, Claims>();
   const reactionByEvent = new Map<MatchEventId, PublicGameEvent>();
@@ -565,7 +634,7 @@ export function chronicleResultListPresentation(
     if (!anchor) continue;
     const bound = sequence.steps.flatMap(step => {
       const event = byId.get(step.event.eventId);
-      return event && supported(step, event, cards, language) ? [{ step, event }] : [];
+      return event && supported(step, event, localPrimaries(event), cards, language) ? [{ step, event }] : [];
     });
     // Do not partly adopt an unsupported sequence or consume unproven facts.
     if (bound.length !== sequence.steps.length) continue;
@@ -611,10 +680,8 @@ export function chronicleResultListPresentation(
         if (matchesPrimary?.(event,step.part)) claims.inspectionPrimary = step.part;
         if ("effectId" in receipt) claims.effectIds.add(receipt.effectId);
       }
-      if(receipt.kind==="directStackInstall"){claims.directStackInstallPrimary=step.part;claims.actionSourceDefinitionId=plan.sourceDefinitionId;}
-      if(receipt.kind==="temporaryProgramInstall"){claims.temporaryProgramInstallPrimary=step.part;if(receipt.phase!=="returned")claims.actionSourceDefinitionId=plan.sourceDefinitionId;}
-      if(receipt.kind==="corpArchivesRecovery"){claims.corpArchivesRecoveryPrimary=step.part;claims.actionSourceDefinitionId=plan.sourceDefinitionId;}
-      if(receipt.kind==="runnerGripReturn"){claims.runnerGripReturnPrimary=step.part;claims.actionSourceDefinitionId=plan.sourceDefinitionId;}
+      const local=localPrimaries(event).find(result=>result.owner.kind===receipt.kind);
+      if(local)claimLocalPrimary(claims,local.owner.kind,step.part,plan.sourceDefinitionId);
       if (receipt.kind === "agendaPurge") {
         claims.agendaPurgePrimary=step.part;
         claims.actionSourceDefinitionId=plan.sourceDefinitionId;
@@ -696,53 +763,15 @@ export function chronicleResultListPresentation(
       }
       claimsByEvent.set(event.eventId,claims);
     }
-    if(hasDirectStackInstallClaim(event)) {
-      const claims=claimsByEvent.get(event.eventId)??createClaims(),local=directStackInstallPart(event);
-      if(!claims.directStackInstallPrimary&&local){
-        const {part,facts}=local,ownsAction=part.step===0;
-        const plan:ResultListPlan={sourceDefinitionId:facts.sourceDefinitionId,owner:part.owner,anchor:event,startId:part.startId,ownsAction,steps:[{step:{event:publicEventIdentity(event),part,slot:"directStackInstall"},event}]};
+    for(const {owner,part} of localPrimaries(event)){
+      const claims=claimsByEvent.get(event.eventId)??createClaims();
+      if(!claims[primaryKey(owner.kind)]&&part&&isCardDefinitionId(part.sourceDefinitionId)){
+        const ownsAction=localOwnsAction(part),sourceDefinitionId=part.sourceDefinitionId;
+        const plan:ResultListPlan={sourceDefinitionId,owner:part.owner,anchor:event,startId:part.startId,ownsAction,
+          steps:[{step:{event:publicEventIdentity(event),part,slot:owner.kind},event}]};
         const anchored=listsByAnchor.get(event.eventId)??[];
         anchored.push(plan);listsByAnchor.set(event.eventId,anchored);
-        claims.directStackInstallPrimary=part;claims.actionSourceDefinitionId=facts.sourceDefinitionId;claims.ownsAction||=ownsAction;
-      }
-      claimsByEvent.set(event.eventId,claims);
-    }
-    if (hasRunnerGripReturnClaim(event)) {
-      const claims = claimsByEvent.get(event.eventId) ?? createClaims(), local = runnerGripReturnPart(event);
-      if (!claims.runnerGripReturnPrimary && local) {
-        const { part } = local;
-        const plan: ResultListPlan = {
-          sourceDefinitionId: local.facts.sourceDefinitionId, owner: part.owner, anchor: event,
-          startId: part.startId, ownsAction: true, steps: [{ step: { event: publicEventIdentity(event), part, slot: "runnerGripReturn" }, event }],
-        };
-        const anchored = listsByAnchor.get(event.eventId) ?? [];
-        anchored.push(plan);
-        listsByAnchor.set(event.eventId, anchored);
-        claims.runnerGripReturnPrimary = part;
-        claims.actionSourceDefinitionId = plan.sourceDefinitionId;
-        claims.ownsAction = true;
-      }
-      claimsByEvent.set(event.eventId, claims);
-    }
-    if(hasCorpArchivesRecoveryEventClaim(event)){
-      const claims=claimsByEvent.get(event.eventId)??createClaims(),local=corpArchivesRecoveryPart(event);
-      if(!claims.corpArchivesRecoveryPrimary&&local){
-        const {part,facts}=local,ownsAction=part.step===0&&facts.phase==="opened";
-        const plan:ResultListPlan={sourceDefinitionId:facts.sourceDefinitionId,owner:part.owner,anchor:event,startId:part.startId,ownsAction,steps:[{step:{event:publicEventIdentity(event),part,slot:"corpArchivesRecovery"},event}]};
-        const anchored=listsByAnchor.get(event.eventId)??[];
-        anchored.push(plan);listsByAnchor.set(event.eventId,anchored);
-        claims.corpArchivesRecoveryPrimary=part;claims.actionSourceDefinitionId=plan.sourceDefinitionId;claims.ownsAction||=ownsAction;
-      }
-      claimsByEvent.set(event.eventId,claims);
-    }
-    if(hasTemporaryProgramInstallClaim(event)) {
-      const claims=claimsByEvent.get(event.eventId)??createClaims(),local=temporaryProgramInstallPart(event);
-      if(!claims.temporaryProgramInstallPrimary&&local){
-        const {part,facts}=local,ownsAction=part.step===0&&facts.phase==="source";
-        const plan:ResultListPlan={sourceDefinitionId:facts.sourceDefinitionId,owner:part.owner,anchor:event,startId:part.startId,ownsAction,steps:[{step:{event:publicEventIdentity(event),part,slot:"temporaryProgramInstall"},event}]};
-        const anchored=listsByAnchor.get(event.eventId)??[];
-        anchored.push(plan);listsByAnchor.set(event.eventId,anchored);
-        claims.temporaryProgramInstallPrimary=part;if(facts.phase!=="returned")claims.actionSourceDefinitionId=facts.sourceDefinitionId;claims.ownsAction||=ownsAction;
+        claimLocalPrimary(claims,owner.kind,part,sourceDefinitionId);claims.ownsAction||=ownsAction;
       }
       claimsByEvent.set(event.eventId,claims);
     }
@@ -788,11 +817,9 @@ export function chronicleResultListPresentation(
       event={...event,revealedStackInstallPrimaryHandled:true};
     if (hasChosenExposureClaim(byId.get(event.eventId) ?? event))
       event = {...event,chosenExposurePrimaryHandled:true,...(hasHqBreachExposureClaim(byId.get(event.eventId) ?? event) && {hqBreachExposurePrimaryHandled:true as const})};
-    if (hasRunnerGripReturnClaim(byId.get(event.eventId) ?? event))
-      event = { ...event, runnerGripReturnPrimaryHandled: true, ownPayload: event.ownPayload ?? (byId.get(event.eventId) ?? event).publicPayload };
-    if(hasCorpArchivesRecoveryEventClaim(byId.get(event.eventId)??event))event={...event,corpArchivesRecoveryPrimaryHandled:true,ownPayload:event.ownPayload??(byId.get(event.eventId)??event).publicPayload};
-    if(hasTemporaryProgramInstallClaim(byId.get(event.eventId)??event))event={...event,temporaryProgramInstallPrimaryHandled:true,ownPayload:event.ownPayload??(byId.get(event.eventId)??event).publicPayload};
-    if(hasDirectStackInstallClaim(byId.get(event.eventId)??event))event={...event,directStackInstallPrimaryHandled:true,ownPayload:event.ownPayload??(byId.get(event.eventId)??event).publicPayload};
+    const native=nativeFor(event);
+    for(const {owner} of localPrimaries(native))
+      event={...event,[handledKey(owner.kind)]:true,ownPayload:event.ownPayload??native.publicPayload};
     if (hasAgendaPurgeClaim(byId.get(event.eventId)??event)) event={...event,agendaPurgePrimaryHandled:true};
     const claims = claimsByEvent.get(event.eventId);
     if (!claims) return event;
@@ -988,7 +1015,7 @@ export function chronicleResultListPresentation(
     }
     return { ...event, publicPayload: payload };
   }
-  return { listsByAnchor, claimsByEvent, reactionByEvent, present };
+  return { listsByAnchor, claimsByEvent, reactionByEvent, present, localPrimaries };
 }
 
 function cardName(id: CardDefinitionId | undefined, cards: PublicCardPresentationsById | undefined, t: ChronicleTranslate) {

@@ -14,7 +14,7 @@ import { groupLabelFor } from "./grouping";
 import { applyCounterDetails } from "./counters";
 import { applyInstallationDetails } from "./installation";
 import { citySurveillanceChronicleDetails } from "./card-summary";
-import { hasStackInspectionPrimary, formatChronicleResultList, formatExposureReaction, stackInspectionLocalActionUse, revealedStackInstallLocalActionUse, hasChosenExposureClaim, hasHqBreachExposureClaim, chosenExposureLocalActionUse, hasAgendaPurgeClaim, agendaPurgeLocalActionUse, agendaPurgePaymentRows, hasDirectStackInstallClaim, directStackInstallLocalActionUse, directStackInstallLocalRows, hasDirectHeapInstallClaim, directStackInstallLocalSource, hasTemporaryProgramInstallClaim, temporaryProgramInstallLocalActionUse, temporaryProgramInstallLocalRows, hasCorpArchivesRecoveryEventClaim, corpArchivesRecoveryLocalActionUse, corpArchivesRecoveryLocalRows, corpArchivesRecoveryLocalSource, hasRunnerGripReturnClaim, runnerGripReturnLocalActionUse, runnerGripReturnLocalRows, runnerGripReturnLocalSource } from "./result-list";
+import { hasStackInspectionPrimary, formatChronicleResultList, formatExposureReaction, stackInspectionLocalActionUse, revealedStackInstallLocalActionUse, hasChosenExposureClaim, hasHqBreachExposureClaim, chosenExposureLocalActionUse, hasAgendaPurgeClaim, agendaPurgeLocalActionUse, agendaPurgePaymentRows, localResultOwners, localResultPresentation } from "./result-list";
 import { chronicleSequencePresentation } from "./sequence-presentation";
 
 export function formatChronicleEvent(
@@ -104,16 +104,14 @@ export function formatChronicleEvent(
   }
   const chosenExposure = !event.chosenExposurePrimaryHandled && hasChosenExposureClaim(event);
   const agendaPurge = !event.agendaPurgePrimaryHandled && hasAgendaPurgeClaim(event);
-  const directStack=!event.directStackInstallPrimaryHandled&&hasDirectStackInstallClaim(event);
-  const temporaryProgram=!event.temporaryProgramInstallPrimaryHandled&&hasTemporaryProgramInstallClaim(event);
-  const archivesRecovery=!event.corpArchivesRecoveryPrimaryHandled&&hasCorpArchivesRecoveryEventClaim(event);
-  const gripReturn = !event.runnerGripReturnPrimaryHandled && hasRunnerGripReturnClaim(event);
-  if (gripReturn || archivesRecovery || temporaryProgram || directStack || agendaPurge || chosenExposure || (!event.revealedStackInstallPrimaryHandled && hasRevealedStackInstallClaim(event.publicPayload))) {
+  const owners=localResultOwners(event,false);
+  if (owners.length || agendaPurge || chosenExposure || (!event.revealedStackInstallPrimaryHandled && hasRevealedStackInstallClaim(event.publicPayload))) {
     const sequence = chronicleSequencePresentation([event], normalized.cardPresentationsById);
     const claims = sequence.resultLists.claimsByEvent.get(event.eventId);
+    const local=localResultPresentation(event,claims,owners,t,normalized.cardPresentationsById);
     const plan = sequence.resultLists.listsByAnchor.get(event.eventId)?.find(list =>
-      list.steps[0]?.step.part === (gripReturn?claims?.runnerGripReturnPrimary:archivesRecovery?claims?.corpArchivesRecoveryPrimary:temporaryProgram?claims?.temporaryProgramInstallPrimary:directStack?claims?.directStackInstallPrimary:agendaPurge ? claims?.agendaPurgePrimary : chosenExposure ? claims?.chosenExposurePrimary : claims?.revealedStackPrimary));
-    const currentAction = (gripReturn?runnerGripReturnLocalActionUse:archivesRecovery?corpArchivesRecoveryLocalActionUse:temporaryProgram?temporaryProgramInstallLocalActionUse:directStack?directStackInstallLocalActionUse:agendaPurge ? agendaPurgeLocalActionUse : chosenExposure ? chosenExposureLocalActionUse : revealedStackInstallLocalActionUse)(event,t);
+      list.steps[0]?.step.part === (local ? local.part : agendaPurge ? claims?.agendaPurgePrimary : chosenExposure ? claims?.chosenExposurePrimary : claims?.revealedStackPrimary));
+    const currentAction = local ? local.actionUse : (agendaPurge ? agendaPurgeLocalActionUse : chosenExposure ? chosenExposureLocalActionUse : revealedStackInstallLocalActionUse)(event,t);
     const breachPrimary=chosenExposure && hasHqBreachExposureClaim(event);
     const ordinary = formatSemanticChronicleEvent(sequence.present(event),side,{
       ...normalized,resultListOwnsAction:!breachPrimary && !(agendaPurge && !plan && action==="score_agenda"),actionUse:currentAction??null,
@@ -124,13 +122,14 @@ export function formatChronicleEvent(
     if (!plan && breachPrimary && claims?.chosenExposurePrimary?.receipt.kind==="exposure" && claims.chosenExposurePrimary.receipt.phase==="breachClosed") return ordinary;
     const independentReaction = sequence.resultLists.reactionByEvent.get(event.eventId);
     const reactionItem = independentReaction ? formatExposureReaction(independentReaction,normalized.cardPresentationsById,t) : undefined;
-    const independentPayment=!plan ? gripReturn?runnerGripReturnLocalRows(event,t,normalized.cardPresentationsById):archivesRecovery?corpArchivesRecoveryLocalRows(event,t,normalized.cardPresentationsById):temporaryProgram?temporaryProgramInstallLocalRows(event,t,normalized.cardPresentationsById):agendaPurge?agendaPurgePaymentRows(event,t):directStack?directStackInstallLocalRows(event,t,normalized.cardPresentationsById):[] : [];
+    const independentPayment=!plan ? agendaPurge&&(!local||local.owner.kind==="directStackInstall")
+      ? agendaPurgePaymentRows(event,t) : local?.rows()??[] : [];
     if (!plan) return {
       id:String(event.eventId),category:"system",importance:"important",visibility:"redacted",
-      diagnostic:gripReturn?"runner-grip-return-invalid":archivesRecovery?"corp-archives-recovery-invalid":temporaryProgram?"temporary-program-install-invalid":directStack?"direct-stack-install-invalid":agendaPurge?"agenda-purge-invalid":chosenExposure?"chosen-exposure-invalid":"revealed-stack-install-invalid",hasProjectedOutcome:true,
+      diagnostic:local?.owner.diagnostic??(agendaPurge?"agenda-purge-invalid":chosenExposure?"chosen-exposure-invalid":"revealed-stack-install-invalid"),hasProjectedOutcome:true,
       title:t("panel.sequenceInvalid",{eventId:event.eventId}),chips:[],cardDetailLines:[],groupLabel:t("category.system"),
       ...(currentAction && {actionUse:currentAction}),
-      ...(!ordinary.diagnostic && (ordinary.hasProjectedOutcome===true || ((breachPrimary || archivesRecovery || gripReturn) && currentAction) || (archivesRecovery && corpArchivesRecoveryLocalSource(event)!==undefined) || (gripReturn && runnerGripReturnLocalSource(event)!==undefined) || (directStack && hasDirectHeapInstallClaim(event) && (currentAction || directStackInstallLocalSource(event)!==undefined)) || (agendaPurge && action==="score_agenda")) && {description:ordinary.title}),
+      ...(!ordinary.diagnostic && (ordinary.hasProjectedOutcome===true || (breachPrimary && currentAction) || local?.describesSource() || (agendaPurge && action==="score_agenda")) && {description:ordinary.title}),
       ...((reactionItem || independentPayment.length || (!ordinary.diagnostic && ordinary.resultLines?.length)) && {resultLines:[
         ...independentPayment,
         ...(reactionItem ? [{key:"exposure:reaction",text:reactionItem.title,cardDefinitionIds:reactionItem.cardDefinitionId===undefined?[]:[reactionItem.cardDefinitionId]}] : []),

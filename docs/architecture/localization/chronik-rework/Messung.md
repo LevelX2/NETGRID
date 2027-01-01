@@ -868,3 +868,77 @@ Modellzeilen (+28/−11, +322 Bytes). Das Modell hat nun 28.319 Zeilen in
 138 Dateien ohne Tests. Seit `ae5d873` sind es 21 Zeilen mehr. Andere
 Produktschichten, Hilfen und Sprachkataloge bleiben unverändert. Tests
 +89/−4, Dokumentation getrennt. Die geforderte Gesamtreduktion ist offen.
+
+### CHR-05a.5a – lokale Belegauswertung und gemeinsame Ausgabe (Dot, A/N1)
+
+Exakte Basis `132a7c06469bcd650723555d06beae77321edf87`, Baum
+`1dce09fe8d264097be1d465c727e1c903a0c8896`. Die vier vorhandenen
+Primärbelegleser verwenden denselben eindeutigen lokalen Teil und bleiben
+an ihren strengen fachlichen Reader gebunden. `localPrimaryResults` wird
+je ursprünglichem Ereignis in genau dieser öffentlichen Projektion
+berechnet; unterstützte Schritte, lokale Registrierung und Diagnose nutzen
+es, der bereinigten Sicht wird nur der revisionsidentische Ursprung
+zugeordnet. Die akzeptierte Shared-Gruppe behält das konkrete `step.part`.
+Die getrennten Besitzbedingungen bleiben: Grip trägt seine Aktion, direkte
+Installation nur Schritt 0, Archives nur geöffneten Schritt 0, temporäre
+Installation nur Quellöffnung und keine neue Quelle bei Rückgabe. Die
+Registrierungs-, Diagnose- und Auswahlreihenfolgen bleiben unterschiedlich.
+
+`localResultPresentation` verbindet die vorhandenen Owner mit der lokalen
+Aktionsmarke und unabhängig belegten Restzeilen. Einzelansicht nutzt die
+bevorzugte Quelle, Panel erhält alle in dieser Sicht zulässigen lokalen
+Restfolgen in bisheriger Reihenfolge. Derselbe Beleg wird für lokale
+Zahlung/Bewegung, Quelle und Aktion innerhalb dieses Ausgabeaufrufs über
+private Faktenbindungen wiederverwendet; öffentliche Funktionen nehmen
+keine ungeprüften Faktenparameter entgegen. Keine Speicherung zwischen
+Ansichten, Revisionen oder Aufrufen. Die bereits bestehenden strikten
+Reader für das Formatieren eines tatsächlich gebundenen Shared-Schritts
+und die separate semantische Ereignisdarstellung behalten ihre eigenen
+Belegkontexte. Keine neue Gruppe, kein neuer Karten-/Ablaufumschalter.
+Zwei Reviewbefunde wurden korrigiert: Eine konkurrierende fehlerhafte
+Direct-Behauptung verdrängt keine unabhängige Agenda-Zahlung. Bei einem
+abgewiesenen bevorzugten Primärbeleg entscheidet auch eine weitere
+unabhängig belegte Quelle über die Beschreibung; keine Aliasoffenlegung.
+
+Die gezielten Fälle umfassen DE/EN/FR, Runner/Korp/Beobachter und bestehende
+Modi. Aus synthetisch vorbereiteter Stellung werden 266/267 tatsächlich
+nativ zurückgegeben, 226 verbleibt, nicht finanzierbare 268 legal gewählt,
+aber nicht installiert; Pool 0, Reserve 0 verbraucht/2 zurück. Beide echten
+Mischungen getrennt; Replay-Endhash identisch. Isolierter Abschluss zeigt
+nur eigene Fakten, keine geerbte Aktion, vorherige Rückgabe oder erste
+Mischung. Kontrolliert ausgelassener Zwischenschritt zeigt die erhaltenen
+Einzelereignisse und `step_gap` am tatsächlichen Anker; isolierter Abschluss
+`missing_start`. Die kontrollierten konkurrierenden Primärbehauptungen
+sind keine nativ erzeugten Ereignisse. Verbleibende lokale Codex-Abnahme
+und Gesamtarchitekturprüfung sind offen.
+
+Webmodell 138 Dateien 28.319→28.350 (+31); Panel 1.044→1.034 (−10),
+zusammen 29.363→29.384 (+21). Gemeinsame Registrierungen und lokale
+Auswahlketten ersetzt, zusätzliche Zeilen für gültige Teilidentität,
+private Faktenbindung und unabhängig verbleibende Restfolgen erforderlich.
+Keine Nettoreduktion, keine Laufzeitmessung. Seit `ae5d873` +52 Modellzeilen,
++42 Produktzeilen in Modell und Panel zusammen. Weitere genuine
+Doppelarbeit auf getrennten Belegkontexten nicht ohne deren Identitäts-
+und Sichtprüfung abbauen. Keine Schicht-, Regel-, Karten- oder Katalogänderung.
+
+**Nacharbeit N1:** Die bevorzugte Zuständigkeit wird ausschließlich einmal
+innerhalb der gemeinsamen Ausgabe ermittelt. Bei null lokalen Zuständigkeiten
+kehrt sie vor Map, Faktenbindung und Closures zurück, Panel und Einzelereignis
+behalten ihre sonstige Ausgabe und Agenda-Zahlungspriorität. Die drei lokalen
+Zeilenfunktionen für Direct, Grip und Archives sind direkt im privaten
+Faktenbinder angeschlossen. Sie erhalten exakt die intern validierten Fakten
+statt sie erneut zu lesen; die separate Gruppenformatierung bleibt auf ihrem
+streng gebundenen Shared-Beleg. Keine öffentlich übergebbare Faktenstruktur,
+kein externer Aufrufer dieser drei Funktionen in A. Der überflüssige
+A-Adapter und die Suche nach der bereits ausgewählten Restzeile entfallen.
+Die neuen nativen und kontrollierten Gegenproben bleiben unverändert.
+
+A→N1: Modell 28.350→28.343 (−7), Panel unverändert 1.034; die vier
+Produktdateien 165.623→164.979 Bytes (−644), Syntaxknoten 25.811→25.727
+(−84), statische Entscheidungstokens 1.365→1.364 (−1). Basis→N1:
+Modell +24, Panel −10, kombiniert +14 physische Zeilen, −3.437 Bytes,
+−411 Syntaxknoten, −98 statische Entscheidungstokens. Seit `ae5d873`
+Modell +45 bzw. zusammen +35 physische Produktzeilen. Keine Laufzeitmessung,
+keine Verdichtung oder Abstriche am Schutz. Das Teilziel gegenüber A ist
+erreicht, das Gesamtzeilenziel nicht. Die dritte lokale Abnahme und kritische
+Gesamtarchitekturprüfung bleiben offen, weitere Familie nicht begonnen.

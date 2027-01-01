@@ -44,7 +44,7 @@ import {
   chronicleRunGroupLabel,
 } from "./model/grouping";
 import { encounterTax, runStartFunding } from "./model/run-credit-payment";
-import { formatChronicleResultList, formatExposureReaction, stackInspectionLocalActionUse, revealedStackInstallLocalActionUse, chosenExposureLocalActionUse, agendaPurgeLocalActionUse, agendaPurgePaymentRows, directStackInstallLocalActionUse, directStackInstallLocalRows, directStackInstallLocalSource, temporaryProgramInstallLocalActionUse, temporaryProgramInstallLocalRows, corpArchivesRecoveryLocalActionUse, corpArchivesRecoveryLocalRows, corpArchivesRecoveryLocalSource, runnerGripReturnLocalActionUse, runnerGripReturnLocalRows, runnerGripReturnLocalSource, type chronicleResultListPresentation } from "./model/result-list";
+import { formatChronicleResultList, formatExposureReaction, stackInspectionLocalActionUse, revealedStackInstallLocalActionUse, chosenExposureLocalActionUse, agendaPurgeLocalActionUse, agendaPurgePaymentRows, localResultOwners, localResultPresentation, type chronicleResultListPresentation } from "./model/result-list";
 import { chronicleSequencePresentation } from "./model/sequence-presentation";
 import { chronicleTurnWindows, turnStartSuccessor, windowTurns } from "./model/turn-windows";
 import { chronicleDeliveries } from "./model/chronicle-deliveries";
@@ -702,11 +702,12 @@ function chronicleEntriesWithRunGroups(
     const reactionEvent = resultLists.reactionByEvent.get(event.eventId);
     const reactionItem = reactionEvent ? formatExposureReaction(reactionEvent,cards,translate) : undefined;
     const installationList = listPlans.findIndex(plan=>plan.ownsInstallation);
-    const scopedPrimary = event.revealedStackInstallPrimaryHandled || event.chosenExposurePrimaryHandled || event.agendaPurgePrimaryHandled || event.directStackInstallPrimaryHandled || event.temporaryProgramInstallPrimaryHandled || event.corpArchivesRecoveryPrimaryHandled || event.runnerGripReturnPrimaryHandled;
+    const local=localResultPresentation(event,listClaims,localResultOwners(event,true),translate,cards,listClaims?.ownsAction===true);
+    const scopedPrimary = event.revealedStackInstallPrimaryHandled || event.chosenExposurePrimaryHandled || event.agendaPurgePrimaryHandled || !!local;
     const breachPrimary=event.hqBreachExposurePrimaryHandled;
     const invalidPurgeScore=event.agendaPurgePrimaryHandled && !listClaims?.agendaPurgePrimary && actionType==="score_agenda";
     const localScopedAction = scopedPrimary && !listClaims?.ownsAction
-      ? (event.runnerGripReturnPrimaryHandled?runnerGripReturnLocalActionUse:event.corpArchivesRecoveryPrimaryHandled?corpArchivesRecoveryLocalActionUse:event.temporaryProgramInstallPrimaryHandled?temporaryProgramInstallLocalActionUse:event.directStackInstallPrimaryHandled?directStackInstallLocalActionUse:event.agendaPurgePrimaryHandled ? agendaPurgeLocalActionUse : event.chosenExposurePrimaryHandled ? chosenExposureLocalActionUse : revealedStackInstallLocalActionUse)(event,translate) : undefined;
+      ? local ? local.actionUse : (event.agendaPurgePrimaryHandled ? agendaPurgeLocalActionUse : event.chosenExposurePrimaryHandled ? chosenExposureLocalActionUse : revealedStackInstallLocalActionUse)(event,translate) : undefined;
     const eventItem = formatChronicleEvent(event, side, {
       ...((listClaims?.ownsAction || listClaims?.renderedSearchPrimary || (scopedPrimary && !breachPrimary && !invalidPurgeScore)) && {resultListOwnsAction:true, ...(listClaims?.actionSourceDefinitionId && {resultListSourceDefinitionId:listClaims.actionSourceDefinitionId})}),
       runFundingSettled,
@@ -720,22 +721,11 @@ function chronicleEntriesWithRunGroups(
         accessOutcomePlan.accessContextByOutcomeEventId[event.eventId] ?? null,
       translate,
     });
-    if(event.directStackInstallPrimaryHandled&&!listClaims?.directStackInstallPrimary){
-      const payment=directStackInstallLocalRows(event,translate,cards);
-      if(payment.length)eventItem.resultLines=[...(eventItem.resultLines??[]),...payment];
-      if(payment.length||directStackInstallLocalSource(event)!==undefined)eventItem.hasProjectedOutcome=true;
-    }
-    if (event.runnerGripReturnPrimaryHandled && !listClaims?.runnerGripReturnPrimary) {
-      const rows = runnerGripReturnLocalRows(event, translate, cards);
-      if (rows.length) eventItem.resultLines = [...(eventItem.resultLines ?? []), ...rows];
-      if (rows.length || runnerGripReturnLocalSource(event) !== undefined) eventItem.hasProjectedOutcome = true;
-    }
-    if(event.corpArchivesRecoveryPrimaryHandled&&!listClaims?.corpArchivesRecoveryPrimary){
-      const rows=corpArchivesRecoveryLocalRows(event,translate,cards);
+    for(const residual of local?.residuals??[]){
+      const rows=residual.rows();
       if(rows.length)eventItem.resultLines=[...(eventItem.resultLines??[]),...rows];
-      if(rows.length||corpArchivesRecoveryLocalSource(event)!==undefined)eventItem.hasProjectedOutcome=true;
+      if(rows.length||residual.source()!==undefined)eventItem.hasProjectedOutcome=true;
     }
-    if(event.temporaryProgramInstallPrimaryHandled&&!listClaims?.temporaryProgramInstallPrimary){const rows=temporaryProgramInstallLocalRows(event,translate,cards);if(rows.length){eventItem.resultLines=[...(eventItem.resultLines??[]),...rows];eventItem.hasProjectedOutcome=true;}}
     if (event.agendaPurgePrimaryHandled && !listClaims?.agendaPurgePrimary) {
       const payment=agendaPurgePaymentRows(event,translate);
       if(payment.length) {
