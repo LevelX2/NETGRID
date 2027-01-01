@@ -379,6 +379,17 @@ Bildbestand), Größen und SHA-256. Neue ZIPs liegen einmal unter
 Produktionssicherungen bleiben an ihrem bisherigen Ort. Auch diese Ordner
 aufbewahren. Ein neuer Paketstand kann ältere Archive benötigen.
 
+Bei einer typischen Picasso-Runde mit beiden Beständen entstehen sechs
+neue Sicherungsdateien. Ein ZIP enthält die neuen Spielbilder in DE, EN
+und FR, das zweite die neuen Produktionsoriginale. Jeder Bestand hat
+einen eigenen vollständigen Index. GitHub erhält diese vier Dateien.
+Freigabeplan und Sicherungsliste bleiben privat. Die Zahl der ZIPs hängt
+von den geänderten Beständen und der Aufteilung großer Archive ab. Die
+Zuordnung eines Pakets je Set gilt für den
+[persönlichen Browserimport](../architecture/card-images/personal-card-image-import.md).
+Beim Melden der Größe den Zuwachs dieser Runde getrennt vom Gesamtumfang
+des Sicherungsordners ausweisen.
+
 Der reguläre Lauf prüft die lokalen Quellen und kopiert nur fehlende Dateien.
 Für Plan, Indizes, zugehörige neue Archive und Sicherungsliste wartet er einmal
 bis zu 30 Minuten auf die Synchronisierung. Ältere Archive bleiben an Ort und
