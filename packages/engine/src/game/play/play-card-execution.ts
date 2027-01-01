@@ -10,7 +10,8 @@ import {
 } from "./runner-heap-top-play";
 import { assertPartitionCounterOperationOffer } from "./corp-operation-partition-counters";
 import { assertCorpOperationSurchargeOffer } from "../payment/corp-operation-surcharge";
-import { ensureSpecialZones } from "../state/zone-mutation";
+import { moveCard } from "../state/move-card";
+import { removeFromAllZones } from "../state/zone-mutation";
 import { boundOnPlayInstalledCardCost } from "../../mechanics/on-play-installed-card-cost";
 import { payOnPlayInstalledCardCost } from "./on-play-installed-card-cost";
 import {
@@ -36,7 +37,7 @@ import {
 import { fixedPlayCostCredits } from "../payment/play-cost";
 import { corpGeneralCreditAvailability } from "../payment/corp-general-credit-availability";
 import { restrictedHostedCredits } from "../run/run-duration-payment";
-import { definitionFor, mustInstance } from "../state/card-server-lookup";
+import { definitionFor } from "../state/card-server-lookup";
 import {
   corpUtilityImplementationForDefinition,
   corpUtilityPlayClickCost,
@@ -50,15 +51,12 @@ type PlayCardResolver = {
 export type PlayCardExecutionHost = {
   programSwap: RunnerProgramSwapExecutionServices;
   state: GameState;
-  zones: {
-    removeFromAllZones: (cardId: CardInstanceId) => void;
-  };
   payment: {
     spendClick: (side: "corp" | "runner") => void;
     spendCredits: (side: "corp" | "runner", amount: number) => void;
-    spendRunnerEventCredits?: (
+    spendRunnerEventCredits: (
       amount: number,
-      legalAction?: LegalAction,
+      legalAction: LegalAction,
     ) => void;
   };
   events: {
@@ -180,9 +178,7 @@ function executePlayEventAction(
   const creditCost = expectedCreditCost;
   const availableWithoutSupport =
     host.state.runner.credits +
-    (host.payment.spendRunnerEventCredits
-      ? restrictedHostedCredits(host.state, "play_events")
-      : 0);
+    restrictedHostedCredits(host.state, "play_events");
   const namedIceDerezPrice = boundNamedIceDerezPrice(
     host.state,
     definition,
@@ -209,9 +205,7 @@ function executePlayEventAction(
   if (namedIceDerezPrice !== undefined)
     host.payment.spendCredits("runner", namedIceDerezPrice);
   spendPlayClicks(host, "runner", legalAction.costs[0]?.clicks ?? 1);
-  if (host.payment.spendRunnerEventCredits)
-    host.payment.spendRunnerEventCredits(creditCost, legalAction);
-  else host.payment.spendCredits("runner", creditCost);
+  host.payment.spendRunnerEventCredits(creditCost, legalAction);
   if (ability?.effects.some(e=>e.kind==="choose_stack_or_trash_program_install"))
     legalAction.temporaryProgramInstallPaid={credits:creditCost,clicks:legalAction.costs[0]?.clicks??1};
   if (ability?.effects.some(e=>e.kind==="uninstall_programs_search_stack_install"))
@@ -220,20 +214,16 @@ function executePlayEventAction(
     legalAction.payload = { ...legalAction.payload, exposurePlayPaidCredits: creditCost };
   if (ability?.effects.at(-1)?.kind === "optional_free_maintenance")
     legalAction.payload = { ...legalAction.payload, freeMaintenancePlayPaidCredits: creditCost };
-  host.zones.removeFromAllZones(cardId);
-  if (playedFromHeap)
+  if (playedFromHeap) {
+    removeFromAllZones(host.state, cardId);
     removeRunnerHeapPlayedPrep(host.state, legalAction, cardId);
-  else if (sourceDisposition?.kind === "remove_from_game_when_played") {
-    ensureSpecialZones(host.state).removedFromGame.push(cardId);
-    host.state.cardInstances[cardId] = {
-      ...mustInstance(host.state.cardInstances, cardId),
-      faceup: true,
-      zone: {
-        side: "special",
-        zone: "removed_from_game",
-        visibility: "public",
-      },
-    };
+  } else if (sourceDisposition?.kind === "remove_from_game_when_played") {
+    moveCard(
+      host.state,
+      cardId,
+      { side: "special", zone: "removed_from_game", visibility: "public" },
+      { faceup: true },
+    );
     legalAction.payload = {
       ...legalAction.payload,
       sourceRemoved: true,
@@ -242,12 +232,12 @@ function executePlayEventAction(
       specialZoneVisibility: "public",
     };
   } else {
-    host.state.runner.heap.push(cardId);
-    host.state.cardInstances[cardId] = {
-      ...mustInstance(host.state.cardInstances, cardId),
-      faceup: true,
-      zone: { side: "runner", zone: "heap" },
-    };
+    moveCard(
+      host.state,
+      cardId,
+      { side: "runner", zone: "heap" },
+      { faceup: true },
+    );
   }
   if(legalAction.temporaryProgramInstallPaid)
     host.state.cardInstances[cardId]!.temporaryProgramInstallOriginVersion=host.state.stateVersion+1;
@@ -276,13 +266,12 @@ function executePlayEventAction(
         throw new Error(
           "Das Event kann nach seiner Aufloesung nicht zurueckgenommen werden.",
         );
-      host.zones.removeFromAllZones(cardId);
-      host.state.runner.grip.push(cardId);
-      host.state.cardInstances[cardId] = {
-        ...mustInstance(host.state.cardInstances, cardId),
-        faceup: false,
-        zone: { side: "runner", zone: "grip" },
-      };
+      moveCard(
+        host.state,
+        cardId,
+        { side: "runner", zone: "grip" },
+        { faceup: false },
+      );
       legalAction.payload = {
         ...(legalAction.payload ?? {}),
         sourceReturnedToGrip: true,
@@ -383,14 +372,12 @@ function executePlayOperationAction(
   if (legalAction.payload?.cardId) {
     const cardId = String(legalAction.payload.cardId) as CardInstanceId;
     const definition = definitionFor(host.state, cardId);
-    host.zones.removeFromAllZones(cardId);
-    host.state.corp.archives.push(cardId);
-    host.state.cardInstances[cardId] = {
-      ...mustInstance(host.state.cardInstances, cardId),
-      faceup: true,
-      rezzed: true,
-      zone: { side: "corp", zone: "archives" },
-    };
+    moveCard(
+      host.state,
+      cardId,
+      { side: "corp", zone: "archives" },
+      { faceup: true, rezzed: true },
+    );
     const recovery=corpUtilityImplementationForDefinition(definition.id);
     if(recovery?.kind==="corp_archives_to_hq")bindActualArchivesRecovery(host.state,cardId,recovery,origin,operationCreditCost,legalAction.costs[0]?.clicks??1,legalAction);
     host.operations.resolveCorpOperation(definition, legalAction);

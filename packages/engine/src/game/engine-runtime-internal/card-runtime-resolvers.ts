@@ -3,6 +3,7 @@ import { createChronicleFlowCursor, reportChronicleFlowCursor } from "../../mech
 import { CHRONICLE_START_SLOTS } from "@netgrid/shared";
 import { deckSearchOrder } from "../hidden-zone/deck-search-order";
 import { fixedPlayCostCredits } from "../payment/play-cost";
+import { runnerInstallCreditCost } from "../payment/runner-install-cost";
 import {
   canPlayInstallThenCentralRun,
   queueInstallThenCentralRun,
@@ -12,7 +13,6 @@ import { evaluateRunStartEligibility } from "../run/run-start-eligibility";
 import { startRunnerDrawInstall } from "../install/runner-draw-install";
 import { runnerInstallAgendaCostPayable } from "../install/runner-install-agenda-cost";
 import { runnerDirectDrawProjectionPayload } from "../../ability-engine/runner-draw-projection";
-import type { RandomHqDiscardContext } from "@netgrid/shared";
 import { engineCardByDefinitionId } from "@netgrid/cards/engine";
 import {
   type CardDefinition,
@@ -28,16 +28,15 @@ import {
 } from "@netgrid/shared";
 import { selectedChoiceIds } from "../choices/choice-validation";
 import { hasFacedownRunnerResource, holdsEmptyWindows } from "../window-hold";
-import { definitionFor, mustInstance } from "../state/card-server-lookup";
-import {
-  rollDeterministicDie,
-  mustArrayValue,
-  nextRandom,
-} from "../state/draw-random";
+import { definitionFor } from "../state/card-server-lookup";
+import { rollDeterministicDie } from "../state/draw-random";
 import { credits } from "../state/economy-mutation";
 import { creditGainPublicPayload } from "../economy/credit-gain";
 import { hasSuccessfulRunThisTurn } from "../state/turn-flags-counters";
-import { removeFromAllZones } from "../state/zone-mutation";
+import {
+  removeFromAllZones,
+  trashRunnerGripCardToHeap,
+} from "../state/zone-mutation";
 import {
   addRunnerTagsWithPrevention,
   doDamage,
@@ -193,7 +192,7 @@ export function createCardRuntimeResolvers(
       candidate.cardId,
     );
     deps.trashRunnerInstalledCardToHeap(state, candidate.cardId, legalAction);
-    const discardedIds = randomCorpHqDiscard(state, candidate.amount, [
+    const discardedIds = deps.discardRandomCorpHqCards(state, candidate.amount, [
       52,
       candidate.definitionId,
       choice.stateVersion,
@@ -211,37 +210,6 @@ export function createCardRuntimeResolvers(
       corpHqAfter: state.corp.hq.length,
       randomCounterAfter: state.randomCounter,
     };
-  }
-
-  function randomCorpHqDiscard(
-    state: GameState,
-    amount: number,
-    purposePrefix: RandomHqDiscardContext,
-  ): CardInstanceId[] {
-    const discarded: CardInstanceId[] = [];
-    const discardCount = Math.min(
-      Math.max(0, Math.floor(amount)),
-      state.corp.hq.length,
-    );
-    for (let index = 0; index < discardCount; index += 1) {
-      const value = nextRandom(state, [...purposePrefix, index]);
-      const selectedIndex = Math.floor(value * state.corp.hq.length);
-      const cardId = mustArrayValue(
-        state.corp.hq,
-        selectedIndex,
-        "HQ-Discard-Auswahl fehlt.",
-      );
-      removeFromAllZones(state, cardId);
-      state.corp.archives.push(cardId);
-      state.cardInstances[cardId] = {
-        ...mustInstance(state.cardInstances, cardId),
-        faceup: true,
-        rezzed: true,
-        zone: { side: "corp", zone: "archives" },
-      };
-      discarded.push(cardId);
-    }
-    return discarded;
   }
 
   function installTargetBindingForDefinition(definition: CardDefinition) {
@@ -792,13 +760,9 @@ export function createCardRuntimeResolvers(
       selectionCount, gripTrashedCount: trashedIds.length,
     }, state.stateVersion + 1, selectionCount);
     for (const cardId of trashedIds) {
-      removeFromAllZones(state, cardId);
-      state.runner.heap.push(cardId);
-      state.cardInstances[cardId] = {
-        ...mustInstance(state.cardInstances, cardId),
-        faceup: true,
-        zone: { side: "runner", zone: "heap" },
-      };
+      trashRunnerGripCardToHeap(state, cardId, (id) =>
+        removeFromAllZones(state, id),
+      );
     }
     if (selectionCount > 0) {
       startSearchStackToGripActivation(
@@ -921,7 +885,7 @@ export function createCardRuntimeResolvers(
         state,
         legalAction,
         longtail.tagRunner,
-        "classic_corruption",
+        sourceDefinitionId,
       );
     if (state.runnerTurnFlags)
       state.runnerTurnFlags.stolenAgendaIdsThisTurn = (
@@ -1162,7 +1126,6 @@ export function createCardRuntimeResolvers(
     openPostMeatDamageReactionWindow,
     postMeatDamageHiddenResourceCandidates,
     resolvePostMeatDamageHiddenResourceChoice,
-    randomCorpHqDiscard,
     installTargetBindingForDefinition,
     requiresDataFortInstallTarget,
     runnerEventLongtailForDefinition,
@@ -1177,4 +1140,3 @@ export function createCardRuntimeResolvers(
     runnerDrawSummaryPublicPayload,
   };
 }
-import { runnerInstallCreditCost } from "../payment/runner-install-cost";

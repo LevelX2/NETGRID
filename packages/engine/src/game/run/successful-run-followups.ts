@@ -1,3 +1,4 @@
+import { moveCard } from "../state/move-card";
 import { spyCountersForServer } from "../state/fort-counter-readers";
 import { isChoiceSourceOf, readChoiceBindings } from "@netgrid/shared";
 import type {
@@ -29,7 +30,6 @@ import type {
   SuccessfulRunInterventionHost,
 } from "./successful-run-contracts";
 import { successfulRunServerId } from "./run-server-identities";
-import { cardInstanceWithoutCounters } from "../state/turn-flags-counters";
 
 export function applySuccessfulRunEndCreditTriggers(
   host: SuccessfulRunInterventionHost,
@@ -482,10 +482,7 @@ export function resolveSuccessfulRunFortCounterExpose(
 }
 
 export function trashTemporaryEncounterIce(
-  host: {
-    state: GameState;
-    zones: Pick<SuccessfulRunInterventionHost["zones"], "removeFromAllZones">;
-  },
+  host: { state: GameState },
   temporaryIceId: CardInstanceId,
   legalAction?: LegalAction,
 ): boolean {
@@ -496,14 +493,12 @@ export function trashTemporaryEncounterIce(
     !(host.state.specialZones?.setAside ?? []).includes(temporaryIceId)
   )
     return false;
-  host.zones.removeFromAllZones(temporaryIceId);
-  host.state.corp.archives.push(temporaryIceId);
-  host.state.cardInstances[temporaryIceId] = {
-    ...cardInstanceWithoutCounters(instance),
-    faceup: true,
-    rezzed: false,
-    zone: { side: "corp", zone: "archives" },
-  };
+  moveCard(
+    host.state,
+    temporaryIceId,
+    { side: "corp", zone: "archives" },
+    { faceup: true, rezzed: false },
+  );
   if (legalAction) {
     legalAction.payload = {
       ...(legalAction.payload ?? {}),

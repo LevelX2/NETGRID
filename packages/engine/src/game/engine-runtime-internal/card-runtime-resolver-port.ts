@@ -1,4 +1,3 @@
-import type { RandomHqDiscardContext } from "@netgrid/shared";
 /** Declarative typed port for the cardRuntimeResolvers composition group. */
 import type {
   CardHiddenReplacementLongtailImplementation,
@@ -35,11 +34,6 @@ export type CardRuntimeResolverPort = {
     legalAction: LegalAction,
     playerAction: PlayerAction,
   ) => void;
-  randomCorpHqDiscard: (
-    state: GameState,
-    amount: number,
-    purposePrefix: RandomHqDiscardContext,
-  ) => CardInstanceId[];
   installTargetBindingForDefinition: (
     definition: CardDefinition,
   ) =>

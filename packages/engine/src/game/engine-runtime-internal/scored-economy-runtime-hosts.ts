@@ -1,3 +1,4 @@
+import { moveCard } from "../state/move-card";
 import {
   activeCorpScoredTitleDifficultySources,
   corpHasScoredAgendaTitle,
@@ -377,14 +378,13 @@ export function createScoredEconomyRuntimeHosts(
       zones: {
         removeFromAllZones: (cardId) => removeFromAllZones(state, cardId),
         moveCardToArchivesFaceup: (cardId) => {
-          state.corp.archives.unshift(cardId);
-          state.cardInstances[cardId] = {
-            ...mustInstance(state.cardInstances, cardId),
-            faceup: true,
-            rezzed: true,
-            zone: { side: "corp", zone: "archives" },
-          };
-          settleArchiveServiceForTrash(state,state.cardInstances[cardId],"corp");
+          const trashed = moveCard(
+            state,
+            cardId,
+            { side: "corp", zone: "archives" },
+            { faceup: true, rezzed: true, index: 0 },
+          );
+          settleArchiveServiceForTrash(state, trashed, "corp");
         },
       },
       servers: {

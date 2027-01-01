@@ -1065,13 +1065,7 @@ export function createPendingChoiceRuntimeHosts(
         if (receipt.temporary) {
           if (
             !trashTemporaryEncounterIce(
-              {
-                state,
-                zones: {
-                  removeFromAllZones: (id) =>
-                    deps.removeFromAllZones(state, id),
-                },
-              },
+              { state },
               id,
               attributedAction,
             )

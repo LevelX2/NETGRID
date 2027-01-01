@@ -1,3 +1,4 @@
+import { moveCard } from "../state/move-card";
 import { createChronicleFlowCursor, reportChronicleFlowCursor } from "../../mechanics/chronicle-flow-cursor";
 import { CHRONICLE_START_SLOTS } from "@netgrid/shared";
 import {
@@ -42,7 +43,6 @@ import {
   setCardCounter,
   spendCardCounter,
 } from "../state/turn-flags-counters";
-import { removeFromAllZones } from "../state/zone-mutation";
 import {
   beginCorpDevelopmentTurn,
   refillBasicAdvanceCreditBank,
@@ -1302,15 +1302,8 @@ export function createTurnCorpStartRuntimeResolvers(
   ): CardInstanceId[] {
     const selected = state.corp.rd.slice(0, Math.max(0, Math.floor(maxCount)));
     for (const cardId of selected) {
-      removeFromAllZones(state, cardId);
-      state.corp.archives.push(cardId);
-      state.cardInstances[cardId] = {
-        ...mustInstance(state.cardInstances, cardId),
-        faceup: true,
-        rezzed: false,
-        zone: { side: "corp", zone: "archives" },
-      };
-      settleArchiveServiceForTrash(state, state.cardInstances[cardId], "corp");
+      const trashed = moveCard(state, cardId, { side: "corp", zone: "archives" }, { faceup: true, rezzed: false });
+      settleArchiveServiceForTrash(state, trashed, "corp");
     }
     return selected;
   }

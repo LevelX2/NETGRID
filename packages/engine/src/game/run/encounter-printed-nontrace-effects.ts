@@ -7,7 +7,6 @@ import {
 } from "@netgrid/shared";
 import { redirectRunAttack } from "./run-server-identities";
 import { abandonDelayedSuccessfulRun } from "./successful-run-interventions";
-import { removeFromAllZones } from "../state/zone-mutation";
 import { openRunnerSelectedTrashChoice } from "./runner-selected-trash-subroutine";
 import { canRunOnFort } from "./run-destination-lock";
 import { finishCounterReserveEncounter } from "../../mechanics/ice-counter-reserve";
@@ -865,10 +864,7 @@ export function prepareClassicDeflectorRedirect(
   // the private quote projection. It only trashes ICE still in set-aside.
   const temporaryIceId = run.delayedSuccessfulRun?.temporaryIceId;
   if (temporaryIceId && run.encounteredIceId === temporaryIceId)
-    abandonDelayedSuccessfulRun(
-      { state, zones: { removeFromAllZones: (id) => removeFromAllZones(state, id) } },
-      legalAction,
-    );
+    abandonDelayedSuccessfulRun({ state }, legalAction);
   const rezzedIceIndex = classicDeflectorEntryIndex(
     server.ice,
     (iceId) => state.cardInstances[iceId]?.rezzed === true,

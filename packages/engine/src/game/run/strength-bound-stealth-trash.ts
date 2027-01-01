@@ -7,7 +7,6 @@ import { cardImplementationForDefinitionId } from "../../card-implementations/re
 import { runnerInstalledCardIds } from "../../mechanics/runner-installed-cards";
 import { isCurrentTemporaryIceEncounter } from "../../mechanics/temporary-ice-encounter";
 import { definitionFor } from "../state/card-server-lookup";
-import { removeFromAllZones } from "../state/zone-mutation";
 import { buildLegalAction } from "../turn/action-builders";
 import { openInstalledIceTrashAttempt } from "./installed-ice-trash-protection";
 import { trashTemporaryEncounterIce } from "./successful-run-followups";
@@ -180,9 +179,6 @@ export function resolveStrengthBoundStealthTrash(
       !trashTemporaryEncounterIce(
         {
           state,
-          zones: {
-            removeFromAllZones: (cid) => removeFromAllZones(state, cid),
-          },
         },
         f.iceId,
         action,

@@ -23,7 +23,6 @@ import {
   startCorpArchivesToHqChoice,
   startCorpHqCardToRdChoice,
 } from "../hidden-zone/nonsearch-choice-handlers";
-import { spendRestrictedHostedCredits } from "../run/run-duration-payment";
 import { markFortActivityForRunGate } from "../run/fort-run-side-families";
 import { type PlayCardExecutionHost } from "../play/play-card-execution";
 import {
@@ -69,9 +68,6 @@ export function createPlayBoardRuntimeHosts(
         spendCredits: (amount) => spendCredits(state, "runner", amount),
         installProgram: (action) =>
           installCard(deps.installCardHost(state, undefined, output), action),
-      },
-      zones: {
-        removeFromAllZones: (cardId) => removeFromAllZones(state, cardId),
       },
       payment: {
         spendClick: (side) => spendClick(state, side),

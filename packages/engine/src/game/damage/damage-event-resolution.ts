@@ -1,3 +1,4 @@
+import { moveCard } from "../state/move-card";
 import { isPublicTrashTarget } from "../state/hosted-programs";
 import { captureRigTrash } from "../access/rig-trash-receipt";
 import { CARD_DEFINITIONS_BY_ID } from "../../card-definitions";
@@ -67,7 +68,6 @@ import {
   nextRandom,
   numberPayload,
   recordRunnerDamageDuringCurrentAction,
-  removeFromAllZones,
   requireDamageCoreHost,
   scoredAgendaKindForDefinition,
   scoredCorpAgendaIds,
@@ -126,14 +126,7 @@ export function doDamage(
   }
 
   for (const cardId of selected) {
-    removeFromAllZones(state, cardId);
-    state.runner.heap.push(cardId);
-    state.cardInstances[cardId] = {
-      ...mustInstance(state.cardInstances, cardId),
-      faceup: true,
-      rezzed: true,
-      zone: { side: "runner", zone: "heap" },
-    };
+    moveCard(state, cardId, { side: "runner", zone: "heap" }, { faceup: true, rezzed: true });
   }
 
   const summary: DamageSummary = {
