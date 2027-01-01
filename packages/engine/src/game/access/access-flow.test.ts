@@ -176,7 +176,6 @@ function makeHost(
     callbacks: {
       successfulRunProgramActions: () => [],
       runnerDuringRunCardImplementationLegalActions: () => [],
-      hiddenStackInstallRunActions: () => [],
     },
   };
 

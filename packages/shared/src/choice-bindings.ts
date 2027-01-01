@@ -556,11 +556,6 @@ const CHOICE_BINDING_LAYOUTS = {
     selectedSubtype: optional(text()),
   },
   "v1912.search_stack": versionOnly,
-  "v1915.revealed_stack_program_install": {
-    sourceCardId: card,
-    topCardIds: list(card, ","),
-    stateVersion: integer,
-  },
   "v1917.corp_hq_agenda_reveal": {
     sourceCardIds: list(card, ","),
     stateVersion: integer,

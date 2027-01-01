@@ -53,7 +53,6 @@ import { recordFortSequenceResult } from "../run/fort-sequence-result";
 import { corpGeneralCreditAvailability } from "../payment/corp-general-credit-availability";
 import type { RunnerSpecialTriggerExecutionResult } from "./runner-special-trigger-execution";
 import type { CounterUtilityTriggerExecutionResult } from "./counter-utility-trigger-execution";
-import type { HiddenZoneTriggerExecutionResult } from "./hidden-zone-trigger-execution";
 import {
   RESTRICTED_ACTION_GRANT_KEYS,
   currentRestrictedActionGrant,
@@ -136,11 +135,6 @@ export type TriggerAbilityExecutionHost = {
     handleCounterUtilityTriggerExecution: (
       legalAction: LegalAction,
     ) => CounterUtilityTriggerExecutionResult;
-  };
-  hiddenZone: {
-    handleHiddenZoneTriggerExecution: (
-      legalAction: LegalAction,
-    ) => HiddenZoneTriggerExecutionResult;
   };
 };
 
@@ -447,8 +441,6 @@ export function handleTriggerAbilityExecution(
   )
     return handled(legalAction);
   if (host.runFort.handleRunFortTriggerExecution(legalAction).handled)
-    return handled(legalAction);
-  if (host.hiddenZone.handleHiddenZoneTriggerExecution(legalAction).handled)
     return handled(legalAction);
   if (
     legalAction.payload?.runnerAbility === "decline_successful_run_extra_run"

@@ -5,7 +5,6 @@ import {
   type ChoiceRequest,
 } from "@netgrid/shared";
 import {
-  resolveRevealedStackProgramInstallSelection,
   resolvePaidStackProgramInstallSelection,
   resolveTemporaryProgramSearchInstallSelection,
   temporaryProgramInstallSourceZone,
@@ -38,22 +37,6 @@ export type SearchInstallExecutionPlan = SearchInstallIntent & {
 
 export type TemporaryProgramSearchInstallExecutionPlan = SearchInstallIntent & {
   isCardImplementationChoice: boolean;
-};
-
-export type RevealedStackProgramInstallExecutionPlan = {
-  sourceCardId: CardInstanceId;
-  topCardIds: readonly CardInstanceId[];
-  programCandidateIds: readonly CardInstanceId[];
-  selectedCardId?: CardInstanceId | undefined;
-  selectedCardDefinitionId?: CardDefinitionId | undefined;
-  destination: SearchInstallDestination;
-  shuffleNeeded: true;
-  freeInstall: boolean;
-  sourceTrashNeeded: boolean;
-  revealTopCards: true;
-  showToCorp: true;
-  installedProgramCount: 0 | 1;
-  selfTrashed: boolean;
 };
 
 export function resolvePaidStackProgramInstallIntent(input: {
@@ -178,113 +161,6 @@ export function buildTemporaryProgramSearchInstallResolvedPayload(
           publicRevealDefinitionId: plan.selectedCardDefinitionId,
         }
       : {}),
-  };
-}
-
-export function createRevealedStackNoProgramInstallIntent(input: {
-  sourceCardId: CardInstanceId;
-  topCardIds: readonly CardInstanceId[];
-  programCandidateIds: readonly CardInstanceId[];
-}): RevealedStackProgramInstallExecutionPlan {
-  if (input.programCandidateIds.length > 0)
-    throw new Error(
-      "Der offengelegte Stack-Plan hat installierbare Programme gefunden.",
-    );
-  return {
-    sourceCardId: input.sourceCardId,
-    topCardIds: [...input.topCardIds],
-    programCandidateIds: [],
-    destination: "install_program",
-    shuffleNeeded: true,
-    freeInstall: false,
-    sourceTrashNeeded: false,
-    revealTopCards: true,
-    showToCorp: true,
-    installedProgramCount: 0,
-    selfTrashed: false,
-  };
-}
-
-export function resolveRevealedStackProgramInstallIntent(input: {
-  choice: ChoiceRequest | undefined;
-  selectedCardId: CardInstanceId | undefined;
-  topCardIds: readonly CardInstanceId[];
-  programCandidateIds?: readonly CardInstanceId[] | undefined;
-  selectedCardDefinition:
-    | {
-        id: CardDefinitionId;
-        type: string;
-      }
-    | undefined;
-}): RevealedStackProgramInstallExecutionPlan {
-  const programCandidateIds =
-    input.programCandidateIds ??
-    input.choice?.options.map((option) => option.value as CardInstanceId) ??
-    [];
-  const selection = resolveRevealedStackProgramInstallSelection({
-    choice: input.choice,
-    selectedCardId: input.selectedCardId,
-    currentTopCardIds: input.topCardIds,
-    isSelectedProgram: input.selectedCardDefinition?.type === "program",
-  });
-  if (!programCandidateIds.includes(selection.selectedCardId))
-    throw new Error(
-      "Das gewaehlte Programm liegt nicht im offengelegten Stack-Kandidatenpool.",
-    );
-  const selectedDefinition = input.selectedCardDefinition;
-  if (!selectedDefinition)
-    throw new Error(
-      "Der offengelegte Stack-Plan kann nur ein Programm installieren.",
-    );
-  return {
-    sourceCardId: selection.sourceCardId,
-    topCardIds: [...input.topCardIds],
-    programCandidateIds: [...programCandidateIds],
-    selectedCardId: selection.selectedCardId,
-    selectedCardDefinitionId: selectedDefinition.id,
-    destination: "install_program",
-    shuffleNeeded: selection.shuffleNeeded,
-    freeInstall: true,
-    sourceTrashNeeded: true,
-    revealTopCards: true,
-    showToCorp: true,
-    installedProgramCount: 1,
-    selfTrashed: true,
-  };
-}
-
-export function buildRevealedStackNoProgramInstallResolvedPayload(
-  plan: RevealedStackProgramInstallExecutionPlan,
-  input: {
-    randomCounterAfter: number;
-  },
-): HiddenZonePayload {
-  return {
-    programFound: false,
-    installedProgramCount: plan.installedProgramCount,
-    selfTrashed: plan.selfTrashed,
-    randomCounterAfter: input.randomCounterAfter,
-  };
-}
-
-export function buildRevealedStackProgramInstallResolvedPayload(
-  plan: RevealedStackProgramInstallExecutionPlan,
-  input: {
-    randomCounterAfter: number;
-  },
-): HiddenZonePayload {
-  if (!plan.selectedCardDefinitionId)
-    throw new Error(
-      "Der offengelegte Stack-Plan hat kein installiertes Programm im Plan.",
-    );
-  return {
-    v1915RunnerProgramAbility: "top5_program_install",
-    hiddenZoneBarrier: true,
-    hiddenZoneAction: "revealed_stack_program_install",
-    installedProgramDefinitionId: plan.selectedCardDefinitionId,
-    installedProgramCount: plan.installedProgramCount,
-    selfTrashed: plan.selfTrashed,
-    randomCounterAfter: input.randomCounterAfter,
   };
 }
 

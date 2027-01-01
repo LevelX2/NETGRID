@@ -775,10 +775,6 @@ const WIRE_FORMAT: {
     "v1912.delayed_install_memory:card_1:card_2:start_turn:7::code gate",
   ],
   "v1912.search_stack": [{ stateVersion: 7 }, "v1912.search_stack:7"],
-  "v1915.revealed_stack_program_install": [
-    { sourceCardId: "card_1", topCardIds: ["a", "b"], stateVersion: 7 },
-    "v1915.revealed_stack_program_install:card_1:a,b:7",
-  ],
   "v1917.corp_hq_agenda_reveal": [
     { sourceCardIds: ["a", "b"], stateVersion: 7 },
     "v1917.corp_hq_agenda_reveal:a,b:7",
