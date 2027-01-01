@@ -495,7 +495,11 @@ Programme, Hardware und Ressourcen haben je einen Schacht mit eigener Farbe,
 die Programme zusätzlich eine MU-Anzeige. Ab 980 Pixel Zeilenbreite stehen
 Stack, Ablage und aus Korp-Sicht die Hand als Stapel neben dem Rig, darunter
 als kompakte Leiste. Die eigene Ablage öffnet sich wie die gegnerische in einem
-Dialog. Bietet eine Karte darin eine Aktion an, ist der Stapel markiert.
+Dialog. Die Kartenbreite in der geöffneten Runner-Ablage richtet sich nach
+der verfügbaren Breite, Höhe und Kartenanzahl. Unterhalb von 144 Pixeln
+Kartenbreite scrollt die Ablage vertikal, soweit eine Karte in die Breite
+passt. Die Überschrift kennzeichnet die Ablage für alle Karten gemeinsam.
+Bietet eine Karte darin eine Aktion an, ist der Stapel markiert.
 Das Rig lässt sich nicht einklappen, weil es selbst Platz spart.
 
 Vom ICE zum Runner folgen Programme, Hardware und Ressourcen. Deshalb

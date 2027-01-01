@@ -1,6 +1,6 @@
 "use client";
 
-import { useRef, useState, type CSSProperties, type ReactNode } from "react";
+import { useLayoutEffect, useRef, useState, type CSSProperties, type ReactNode } from "react";
 import { Maximize2 } from "lucide-react";
 import type { Side, VisibleCard } from "@netgrid/shared";
 import { useTranslations } from "use-intl/react";
@@ -9,11 +9,7 @@ import { CardView } from "../cards/CardView";
 import type { DisplayVisibleCard } from "../cards/card-view-model";
 import type { CardDisplayMode } from "../settings/settings-model";
 import { useWideBoard } from "./BoardLayout";
-import {
-  useFittedRows,
-  useScaleBounds,
-  useZoneCardStyle,
-} from "./card-row-fit";
+import { useScaleBounds } from "./card-row-fit";
 import { ZoneIdentityIcon } from "./ZoneFrame";
 
 // The hull around the Runner's zones on the playmat. Its raised part with the
@@ -113,8 +109,38 @@ export function RunnerHeapControl({
   const layoutT = useTranslations("Board.layout");
   const [open, setOpen] = useState(false);
   const dialog = useRef<HTMLDialogElement>(null);
-  const fitHeap = useFittedRows("zone");
-  const zoneCardsStyle: CSSProperties = useZoneCardStyle();
+  const grid = useRef<HTMLDivElement>(null);
+  useLayoutEffect(() => {
+    const panel = dialog.current;
+    const row = grid.current;
+    if (!open || !panel || !row) return;
+    const header = panel.querySelector("header")!;
+    const fit = () => {
+      const style = getComputedStyle(row);
+      const gap = parseFloat(style.columnGap);
+      const width = row.clientWidth - 2 * parseFloat(style.paddingInlineStart);
+      const height = parseFloat(getComputedStyle(panel).maxHeight)
+        - header.offsetHeight - 2 * parseFloat(style.paddingBlockStart) - 2;
+      // Try each readable column count. Larger heaps scroll vertically.
+      let best = 144;
+      for (let columns = 1; columns <= cards.length; columns++) {
+        const across = (width + gap) / columns - gap;
+        if (across <= best) break;
+        const rows = Math.ceil(cards.length / columns);
+        const down = ((height + gap) / rows - gap) * 5 / 7;
+        best = Math.max(best, Math.min(across, down));
+      }
+      row.style.setProperty("--heap-card-width", Math.floor(best) + "px");
+    };
+    fit();
+    const observer = new ResizeObserver(fit);
+    observer.observe(header);
+    window.addEventListener("resize", fit);
+    return () => {
+      observer.disconnect();
+      window.removeEventListener("resize", fit);
+    };
+  }, [open, cards.length]);
   const label = t("runnerHeapAria", { count: t("cardCount", { count }) });
   const top = cards.at(-1);
   const openHeap = () => {
@@ -151,6 +177,7 @@ export function RunnerHeapControl({
       <dialog
         ref={dialog}
         className="fortContents runnerHeapDialog"
+        style={{ "--heap-count": cards.length } as CSSProperties}
         aria-label={label}
         onClose={() => setOpen(false)}
         onClick={(event) => {
@@ -170,11 +197,7 @@ export function RunnerHeapControl({
           </header>
           {open &&
             (cards.length > 0 ? (
-              <div
-                className="runnerHeapDialogCards"
-                ref={fitHeap}
-                style={zoneCardsStyle}
-              >
+              <div className="runnerHeapDialogCards" ref={grid}>
                 {cards.map((card) => (
                   <CardView
                     key={card.instanceId}

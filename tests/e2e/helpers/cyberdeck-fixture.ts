@@ -19,6 +19,7 @@ export type DeckState = {
   acting?: string[];
   heapActing?: boolean;
   emptyHeap?: boolean;
+  heapCount?: number;
   locale?: "de" | "en" | "fr";
   boardView?: "tall" | "wide";
   ice?: number;
@@ -77,7 +78,8 @@ function script() {
           ];
           const spare = modules ? [card("spare", "program", "Ersatzklinge",
             { programReserve: { sourceCardId: "collector" } })] : [];
-          const heap = state.emptyHeap ? [] : [card("heap-0", "event", "Kaltstart"), card("heap-1", "event", "Schnellzugriff")];
+          const heap = Array.from({ length: state.emptyHeap ? 0 : (state.heapCount ?? 2) },
+            (_, i) => card("heap-" + i, "event", i ? "Schnellzugriff" : "Kaltstart"));
           const action = (id) => ({ actionId: "use-" + id, side, type: "use_ability", source: id,
             label: "Fähigkeit nutzen", costs: [], targetRequirements: [], payload: { cardId: id, cardInstanceId: id } });
           const ids = [...acting, ...(heapActing ? ["heap-0"] : [])];
