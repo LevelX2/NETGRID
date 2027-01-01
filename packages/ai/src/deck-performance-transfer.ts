@@ -248,6 +248,7 @@ export function exportPerformance(
       ? "source='vps'"
       : `source IN ('simulation','match') AND purpose!='training'
     AND coalesce(turns->>'$.storage','')!='lab-summary-1'
+    AND coalesce(turns->>'$.localOnly',0)=0
     AND players->>'$.runner.controller'!='human' AND players->>'$.corp.controller'!='human'`;
   const anchor =
     after === null

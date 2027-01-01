@@ -147,6 +147,49 @@ Alle Worktrees ermitteln über das gemeinsame Git-Verzeichnis denselben
 Standardpfad. `NETGRID_SELFPLAY_EVIDENCE_DB` oder `--db` darf ihn für Tests
 überschreiben. Die Datei liegt unter dem bestehenden `data/local/`-Ignore.
 
+## Verlustfreie Speicherung und Sicherung
+
+Die gemeinsame SQLite-Datei hält Ergebnis, Seed, Deckzuordnung, Build,
+Kennzahlen und Suchschlüssel direkt abfragbar. Die Registry schreibt
+Reproduktionsdaten in `pairings.reproduction_json` und HTML in
+`reports.html_body` als versionierten Zstandard-Text mit SHA-256 über die
+UTF-8-Originalbytes. Für lesbare Ausgaben die Registry-Funktionen
+`exportEvidenceSnapshot`, `writeEvidenceSnapshot` und `getStoredReport`
+verwenden. Der direkte SQL-Zugriff auf diese Spalten liefert die
+Speicherform. Ältere Klartextzeilen bleiben lesbar.
+
+Die Zugzähler in `deck_performance_games.turns` werden bei neuen zentralen
+Messungen verlustfrei als `lab-gzip-1` gespeichert. Der gemeinsame Leser
+`readPerformanceTurns` unterstützt auch vorhandene unkomprimierte Arrays.
+Bei einem Labor-Selbstspiel ohne Replay bleiben die Zugzähler lokal und
+die Freigabe für den Referenzexport entfällt. Alte reine Prüfnachweise
+(`lab-summary-1`) bleiben Prüfnachweise. Aus ihnen lassen sich keine
+Zugzähler gewinnen. Die Serienarchive im Labor bleiben davon getrennt.
+
+Die [rollierende Sicherung](deck-lab.md#automatischer-abgleich) übernimmt
+die komprimierten Felder direkt. Sie bleibt eine eigenständige SQLite-Datei.
+Ein zusätzliches Archiv und ein Entpacken beim Wiederherstellen entfallen.
+
+### Vorhandene Klartextbestände umstellen
+
+Nur bei einer beauftragten Bestandsumstellung im Hauptcheckout
+`node --max-old-space-size=4096 scripts/deck-lab/compact-registry.mjs --apply`
+verwenden. Vorher Speicherplatz, laufende Schreiber und bestehende Sicherung
+prüfen. Ein ruhiges Zeitfenster zwischen Messimporten wählen. Der Aufruf
+benötigt vorübergehend Platz für SQLite-Journal und Neuaufbau. Er ist
+kein täglicher Wartungsschritt.
+
+Die Umstellung prüft vor der Schreibsperre jede Umwandlung bytegenau.
+Bei konkurrierenden Änderungen vor dem Schreiben bricht sie ab. Sie
+vergleicht den vollständigen logischen Tabelleninhalt einschließlich
+Zeilen-IDs vor dem Commit, nach der SQLite-Verdichtung und vor dem
+Austausch der Sicherung. Ein Fehler innerhalb der Schreibtransaktion
+rollt diese zurück. Scheitert später die Sicherungsprüfung, bleibt die
+bisherige Sicherung bestehen. Ursache prüfen und auf dem bestätigten
+Stand erneut ausführen. Bereits gepackte Daten werden nicht doppelt
+komprimiert. Bei unvollständigem WAL-Checkpoint die Leser auslaufen
+lassen und den Platzbedarf einschließlich WAL erneut prüfen.
+
 ## Automatische Deckmessung
 
 Stand der Deckmessung 20.12.2026. Für Messziel, Vergleichsplanung,

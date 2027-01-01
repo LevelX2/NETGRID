@@ -524,6 +524,14 @@ test("job checks exact parties, backfills from read-only snapshots, blocks missi
     assert.equal(recoverPerformance(source, central).recovered, 1);
     assert.deepEqual(readFileSync(source), before);
     assert.equal(recoverPerformance(source, central).alreadyPresent, 1);
+    assert.equal(
+      db
+        .prepare(
+          "SELECT turns->>'$.storage' AS storage FROM deck_performance_games",
+        )
+        .get()?.storage,
+      "lab-gzip-1",
+    );
     assert.equal(jobPerformanceAudit(db, jobId).confirmed, 1);
     db.prepare("UPDATE games SET seed='other'").run();
     assert.throws(() => completeJob(db, { jobId }), /inconsistent/);

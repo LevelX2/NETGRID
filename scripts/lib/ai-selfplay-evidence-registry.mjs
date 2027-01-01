@@ -1,3 +1,5 @@
+import { packEvidence, unpackEvidence } from "./evidence-compression.mjs";
+import { readPerformanceTurns } from "../../packages/ai/src/deck-performance-storage.ts";
 import { execFileSync } from "node:child_process";
 import { createHash } from "node:crypto";
 import { existsSync, mkdirSync, readFileSync, readdirSync } from "node:fs";
@@ -316,9 +318,10 @@ export function jobPerformanceAudit(db, jobId) {
         !g.seed ||
         g.seed !== r.seed ||
         ![2, 3].includes(r.version) ||
-        !Array.isArray(JSON.parse(row.turns))
+        JSON.parse(row.turns)?.storage === "lab-summary-1"
       )
         return false;
+      readPerformanceTurns(row.turns);
       if (
         g.winner === "Aborted"
           ? r.status !== "interrupted"
@@ -543,7 +546,7 @@ export function recordReport(db, input) {
       input.recipient ?? input.series?.recipient ?? null,
       input.subject ?? null,
       status,
-      requireNonBlankText(input.htmlBody, "report.htmlBody"),
+      packEvidence(requireNonBlankText(input.htmlBody, "report.htmlBody")),
       input.outputPath ?? null,
       input.sentAt ?? null,
       input.createdAt ?? timestamp,
@@ -700,7 +703,7 @@ export function importPairingBundle(db, bundle) {
       pairing.winnerAnalysis ?? null,
       pairing.loserAnalysis ?? null,
       pairing.metaAnalysis ?? null,
-      json(pairing.reproduction ?? {}),
+      packEvidence(json(pairing.reproduction ?? {})),
       pairing.fullReviewMarkdown ?? null,
       pairing.legacySourcePath ?? null,
       timestamp,
@@ -1504,7 +1507,7 @@ export function importLegacyArtifacts(db, input) {
       insert.run(
         entry.name.replace(/\.html$/i, ""),
         json(ids),
-        readFileSync(path, "utf8"),
+        packEvidence(readFileSync(path, "utf8")),
         path,
         nowIso(),
       );
@@ -1638,6 +1641,7 @@ export function getStoredReport(db, reportId) {
   if (!row) throw new Error(`Unknown report: ${reportId}`);
   return {
     ...row,
+    html_body: unpackEvidence(row.html_body),
     covered_pairing_ids_json: parseJson(row.covered_pairing_ids_json, []),
   };
 }
@@ -1723,7 +1727,7 @@ function* evidenceSnapshotSections(db, pairingIds) {
     rows: pairings(),
     project: (row) => ({
       ...row,
-      reproduction_json: parseJson(row.reproduction_json, {}),
+      reproduction_json: JSON.parse(unpackEvidence(row.reproduction_json)),
     }),
   };
   yield {

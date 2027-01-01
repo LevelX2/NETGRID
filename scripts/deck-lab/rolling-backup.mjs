@@ -50,7 +50,7 @@ function snapshotCounts(db) {
   );
 }
 
-function validate(path, previous) {
+function validate(path, previous, verify) {
   const copy = new DatabaseSync(path);
   try {
     // One closed file must be sufficient for recovery and atomic replacement.
@@ -65,6 +65,7 @@ function validate(path, previous) {
       copy.prepare("PRAGMA foreign_key_check").get()
     )
       throw Error("lab_backup_invalid");
+    verify?.(copy);
     const counts = snapshotCounts(copy);
     if (
       previous &&
@@ -78,7 +79,7 @@ function validate(path, previous) {
   }
 }
 
-export async function rollBackup(source, directory) {
+export async function rollBackup(source, directory, verify) {
   const target = join(directory, name);
   const lock = target + ".lock";
   mkdirSync(lock);
@@ -97,7 +98,7 @@ export async function rollBackup(source, directory) {
     try {
       const file = join(stage, name);
       await backup(source, file, { rate: 1024 });
-      validate(file, previous);
+      validate(file, previous, verify);
       if (!targetState(file) || initial !== targetState(target))
         throw Error("lab_backup_changed");
       renameSync(file, target);
