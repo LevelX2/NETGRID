@@ -331,7 +331,7 @@ import {
   menuMusicAllowed,
   sessionStatus,
 } from "../features/app-shell/session-presentation";
-import { RecentGamesPanel } from "../features/recent/RecentGamesPanel";
+import { PersonalGamesPanel } from "../features/recent/PersonalGamesPanel";
 import { GameOverModal } from "../features/results/GameOverModal";
 import { type AiPacingMode } from "../features/settings/settings-model";
 
@@ -1363,11 +1363,6 @@ function GamePage({
     serverUnavailable,
     accountActiveMatches,
     accountMatchCapacity,
-    recentGameResults,
-    recentGameResultsLoading,
-    recentGameResultsError,
-    recentGameResultsUpdatedAt,
-    refreshRecentGameResults,
   } = useMatchLists({
     accessBlocked: betaAccess.seatBlocked,
     accountId: accountSession.account?.accountId,
@@ -3581,16 +3576,11 @@ function GamePage({
     ) : null;
   const recentGamesPanelProps = {
     activeGames: continueGames(false),
-    results: recentGameResults,
-    loading: recentGameResultsLoading,
-    error: recentGameResultsError,
-    updatedAt: recentGameResultsUpdatedAt,
-    accountMode: Boolean(accountSession.account),
+    accountId: betaAccess.seatBlocked ? undefined : accountSession.account?.accountId,
     onRefresh: () => {
-      void refreshRecentGameResults();
       void refreshOwnActiveMatches();
     },
-  } satisfies ComponentProps<typeof RecentGamesPanel>;
+  } satisfies ComponentProps<typeof PersonalGamesPanel>;
   const publicReporting =
     accountSession.accessPolicy?.issueReportingEnabled === true;
   const privateDiagnostics =
@@ -4112,7 +4102,7 @@ function GamePage({
               )}
             </>
           ),
-          recent: <RecentGamesPanel {...recentGamesPanelProps} />,
+          recent: <PersonalGamesPanel {...recentGamesPanelProps} />,
           options: <OptionsPanel {...optionsPanelProps} />,
           account: <AccountPanel accountSession={accountSession} />,
         }}

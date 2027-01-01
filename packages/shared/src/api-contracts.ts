@@ -337,6 +337,7 @@ export type ApiAccountStatistics = {
     side?: Side;
     opponentKind?: ApiPlayerIdentityKind;
     matchMode?: ApiMatchMode;
+    outcome?: ApiAccountStatisticsOutcome;
   };
   totals: ApiAccountStatisticsBucket & {
     selfPlay: number;
@@ -555,6 +556,8 @@ export type ApiRecentResultEntry = ApiRecentGameResult | ApiRecentSeriesResult |
 
 export type ApiPersonalRecentResults = {
   schemaVersion: "netgrid-personal-recent-results-v1";
+  history: ApiAccountMatchHistory;
+  statistics: ApiAccountStatistics;
   generatedAt: string;
   results: ApiRecentResultEntry[];
 };

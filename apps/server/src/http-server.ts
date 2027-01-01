@@ -4221,16 +4221,21 @@ async function routeHttp(
         accountAuth,
       );
       if (!auth) return;
-      const gameResults = await accountStatistics.gameResultsForAccount(
-        auth.account.accountId,
-      );
-      const matchIds = gameResults.map((result) => result.originMatchId);
-      const limit = Number(url.searchParams.get("limit") ?? 20);
+      const query = accountMatchHistoryQueryFromUrl(url);
+      const accountId = auth.account.accountId;
+      const [history, statistics] = await Promise.all([
+        accountStatistics.matchHistoryForAccount(accountId, query),
+        accountStatistics.statisticsForAccount(accountId, query),
+      ]);
+      // A filtered page contains individual games, including games in a series.
+      const matchIds = history.entries.map((entry) => entry.matchId);
       response.setHeader("cache-control", "no-store");
       sendJson(response, 200, {
         schemaVersion: "netgrid-personal-recent-results-v1",
-        generatedAt: new Date().toISOString(),
-        results: await service.listPersonalRecentGameResults(matchIds, limit),
+        generatedAt: history.generatedAt,
+        history,
+        statistics,
+        results: await service.listPersonalRecentGameResults(matchIds, matchIds.length, false),
       });
       return;
     }
@@ -8824,11 +8829,15 @@ async function optionalAccountIdentity(
 }
 
 function accountStatisticsQueryFromUrl(url: URL): AccountStatisticsQuery {
+  const outcome = url.searchParams.get("outcome");
   const period = url.searchParams.get("period");
   const side = url.searchParams.get("side");
   const opponentKind = url.searchParams.get("opponentKind");
   const matchMode = url.searchParams.get("matchMode");
   return {
+    ...(outcome === "win" || outcome === "loss" || outcome === "draw" || outcome === "abandoned"
+      ? { outcome }
+      : {}),
     ...(period === "30d" || period === "90d" || period === "all"
       ? { period }
       : {}),

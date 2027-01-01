@@ -536,7 +536,7 @@ export class SqliteAccountStatisticsStorage implements AccountStatisticsStorage 
       byMode,
       byMatchFormat,
       series:
-        query.side || query.matchMode
+        query.side || query.matchMode || query.outcome
           ? emptySeriesStatistics()
           : aggregateSeriesStatistics(this.db, accountId, query, now),
     };
@@ -796,6 +796,7 @@ export class AccountMatchStatisticsService {
     const period = query.period ?? "all";
     const generatedAt = this.now();
     const filters = {
+      ...(query.outcome ? { outcome: query.outcome } : {}),
       ...(query.side ? { side: query.side } : {}),
       ...(query.opponentKind ? { opponentKind: query.opponentKind } : {}),
       ...(query.matchMode ? { matchMode: query.matchMode } : {}),
@@ -885,6 +886,7 @@ export class AccountMatchStatisticsService {
 
 export type AccountStatisticsQuery = {
   period?: ApiAccountStatisticsPeriod;
+  outcome?: ApiAccountStatisticsOutcome;
   side?: Side;
   opponentKind?: ApiPlayerIdentityKind;
   matchMode?: ApiMatchMode;
@@ -1196,6 +1198,10 @@ function sqliteGameFilter(
     clauses.push("completed_at >= ?");
     params.push(completedSince);
   }
+  if (query.outcome) {
+    clauses.push("outcome = ?");
+    params.push(query.outcome);
+  }
   if (query.side) {
     clauses.push("side = ?");
     params.push(query.side);
@@ -1341,7 +1347,7 @@ async function aggregateStatisticsInMemory(
     (byMatchFormat[record.matchFormat] ??= statisticsBucket()).abandoned += 1;
   }
   const series =
-    query.side || query.matchMode
+    query.side || query.matchMode || query.outcome
       ? emptySeriesStatistics()
       : seriesStatistics(
           (await storage.listSeriesResultsForAccount(accountId)).filter(
@@ -1458,6 +1464,7 @@ function gameMatchesQuery(
 ): boolean {
   if (!withinPeriod(record.completedAt, query.period ?? "all", now))
     return false;
+  if (query.outcome && record.outcome !== query.outcome) return false;
   if (query.side && record.side !== query.side) return false;
   if (query.opponentKind && record.opponentKind !== query.opponentKind)
     return false;

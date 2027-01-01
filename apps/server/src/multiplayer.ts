@@ -7049,6 +7049,7 @@ export class MultiplayerService {
   async listPersonalRecentGameResults(
     matchIds: readonly string[],
     limit = 20,
+    groupSeries = true,
   ): Promise<RecentGameResultEntry[]> {
     const uniqueMatchIds = [...new Set(matchIds)];
     if (uniqueMatchIds.length === 0) return [];
@@ -7071,7 +7072,7 @@ export class MultiplayerService {
       if (reason !== "match_aborted" && reason !== "match_offline_timeout") return [];
       return [{...recentDeckMode(record), entryType:"unrated", resultId: record.match.matchId, matchId:record.match.matchId, matchMode:record.match.mode, matchFormat:record.match.settings.matchFormat, finishedAt:record.lifecycleResult!.occurredAt, reason, participantNames:participantNamesForReplay(record)}];
     });
-    return [...recentGameResultEntriesFor(records, limit, true), ...unrated]
+    return [...recentGameResultEntriesFor(records, limit, true, groupSeries), ...unrated]
       .sort((a, b) => b.finishedAt.localeCompare(a.finishedAt))
       .slice(0, Math.max(1, Math.min(50, Math.floor(limit))));
   }
@@ -12703,6 +12704,7 @@ function recentGameResultEntriesFor(
   records: StoredMatch[],
   limit: number,
   personal = false,
+  groupSeries = true,
 ): RecentGameResultEntry[] {
   const normalizedLimit = Number.isFinite(limit) ? Math.floor(limit) : 20;
   const cappedLimit = Math.max(1, Math.min(50, normalizedLimit));
@@ -12712,7 +12714,7 @@ function recentGameResultEntriesFor(
     Boolean(candidate.resultSnapshot),
   )) {
     const seriesId = record.match.series?.seriesId;
-    if (seriesId)
+    if (groupSeries && seriesId)
       seriesGroups.set(seriesId, [
         ...(seriesGroups.get(seriesId) ?? []),
         record,

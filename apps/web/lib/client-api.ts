@@ -50,9 +50,9 @@ export type PublicMatchesResponse = {
   error?: { message: string };
 };
 
-export type RecentGameResultsResponse = Partial<ApiPersonalRecentResults> & {
-  error?: { message: string };
-};
+export type RecentGameResultsResponse =
+  | (ApiPersonalRecentResults & { error?: never })
+  | { error: { message: string }; results?: never };
 
 export function fromInitialResponse(
   response: CreateMatchResponse,
@@ -277,12 +277,17 @@ export async function fetchPublicMatches(
   return payload;
 }
 
-export async function fetchPersonalRecentGameResults(): Promise<RecentGameResultsResponse> {
+export async function fetchPersonalRecentGameResults(
+  params = new URLSearchParams(),
+  signal?: AbortSignal,
+): Promise<RecentGameResultsResponse> {
+  const query = new URLSearchParams(params);
+  query.set("limit", "20");
   let response: Response;
   try {
     response = await fetch(
-      `${configuredServerHttp()}/api/account/recent-results?limit=20`,
-      { cache: "no-store", credentials: "include" },
+      `${configuredServerHttp()}/api/account/recent-results?${query}`,
+      { cache: "no-store", credentials: "include", signal: signal ?? null },
     );
   } catch {
     throw new ServerConnectionError();

@@ -349,7 +349,6 @@ test.describe("V1.0.7 Browser-E2E und Visual QA", () => {
     for (const text of [
       "Porträt ändern",
       "Konto",
-      "Spielstatistik",
       "Sicherheit",
       "Administration",
     ]) {
@@ -430,7 +429,6 @@ test.describe("V1.0.7 Browser-E2E und Visual QA", () => {
       for (const text of [
         "Porträt ändern",
         "Konto",
-        "Spielstatistik",
         "Sicherheit",
       ]) {
         await expect(
@@ -483,6 +481,12 @@ test.describe("V1.0.7 Browser-E2E und Visual QA", () => {
         breakdownCard(alpha.page, labels.againstAi).locator("strong"),
       ).toHaveText("1");
 
+      const opponent = alpha.page.locator(".accountStatisticsFilters").getByLabel(labels.opponent);
+      await opponent.selectOption("ai");
+      await expect(statisticCard(alpha.page, labels.games).locator("strong")).toHaveText("1");
+      await expect(alpha.page.locator(".recentGamesList > li")).toHaveCount(1);
+      await opponent.selectOption("all");
+      await expect(alpha.page.locator(".recentGamesList > li")).toHaveCount(2);
       await openAccountStatistics(beta.page);
       await expect(
         statisticCard(beta.page, labels.games).locator("strong"),
@@ -543,8 +547,7 @@ test.describe("V1.0.7 Browser-E2E und Visual QA", () => {
     await expect(
       panel.getByRole("heading", { name: "StatsAlpha" }),
     ).toBeVisible();
-    await panel.getByText("Spielstatistik", { exact: true }).click();
-    await expect(panel.locator(".accountStatisticsPanel")).toBeVisible();
+    await expect(panel.getByText("Spielstatistik", { exact: true })).toHaveCount(0);
     await panel.getByRole("button", { name: "Abmelden", exact: true }).click();
     const dialog = page.getByRole("alertdialog", { name: "Abmelden" });
     await expect(dialog).toContainText("Verbindung zur laufenden Partie");
@@ -558,8 +561,11 @@ test.describe("V1.0.7 Browser-E2E und Visual QA", () => {
         await expect(button).toBeInViewport({ ratio: 1 });
     }
     await nav.getByRole("button", { name: "Optionen öffnen" }).click();
+    await nav.getByRole("button", { name: "Meine Spiele öffnen" }).click();
+    await page.locator(".personalStatistics summary").click();
+    await expect(page.locator(".accountStatisticsPanel")).toBeVisible();
     await profile.click();
-    await expect(panel.locator(".accountStatisticsPanel")).toBeVisible();
+    await expect(panel.locator(".accountStatisticsPanel")).toHaveCount(0);
     await nav.getByRole("button", { name: "Zurück zum aktiven Spiel" }).click();
     await page.setViewportSize(VIEWPORTS.desktop);
     await expect(page.getByTestId("active-board")).toBeVisible();
@@ -749,10 +755,8 @@ async function openAccountStatistics(
   page: import("@playwright/test").Page,
 ): Promise<void> {
   await expect(page.getByTestId("setup-screen")).toBeVisible();
-  await page.getByRole("button", { name: /Stats(Alpha|Beta).*Profil/ }).click();
-  const statistics = page.locator("details.accountSegment").filter({
-    has: page.getByText("Spielstatistik", { exact: true }),
-  });
+  await page.getByRole("button", { name: "Meine Spiele", exact: true }).click();
+  const statistics = page.locator("details.personalStatistics");
   if ((await statistics.getAttribute("open")) === null)
     await statistics.locator("summary").click();
   await expect(
