@@ -656,6 +656,16 @@ Die bestehende Hand-/Cleanup-Projektion übernimmt diesen Fact auch am letzten
 Klick; eine noch offene Such- oder Zielwahl zertifiziert keine fertige Rückgabe.
 Nicht unterstützte Folgeprojektion bleibt weiterhin eine Replan-Grenze.
 
+Beim Austausch im Fort und bei der letzten Entnahme bindet die
+[Corp-Planung](../../../packages/ai/src/plans/corp-root-availability.ts)
+die tatsächlich entfernten Karten an die aktuelle Engine-Projektion.
+Die [Restzugsuche](../../../packages/ai/src/plans/turn-remainder-search.ts)
+führt entfernte Quellen im Archiv und streicht ein verschwundenes Fort
+als Einbauziel. Einen Austausch und einen Einbau unter Erhalt der Quelle
+prüft sie getrennt. Eine Entnahme vor dem Austausch bleibt möglich,
+solange der anschließende Einbau noch zu seiner Bindung passt. Bei
+unbekanntem Ergebnis wartet die weitere Planung auf die neue Stellung.
+
 Bekannte Agenda-Punktkosten bleiben Teil der exakten Ressourcenprojektion.
 Der Frame übernimmt ausschließlich den eigenen aktuellen Punktestand; ein
 zertifizierter Schritt zieht seinen endlichen `agendaPointCost` ab. Die
