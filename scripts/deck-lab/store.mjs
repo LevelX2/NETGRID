@@ -562,8 +562,11 @@ export function audit(j) {
       players: JSON.parse(row.players),
     };
     let metrics;
-    if (archived) {
-      const receipt = JSON.parse(row.turns);
+    // A series can still have open cases after earlier games were imported.
+    const receipt =
+      archived || mode === "session" ? JSON.parse(row.turns) : null;
+    const compact = archived || receipt?.storage === "lab-archive-1";
+    if (compact) {
       metrics = JSON.parse(row.metrics);
       check(
         receipt?.storage === "lab-archive-1" &&
@@ -580,7 +583,7 @@ export function audit(j) {
         "lab_measurement_changed",
       );
     }
-    validateGame(p, x, g, archived);
+    validateGame(p, x, g, compact);
     games.push({
       x,
       revision: row.revision,
@@ -623,6 +626,7 @@ export function adopt(j, dest, through) {
     "lab_adoption_range",
   );
   const selected = audit(j).filter((row) => row.x.b <= through);
+  check(!selected.some(({ g }) => g.pauses), "lab_already_archived");
   check(selected.length === j.p.size * through, "lab_incomplete_blocks");
   return tx(dest, () =>
     performanceBatch(dest, (append) =>
@@ -637,6 +641,7 @@ export function appendVerified(dest, append, p, selected) {
     "select result,players from deck_performance_games where source='simulation' and revision=? and result->>'$.matchId'=?",
   );
   for (const { g, slim, revision, buildNumber } of selected) {
+    check(!g.pauses, "lab_already_archived");
     for (const row of lookup.all(revision, g.matchId)) {
       const other = JSON.parse(row.result);
       const players = JSON.parse(row.players);

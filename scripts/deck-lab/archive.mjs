@@ -94,7 +94,7 @@ function runtime(j) {
 // Only explicitly reviewed legacy data can supply a digest of the retained columns.
 // The automatic queue never supplies it. A crash after
 // commit leaves a valid archive and at worst an extra, hash-bound worker.
-export function archive(j, registry, expect, legacyReceipt) {
+export function archive(j, registry, expect, legacyReceipt, partial = false) {
   const { db } = j;
   const preview = tx(db, () => {
     const s = status(j),
@@ -105,15 +105,21 @@ export function archive(j, registry, expect, legacyReceipt) {
         (j.p.cfg.purpose === "selfplay" ||
           (j.p.cfg.purpose === "reference" &&
             ["session", "archived"].includes(mode))) &&
-        s.state === "completed" &&
+        (partial
+          ? mode === "session" &&
+            ["review", "stage"].includes(s.state) &&
+            s.verified > 0 &&
+            legacyReceipt === undefined
+          : s.state === "completed") &&
         !s.error &&
         (!s.failures || mode === "session" || mode === "archived") &&
-        !s.failed &&
+        (partial || !s.failed) &&
         !s.open &&
         s.verified === s.attempts - s.failures &&
-        s.verified === j.p.size * j.p.cfg.stages.at(-1) &&
+        s.verified + s.failed ===
+          (partial ? s.stageTarget : j.p.size * j.p.cfg.stages.at(-1)) &&
         !db.prepare("SELECT 1 FROM attempts WHERE ended IS NULL").get() &&
-        !existsSync(join(j.dir, "diagnostics.sqlite")) &&
+        !diagnosisPending(j.dir) &&
         j.queueDb
           .prepare(
             "SELECT 1 FROM jobs WHERE id=? AND dir=? AND hash=? AND package=?",
@@ -134,6 +140,7 @@ export function archive(j, registry, expect, legacyReceipt) {
       j.dir,
       j.hash,
       j.package,
+      partial,
       rows.map((r) => [r.game, r.checksum, r.metrics]),
     ]);
     const file =
@@ -148,6 +155,7 @@ export function archive(j, registry, expect, legacyReceipt) {
           "UPDATE deck_performance_games SET turns=? WHERE id=? AND sample=?",
         );
         for (const row of rows) {
+          if (row.g.pauses) continue;
           const { turns, ...result } = row.g;
           const pauses = intervals(turns, { notice: 1 }).map(
             ({ priority, overlap, ...p }) => p,
@@ -162,13 +170,15 @@ export function archive(j, registry, expect, legacyReceipt) {
             "lab_archive_write",
           );
         }
-        if (mode === "session") {
+        if (mode === "session" && !partial) {
           // All cases now have confirmed measurements. Retain the issue code
           // and attempt provenance, not the detailed failure payload.
           db.exec("UPDATE attempts SET details=NULL WHERE error IS NOT NULL");
         }
-        if (mode === "legacy") initializeStorage(db, "archived");
-        else db.exec("UPDATE lab_storage SET mode='archived'");
+        if (!partial) {
+          if (mode === "legacy") initializeStorage(db, "archived");
+          else db.exec("UPDATE lab_storage SET mode='archived'");
+        }
         if (legacyReceipt !== undefined)
           check(
             legacyReceipt === retainedDigest(db),
@@ -190,10 +200,38 @@ export function archive(j, registry, expect, legacyReceipt) {
       check(legacyReceipt === retainedDigest(db), "lab_archive_legacy_changed");
     if (preview.file) unlinkSync(runtime(j).file);
   }
-  return { ...preview, archived: expect !== undefined };
+  return { ...preview, archived: !partial && expect !== undefined };
 }
 
-// Only a new main selfplay enqueue opts in. Never infer eligibility from
+function diagnosisPending(dir) {
+  const file = join(dir, "diagnostics.sqlite");
+  if (!existsSync(file)) return false;
+  const db = new DatabaseSync(file, { readOnly: true });
+  try {
+    if (
+      !db
+        .prepare(
+          "SELECT 1 FROM sqlite_schema WHERE type='table' AND name='investigations'",
+        )
+        .get()
+    )
+      return true;
+    const rows = db.prepare("SELECT state,folder FROM investigations").all();
+    return (
+      !rows.length ||
+      rows.some(
+        (r) =>
+          r.state !== "cleaned" ||
+          !/^[0-9a-f-]{36}$/.test(r.folder) ||
+          existsSync(join(dir, "diagnostics", r.folder, "trace.jsonl.gz")),
+      )
+    );
+  } finally {
+    db.close();
+  }
+}
+
+// Only registered jobs opt in. Never infer eligibility from
 // the age of a directory, the existence of a result, or the absence of a worker.
 function checkDirectory(dir, parent) {
   check(
@@ -237,7 +275,7 @@ export function archiveCommand(j, expect, legacyReceipt) {
   });
 }
 
-export function archiveDue(q, registry, parent) {
+export function archiveDue(q, registry, parent, synced = new Set()) {
   const result = { completed: [], errors: [] };
   if (
     !registry
@@ -254,7 +292,7 @@ export function archiveDue(q, registry, parent) {
     )
     .all();
   if (!pending.length) return result;
-  // A partial import must leave the worker and the full measurements intact.
+  // Only fully verified slots from the synchronized stage can be condensed.
   const imported = new Map(
     registry
       .prepare(
@@ -264,7 +302,8 @@ export function archiveDue(q, registry, parent) {
       .map((r) => [r.job + "/" + r.plan_hash, r.n]),
   );
   for (const { id, games, hash, dir } of pending) {
-    if (imported.get(id + "/" + hash) !== games) continue;
+    const count = imported.get(id + "/" + hash);
+    if (!count || (count !== games && !synced.has(id))) continue;
     let j;
     try {
       checkDirectory(dir, parent);
@@ -272,10 +311,30 @@ export function archiveDue(q, registry, parent) {
       check(j.dir === dir && j.hash === hash, "lab_job_changed");
       const s = status(j);
       if (
+        synced.has(id) &&
+        ["stage", "review"].includes(s.state) &&
+        s.storage === "session" &&
+        !s.error &&
+        count === s.verified &&
+        !diagnosisPending(dir)
+      ) {
+        const { fingerprint } = archive(
+          j,
+          registry,
+          undefined,
+          undefined,
+          true,
+        );
+        archive(j, registry, fingerprint, undefined, true);
+        q.prepare("UPDATE lab_archive_queue SET error=NULL WHERE id=?").run(id);
+        continue;
+      }
+      if (
+        count !== games ||
         s.state !== "completed" ||
         s.error ||
         (s.failures && !["session", "archived"].includes(s.storage)) ||
-        existsSync(join(dir, "diagnostics.sqlite"))
+        diagnosisPending(dir)
       )
         continue;
       if (s.storage === "archived" && !existsSync(join(dir, "game.mjs"))) {
@@ -304,7 +363,7 @@ export function archiveDue(q, registry, parent) {
   return result;
 }
 
-export function archiveAfterSync(q) {
+export function archiveAfterSync(q, synced) {
   if (
     !hasArchiveQueue(q) ||
     !q
@@ -312,5 +371,5 @@ export function archiveAfterSync(q) {
       .get()
   )
     return;
-  return withEvidence((db, parent) => archiveDue(q, db, parent));
+  return withEvidence((db, parent) => archiveDue(q, db, parent, synced));
 }

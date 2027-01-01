@@ -74,13 +74,18 @@ Replaybestätigte Messungen behalten komprimierte Zugzähler für den
 Referenzexport. Diese Zähler sind kein vollständiger Aktionsverlauf.
 
 Die [automatische Archivierung](../../runbooks/deck-lab.md#serien-archivieren)
-beginnt nach vollständigem Abgleich neuer regulärer Serien mit der zentralen
-Messdatenbank. Ein behobener Fehlstart zählt nach dem bestätigten Nachspiel
-als erledigt. Ohne zusätzliche Sicherung entfallen lokale Zugdetails und
-Fehlerdetails. Kennzahlen und zusammengefasste Pausen bleiben erhalten.
-Berichte und Vergleiche bleiben möglich. Wer später neue Kenngrößen aus
-den einzelnen Zügen berechnen will, braucht dafür noch vorhandene Zugdaten.
-Offene Fehler, gesonderte Diagnosen und Altbestände bleiben geschützt.
+verdichtet die bestätigten Partien schon nach dem Abgleich einer Etappe.
+Offene Fehler behalten ihre Nachweise. Auch in einer gemischten Serie
+bleiben die bereits gewerteten Spiele einzeln prüfbar. Der spätere
+Abgleich übernimmt nur hinzukommende Messungen und prüft vorhandene
+Zuordnungen. Eine beschädigte Zuordnung stoppt die Übernahme.
+
+Nach dem vollständigen Abschluss entfallen die ausführlichen Fehlerdetails.
+Die Kennzahlen und zusammengefassten Pausen bleiben erhalten. `report`
+und `collect` erzeugen bei Bedarf einen aktuellen Bericht. Der Betrieb
+benötigt weder eine Folge von Zwischenberichten noch eine dauerhafte Kopie
+des Simulators. Die [Aufbewahrungsregeln](../../runbooks/deck-lab.md#arbeitsdateien-bereinigen)
+gelten auch für die tägliche Laborbetreuung.
 
 ## Betrieb und Fehlerbehebung
 

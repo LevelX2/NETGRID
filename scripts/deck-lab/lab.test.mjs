@@ -728,9 +728,30 @@ test("session retry closes only the failed original across builds and archives a
       /not_failed/,
     );
     await inspectFailures(j, () => assert.fail("no automatic replay"));
-    const issue = collect(j).issues[0];
+    assert.equal(status(j).report, null);
+    const firstReport = collect(j);
+    const issue = firstReport.issues[0];
     assert.equal(issue.revision, p.cfg.revision);
     assert.equal(issue.details.owner, "fixture-owner");
+    const partial = () => archiveDue(q, registry, home, new Set([j.id]));
+    registry.exec(
+      "SAVEPOINT corrupt; UPDATE deck_performance_games SET metrics='{}'",
+    );
+    assert.deepEqual(partial().errors, [
+      { id: j.id, error: "lab_archive_registry" },
+    ]);
+    assert.ok(audit(j)[0].g.turns);
+    registry.exec("ROLLBACK TO corrupt; RELEASE corrupt");
+    assert.deepEqual(partial(), { completed: [], errors: [] });
+    assert.equal(status(j).archiveError, null);
+    assert.equal(status(j).state, "review");
+    assert.equal(read().batches[0].rows.length, 0);
+    assert.equal(read().archived[0].rows.length, 1);
+    const again = collect(j);
+    assert.deepEqual(again.files, firstReport.files);
+    assert.equal(again.issues[0].details.owner, "fixture-owner");
+    assert.ok(audit(j)[0].g.pauses);
+    assert.equal(audit(j)[0].g.turns, undefined);
     const original = audit(j)[0];
     control(j, "retry", { case: first.key });
     j.db.close();
@@ -898,7 +919,8 @@ test("slim storage defers workers, keeps metrics and release data and archives o
       return m;
     });
     assert.equal(status(j).state, "completed", status(j).error);
-    assert.equal(status(j).sequence, 1);
+    assert.equal(status(j).sequence, 0);
+    assert.equal(status(j).report, null);
     const before = audit(j),
       oldProfiles = profiles(before);
     const read = (db) =>

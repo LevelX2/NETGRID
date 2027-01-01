@@ -13,6 +13,8 @@ try {
 const { queue, job, run } = await import("./store.mjs");
 const { prepareSeries, currentSnapshot } = await import("./start-current.mjs");
 const { execute, block } = await import("./dispatch.mjs");
+// Load the synchronizer together with its store before a long series.
+const { synchronize } = await import("./sync.mjs");
 const q = queue();
 let j = job(q, process.argv[2]);
 try {
@@ -31,7 +33,6 @@ try {
     j.p.cfg.purpose !== "diagnostic"
   ) {
     try {
-      const { synchronize } = await import("./sync.mjs");
       await synchronize(q, [j.id]);
     } catch (error) {
       j.db

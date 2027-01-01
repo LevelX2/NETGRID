@@ -72,17 +72,17 @@ export function reviewedJobs(q, ids) {
         rows.length === s.verified && s.verified + s.failed === s.stageTarget,
         "lab_incomplete_audit",
       );
-      if (sealed) {
-        archived.push({ id, hash: j.hash, p: j.p, rows });
-        continue;
-      }
+      const confirmed = rows.filter(({ g }) => g.pauses);
+      if (confirmed.length)
+        archived.push({ id, hash: j.hash, p: j.p, rows: confirmed });
+      if (sealed) continue;
       batches.push({
         id,
         planHash: j.hash,
         p: j.p,
         failed: s.failed,
         error: s.error,
-        rows,
+        rows: rows.filter(({ g }) => !g.pauses),
       });
     } finally {
       j.db.close();
@@ -283,7 +283,10 @@ export async function synchronize(q, ids, { publish = false } = {}) {
       archived: archived.map((j) => j.id),
       skippedJobs: skipped,
       backup: copy,
-      automaticArchive: archiveAfterSync(q),
+      automaticArchive: archiveAfterSync(
+        q,
+        new Set(batches.filter((b) => b.rows.length).map((b) => b.id)),
+      ),
     };
     if (!publish) return summary;
     const { packets, ...stats } = releaseSelection(db);
