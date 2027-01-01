@@ -827,7 +827,7 @@ ging. Deshalb beginnt die Prüfung bei der Entstehung der Alternativen.
 | --- | --- |
 | 1. [Alle zehn Module umstellen](#umstellung-aller-zehn-planmodule) | Für jedes Modul sind Oldboys Vorauswahl und Maestros Fachauskünfte in den tatsächlich benutzten Wegen getrennt und einzeln belegt. |
 | 2. [Vollständigkeit und Zusammenspiel prüfen](#gemeinsame-abnahme-aller-zehn-module) | Alle zehn Einzelabnahmen gelten auf demselben Stand. Auch bei konkurrierenden Plänen, über einen Zugwechsel und nach neuer Information stimmen die Auskünfte. |
-| 3. Bewertung weiterentwickeln | Erst jetzt prüfen, wie der [gemeinsame Vergleich](#wie-der-gemeinsame-vergleich-entscheidet) belegte Unterschiede in Zeit, Schutz, Ertrag und Risiko gewichtet. An gleichen Wegen die Wirkung der Bewertung isolieren. |
+| 3. [Bewertung weiterentwickeln](#strategische-bewertung-an-gegenfällen-prüfen) | Erst jetzt prüfen, wie der [gemeinsame Vergleich](#wie-der-gemeinsame-vergleich-entscheidet) belegte Unterschiede in Zeit, Schutz, Ertrag und Risiko gewichtet. An gleichen Wegen die Wirkung der Bewertung isolieren. |
 | 4. Suche und Ausführung optimieren | Bei gleicher Bewertung zeigen, welche spielbaren Wege die Suche erreicht und welche Folge tatsächlich ausgeführt wird. Suchgrenze, neue Information, zulässige Neuplanung und verlorene Bindung auseinanderhalten. Antwortzeiten am neuen Stand prüfen. |
 | 5. Spielstärke messen | Erst bei belegter Wirkung in Entwicklungsstellungen über [Umfang und Zweck eines Spielvergleichs](#wann-lohnt-sich-eine-größere-serie) entscheiden. Eine große Serie setzt einen eigenen Auftrag voraus. |
 
@@ -1452,6 +1452,58 @@ dass die Entscheidung auf vollständigen, belastbaren Angaben beruht.
 Ein Wechsel der Aktion oder ein Spielstärkegewinn ist dafür kein
 Erfordernis. Die [Fragen des Gesamtkatalogs](#strategischer-gesamtkatalog-als-zentrales-arbeitsprinzip)
 gelten danach weiter für die Bewertung.
+
+### Strategische Bewertung an Gegenfällen prüfen
+
+**Eine auffällige Partie liefert eine Frage.** Für eine Änderung der
+Bewertung muss sich erklären lassen, unter welchen Bedingungen die
+bevorzugte Strategie ihren Vorteil verliert. Die
+[Prüfstellungen aus Manhunt Pressure Bureau gegen R&D Express](#manhunt-pressure-bureau-gegen-rd-express)
+dienen schon bei der gemeinsamen Modulabnahme dazu, fehlende Auskünfte
+zu finden. Erst danach folgt der Vergleich der Gewichte.
+
+1. **Die erste Abweichung finden.** Vom legalen Einstieg bis zum
+   ausgeführten Schritt verfolgen, welche Fortsetzungen das Modul
+   anbietet, welche eine Pflicht ausschließt, welche die Suche erreicht
+   und für welche ein belastbarer Preis vorliegt. Eine verlorene
+   Fortsetzung, ein unbegründeter Vorrang oder ein fehlender Wert
+   gehören an die jeweils verantwortliche Stelle. Eine Gewichtungsfrage
+   bleibt, wenn dieselben vollständig beschriebenen Wege im
+   [gemeinsamen Vergleich](#wie-der-gemeinsame-vergleich-entscheidet)
+   in eine fragwürdige Reihenfolge geraten.
+2. **Den Gegenfall vor der Änderung bestimmen.** Mit dem
+   [Gesamtkatalog](#strategischer-gesamtkatalog-als-zentrales-arbeitsprinzip)
+   die entscheidende Größe benennen. Je Variante nur eine Voraussetzung
+   ändern. Ein weiteres Fort kann bei drei freien Plätzen wenig bringen,
+   bei drei belegten Plätzen aber die erste rechtzeitige Wertung
+   ermöglichen. Festhalten, welche Auskunft sich ändern muss und wann
+   die bisherige Wahl sinnvoll bleibt. So lässt sich auch eine zu starke
+   Korrektur erkennen.
+3. **Folgen vergleichen.** Aus derselben Ausgangslage zunächst nur den
+   Einstieg vorgeben. Danach beide Seiten mit ihrem jeweiligen Wissen
+   frei entscheiden lassen. Gezielte Antworten wie einen sofortigen
+   Run gesondert kennzeichnen. Bis zur gleichen Frist prüfen, ob der
+   erwartete Nutzen eintritt. Dazu gehören die erste erreichbare Wertung,
+   die freien Mittel nach der Abwehr, die Kosten eines Zugriffs für den
+   Runner und die noch nutzbaren Alternativen. Bei einem Planwechsel
+   die neue Information oder die verlorene Voraussetzung benennen.
+4. **Übertragbarkeit prüfen.** Allgemeine Gewichte erst ändern, wenn
+   derselbe Fehler in unabhängigen Partien verschiedener Deckfamilien
+   auftritt. Bei festen Angeboten und Zugenden die alte und neue
+   Bewertung vergleichen. Dann prüfen, ob Suche und Ausführung die
+   Änderung bis aufs Brett bringen. Auch unveränderte Wahlen und
+   Verschlechterungen festhalten. Alle Varianten eines Ursprungs bleiben
+   zusammen in der Entwicklung. Für den
+   [Spielstärkevergleich](#voraussetzungen-für-einen-neuen-spielvergleich)
+   unabhängige Starts zurückhalten und Siegerwechsel in beide Richtungen
+   zählen.
+
+Einzelne bessere Züge belegen noch keinen Gewinn an Spielstärke.
+Für eine [gelernte Bewertung](#phase-e--lernen) sind später besonders
+die Fälle interessant, in denen vollständig beschriebene Alternativen
+wiederholt falsch eingeordnet werden. Dafür zählt, was die andere Wahl
+aus derselben Stellung bewirkt. Der spätere Sieger allein verrät das
+nicht.
 
 ### Voraussetzungen für einen neuen Spielvergleich
 
@@ -3725,6 +3777,123 @@ Beim Abgleich der Vorschau mit dem letzten Klick gilt derselbe
 Ausgangspunkt. Die Vorschau nennt den Gesamtwert. Weist der letzte
 Klick nur die Veränderung aus, ergibt erst die Summe aus Ausgangswert
 (`originValue`) und Veränderung den vergleichbaren Wert.
+
+### Manhunt Pressure Bureau gegen R&D Express
+
+**Entwicklungsstellungen aus einer Partie.** Am 1. Januar 2027 gewann
+der menschliche Runner gegen Maestro 0.1 mit 8:0 Agendapunkten.
+Die [lokale Analyse-API](../../runbooks/maintenance-control-plane.md)
+lieferte für `match_8543370b40f659fb` alle 142 Corp-Entscheidungen.
+Die Nummern unten sind die damaligen `decisionIndex`-Werte. Der genaue
+Code-Stand des laufenden Bots ist offen. Die Engine bestätigte die
+ausdrücklich genannten Gegenwege ab dem gespeicherten Zustand. Ob der
+aktuelle Maestro sie frei wählt und wie der Runner antwortet, bleibt
+zu prüfen. Alle Fälle gehören zum selben Ursprung.
+
+#### Einbauort und Verlust einer Einnahmequelle
+
+**Zug 11, Entscheidung 33.** Auf der aktiven BBS-Flüsterkampagne in
+Fort 1 lagen noch zehn Credits. Maestro ersetzte sie durch
+*City Surveillance*. Der Runner entfernte die neue Karte für zwei
+Credits. Beide Einbauorte kamen aus der Bestrafungsplanung. In der
+regulären Suche entfiel der Neubau. Der strategische Vergleich wies
+den Austausch als `unpriced_asset_loss` aus und behielt die Vorauswahl.
+
+Die Engine bestätigte den separaten Einbau für denselben letzten Klick.
+Auch hier blieben vier Credits und fünf Handkarten, die Kampagne blieb
+liegen. Eine Entnahme stattdessen ergab sechs Credits und sechs
+Handkarten. Den Verlust der künftigen Entnahmen mit ihren Klickkosten
+und dem Risiko einer Entfernung bewerten. Die zehn gespeicherten Credits
+sind kein frei verfügbares Geld. Als Gegenfall den Restvorrat verringern
+und prüfen, wann der Platz wichtiger wird. Die neue
+[Bestrafungsplanung](#einzelabnahme-der-bestrafungsplanung) hat den
+Austausch derselben Markierungsquelle bereits geprüft. Hier geht beim
+Austausch eine Einkommensquelle verloren.
+
+#### Vier leere Forts und eine Agenda im HQ
+
+**Züge 13, 19, 21 und 23, Entscheidungen 42, 58, 63 und 68.** Maestro
+baute zweimal *Keeper*, dann zweimal *Quandary* vor je ein neues Fort.
+*Bioweapons Engineering* lag bereits im HQ. Beim zweiten Fort ließ der Neubau
+vier freie Credits übrig, der Ausbau von Fort 1 nur drei. Beim dritten und vierten Fort führte die Vorauswahl jeweils
+zum Ausbau von Fort 1. Beide Wege erhielten +2. Im Gleichstand blieben
+beim Neubau sechs statt fünf beziehungsweise acht statt sieben freie
+Credits. Der gesparte Credit entschied (`free_credits`).
+
+Bei 68 prognostizierte Maestro nach beiden ICE-Einbauten zwei Geldklicks.
+Nach dem Ausbau verwarf er den Agendaeinbau wegen einer Finanzierungslücke.
+Die Engine bestätigte zwei weitere Folgen ab sieben Credits und drei Klicks.
+
+| Vorgegebene Folge in Fort 1 | Stand vor der Runner-Antwort |
+| --- | --- |
+| Agenda einbauen und zweimal entwickeln | Fünf Credits, zwei Marker, Keeper |
+| Quandary vor Keeper setzen, Agenda einbauen und einmal entwickeln | Fünf Credits, ein Marker, beide ICE noch inaktiv |
+
+Die gemeinsame Aktivierung beider ICE kostet sechs Credits. Die legale
+Folge belegt also keine gesicherte Wertung. Neubau, Ausbau, sofortigen
+Agendaeinbau und Geld zuerst bis zur nächsten Wertungsmöglichkeit
+vergleichen. Belegung der anderen Forts, sichtbaren Brecher und verfügbare
+Credits einzeln variieren. Welchen Zugriff verhindert oder verteuert das
+zusätzliche ICE, und welcher Platz wird rechtzeitig gebraucht?
+
+#### Die erste Auszahlung im Einbauzug
+
+**Zug 35, Entscheidungen 108 und 109.** Bei drei Credits und zwei Klicks
+nahm Maestro zweimal Grundgeld. Vor dem Abwurf hatte er fünf Credits
+und sechs Handkarten. Für die zweite BBS-Flüsterkampagne waren alle vier
+Forts und ein Neubau im Vergleich. Keines der aufgezeichneten Zugenden
+enthielt Einbau, Rez und Entnahme. Bei 117 warf Maestro die Karte ab.
+
+Die Engine bestätigte bei 108 den Einbau in Fort 1, den kostenlosen Rez
+und die Entnahme von zwei Credits. Es blieben ebenfalls fünf Credits,
+aber nur fünf Handkarten und 14 Credits auf der Kampagne. Prüfen, ob
+die [Wirtschaft](#einzelabnahme-der-wirtschaft) diese Folge auch nach
+einem Vorschlag der Handplanung bis zur Auszahlung verfolgt. Den ersten
+Ertrag von späteren Entnahmen trennen. Als Gegenfälle den letzten Klick
+anderweitig binden oder den Runner die Kampagne sofort entfernen lassen.
+
+#### Agenda-Stau und erzwungene Suche nach Schutz
+
+**Züge 29 bis 45, Entscheidungen 88 bis einschließlich 138.** An 25
+Klickentscheidungen erhielten 430 legale direkte Agendaeinbauten keinen
+eigenen Preis. Davon entfielen 185 auf Vorrang (`priority`) und 245 auf
+fehlende Projektbewertungen (`missing_project_quote`). Gezählt sind
+Karte und Ort je Entscheidung, einschließlich Wiederholungen. Ein
+Wertungsplan konnte trotzdem über einen vorbereitenden Schritt in die
+Suche gelangen.
+
+**Entscheidung 133** trennt die Gefahr vom Nutzen der Reaktion. Bei vier
+Agenden im HQ und fünf Runner-Punkten kann ein Zugriff das Spiel beenden.
+Das Wertungsmodul kannte 16 Möglichkeiten zur Verwahrung. Der Vorrang
+P2 für die Suche nach HQ-Schutz ließ im Vergleich nur den Nachzug zu. Unter den sechs
+verbliebenen Karten war genau ein ICE, ein Datenwall. Nach dem Ziehen
+blieb ein Klick. Der Einbau vor vier ICE hätte alle vier Credits gekostet.
+Für den Rez fehlte dann ein Credit. Zudem konnte die sichtbare Korrosion
+die Mauer kostenlos brechen. Maestro zog eine fünfte Agenda.
+
+Die Engine bestätigte als Alternative *Bioweapons Engineering* in Fort 2
+und einen Geldklick. Vier Karten blieben im HQ und fünf Credits verfügbar.
+Die Gefahr an beiden Orten gemeinsam prüfen. Auch dieser Einbau kann
+den Runner gewinnen lassen. Den Nachzug mit einer Variante vergleichen,
+in der ein verbleibendes ICE noch bezahlbar ist und den Zugriff tatsächlich
+verändert. Wann rechtfertigt die Bedrohung den Vorrang genau dieser Aktion?
+
+#### Vorbereitung und tatsächlicher Einsatz des ICE
+
+**Züge 43 und 45, Entscheidungen 132–133 und 138–139.** Maestro bereitete
+*Bioweapons Engineering* zuerst mit *Filter* in Fort 2 vor und zog dann
+für HQ. Später baute er für dieselbe Agenda einen Datenwall vor Fort 3.
+Der Einbau der Agenda folgte in Fort 1. Dort war der Zugriff laut
+Vorschau bezahlbar. Der Runner stahl die letzten drei Punkte.
+
+Nach jedem vorbereitenden Klick prüfen, welcher Ort und welche Absicht
+den Ausbau begründet haben. Die freie Neubewertung darf den Ort wechseln.
+Dann muss erkennbar sein, was den Wechsel erklärt und welchen Nutzen
+der bereits bezahlte Ausbau noch hat. Als Kontrolle dienen die
+Entscheidungen 78, 86 und 142 in Fort 1. Der damalige Engine-Beleg
+weist für Korrosion gegen den Datenwall jeweils null Brecherkosten aus.
+Auf den Rez zu verzichten war damit nachvollziehbar. Beim früheren
+Einbau in Entscheidung 74 war Korrosion noch nicht sichtbar.
 
 ### Datenmaurer im offenen Fort
 
