@@ -6,19 +6,20 @@ welchen Verlust muss sie verhindern und welcher andere Siegweg bleibt offen?
 
 ## Arbeitsstand
 
-**Oberste Priorität hat die vollständige Umstellung aller zehn Planmodule.**
-Nach dem [Umsetzungsplan](#umsetzungsplan-für-maestro) sind
-**9 von 10 Modulen einzeln abgenommen.** Auf die [Bestandsaufnahme](#bestandsaufnahme-der-zehn-module)
-folgten [Hand und Agenden](#einzelabnahme-von-hand-und-agenden),
+**Alle zehn Planmodule sind einzeln abgenommen.** Als Nächstes folgt die
+[gemeinsame Abnahme aller zehn Module](#gemeinsame-abnahme-aller-zehn-module)
+auf demselben Entwicklungsstand. Erst danach stehen weitere Änderungen
+an Bewertung, Suche oder Ausführung an.
+
+Auf die [Bestandsaufnahme](#bestandsaufnahme-der-zehn-module) folgten
+[Hand und Agenden](#einzelabnahme-von-hand-und-agenden),
 [Wirtschaft](#einzelabnahme-der-wirtschaft), [Wertung](#einzelabnahme-der-wertung),
 [Verteidigung](#einzelabnahme-der-verteidigung), [Wertungsfort](#einzelabnahme-des-wertungsforts),
 [Fallen und Bluff](#einzelabnahme-von-fallen-und-bluff),
 [Bestrafung planen](#einzelabnahme-der-bestrafungsplanung),
-[Bestrafung ausführen](#einzelabnahme-der-bestrafungsausführung) und
-[Virusdruck](#einzelabnahme-des-virusdrucks).
-Als Nächstes folgt **Zugabschluss**.
-Die [gemeinsame Abnahme](#gemeinsame-abnahme-aller-zehn-module)
-geht jeder weiteren Optimierung von Bewertung, Suche und Ausführung voraus.
+[Bestrafung ausführen](#einzelabnahme-der-bestrafungsausführung),
+[Virusdruck](#einzelabnahme-des-virusdrucks) und
+[Zugabschluss](#einzelabnahme-des-zugabschlusses).
 
 **Die bisherige Schlussprüfung bleibt pausiert.** Nach [Paar 53](#unterbrechungen-der-schlussprüfung)
 liegen 51 von 1.280 vollständigen Paaren vor. Sie bleiben dem damaligen
@@ -176,7 +177,7 @@ bleiben nutzbar.
 | Bestrafung planen · `corp.punish_campaign` · [Abgenommen](#einzelabnahme-der-bestrafungsplanung) `d122fb28dd` | Auslöser, Markierung, Trace, Zahlungsfolge, Klicks, Schaden und Prävention je Folge ausweisen. Gesicherte Siegwege von solchen trennen, die eine bestimmte Runner-Antwort voraussetzen. | Gleicher Einstieg, konkurrierende Verwendung, fehlende Mittel, Prävention und ein früherer Runner-Sieg sind geprüft. Die gewählte Folge erreicht den Ausführer mit den gebundenen Quellen und Zielen. |
 | Bestrafung ausführen · `corp.execute_punish_sequence` · [Abgenommen](#einzelabnahme-der-bestrafungsausführung) `7019cc7ae7` | Die gebundene Folge schrittweise ausführen. Aktuelle Quelle, Kosten, Ziel, Auswahl und Gültigkeit an den auftraggebenden Plan zurückmelden. | Gebot, Zielreihenfolge und tatsächliche Zahlungen sind geprüft. Nach einer legalen Antwort bestätigt die Kampagne den zweiten Treffer oder gibt den Sieganspruch frei. Eine unpassende Pflichtauswahl stoppt ohne Zielwechsel. |
 | Virusdruck · `corp.respond_to_virus_pressure` · [Abgenommen](#einzelabnahme-des-virusdrucks) `2e27434881` | Globale, lokale und gezielte Entfernung mit Aufschub vergleichen. Wirkung, Pflichtziehung, Aktionsschuld, Finanzierung und entgangene Wertung ausweisen. | Gleiche Markerzahl mit unterschiedlicher Wirkung, Erhaltung durch den Runner, Auswahl durch die Korp, Rettung bei null Klicks sowie rechtzeitige und zu teure Wertung sind geprüft. |
-| Zugabschluss · `corp.complete_turn` · Offen | Offene Pflichten, verfallende Klicks, kostenlose Aktionen, mögliche Aktivierungen und nötige Abwürfe ausweisen. Den Zug nur nach bestätigter Wahl beenden. Dasselbe gilt für den Verzicht im eingeschränkten Einbaufenster. | Vorzeitiges Ende und Ende bei null Klicks mit und ohne kostenlose Wertung prüfen. Eine Zahlung oder Auswahl offenlassen. Am nächsten Zugbeginn prüfen, welche Bindungen anderer Pläne noch gelten. |
+| Zugabschluss · `corp.complete_turn` · [Abgenommen](#einzelabnahme-des-zugabschlusses) `80beaebb25` | Freie Aktionen, Aktivierungen, Restklicks, Zahlungen und Abwürfe im aktuellen und im erreichten Zustand ausweisen. Die Ausführung an die bestätigte Wahl binden. | Restklicks, kostenlose Wertung und Zusatzaktion, Zahlung, Abwurf, Kartenwirkung, Einbauverzicht und Zugwechsel sind geprüft. Unterschiedliche Abwurffolgen bleiben offen. |
 
 Die letzte Spalte nennt unterscheidende Gegenproben. Für die Vollständigkeit
 zählt die [Abdeckung aller produktiven Wege](#umstellung-aller-zehn-planmodule)
@@ -881,7 +882,7 @@ Schritten. Die Zuordnung folgt den [Einstiegen im Prüfablauf](../../runbooks/co
 | Bestrafung planen | `punishSignals` hält die Empfehlung und den Bedarf an Karten oder Geld. `independentPunishOrder` erschließt weitere aktuelle Befehle mit eigenem Auftrag. | `punishForAction` unterscheidet die Folgen desselben Einstiegs. `punishWindow` prüft die erreichte Stellung erneut. [Geprüft](#einzelabnahme-der-bestrafungsplanung) sind freie Mittel, Gebote, Prävention und die Übergabe der gewählten Folge. |
 | Bestrafung ausführen | `punishSequenceModule` übernimmt nur aktuelle Befehle mit vollständiger Auskunft der Engine und offenem Auftrag der Kampagne. | `immediatePunishOrder` bindet das Gebot oder die bezahlte Zielwahl. [Geprüft](#einzelabnahme-der-bestrafungsausführung) sind die gewählte Kartenfähigkeit, beide Auswahlfenster und der neue Auftrag nach einer Runner-Antwort. |
 | Virusdruck | `buildCorpVirusPressureSignals` liefert die Empfehlung und den Rettungsnachweis. `virusForAction` erfasst auch zurückgestellte Wege. `projectedVirusWindow` prüft die erreichte Lage erneut. | Die Engine belegt Wirkung und Frist. Die Wirtschaft finanziert die Entfernung, die Wertung nutzt die frei gewordene Gelegenheit. Der gemeinsame Vergleich berücksichtigt auch den Aufschub durch einen fremden Plan. |
-| Zugabschluss | `admissibleCompletionCandidates` prüft das aktuelle Zugende und noch offene freiwillige Aktionen. `restrictedWindowCompletionCandidates` verlangt für den Verzicht die ausdrücklichen Ablehnungen der zuständigen Module. | Ende und Verzicht nur im aktuellen Fenster ausführen. Die Hand entscheidet über den anschließenden Pflichtabwurf. Eine rein mechanische Einzeloption kann bereits die Fensterauflösung übernehmen. |
+| Zugabschluss | Die [Abschlussauskunft](../../../packages/ai/src/plans/corp-turn-completion.ts) liest alle gültigen Angebote. Die [Vorschau](../../../packages/ai/src/simulation/corp-projected-plan-check.ts) fragt die zuständigen Module an der erreichten Stellung erneut. | Das [Abschlussmodul](../../../packages/ai/src/plans/turn-completion-plan-module.ts) bindet Zugende, Prioritätspass und Verzicht auf Einbauaktionen getrennt. Nur das aktuelle Regelende erhält die Bestätigung. Über die folgende Abwurfwahl entscheidet die Handplanung. |
 
 **Aufrufnachweis am Ausgangsstand.** In neun gezielt ausgewählten Fällen
 aus sieben Dateien erschienen alle zehn Module mit mindestens einem
@@ -1414,6 +1415,71 @@ bestanden zusätzlich mit der im Speicher eingesetzten KI-Sicht aus
 belegen die Bindung an die legale Aktion, die Folgewirkung und das Replay. Für reine Information
 und weitere mögliche Umwandlungen der Marker gibt es keinen eigenen
 gemeinsamen Preis. Die stärkere Spielweise bleibt offen.
+
+### Einzelabnahme des Zugabschlusses
+
+**Abgenommen auf `80beaebb25`.** Ein Zugende in der Vorschau beantwortet
+die Frage, was der Runner bei dieser Fortsetzung vorfände. Ob die Korp
+das Aktionsfenster jetzt schließen darf, entscheiden die aktuellen
+Angebote und die [Abschlussbestätigung](turn-campaign-planner.md#75-zugabschluss).
+Beide Bots brauchen dafür bei null Klicks die ausdrückliche Ablehnung
+aller anderen Angebote durch die zuständigen Module. Ein offener
+Restklick sperrt den regulären Abschluss weiterhin.
+
+**Was Maestro zusätzlich erfährt.** Die [Abschlussauskunft](../../../packages/ai/src/plans/corp-turn-completion.ts)
+zählt die legalen Angebote der erreichten Stellung vor der Auswahl
+von Fortsetzungen. Sie zeigt die fällige Zahlung, zweckgebundene
+Credits und den Handüberhang. So bleibt nach Grundgeld eine mögliche
+Zusatzaktion aus *Bitte niemanden würgen* sichtbar, auch wenn die Suche
+diese Aktivierung nicht fortsetzen kann. Dieser Weg erhält vorerst
+keinen Endpreis. Nach dem echten Geldklick lösen beide Bots die
+Zusatzaktion über die Wirtschaft ein. Bei der *Sicherheitsnetz-Optimierung*
+stehen vier kostenlose Wertungsvarianten offen. Beide Bots werten vor
+dem Zugende. Die freiwillige Aktivierung einer eingebauten Karte bleibt
+gesondert bewertbar. Abwarten berücksichtigt nur die inaktive Karte.
+
+**Welche Folgen belegt sind.**
+
+- Bei sechs bekannten Nicht-Agenden im HQ und einem Limit von fünf
+  prüft die [Engine](corp-agenda-risk-projection.md) nach dem letzten
+  Geldklick alle sechs Abwürfe. Im geprüften Fall geht das gemeinsame
+  Risiko in den Preis ein. Eine Agenda in der Hand lässt die Auswahl
+  offen. Bei sieben Karten reicht Grundgeld ebenfalls nicht für diesen
+  Nachweis. Nach einem ICE-Einbau vor F&E genügt ein Abwurf. Die Engine zieht
+  den fälligen Credit genau einmal ab. Über offene Zahlungen entscheidet
+  weiterhin das zuständige Planmodul. Den Abwurf selbst
+  wählt die Handplanung am neuen Zustand.
+- Der Kauf aus *Projekt Metaframe* und das Regelende heißen beide
+  `end_turn`. Auch bei umgekehrter Angebotsreihenfolge bleibt der
+  [Kauf bei der Verteidigung](corp-plan-contracts.md#wertungsgebundener-fortstärkekauf-am-zugende).
+  Nur das Regelende erhält die Bestätigung. Sie erlischt auch dann, wenn
+  die Engine im nächsten Zug die gleiche Aktionskennung ausgibt.
+- Nach dem Einbau der *Datenmaurer* über *Edgerunner-Zeitarbeiter* bleiben
+  beim Passen alle vier Klicks erhalten. Die Verteidigung meldete bei
+  fehlender Finanzierung einen Bedarf. Die Planung behandelte ihn
+  irrtümlich als ausführbaren Einbau. Beiden Bots fehlte dadurch ein
+  zulässiger Schritt. Jetzt prüft die Planung, [welcher Einbau möglich ist](corp-plan-contracts.md#zugabschluss-und-auslaufende-einbauaktionen).
+  Bei fünf Credits bauen beide den *Feuerwall* ein. Bei *Fels ist stark*
+  fehlt ein Credit. In dieser Stellung lehnt die Verteidigung alle
+  Einbauziele ab. Beide Bots geben die zwei gebundenen Aktionen auf
+  und behalten die zwei regulären Klicks. Weder Pass noch Verzicht
+  schließen den Zug.
+
+**Nachweise und Grenze.** Die [neuen Gegenproben](../../../packages/ai/src/simulation/meister-turn-completion.native.test.ts)
+prüfen auch die reale Auswahl, verdeckte Gegenkarten und Replay.
+Die [Übergänge der Engine](../../../packages/ai/src/runtime/corp-turn-completion.native.test.ts)
+decken bezahlte und unbezahlbare Pflichten sowie eine mögliche Reaktion
+des Runners ab. In der [mehrzügigen Wertungsprobe](../../../packages/ai/src/simulation/meister-mixed-hq.native.test.ts)
+entwickelt Maestro die Agenda zweimal, schließt den Zug und setzt
+nach dem Runner-Zug und dem Pflichtziehen dasselbe Vorhaben fort.
+Drei weitere Entwicklungen und die Wertung gelingen mit und ohne
+Plangedächtnis. Die nächsten Schritte werden am neuen Angebot gebunden.
+
+Auf `eeb72c3065` bestanden 253 gezielte Tests. Nach der parallelen
+Aufteilung der Engine bestanden auf `80beaebb25` die 58 vom Abgleich
+betroffenen Tests, die gezielte Typprüfung von 30 Dateien und die
+Strukturprüfungen für KI und Engine. Die gemeinsame Abnahme steht aus.
+Die Wirkung auf Spielstärke und Antwortzeiten ist offen.
 
 ### Umstellung aller zehn Planmodule
 
@@ -2324,12 +2390,13 @@ lässt bei gleichem Decoder und eingebautem *Endloser Korridor* den
 Runners hat er P2 und sperrt die freie Wahl. Bei vier entfällt diese
 Sperre. Beide Fälle sprechen gegen eine pauschale Freigabe nach Rang.
 
-**Warum ein Zugende ohne Preis bleibt.** Nach dreimal Grundgeld in 001/123
+**Warum beim damaligen Vergleich ein Zugende ohne Preis blieb.** Nach dreimal Grundgeld in 001/123
 und einmal Grundgeld in 014/118 liegen sechs Karten bei einem Handlimit
-von fünf im HQ. Die Vorschau endet vor der eigenen Abwurfwahl. Die
+von fünf im HQ. Die damalige Vorschau endete vor der eigenen Abwurfwahl. Die
 [Engine](../../../packages/engine/src/game/view/corp-discard-risk-window.ts)
-berechnet einen gemeinsamen Abwurf bereits unter engen Bedingungen nach
-Einbau oder Entwicklung einer Agenda. Der Geldklick erfüllt sie nicht.
+prüfte eine gemeinsame Abwurffolge damals nur nach Einbau oder Entwicklung
+einer Agenda. Heute erfasst die [Vorschau](#einzelabnahme-des-zugabschlusses)
+auch den letzten Geldklick unter den dort genannten Bedingungen.
 Nach jedem der sechs einzeln ausgeführten Abwürfe ist die Abwehr messbar.
 
 | Stellung | Credits vor Abwehr | Gemeinsame Abwehr | Frei | Zugriff |
@@ -4575,10 +4642,12 @@ der vollständigen historischen Partie.
   Liquiditätspuffers. Weder der zusätzliche Korridor noch die
   Überstundenprämien gewinnen den ersten Klick.
 
-**Offene Gegenprobe für Hand und Zugabschluss.** Untersuchen, welche aktuell legalen
-Handentlastungen bei noch ausstehender
-Abwurfwahl einen belegbaren Zugabschluss ermöglichen. Das erfordert
-eine Folgeprojektion bis nach der Wahl.
+**Gegenprobe für Hand und Zugabschluss.** Bei sieben Karten und einem Limit
+von fünf lässt der Einbau eines ICE noch genau einen Abwurf offen.
+Der [Nachweis](#einzelabnahme-des-zugabschlusses) reicht bis zum
+Runner-Fenster, wenn alle Möglichkeiten dasselbe Risiko belegen. Beim
+Geldklick bleiben zwei Abwürfe nötig. Diese Folge hat weiterhin keinen
+gemeinsamen Preis.
 
 ### Frühere Versuche nachprüfen
 
