@@ -1,3 +1,4 @@
+import { sameOrder } from "../../mechanics/same-order";
 import { actionClickCost, actionCreditCost } from "../../mechanics/action-cost";
 import {
   ICE_RESERVE_SCORE,
@@ -264,9 +265,8 @@ export function visibleCorpIceReserveQuote(
       )
         return unknown("preparation_continuation_required");
       if (
-        JSON.stringify(projected.runner.grip) !==
-          JSON.stringify(state.runner.grip) ||
-        JSON.stringify(projected.corp.rd) !== JSON.stringify(state.corp.rd)
+        !sameOrder(projected.runner.grip, state.runner.grip) ||
+        !sameOrder(projected.corp.rd, state.corp.rd)
       )
         return unknown("private_information_boundary");
       let installCredits = resolve && !scorePrepare ? currentCredits : 0;
@@ -382,17 +382,15 @@ export function visibleCorpIceReserveQuote(
       )
         return unknown("rez_continuation_required");
       if (
-        JSON.stringify(projected.runner.grip) !==
-          JSON.stringify(state.runner.grip) ||
-        JSON.stringify(projected.corp.rd) !== JSON.stringify(state.corp.rd)
+        !sameOrder(projected.runner.grip, state.runner.grip) ||
+        !sameOrder(projected.corp.rd, state.corp.rd)
       )
         return unknown("private_information_boundary");
       if (
         currentCredits < 0 ||
         beforeRezCredits < projected.corp.credits ||
         afterHeadCredits < projected.corp.credits ||
-        JSON.stringify(projected.corp.scoreArea) !==
-          JSON.stringify(state.corp.scoreArea)
+        !sameOrder(projected.corp.scoreArea, state.corp.scoreArea)
       )
         return unknown("nonmonetary_or_credit_gain_rez_outcome");
       return {

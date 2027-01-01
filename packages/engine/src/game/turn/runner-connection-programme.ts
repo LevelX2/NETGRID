@@ -1,3 +1,4 @@
+import { sameOrder } from "../../mechanics/same-order";
 import {
   canonicalCapabilityId,
   engineCardByDefinitionId,
@@ -192,8 +193,7 @@ export function resolveRunnerConnectionUpkeep(
     action.side !== "runner" ||
     player.side !== "runner" ||
     selected.length !== 1 ||
-    JSON.stringify(installedConnections(state)) !==
-      JSON.stringify(receipt.eligibleConnectionIds)
+    !sameOrder(installedConnections(state), receipt.eligibleConnectionIds)
   )
     throw Error("runner_connection_upkeep_choice_unbound");
   const pick = selected[0];

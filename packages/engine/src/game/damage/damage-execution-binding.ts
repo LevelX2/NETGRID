@@ -1,3 +1,4 @@
+import { sameOrder } from "../../mechanics/same-order";
 import { markerOrderBound, validMarkerOrder } from "../run/marker-order";
 import { scoredTagDamageReactions } from "./tag-receipt";
 import {
@@ -111,15 +112,6 @@ function markerWindowMatches(state: GameState) {
         : "runner") &&
     choice.source === "v121.replacement.damage" &&
     choice.choiceId === `v121_choice_${replacement.windowId}`
-  );
-}
-
-function sameOrder(left: readonly string[], right: readonly string[]) {
-  return (
-    Array.isArray(left) &&
-    Array.isArray(right) &&
-    left.length === right.length &&
-    left.every((id, i) => id === right[i])
   );
 }
 

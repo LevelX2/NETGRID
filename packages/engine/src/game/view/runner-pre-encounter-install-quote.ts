@@ -1,3 +1,4 @@
+import { sameOrder } from "../../mechanics/same-order";
 import type {
   GameState,
   LegalAction,
@@ -96,12 +97,9 @@ export function visibleRunnerPreEncounterInstallQuote(
     after.run.approachedIceId !== window.iceId ||
     after.runner.clicks !== state.runner.clicks ||
     !after.runner.rig.programs.includes(target.instanceId) ||
-    JSON.stringify(after.runner.grip) !==
-      JSON.stringify(
-        state.runner.grip.filter((id) => id !== target.instanceId),
-      ) ||
-    JSON.stringify(after.runner.stack) !== JSON.stringify(state.runner.stack) ||
-    JSON.stringify(after.corp.hq) !== JSON.stringify(state.corp.hq)
+    !sameOrder(after.runner.grip, state.runner.grip.filter((id) => id !== target.instanceId)) ||
+    !sameOrder(after.runner.stack, state.runner.stack) ||
+    !sameOrder(after.corp.hq, state.corp.hq)
   )
     return { ...frame, complete: false, reason: "unresolved_transition" };
   const beforeBoard = visibleRunnerRunContinuationBoard(state);
