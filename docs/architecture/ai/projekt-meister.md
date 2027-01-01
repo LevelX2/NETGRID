@@ -1663,7 +1663,8 @@ anderer Preis auch die Entscheidungen in den Gegenfällen verbessert.
 Die [Partie mit Weltherrschaft](#trq-12-gegen-rd-express) ergänzt die
 gemeinsame Abnahme um eine Frage. Erkennt Maestro, wie lange ein Fort den
 Runner mit den sichtbaren Mitteln aufhält und was die Corp in dieser Zeit
-für die eigene Wertung erreichen kann? Die folgenden Gegenproben sind offen.
+für die eigene Wertung erreichen kann? Den bisherigen Stand zeigt der
+[Variantenvergleich](#vier-varianten-für-das-nächste-testspiel).
 Zuerst die freie Entscheidung auf dem gemeinsamen Stand wiederholen.
 Dann pro Durchlauf nur die genannte Bedingung ändern.
 
@@ -5134,7 +5135,7 @@ Swing If I Were King*. Die Auswertung umfasst alle 308 Ereignisse und
 Die Engine bestätigte die genannten Alternativen ab der jeweiligen
 gespeicherten Stellung. Spätere Reaktionen und alternative Spielausgänge
 bleiben offen. Die [fünf Prüfstellungen](#fünf-prüfstellungen-aus-trq-12)
-sind auf dem gemeinsamen Entwicklungsstand erneut zu prüfen.
+wurden auf dem gemeinsamen Stand [erneut geprüft](#vier-varianten-für-das-nächste-testspiel).
 
 Maestro hielt *Weltherrschaft* und *Projektberater* schon zu Beginn.
 Zwölf Marker bringen der Corp bei Wertung drei plus vier Punkte und
@@ -5246,6 +5247,97 @@ Die Engine bestätigte ab 128 auch den Wall vor Fort 1, Agendaeinbau
 und Berater samt Zielwahl mit 29 Credits Rest. Auch das war bereits
 zu spät. In Zug 46 stoppte *Rio de Janeiro City Grid* den ersten
 *Inside Job*. Der zweite brachte dem Runner die letzten drei Punkte.
+
+#### Vier Varianten für das nächste Testspiel
+
+**Nur bei 40 änderte sich die freie Wahl.** Mit B und D schützt der
+Kristallwall HQ. Das erste Datenfort gewinnt unter den ursprünglichen
+Bedingungen in keiner Variante. Die beiden Gewichte allein lösen also
+das fehlende frühe Wertungsangebot noch nicht.
+
+Für eine neue lokale Partie im Hauptcheckout nach Ende laufender Spiele
+`./scripts/start-netgrid.ps1 -RestartServer -MaestroTrial D` verwenden,
+Maestro auf **Schwer** wählen und **Entscheidungsprotokoll speichern**
+aktivieren. Der Buchstabe gilt für den ganzen Serverprozess, auch für
+fortgesetzte Spiele. Ein Neustart ohne Zusatz oder mit `-MaestroTrial A`
+stellt die Ausgangswertung wieder her. Ein bereits laufender Prozess
+behält seine Einstellung. Bei B, C und D steht die Variante an den
+betroffenen Entscheidungsfenstern in `privateMaestroReceipt.trial`.
+
+| Variante | Versuchsänderung | F&E | HQ | Neues Fort | Wahl bei 40 |
+| --- | --- | ---: | ---: | ---: | --- |
+| A | Ausgangsstand | 219,4 | 42,7 | −18,6 | F&E |
+| B | Bedingte Sieggefahr mildern | 31,4 | 42,7 | −18,6 | HQ |
+| C | Ersten nutzbaren geschützten Platz berücksichtigen | 219,4 | 42,7 | 5,4 | F&E |
+| D | Beide Änderungen | 31,4 | 42,7 | 5,4 | HQ |
+
+Der [Bewertungsversuch](corp-linear-evaluation.md#lokaler-gewichtungsversuch-mit-maestro)
+verändert den Vergleich bereits gemessener Zugenden. Bei 40 beträgt die
+gemeinsame Rez-Reserve für Fort und HQ neun Credits. Der Zuschlag von
+24 lässt noch 37,3 Punkte Abstand zu HQ. Ein auf diese eine Rangfolge
+zugeschnittener Zuschlag von mehr als 61,3 wäre kein unabhängiger Test.
+
+**Vergleich mit `fc25771371`.** 22 gespeicherte Entscheidungen einzeln
+mit ihrem vorigen Planstand und mit allen vier Varianten neu entschieden.
+A reproduzierte die Auswahl vor dem Versuch und die gespielten Aktionen
+einschließlich der Abwurfgruppen. Für 18 Aktionsfenster je Variante
+dienten aus Corp-Sicht rekonstruierte Engine-Stellungen mit denselben
+legalen Aktionen und Kosten. Alle 72 gewählten Einstiege waren ausführbar
+und ergaben beim Replay denselben Zustandshash. Die vier Abwürfe je
+Variante wurden direkt mit der gespeicherten Eingabe geprüft. Die 88
+Entscheidungen wurden nach Einbezug von `882d01b5d8` wiederholt. Sie
+bilden keine durchgehenden neuen Partien. Verdeckte
+Nachzüge und Runner-Reaktionen der Varianten sind damit nicht vorgegeben.
+
+1. **38–40.** Alle Varianten setzen zunächst ICE vor HQ und ziehen dann.
+   Bei 40 verhindern *Corrosion* allein und die vollständige Ausrüstung
+   jeweils die Gutschrift. A und D wählen dann HQ. Mit null Runner-Credits
+   wählen beide das Fort. Mit einem oder zwei Credits wählen A und B
+   F&E, C und D dagegen das neue Fort. Bei drei bis zehn Credits wählen
+   alle vier HQ. Hier verändert der Fortwert also tatsächlich die Wahl.
+   Im direkten Run gegen den neuen Wall scheitert
+   *Codecracker* auch nach vier Verstärkungen. Ob ein Angriff auf die
+   Zentralen lukrativer ist, bleibt getrennt vom Schutz des Forts.
+2. **49–51.** Alle vier bleiben bei *Shock.r* vor HQ, Geld und Datenwall
+   vor HQ. Nach dem Datenwall im neuen Fort verweigert die Vorschau den
+   Agendaeinbau wegen `corp_score_protection_required`. Sie endet mit zwei
+   Geldklicks. Die beiden legalen Folgen mit Agenda erreichen den
+   Vergleich nicht vollständig. Zwei Klicks reichen nur für die ICE.
+   Mit vier Credits scheitert der Run gegen *Shock.r* außen und Datenwall
+   innen sowohl beim Brechen als auch beim Durchlassen von *Shock.r*. Mit einem Geldklick zuvor
+   gelingt er für fünf. In umgekehrter Reihenfolge reicht ein Credit.
+   Bei fünf Runner-Credits bleibt A bei HQ, bei null eröffnet der Datenwall
+   ein Fort. Die genaue Auswahl der zweiten ICE-Aktion weiter verfolgen.
+3. **68, 87, 88, 90.** Dieselben Abwürfe legen sechs Punkte ins Archiv.
+   Selbst mit einer punktlosen Karte anstelle der ersten Agenda oder
+   ohne *Corrosion* bleibt A bei 87 beim Geldklick. Das zusätzliche ICE
+   vor dem Archiv spart einen Abwurf und stoppt den geprüften Run beim
+   Durchlassen von *Shock.r*. Der Weg bleibt ohne vergleichbaren Preis.
+   Offen ist die gemeinsame Bewertung mehrerer Zugriffe auf HQ und Archiv.
+4. **97–99, 101, 106, 108, 110.** Die beiden Nachzüge und Beraterabwürfe
+   bleiben. Bei 97 zieht A auch mit 36 Credits, mit elf nimmt Maestro Geld.
+   Ab sofortigem Einbau und ohne Runner-Eingriff führen drei Berater bei
+   36 Credits im zweiten eigenen Zug zum Sieg, zwei bei 32 im dritten,
+   einer bei 32 im vierten. Der aktuelle Zug zählt mit. Nach zwei Beratern
+   bleiben von 32 nur acht Credits. Für den dritten fehlen vier, noch vor
+   jeder Verteidigung. Die Rechnungen belegen keine sichere Wertung.
+5. **123, 124, 128–130.** Die Folge bleibt Ziehen, Geld, viertes Fort,
+   Agenda in Fort 1 und Geld. Bei 124 wählt A auch mit zwei oder vier
+   verbleibenden Pflichtzügen Geld. Gegen einen passiven Runner erreicht
+   der sofortige Beginn bei zwei Zügen neun Marker, der spätere acht.
+   Bei drei siegt nur der sofortige Beginn, der spätere endet bei elf.
+   Bei vier siegen beide. Gegen den direkten Run auf Fort 1 kommt der
+   Runner trotz vier Rez-Credits zum Zugriff. Die Corp behält 38 Credits,
+   der Runner 30. Bei 124 fehlt die Projektbewertung, bei 130 die
+   Fortsetzung über die Zielwahl.
+
+Im nächsten Spiel mit D zuerst den ersten geschützten Platz, die Zeit
+bis zur tatsächlichen Nutzung und die Reaktion des Runners festhalten.
+Für dieselben Entscheidungen A bis D nachrechnen. Bei fehlender Folge,
+offener Zielwahl oder fehlendem Preis zuerst diese Lücke schließen.
+Bei vollständigen Wegen prüfen, ob der Zeitgewinn das zusätzliche
+Zentralrisiko aufwiegt. Die Ergebnisse reichen für den lokalen Versuch.
+Die gemeinsame Abnahme bleibt offen.
 
 ### Datenmaurer im offenen Fort
 

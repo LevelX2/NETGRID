@@ -219,6 +219,36 @@ Die Merkmale dürfen Schwellen enthalten. Linear bleibt die Summe für feststehe
 
 **Bewusst begrenzter erster Vergleich.** Kein pauschaler Bonus für den Modulnamen, den alten Sieger oder die bloße Zahl der ICE. Die Verringerung des Zugriffs und die nachweislich ermöglichten Wertungen zählen direkt. Damit kann der Entwurf längerfristigen Ausbau unterschätzen. Dafür gesondert untersuchen, wann ein wiederverwendbares Fort, eine verfügbare Einkommensquelle oder ein früher Entwicklungsschritt ein späteres Fenster eröffnet. Abwehr von Virusfolgen, Schaden, Bluff und Kartenverlust brauchen die in den Modulabschnitten beschriebenen eigenen Folgen. Fehlen diese Merkmale, bleibt der Vergleich für die betreffende Aufgabe offen. Der Entwurf ist kein Ersatz für die gesamte laufende KI.
 
+### Lokaler Gewichtungsversuch mit Maestro
+
+Die [TRQ-Prüfung mit vier Varianten](projekt-meister.md#vier-varianten-für-das-nächste-testspiel)
+betrifft Maestro auf Schwer im freien Vergleich unabhängiger Aktionen.
+A ist die Voreinstellung. Der lokale Server wählt die Variante beim Start.
+Planmodule, Pflichtverteidigung, HQ-Transfer, der gesonderte Vergleich
+für F&E und bereits feststehende Spielausgänge behalten ihre Regeln.
+Der Vergleich berücksichtigt die Änderungen für jedes bewertbare
+Zugende vor der Auswahl der besten Fortsetzung eines Einstiegs.
+
+- **B und D** reduzieren den einmaligen Abzug von 238 auf 50, wenn das
+  modellierte Maximum zum Runner-Sieg reicht, die erwartete Punkteabgabe
+  aber unter den fehlenden Punkten liegt. Dann bleiben drei Viertel des
+  eigenen möglichen Siegzeitwerts erhalten, etwa 39 von 52 statt 13.
+  An der Schwelle und darüber bleiben Abzug und Viertelung erhalten.
+  Der Erwartungswert unterscheidet diese Fälle näherungsweise. Er liefert
+  keine Wahrscheinlichkeit dafür, dass der Runner den Angriff wählt.
+- **C und D** geben einmal 24 für einen durch ICE neu geschützten freien
+  Platz. Das entspricht dem regulären Zeitwert eines möglichen eigenen
+  Siegs im übernächsten Zug. Die Corp muss eine bekannte Agenda oder
+  Node in HQ behalten, für die ein passender Einbau angeboten wurde.
+  Der projizierte Zustand muss einen freien Platz, einen späteren Klick
+  und finanzierbaren gemeinsamen Schutz einschließlich der Einbaukosten
+  zeigen. Ein schon geschützter freier Platz, ein bereits bezahlter
+  Fortnutzen oder ein angerechnetes Projekt schließen den Zuschlag aus.
+  ICE-Knappheit bleibt ein eigener Abzug. Der Beleg `readiness` nennt
+  Fort, Kartenart, Rez-Reserve, Einbaukosten und Zuschlag. Er belegt
+  weder den tatsächlichen späteren Einbau noch einen Ertrag oder eine
+  rechtzeitige Wertung.
+
 ### Wie sich die Gewichte prüfen lassen
 
 **Zuerst an festen Angeboten nachrechnen.** Bei B/74, Index 203, erhalten drei Wege je 29 Punkte. Die Vorschau zeigt drei, drei und vier mögliche Punkte im nächsten eigenen Zug. Allein der versuchsweise Zusatz von drei je möglichem Punkt ergibt 38, 38 und 41. Die bisherige Wahl traf bereits den dritten Weg. Bei B/1, Index 68, bringen die beiden Reihenfolgen von Geld und Entwicklung dieselben Aussichten. Dort soll dieses Merkmal den Gleichstand erhalten.
