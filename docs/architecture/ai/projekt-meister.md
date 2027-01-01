@@ -3447,14 +3447,25 @@ dasselbe ICE. Die zusätzliche Agenda in r1 unterlag mit −17,5 Punkten.
 Der oben beschriebene [Fall 38/121](#was-bisher-erreicht-wurde) gehört
 zu diesem gemeinsamen Verlauf.
 
-Die [spätere Gegenprobe](../../../packages/ai/src/simulation/corp-earlier-agenda.native.test.ts)
-auf `bd400d054f` zeigt einen anderen Effekt. Bis einschließlich 38/119
+Die spätere Gegenprobe auf `bd400d054f` zeigt einen anderen Effekt.
+Bis einschließlich 38/119
 stimmten die Befehle überein. Bei 38/120 erhöhte ein neuer Weg über
 Grundgeld, ICE und Agenda den besten Wert des Geldklicks von −9 auf +4.
 Durch den Gleichstand blieb es bei der ICE-Vorauswahl. Ohne die Variante wechselte H
 zum anderen ICE. Die zusätzliche Agenda selbst unterlag. Ab der ersten
 Abweichung sind gleich nummerierte Entscheidungen getrennt auszuwerten.
 Der Befund zu 38/131 in dieser Probe gilt nur für den Variantenverlauf.
+
+Die [native D1a-Prüfung](../../../packages/ai/src/simulation/corp-earlier-agenda.native.test.ts)
+stellt beide Entscheidungen mit jeweils drei Klicks gezielt her. Im freien
+Spiel erhält r1 inzwischen schon vor dem Agendaeinbau zusätzliches ICE.
+Die erste Stellung vergleicht dieselben Angebote mit und ohne frühen
+Einbau. Alle bisherigen Wege und ihre Preise bleiben erhalten. Nur der
+Geldklick gewinnt durch den zusätzlichen Weg über ICE und Agenda.
+In der zweiten Stellung schützt dasselbe ICE bereits r2. Die KI installiert
+die Agenda dort. Der Einbau in r1 bleibt mit einem Zugriff bewertet.
+Beide Prüfungen spielen den gewählten Befehl über die Engine und prüfen
+das Replay.
 
 **C3, geplanter Nachzug.** Auf `644be6a61c` endeten 79 von 80 Starts
 regulär. H änderte 59-mal die Vorauswahl. Bei 19 der 24 Wechsel von einer

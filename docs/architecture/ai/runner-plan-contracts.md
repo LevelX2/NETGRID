@@ -1955,6 +1955,15 @@ Registry, Live-Runtime oder Central-Implementierung zurück.
 
 ## 4. `runner.rig_and_coverage`
 
+Beim [Programmaustausch](../card-rules/module-swap.md) vergleicht Coverage
+die zugelassenen Einbauwege für dasselbe Handprogramm am selben Platz.
+Eine Installation mit noch offener Wahl eines zu zerstörenden Programms
+entfällt, wenn ein vollständig belegter Austausch mindestens dieselbe
+Abdeckung erreicht und weder mehr Klicks noch mehr Credits kostet.
+Dabei darf nur das zurückgenommene Programm die Auslage verlassen.
+Abweichende Ziele, Hostbindungen und Zahlungen bleiben getrennt.
+Eine gleich günstige direkte Installation ohne Verlust behält Vorrang.
+
 Muss die gebundene Run-Konversion zuerst finanziert werden, bleibt ihre
 Speichervorbereitung zurückgestellt, solange ein passender Finanzierungsschritt
 ausführbar ist. Eine eigenständig nutzbare Installation bleibt wählbar.
