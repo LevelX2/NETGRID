@@ -7,6 +7,7 @@ $startedUtc = [DateTime]::UtcNow.ToString('O')
 $matrixCompleted = $false
 try {
   $testPlan = Get-Content -LiteralPath (Join-Path $PSScriptRoot 'test-plan.json') -Raw | ConvertFrom-Json
+  if ($testPlan.includeRollback) { throw 'use_prepare_windows_updater_sandbox_for_actual_launcher_handoff' }
   $coverage = if ($testPlan.networkEnabled) { 'network-enabled-local-msi-matrix' } else { 'offline-local-msi-matrix' }
   [ordered]@{ state = 'preflight'; startedUtc = $startedUtc } | ConvertTo-Json | Set-Content -LiteralPath (Join-Path $resultRoot 'status.json') -Encoding utf8
   $developmentTools = @(foreach ($name in @('node','npm','pnpm','dotnet','git','wix')) { if (Get-Command $name -ErrorAction SilentlyContinue) { $name } })
@@ -39,10 +40,6 @@ try {
   if ($testProcess.ExitCode -ne 0 -or -not $result.ok) { throw "sandbox_e2e_failed:$($result.error)" }
   [ordered]@{ ok = $true; coverage = $coverage; cleanDevelopmentTools = $true; startedUtc = $startedUtc; finishedUtc = [DateTime]::UtcNow.ToString('O'); installer = $result } | ConvertTo-Json -Depth 8 | Set-Content -LiteralPath (Join-Path $resultRoot 'result.json') -Encoding utf8
   $matrixCompleted = $true
-  if ($testPlan.includeRollback) {
-    $rollbackProcess = Start-Process -FilePath 'powershell.exe' -ArgumentList @('-NoProfile','-ExecutionPolicy','Bypass','-File',(Join-Path $PSScriptRoot 'test-windows-updater-rollback-sandbox.ps1')) -PassThru -Wait -WindowStyle Hidden -RedirectStandardOutput (Join-Path $resultRoot 'rollback-output.txt') -RedirectStandardError (Join-Path $resultRoot 'rollback-errors.txt')
-    if ($rollbackProcess.ExitCode -ne 0) { throw "sandbox_rollback_failed:$($rollbackProcess.ExitCode)" }
-  }
   [ordered]@{ok=$true; coverage=$coverage; includedRollback=[bool]$testPlan.includeRollback; startedUtc=$startedUtc; finishedUtc=[DateTime]::UtcNow.ToString('O')} | ConvertTo-Json | Set-Content -LiteralPath (Join-Path $resultRoot 'suite-result.json') -Encoding utf8
 } catch {
   $failure = [ordered]@{ ok = $false; error = $_.Exception.Message; startedUtc = $startedUtc; finishedUtc=[DateTime]::UtcNow.ToString('O') }
