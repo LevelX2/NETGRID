@@ -467,6 +467,9 @@ type PublicRunRootSource = {
  * zones actually changed; a no-op has all flags false and a zero card count.
  */
 export type PublicEventPayload = Partial<AccessProgress> & {
+  restrictedInstallWindowPassed?: boolean;
+  restrictedInstallWindowClosed?: boolean;
+  restrictedInstallWindowNextSide?: Side;
   /** Native result only; never supplied by a player. */
   rezzedIceRewind?: import("./run-state").RezzedIceRewindReceipt;
   [field: string]: unknown;

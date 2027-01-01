@@ -1,6 +1,6 @@
 import { CARD_DEFINITIONS_BY_ID } from "../card-definitions";
 import { applyAction, createGameAfterSetup, getLegalActions } from "../index";
-import { removeFromAllZones } from "../game/state/zone-mutation";
+import { createRemote, removeFromAllZones } from "../game/state/zone-mutation";
 import {
   CURRENT_RULES_BASELINE,
   DEMO_DECKS,
@@ -2401,4 +2401,226 @@ export function findCard(
 
 export function removeEverywhere(state: GameState, id: string): void {
   removeFromAllZones(state, id);
+}
+
+/** Exact RGE-U54 counterexample position: prepare HQ after actual mandatory draw. */
+export function edgerunnerInstallWindowStart() {
+  let initial = createGameAfterSetup({
+    seed: "p28-edgerunner",
+    agendaPointsToWin: 7,
+    runnerDeck: MECHANIC_SMOKE_DECKS.globalModifiers.runner,
+    corpDeck: {
+      ...MECHANIC_SMOKE_DECKS.globalModifiers.corp,
+      cards: [
+        { id: 501, quantity: 1 },
+        { id: 116, quantity: 1 },
+        ...MECHANIC_SMOKE_DECKS.globalModifiers.corp.cards,
+      ],
+    },
+  });
+  initial = apply(initial, "corp", (a) => a.type === "mandatory_draw");
+  const edgerunner = moveCorpCardToHq(initial, 501),
+    asset = moveCorpCardToHq(initial, 116);
+  const played = apply(
+    initial,
+    "corp",
+    (a) => a.type === "play_operation" && a.source === edgerunner,
+  );
+  const first = apply(
+    played,
+    "corp",
+    (a) => a.type === "install_card" && a.source === asset,
+  );
+  return { initial, played, first, edgerunner, asset };
+}
+
+export function passRestrictedCorpInstallWindow(state: GameState, side: Side) {
+  return apply(
+    state,
+    side,
+    (a) => a.payload?.actionEconomyAbility === "pass_restricted_install_window",
+  );
+}
+
+/** Prepared starting position with two ready agendas, native paid abilities and a nonzero rez.
+ * Only the initial board/HQ/credits are arranged; every subsequent move uses actual PlayerActions. */
+export function edgerunnerExtendedWindowStart() {
+  let initial = createGameAfterSetup({
+    seed: "p28-edgerunner-extended",
+    agendaPointsToWin: 7,
+    runnerDeck: {
+      ...MECHANIC_SMOKE_DECKS.globalModifiers.runner,
+      cards: [
+        { id: 54, quantity: 1 },
+        ...MECHANIC_SMOKE_DECKS.globalModifiers.runner.cards,
+      ],
+    },
+    corpDeck: {
+      ...MECHANIC_SMOKE_DECKS.globalModifiers.corp,
+      cards: [
+        { id: 501, quantity: 1 },
+        { id: 116, quantity: 1 },
+        { id: 566, quantity: 1 },
+        { id: 559, quantity: 1 },
+        { id: 405, quantity: 1 },
+        { id: 424, quantity: 1 },
+        { id: 589, quantity: 2 },
+        ...MECHANIC_SMOKE_DECKS.globalModifiers.corp.cards,
+      ],
+    },
+  });
+  initial = apply(initial, "corp", (a) => a.type === "mandatory_draw");
+  initial.corp.credits = 20;
+  initial.runner.credits = 10;
+  initial.corp.maxHandSize = 100;
+  const edgerunner = moveCorpCardToHq(initial, 501),
+    asset = moveCorpCardToHq(initial, 116),
+    upgrade = moveCorpCardToHq(initial, 566);
+  const ice = putCorpIceOnServer(initial, "rd", 589),
+    third =
+      initial.corp.rd.find(
+        (id) => initial.cardInstances[id]!.definitionId === 589,
+      ) ??
+      initial.corp.hq.find(
+        (id) => id !== ice && initial.cardInstances[id]!.definitionId === 589,
+      )!;
+  removeEverywhere(initial, third);
+  initial.corp.hq.push(third);
+  initial.cardInstances[third]!.zone = { side: "corp", zone: "hq" };
+  const prepareRoot = (
+    definition: number,
+    advancement: number,
+    rezzed: boolean,
+  ) => {
+    const id = findCard(initial, definition),
+      server = createRemote(initial);
+    removeEverywhere(initial, id);
+    server.root.push(id);
+    initial.cardInstances[id] = {
+      ...initial.cardInstances[id]!,
+      zone: { side: "corp", zone: "serverRoot", serverId: server.id },
+      advancementCounters: advancement,
+      faceup: rezzed,
+      rezzed,
+    };
+    return id;
+  };
+  const agenda1 = prepareRoot(405, 5, false),
+    agenda2 = prepareRoot(424, 5, false),
+    vapor = prepareRoot(559, 2, true);
+  const sandbox = installRunnerResourceForTest(initial, 54);
+  initial.cardInstances[sandbox]!.faceup = false;
+  initial.cardInstances[sandbox]!.rezzed = false;
+  const played = apply(
+    initial,
+    "corp",
+    (a) => a.type === "play_operation" && a.source === edgerunner,
+  );
+  const first = apply(
+    played,
+    "corp",
+    (a) =>
+      a.type === "install_card" &&
+      a.source === asset &&
+      a.payload?.serverId === "new_remote",
+  );
+  return {
+    initial,
+    played,
+    first,
+    edgerunner,
+    asset,
+    upgrade,
+    ice,
+    third,
+    agenda1,
+    agenda2,
+    vapor,
+    sandbox,
+  };
+}
+
+export function edgerunnerExtendedWindowSequence() {
+  const f = edgerunnerExtendedWindowStart(),
+    pass = passRestrictedCorpInstallWindow;
+  const rez1 = apply(
+    f.first,
+    "corp",
+    (a) => a.type === "rez_card" && a.source === f.asset,
+  );
+  const score1 = apply(
+    rez1,
+    "corp",
+    (a) => a.type === "score_agenda" && a.source === f.agenda1,
+  );
+  const passScore = applyChoice(score1, "runner", "pass");
+  const vapor1 = apply(
+    passScore,
+    "corp",
+    (a) => a.type === "activated_card_ability" && a.source === f.vapor,
+  );
+  const cpass = pass(vapor1, "corp");
+  const look = apply(
+    cpass,
+    "runner",
+    (a) => a.type === "activated_card_ability" && a.source === f.sandbox,
+  );
+  const seen = applyChoice(look, "runner", "done");
+  const rpass = pass(seen, "runner");
+  const closed1 = pass(rpass, "corp");
+  const second = apply(
+    closed1,
+    "corp",
+    (a) => a.type === "install_card" && a.source === f.upgrade,
+  );
+  const rez2 = apply(
+    second,
+    "corp",
+    (a) => a.type === "rez_card" && a.source === f.upgrade,
+  );
+  const paid2 = apply(
+    rez2,
+    "corp",
+    (a) => a.type === "activated_card_ability" && a.source === f.vapor,
+  );
+  const scored = apply(
+    paid2,
+    "corp",
+    (a) => a.type === "score_agenda" && a.source === f.agenda2,
+  );
+  const free = scored.pendingChoice!.options.find((o) =>
+    o.id.startsWith("rez_" + f.ice + "_"),
+  );
+  if (!free) throw Error("Missing actual scored ICE rez option");
+  const scoredDone = applyChoice(scored, "corp", free.id);
+  const pass2Corp = pass(scoredDone, "corp"),
+    close2 = pass(pass2Corp, "runner");
+  const final = apply(
+    close2,
+    "corp",
+    (a) =>
+      a.type === "install_card" &&
+      a.source === f.third &&
+      a.payload?.serverId === "hq",
+  );
+  return {
+    ...f,
+    rez1,
+    score1,
+    passScore,
+    vapor1,
+    cpass,
+    look,
+    seen,
+    rpass,
+    closed1,
+    second,
+    rez2,
+    paid2,
+    scored,
+    scoredDone,
+    pass2Corp,
+    close2,
+    final,
+  };
 }

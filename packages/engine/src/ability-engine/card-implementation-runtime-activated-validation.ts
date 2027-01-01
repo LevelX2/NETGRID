@@ -1,3 +1,4 @@
+import { restrictedInstallPaidWindow } from "../mechanics/restricted-install-paid-window";
 import { concealedRunnerResourceExposureTarget } from "../mechanics/concealed-runner-resource-exposure";
 import {
   activatedTagRemovalMaximum,
@@ -318,7 +319,8 @@ export function validateActivatedCardImplementationAbility(
       throw new Error("Nur der Runner darf diese Paid-Faehigkeit nutzen.");
     if (
       state.activeSide !== "runner" ||
-      (state.phase !== "runner_action_phase" && state.phase !== "run")
+      (state.phase !== "runner_action_phase" && state.phase !== "run" &&
+       restrictedInstallPaidWindow(state)?.priority !== "runner")
     )
       throw new Error(
         "Diese Paid-Faehigkeit ist in diesem Fenster nicht nutzbar.",

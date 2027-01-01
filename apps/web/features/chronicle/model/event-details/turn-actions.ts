@@ -4,7 +4,37 @@ import { type ChronicleDetail } from "../detail-types";
 export function restrictedActionBundleDetail(
   facts: EventDetailContext,
 ): ChronicleDetail | undefined {
-  const { action, ability, n, b, known, say } = facts;
+  const { action, ability, n, b, s, known, say } = facts;
+  if (action === "trigger_ability" && b("restrictedInstallWindowPassed")) {
+    const closed = b("restrictedInstallWindowClosed");
+    const remaining = n("edgerunnerTempsInstallActionsRemaining");
+    const next = s("restrictedInstallWindowNextSide");
+    if (
+      !facts.sourceId ||
+      closed === undefined ||
+      remaining === undefined ||
+      remaining <= 0 ||
+      (closed ? next !== undefined : next !== "corp" && next !== "runner")
+    )
+      throw Error("chronicle_install_window_pass_missing");
+    return closed
+      ? say("installWindowClosed", { remaining }, undefined, "turn")
+      : say(
+          "installWindowPassed",
+          { remaining, next: facts.t(`side.${next}`) },
+          undefined,
+          "turn",
+        );
+  }
+  if (action === "install_card" && b("edgerunnerTempsInstallActionSpent")) {
+    const remaining = n("edgerunnerTempsInstallActionsRemaining");
+    if (remaining === undefined || remaining < 0)
+      throw Error("chronicle_install_bundle_remaining_missing");
+    return {
+      title: facts.t("details.installWindowSpent", { remaining }),
+      includeActionTitle: true,
+    };
+  }
   const accepted = b("extraActionAccepted");
   if (accepted !== undefined) {
     const family = facts.s("restrictedActionFamily");

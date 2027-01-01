@@ -1,3 +1,7 @@
+import { edgerunnerInstallWindowStart, passRestrictedCorpInstallWindow } from "../../test-fixtures/mechanic-smoke-fixtures";
+import { getLegalActions } from "../../index";
+import { definitionFor, mustInstance } from "../state/card-server-lookup";
+import { quoteCorpRootRezCost } from "../payment";
 import { minimalCorpMainState } from "./main-state.test-support";
 import type { GameState, LegalAction } from "@netgrid/shared";
 import { describe, expect, it } from "vitest";
@@ -15,6 +19,33 @@ import {
 } from "./corp-main-actions";
 
 describe("corp main action generation", () => {
+  it("keeps Edgerunner single-root rez and full offer admission on the same actual window", () => {
+    const f = edgerunnerInstallWindowStart();
+    const query = (state: GameState) => {
+      const host = testCorpMainHost(state);
+      host.cards.definitionFor = definitionFor;
+      host.cards.mustInstance = mustInstance;
+      host.rez.quoteCorpRootRezCost = quoteCorpRootRezCost;
+      host.specialZones.edgerunnerTempsInstallActionsRemaining = (g) =>
+        g.corpTurnFlags?.restrictedActionGrants?.edgerunner_temps_install
+          ?.remainingActions ?? 0;
+      return buildCorpMainActions(host, f.asset);
+    };
+    const full = (state: GameState) =>
+      getLegalActions(state, "corp").filter(
+        (a) => a.type === "rez_card" && a.source === f.asset,
+      );
+    expect(query(f.first).map((a) => a.actionId)).toEqual(
+      full(f.first).map((a) => a.actionId),
+    );
+    expect(query(f.first)).toHaveLength(1);
+    const runner = passRestrictedCorpInstallWindow(f.first, "corp");
+    expect(query(runner)).toEqual([]);
+    expect(full(runner)).toEqual([]);
+    const closed = passRestrictedCorpInstallWindow(runner, "runner");
+    expect(query(closed)).toEqual([]);
+    expect(full(closed)).toEqual([]);
+  });
   it.each(["spy", "obligation"] as const)(
     "keeps the install/rez reserve out of %s payment offers",
     (kind) => {
