@@ -153,7 +153,7 @@ function checkPlan(plan: Manifest, digest: string, files: string[]) {
   assert(!expected.size, "meister:missing_files:" + expected.size);
 }
 
-function checkRun(g: Run, limit: number) {
+export function checkRun(g: Run, limit: number) {
   const { result: r, journal } = g;
   assert(
     r.replay === true && r.actions > 0 && r.actions <= limit,
