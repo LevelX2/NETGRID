@@ -26,7 +26,12 @@ function anchoredStyle(position: OverlayPositionPreference): CSSProperties {
     right: right ? x : "auto",
     top: bottom ? "auto" : y,
     bottom: bottom ? y : "auto",
-    maxHeight: `calc(100dvh - ${y} - 8px)`,
+    // Only the part that would cross the top margin shifts the panel down.
+    // 100% in translateY is the panel's own height.
+    transform: bottom
+      ? `translateY(max(0px, 100% + ${y} + 8px - 100dvh))`
+      : "none",
+    maxHeight: bottom ? "calc(100dvh - 16px)" : `calc(100dvh - ${y} - 8px)`,
   };
 }
 
@@ -39,6 +44,11 @@ function bottomLeft(rect: DOMRect): OverlayPositionPreference {
   };
 }
 
+function samePosition(a: OverlayPositionPreference, b: OverlayPositionPreference) {
+  if (a.kind === "default" || b.kind === "default") return a.kind === b.kind;
+  return a.anchor === b.anchor && a.xPercent === b.xPercent && a.yPercent === b.yPercent;
+}
+
 // Keep the first visible corner across temporary panel unmounts (e.g. runs).
 // Only an explicit drag changes the stored preference.
 export function useFloatingActionAnchor(source: OverlayPositionPreference) {
@@ -47,7 +57,7 @@ export function useFloatingActionAnchor(source: OverlayPositionPreference) {
     corner: OverlayPositionPreference;
   } | null>(null);
   return {
-    position: initial?.source === source ? initial.corner : source,
+    position: initial && samePosition(initial.source, source) ? initial.corner : source,
     onInitialPosition: (corner: OverlayPositionPreference) =>
       setInitial({ source, corner }),
   };

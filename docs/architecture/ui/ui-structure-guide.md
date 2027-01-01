@@ -771,9 +771,11 @@ Seiten je 8 CSS-Pixel frei.
 Das schwebende Aktionsfenster behält seine linke untere Ecke bei, auch
 wenn die Zahl der Aktionen wechselt. Beim ersten Anzeigen bestimmt die
 bisherige Platzierung diese Ecke. Nur Verschieben speichert die prozentualen
-Abstände zum linken und unteren Rand. Das Fenster wächst nach oben und
-scrollt bei Platzmangel intern. Größenänderungen begrenzen die Darstellung,
-ohne die gewählte Position zu überschreiben.
+Abstände zum linken und unteren Rand. Das Fenster wächst zunächst nach oben.
+Erreicht es den oberen Randabstand von 8 CSS-Pixeln, weicht die Unterkante
+nur um die fehlende Höhe nach unten aus. Beim Schrumpfen kehrt sie an die
+gewählte Position zurück. Erst wenn die gesamte Fensterhöhe bis auf je
+8 CSS-Pixel Rand belegt ist, scrollt der Inhalt intern.
 
 Ab 1181 Pixeln Breite nutzt das Spielfeld auch die linke Spalte samt
 Zwischenraum, sobald Aktionsdock und Seitenleiste leer sind. Bei schwebendem

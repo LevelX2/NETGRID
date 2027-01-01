@@ -272,8 +272,9 @@ async function showActionPanels(page: Page) {
           const [mode, setMode] = useState("docked");
           const [position, setPosition] = useState({kind:"default"});
           const save = next => setPosition(parseOverlayPositionPreference(serializeOverlayPositionPreference(next)));
-          const anchor = useFloatingActionAnchor(position);
           const [rows, setRows] = useState(2);
+          // A preference reload can provide the same coordinates in a new object.
+          const anchor = useFloatingActionAnchor({...position});
           const [handWidth, setHandWidth] = useState(0);
           const [notice, setNotice] = useState(true);
           const [sticky, setSticky] = useState(true);
@@ -299,6 +300,7 @@ async function showActionPanels(page: Page) {
                 <div style={{height:50}}>
                   <button onClick={()=>setRows(3)}>Weniger</button>
                   <button onClick={()=>setRows(5)}>Mehr</button>
+                  <button onClick={()=>setRows(9)}>Mittel</button>
                   <button onClick={()=>setRows(40)}>Lang</button>
                   <button onClick={()=>setCollapsed(!collapsed)}>Chronik</button>
                   <button onClick={()=>setZones(!zones)}>Sonderzonen</button>
@@ -415,13 +417,23 @@ test("floating actions keep the bottom left corner across content and viewport c
   const initial = await bounds();
   await button("Weniger").click();
   expect(Math.abs((await bounds()).bottom - initial.bottom)).toBeLessThan(1);
+  await button("Mittel").press("Enter");
+  const expanded = await bounds();
+  expect(Math.abs(expanded.top - 8)).toBeLessThan(1);
+  expect(expanded.bottom).toBeGreaterThan(initial.bottom);
+  expect(expanded.bottom).toBeLessThan(desktop.height - 8);
+  expect(await panel.locator(".actionPanelFloatingBody").evaluate(
+    el => el.scrollHeight - el.clientHeight,
+  )).toBe(0);
+  await button("Weniger").press("Enter");
+  expect(Math.abs((await bounds()).bottom - initial.bottom)).toBeLessThan(1);
   for (const x of ["left", "right"] as const) {
     for (const y of ["top", "bottom"] as const) {
       const start = await bounds();
       const left =
         x === "left" ? 64 : desktop.width - (start.right - start.left) - 64;
       const top =
-        y === "top" ? 92 : desktop.height - (start.bottom - start.top) - 92;
+        y === "top" ? 150 : desktop.height - (start.bottom - start.top) - 92;
       await page.mouse.move(start.left + 20, start.top + 16);
       await page.mouse.down();
       await page.mouse.move(left + 20, top + 16, { steps: 4 });
@@ -443,8 +455,22 @@ test("floating actions keep the bottom left corner across content and viewport c
       expect(Math.abs(await lastBottom() - before)).toBeLessThan(1);
       await button("Weniger").press("Enter");
       await checkAnchor();
-      await button("Lang").press("Enter");
+      await button("Mittel").press("Enter");
+      const medium = await bounds();
+      const expectedBottom = Math.max(dropped.bottom, 8 + expanded.bottom - expanded.top);
+      expect(Math.abs(medium.bottom - expectedBottom)).toBeLessThan(1);
+      expect(Math.abs(medium.left - dropped.left)).toBeLessThan(1);
+      await button("Weniger").press("Enter");
       await checkAnchor();
+      const checkFullHeight = async () => {
+        const now = await bounds();
+        expect(Math.abs(now.left - dropped.left)).toBeLessThan(1);
+        expect(Math.abs(now.top - 8)).toBeLessThan(1);
+        expect(Math.abs(now.bottom - (desktop.height - 8))).toBeLessThan(1);
+        await expect(panel.locator(".actionButton").last()).toBeInViewport({ ratio: 1 });
+      };
+      await button("Lang").press("Enter");
+      await checkFullHeight();
       expect(
         await panel
           .locator(".actionPanelFloatingBody")
@@ -454,7 +480,7 @@ test("floating actions keep the bottom left corner across content and viewport c
       await button("Run").press("Enter");
       await expect(panel).toHaveCount(0);
       await button("Lang").click();
-      await checkAnchor();
+      await checkFullHeight();
       await page.setViewportSize({ width: 580, height: 390 });
       await expect(panel).toHaveCSS("width", "300px");
       await expect(panel).toBeInViewport({ ratio: 1 });
