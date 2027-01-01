@@ -83,8 +83,13 @@ also checks whether it can [score an agenda before the next Runner action](archi
 In [Golden Loop decision 5](architecture/ai/projekt-meister.md#beschleunigung-beim-behalten-der-agenda),
 Maestro now keeps the agenda in HQ. An operation already in hand makes
 scoring on the next turn possible with six available credits. With five,
-the same line falls one click short. The HQ defense decision at 72 and
-both BBS cases remain open.
+the same line falls one click short. In [decision 72](architecture/ai/projekt-meister.md#alle-credits-für-den-schutz-von-hq),
+the Corp spent 17 credits on HQ. The Runner kept all three programs
+and paid enough to put a two-card R&D access beyond the visible budget
+on the following turn. Passing would have preserved more scoring options.
+No change to the rez decision was justified in this position. The five
+[TRQ 12 positions](architecture/ai/projekt-meister.md#fünf-prüfstellungen-aus-trq-12)
+and both BBS cases remain open.
 The [earlier comparison](architecture/ai/projekt-meister.md#unterbrechungen-der-schlussprüfung)
 remains paused with 51 of 1,280 pairs complete.
 
