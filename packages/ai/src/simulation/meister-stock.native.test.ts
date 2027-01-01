@@ -55,10 +55,11 @@ it("Maestro selects an independently justified own-stock draw, hidden twins agre
     secondTop,
     ...second.corp.rd.filter((id) => id !== secondTop),
   ];
-  expect([...currentStock(first)!.entries()].filter(([, n]) => n > 0)).toEqual([
-    [493, 3],
-    [502, 3],
-  ]);
+  expect(
+    Object.fromEntries(
+      [...currentStock(first)!.entries()].filter(([, n]) => n > 0),
+    ),
+  ).toEqual({ 493: 3, 502: 3 });
   const twinInput = (state: GameState) =>
     buildAiDecisionInput(state, "corp", {
       difficulty: "hard",
@@ -66,17 +67,21 @@ it("Maestro selects an independently justified own-stock draw, hidden twins agre
     });
   expect(twinInput(first).playerView).toEqual(twinInput(second).playerView);
   expect(twinInput(first).legalActions).toEqual(twinInput(second).legalActions);
-  expect([...currentStock(second)!.entries()]).toEqual([
-    ...currentStock(first)!.entries(),
-  ]);
+  expect(Object.fromEntries(currentStock(second)!)).toEqual(
+    Object.fromEntries(currentStock(first)!),
+  );
   const oldboy = diagnose(first, "Oldboy");
-  expect(oldboy.summary.choice).toBe("cb");
+  expect(
+    oldboy.summary.legal.find((a) => a.id === oldboy.summary.choice)?.type,
+  ).toBe("gain_credit");
   for (const [initial, actualTop] of [
     [first, firstTop],
     [second, secondTop],
   ] as const) {
     const maestro = diagnose(initial, "Maestro");
-    expect(maestro.summary.choice).toBe("c8");
+    expect(
+      maestro.summary.legal.find((a) => a.id === maestro.summary.choice)?.type,
+    ).toBe("draw_card");
     expect(maestro.summary.owner).toBe("corp.hand_and_agenda_management");
     expect(maestro.state.corp.hq).toContain(actualTop);
     expect(maestro.state.corp.credits).toBe(initial.corp.credits);
@@ -121,7 +126,11 @@ it.each(["last_click", "full_hand", "reserve", "deck_end"] as const)(
       }
     expect(validateGameState(state).ok).toBe(true);
     const chosen = diagnose(state, "Maestro");
-    expect(chosen.summary.choice).toBe("cb");
+    expect(
+      chosen.summary.legal.find((a) => a.id === chosen.summary.choice)?.type,
+    ).toBe("gain_credit");
+    expect(chosen.state.corp.credits).toBe(state.corp.credits + 1);
+    expect(chosen.state.corp.clicks).toBe(state.corp.clicks - 1);
   },
 );
 
@@ -178,7 +187,7 @@ it.each([4, 7])(
     releaseAiMatchRuntime(initial.matchId);
     try {
       let state = initial;
-      let previousChoice: string | undefined;
+      let previousChoiceWasCredit = false;
       for (
         let click = 0;
         click < 5 &&
@@ -200,7 +209,7 @@ it.each([4, 7])(
             "corp_explanation:comparison_coverage",
           );
         }
-        if (click > 0 && previousChoice === "cb") {
+        if (click > 0 && previousChoiceWasCredit) {
           const prior = result.summary.previousCommitment!;
           expect(prior).toBeDefined();
           const recipient = prior.phases[prior.cursor.phaseIndex]?.root;
@@ -222,7 +231,9 @@ it.each([4, 7])(
           }
         }
         state = result.state;
-        previousChoice = result.summary.choice;
+        previousChoiceWasCredit =
+          result.summary.legal.find((a) => a.id === result.summary.choice)
+            ?.type === "gain_credit";
       }
     } finally {
       releaseAiMatchRuntime(initial.matchId);
@@ -259,13 +270,18 @@ it("prices mixed own stock and replans after a physically different hidden draw"
   expect(validateGameState(first).ok).toBe(true);
   expect(input(first).playerView).toEqual(input(twin).playerView);
   expect(input(first).legalActions).toEqual(input(twin).legalActions);
-  expect(diagnose(first, "Oldboy").summary.choice).toBe("cb");
+  const oldboy = diagnose(first, "Oldboy");
+  expect(
+    oldboy.summary.legal.find((a) => a.id === oldboy.summary.choice)?.type,
+  ).toBe("gain_credit");
   for (const [state, top] of [
     [first, good],
     [twin, other],
   ] as const) {
     const result = diagnose(state, "Maestro");
-    expect(result.summary.choice).toBe("c8");
+    expect(
+      result.summary.legal.find((a) => a.id === result.summary.choice)?.type,
+    ).toBe("draw_card");
     const competition =
       result.summary.probe.search?.strategicChoice?.competition;
     expect(
@@ -303,7 +319,9 @@ it("prices mixed own stock and replans after a physically different hidden draw"
       ).toBe(good);
       expect(follow.state.corp.credits).toBe(state.corp.credits + 4);
     } else {
-      expect(follow.summary.choice).toBe("cb");
+      expect(
+        follow.summary.legal.find((a) => a.id === follow.summary.choice)?.type,
+      ).toBe("gain_credit");
       expect(follow.state.corp.credits).toBe(state.corp.credits + 1);
     }
     verifyReplay(state, follow.state);
@@ -397,13 +415,33 @@ it("prefers the known credit when mixed lawful stock has insufficient income den
   }
   expect(validateGameState(state).ok).toBe(true);
   // The same stock still favors the campaign if trashing it costs a funding click.
+  expect(state.runner.credits).toBe(6);
+  const campaignSource = state.corp.hq.find(
+    (id) => state.cardInstances[id]!.definitionId === 523,
+  )!;
   const campaign = diagnose(state, "Maestro");
   expect(
     campaign.summary.legal.find((a) => a.id === campaign.summary.choice),
   ).toMatchObject({
     type: "install_card",
+    source: campaignSource,
     definition: 523,
+    target: "new_remote",
   });
+  const remote = campaign.state.corp.servers.find((server) =>
+    server.root.includes(campaignSource),
+  )!;
+  expect(remote).toBeDefined();
+  expect(state.corp.servers.some((server) => server.id === remote.id)).toBe(
+    false,
+  );
+  expect(campaign.state.cardInstances[campaignSource]).toMatchObject({
+    rezzed: false,
+    faceup: false,
+  });
+  expect(campaign.state.corp.hq).not.toContain(campaignSource);
+  expect(campaign.state.corp.credits).toBe(state.corp.credits);
+  expect(campaign.state.corp.clicks).toBe(state.corp.clicks - 1);
   expect(
     campaign.summary.probe.search?.strategicChoice?.competition,
   ).toMatchObject({
@@ -411,7 +449,10 @@ it("prefers the known credit when mixed lawful stock has insufficient income den
   });
   state.runner.credits = 12;
   const chosen = diagnose(state, "Maestro");
-  expect(chosen.summary.choice).toBe("cb");
+  expect(
+    chosen.summary.legal.find((a) => a.id === chosen.summary.choice)?.type,
+  ).toBe("gain_credit");
+  expect(chosen.state.corp.clicks).toBe(state.corp.clicks - 1);
   expect(
     chosen.summary.probe.search?.strategicChoice?.competition,
   ).toMatchObject({
@@ -453,8 +494,12 @@ it("uses the current HQ access quote and stock-point bounds without seeing an ag
   expect(input(first).legalActions).toEqual(input(twin).legalActions);
   const a = diagnose(first, "Maestro"),
     b = diagnose(twin, "Maestro");
-  expect(a.summary.choice).toBe("cb");
-  expect(b.summary.choice).toBe(a.summary.choice);
+  expect(
+    a.summary.legal.find((offer) => offer.id === a.summary.choice)?.type,
+  ).toBe("gain_credit");
+  expect(
+    b.summary.legal.find((offer) => offer.id === b.summary.choice)?.type,
+  ).toBe("gain_credit");
   const estimate = (r: typeof a) => {
     const c = r.summary.probe.search?.strategicChoice?.competition;
     if (!c || !("estimates" in c)) throw Error("Missing draw estimate");
@@ -543,14 +588,18 @@ it("draws mixed stock containing an agenda only behind a proved visible HQ stop"
         }),
       ]),
     });
-    expect(result.summary.choice).toBe("c8");
+    expect(
+      result.summary.legal.find((a) => a.id === result.summary.choice)?.type,
+    ).toBe("draw_card");
     expect(result.state.corp.hq).toContain(top);
     const continued = diagnose(result.state, "Maestro");
     expect(continued.summary.before.hash).toBe(result.summary.after.hash);
     verifyReplay(state, continued.state);
   }
   const no = diagnose(exposed, "Maestro");
-  expect(no.summary.choice).not.toBe("c8");
+  expect(
+    no.summary.legal.find((a) => a.id === no.summary.choice)!.type,
+  ).not.toBe("draw_card");
   expect(no.summary.probe.search?.strategicChoice?.competition).toMatchObject({
     estimates: expect.arrayContaining([
       expect.objectContaining({

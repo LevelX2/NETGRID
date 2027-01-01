@@ -844,9 +844,14 @@ it("admits a protected Investment Firm setup and binds actual separate allocatio
     });
     expect(fake.ok).toBe(false);
     const allocation = chooseInvestmentStep(head.state);
-    expect(allocation.decision.selectedChoices?.selectedOptionIds).toEqual([
-      "redirect_1",
-    ]);
+    expect(
+      allocation.decision.selectedChoices?.selectedOptionIds.map((id) => {
+        const option = head.state.pendingChoice?.options.find(
+          (o) => o.id === id,
+        );
+        return { source: option?.value, amount: option?.metadata?.amount };
+      }),
+    ).toEqual([{ source, amount: 1 }]);
     expect(allocation.portfolio.executorInstanceId).toBe(
       head.portfolio.executorInstanceId,
     );
@@ -891,9 +896,12 @@ it("keeps the selected immediate-liquidity promise and never redirects it to Inv
     expect(head.exec.liquidGainContinuation).toBeDefined();
     expect(head.exec.investmentGainContinuation).toBeUndefined();
     const choice = chooseInvestmentStep(head.state, snapshot);
-    expect(choice.decision.selectedChoices?.selectedOptionIds).toEqual([
-      "redirect_0",
-    ]);
+    expect(
+      choice.decision.selectedChoices?.selectedOptionIds.map(
+        (id) =>
+          head.state.pendingChoice?.options.find((o) => o.id === id)?.value,
+      ),
+    ).toEqual([0]);
     expect(choice.portfolio.executorInstanceId).toBe(
       head.portfolio.executorInstanceId,
     );
