@@ -2,11 +2,7 @@ import type { CardDefinitionId, CardInstanceId } from "@netgrid/shared";
 import { describe, expect, it } from "vitest";
 import type { FreeProgramInstallExecutionResult } from "./free-program-install-execution";
 import {
-  applySourceOncePerRunPostInstallPlan,
-  applySourceTrashPostInstallPlan,
   applyTemporaryProgramInstallReturnPlan,
-  createSourceOncePerRunPostInstallPlan,
-  createSourceTrashPostInstallSideEffectPlan,
   createTemporaryProgramInstallPostInstallSideEffectPlan,
 } from "./post-install-side-effects";
 
@@ -78,71 +74,5 @@ describe("hidden-zone post-install side effects", () => {
     expect(plan.sourceTrashNeeded).toBe(false);
     expect(plan.oncePerRunNeeded).toBe(false);
     expect(records).toEqual([]);
-  });
-
-  it("plans and applies Mystery Box source trash after install", () => {
-    const plan = createSourceTrashPostInstallSideEffectPlan(
-      execution({ sourceTrashNeeded: true }),
-    );
-    const trashed: CardInstanceId[] = [];
-    const result = applySourceTrashPostInstallPlan(plan, {
-      trashSource: (cardId) => trashed.push(cardId),
-    });
-
-    expect(plan).toEqual({
-      kind: "revealed_stack_program_install",
-      installedProgramId,
-      selectedProgramId,
-      sourceCardId,
-      temporaryReturnNeeded: false,
-      sourceTrashNeeded: true,
-      oncePerRunNeeded: false,
-    });
-    expect(trashed).toEqual([sourceCardId]);
-    expect(result).toEqual({ sourceTrashed: true });
-  });
-
-  it("rejects Mystery Box source trash without a source id", () => {
-    expect(() =>
-      createSourceTrashPostInstallSideEffectPlan(
-        execution({
-          sourceCardId: undefined,
-          sourceTrashNeeded: true,
-        }),
-      ),
-    ).toThrow("Der Source-Trash-Plan hat keine Source-Karte.");
-  });
-
-  it("plans and applies Mystery Box once-per-run marker", () => {
-    const otherSourceId = "other_source" as CardInstanceId;
-    const plan = createSourceOncePerRunPostInstallPlan({
-      sourceCardId,
-      usedSourceIdsThisRun: [otherSourceId],
-    });
-    let marked: CardInstanceId[] = [];
-    const result = applySourceOncePerRunPostInstallPlan(plan, {
-      markUsedThisRun: (usedSourceIds) => {
-        marked = usedSourceIds;
-      },
-    });
-
-    expect(plan).toEqual({
-      kind: "once_per_run_source_use",
-      sourceCardId,
-      usedSourceIdsThisRun: [otherSourceId],
-      nextUsedSourceIdsThisRun: [otherSourceId, sourceCardId].sort(),
-      oncePerRunUsed: true,
-    });
-    expect(marked).toEqual([otherSourceId, sourceCardId].sort());
-    expect(result).toEqual({ oncePerRunMarked: true });
-  });
-
-  it("rejects duplicate Mystery Box once-per-run source use", () => {
-    expect(() =>
-      createSourceOncePerRunPostInstallPlan({
-        sourceCardId,
-        usedSourceIdsThisRun: [sourceCardId],
-      }),
-    ).toThrow("Die Source wurde in diesem Run bereits genutzt.");
   });
 });

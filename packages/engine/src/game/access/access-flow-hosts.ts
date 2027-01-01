@@ -65,10 +65,6 @@ export type AccessFlowCompositionHost = {
     runnerDuringRunCardImplementationLegalActions: (
       state: GameState,
     ) => LegalAction[];
-    hiddenStackInstallRunActions: (
-      state: GameState,
-      run: ActiveRun,
-    ) => LegalAction[];
     startPostAccessInstalledProgramChoice: (
       state: GameState,
       run: ActiveRun,
@@ -316,8 +312,6 @@ export function createAccessFlowAdapters(
           host.run.successfulRunProgramActions(state, run),
         runnerDuringRunCardImplementationLegalActions: () =>
           host.run.runnerDuringRunCardImplementationLegalActions(state),
-        hiddenStackInstallRunActions: (run) =>
-          host.run.hiddenStackInstallRunActions(state, run),
       },
     };
   }

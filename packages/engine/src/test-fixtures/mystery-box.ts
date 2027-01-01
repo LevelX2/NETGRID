@@ -1,5 +1,5 @@
 import { isChoiceSourceOf } from "@netgrid/shared";
-import type { CardInstanceId, GameState } from "@netgrid/shared";
+import type { CardDefinitionId, CardInstanceId, GameState } from "@netgrid/shared";
 import { createGameAfterSetup, getLegalActions } from "../index";
 import { CARD_DEFINITIONS_BY_ID } from "../card-definitions";
 import {
@@ -8,15 +8,18 @@ import {
   installRunnerProgramForTest,
   installRunnerHardwareForTest,
   installRunnerResourceForTest,
+  putCorpIceOnServer,
   putRunnerCardOnTopOfStack,
   toRunnerTurn,
 } from "./mechanic-smoke-fixtures";
 
-/** A controlled legal opening; all actions after it run through the native engine. */
-export function mysteryBoxRevealPosition(
+/** A controlled legal opening on the Runner's turn, before any run. */
+export function mysteryBoxInstalledPosition(
   protection: "joan" | "umbrella" | "backup" | "none",
   memoryLimit = 12,
   hasInstallable = true,
+  /** One unrezzed piece of ICE on R&D, so the run also passes its movement window. */
+  iceOnRd?: CardDefinitionId,
 ) {
   let state = toRunnerTurn(
     createGameAfterSetup({
@@ -26,7 +29,12 @@ export function mysteryBoxRevealPosition(
         name: "Unopposed access fixture",
         side: "corp",
         identity: 3,
-        cards: [{ id: 432, quantity: 45 }],
+        cards: iceOnRd
+          ? [
+              { id: 432, quantity: 42 },
+              { id: iceOnRd, quantity: 3 },
+            ]
+          : [{ id: 432, quantity: 45 }],
       },
       runnerDeck: {
         id: "mystery-box-regression",
@@ -81,6 +89,21 @@ export function mysteryBoxRevealPosition(
       ...state.runner.stack.filter((id) => !top.includes(id)),
     ];
   }
+  if (iceOnRd) putCorpIceOnServer(state, "rd", iceOnRd);
+  return { state, box, guard, target, filler };
+}
+
+/** All actions after the controlled opening run through the native engine. */
+export function mysteryBoxRevealPosition(
+  protection: "joan" | "umbrella" | "backup" | "none",
+  memoryLimit = 12,
+  hasInstallable = true,
+) {
+  let { state, ...opening } = mysteryBoxInstalledPosition(
+    protection,
+    memoryLimit,
+    hasInstallable,
+  );
   const initial = structuredClone(state);
   const start = state.eventLog.length;
   state = apply(
@@ -92,9 +115,9 @@ export function mysteryBoxRevealPosition(
   state = apply(
     state,
     "runner",
-    (a) => a.type === "activated_card_ability" && a.payload?.cardId === box,
+    (a) => a.type === "activated_card_ability" && a.payload?.cardId === opening.box,
   );
-  return { state, initial, runStarted, start, box, guard, target, filler };
+  return { state, initial, runStarted, start, ...opening };
 }
 
 export function mysteryBoxPosition(

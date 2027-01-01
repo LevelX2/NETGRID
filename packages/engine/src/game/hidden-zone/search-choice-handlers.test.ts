@@ -15,7 +15,6 @@ import {
   handleHiddenZoneSearchChoice,
   type HiddenZoneSearchChoiceHandlerHost,
 } from "./search-choice-handlers";
-import { handleTopFiveProgramInstallActivation } from "./search-choice-activations";
 
 const programId = "program_1" as CardInstanceId;
 const secondProgramId = "program_2" as CardInstanceId;
@@ -492,65 +491,6 @@ describe("hidden-zone search choice handlers", () => {
     expect(installed.runner.heap).toContain(installedBefore[0]);
     expect(installed.runner.rig.programs).toContain(target);
     expect(installed.eventLog.at(-1)?.publicPayload).toMatchObject({trashedCount:1,installedProgramDefinitionId:213});
-  });
-
-  it("handles Mystery Box activation no-install path", () => {
-    const testHost = host(choice({ source: "setup.mulligan" }), playerAction(), {
-      stack: [hardwareId],
-      definitions: {
-        [sourceCardId]: definition(430857689 as CardDefinitionId, "program"),
-      },
-    });
-    testHost.legalAction.payload = { cardId: sourceCardId };
-
-    const result = handleTopFiveProgramInstallActivation(testHost);
-
-    expect(result).toMatchObject({
-      handled: true,
-      shufflePerformed: true,
-    });
-    expect(testHost.legalAction.payload).toMatchObject({
-      programFound: false,
-      installedProgramCount: 0,
-      selfTrashed: false,
-      randomCounterAfter: 0,
-    });
-  });
-
-  it("handles Mystery Box install choices with source-trash metadata", () => {
-    const installed: CardInstanceId[] = [];
-    const testHost = host(
-      choice({
-        source: `v1915.revealed_stack_program_install:${sourceCardId}:${programId}:1`,
-      }),
-      playerAction(`card_${programId}`),
-      {
-        definitions: {
-          [sourceCardId]: definition(430857689 as CardDefinitionId, "program"),
-        },
-        installForFree: (cardId) => {
-          installed.push(cardId);
-          return cardId;
-        },
-      },
-    );
-
-    const result = handleHiddenZoneSearchChoice(testHost);
-
-    expect(result).toMatchObject({
-      handled: true,
-      deletePendingChoice: true,
-      shufflePerformed: true,
-      installedCardId: programId,
-      sourceTrashCardIds: [sourceCardId],
-    });
-    expect(installed).toEqual([programId]);
-    expect(testHost.legalAction.payload).toMatchObject({
-      hiddenZoneAction: "revealed_stack_program_install",
-      installedProgramDefinitionId: 2683187541,
-      installedProgramCount: 1,
-      selfTrashed: true,
-    });
   });
 
   it("handles p3_38 stack install choices", () => {

@@ -1,6 +1,5 @@
 import type { CardInstanceId } from "@netgrid/shared";
 import type {
-  RevealedStackProgramInstallExecutionPlan,
   SearchInstallSourceZone,
   TemporaryProgramSearchInstallExecutionPlan,
 } from "./search-install-intents";
@@ -37,24 +36,6 @@ export function createTemporaryProgramFreeInstallInput(
     sourceCardId: plan.sourceCardId,
     freeInstall: true,
     temporaryReturnNeeded: plan.temporaryReturnNeeded,
-    sourceTrashNeeded: plan.sourceTrashNeeded,
-    shuffleNeeded: plan.shuffleNeeded,
-  };
-}
-
-export function createRevealedStackFreeProgramInstallInput(
-  plan: RevealedStackProgramInstallExecutionPlan,
-): FreeProgramInstallExecutionInput {
-  if (!plan.selectedCardId)
-    throw new Error(
-      "Der offengelegte Stack-Plan hat kein installiertes Programm im Plan.",
-    );
-  return {
-    selectedProgramId: plan.selectedCardId,
-    sourceZone: "stack",
-    sourceCardId: plan.sourceCardId,
-    freeInstall: true,
-    temporaryReturnNeeded: false,
     sourceTrashNeeded: plan.sourceTrashNeeded,
     shuffleNeeded: plan.shuffleNeeded,
   };

@@ -22,7 +22,6 @@ import {
   buildLookTopStackTakeMatchingChoice,
   buildLookTopStackTakeMatchingPayload,
   buildRevealedStackProgramInstallCorpReviewChoice,
-  buildRevealedStackProgramInstallChoice,
   buildSearchStackInstallChoice,
   buildSearchStackInstallPayload,
   buildSearchStackToGripChoice,
@@ -33,14 +32,6 @@ import {
   buildTemporaryProgramInstallSourceChoice,
   buildTemporaryProgramInstallSourceChoicePayload,
 } from "./search-choice-builders";
-import {
-  buildRevealedStackNoProgramInstallResolvedPayload,
-  createRevealedStackNoProgramInstallIntent,
-} from "./search-install-intents";
-import {
-  applySourceOncePerRunPostInstallPlan,
-  createSourceOncePerRunPostInstallPlan,
-} from "./post-install-side-effects";
 
 type HiddenZonePayload = Record<string, string | number | boolean>;
 type SearchInstallCost = "normal" | "free" | "two_reserved_credits";
@@ -687,84 +678,6 @@ export function startTemporaryProgramInstallSourceActivation(
   host.legalAction.payload = {
     ...(host.legalAction.payload ?? {}),
     ...buildTemporaryProgramInstallSourceChoicePayload(),
-  };
-}
-
-export function handleTopFiveProgramInstallActivation(
-  host: HiddenZoneSearchActivationHost,
-): HiddenZoneSearchActivationHandlerResult {
-  if (host.legalAction.side !== "runner")
-    throw new Error("Nur der Runner darf Mystery Box nutzen.");
-  const run = requireRun(host);
-  const sourceCardId = String(
-    host.legalAction.payload?.cardId ?? "",
-  ) as CardInstanceId;
-  if (!host.state.runner.rig.programs.includes(sourceCardId))
-    throw new Error("Die offengelegte Stack-Quelle ist nicht installiert.");
-  const oncePerRunPlan = createSourceOncePerRunPostInstallPlan({
-    sourceCardId,
-    usedSourceIdsThisRun: run.successfulRunAbilityUsedSourceIds ?? [],
-  });
-  const topCards = host.state.runner.stack.slice(0, 5);
-  if (topCards.length === 0) throw new Error("Der Stack ist leer.");
-  const programIds = topCards.filter(
-    (cardId) => host.cards.definitionFor(cardId).type === "program",
-  );
-  applySourceOncePerRunPostInstallPlan(oncePerRunPlan, {
-    markUsedThisRun: (usedSourceIds) => {
-      run.successfulRunAbilityUsedSourceIds = usedSourceIds;
-    },
-  });
-  host.legalAction.payload = {
-    ...host.legalAction.payload,
-    revealCount: topCards.length,
-    revealedCardDefinitionIds: topCards.map((id) => host.cards.definitionFor(id).id).join(","),
-    revealedProgramCount: programIds.length,
-  };
-  if (programIds.length === 0) {
-    host.shuffleRunnerStack([40, sourceCardId, run.runId]);
-    host.legalAction.payload = {
-      ...(host.legalAction.payload ?? {}),
-      ...buildRevealedStackNoProgramInstallResolvedPayload(
-        createRevealedStackNoProgramInstallIntent({
-          sourceCardId,
-          topCardIds: topCards,
-          programCandidateIds: programIds,
-        }),
-        { randomCounterAfter: host.state.randomCounter },
-      ),
-    };
-    return {
-      handled: true,
-      stateChanged: true,
-      resolvedPayload: host.legalAction.payload as HiddenZonePayload,
-      shufflePerformed: true,
-    };
-  }
-  host.state.pendingChoice = buildRevealedStackProgramInstallChoice({
-    stateVersion: host.state.stateVersion,
-    sourceCardId,
-    sourceDefinitionId: host.cards.definitionFor(sourceCardId).id,
-    topCards,
-    options: programIds.map((cardId) => {
-      const definition = host.cards.definitionFor(cardId);
-      return {
-        id: `card_${cardId}`,
-        label: definition.title,
-        publicLabel: definition.title,
-        value: cardId,
-      };
-    }),
-  });
-  host.legalAction.payload = {
-    ...(host.legalAction.payload ?? {}),
-    programFound: true,
-    choiceVisibility: "public",
-  };
-  return {
-    handled: true,
-    stateChanged: true,
-    resolvedPayload: host.legalAction.payload as HiddenZonePayload,
   };
 }
 
