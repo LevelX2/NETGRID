@@ -3133,7 +3133,7 @@
       "step": {
         "mulligan": "Starthand wählen",
         "mandatoryDraw": "Pflichtziehen",
-        "actions": "Aktionen",
+        "actions": "Aktion {number}",
         "beforeEnd": "Vor dem Zugende",
         "endConfirm": "Abschluss bestätigen",
         "endAbilities": "Zugende-Fähigkeiten",

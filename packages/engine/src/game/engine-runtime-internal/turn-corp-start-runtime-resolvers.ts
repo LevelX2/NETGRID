@@ -421,6 +421,7 @@ export function createTurnCorpStartRuntimeResolvers(
   ): void {
     expireTurnBoundExtraActionGrants(state);
     state.turnSerial = currentTurnSerial(state) + 1;
+    delete state.turnActionsSpent;
     delete state.turnServerRunRestrictions;
     state.activeSide = "corp";
     beginCorpDevelopmentTurn(state);

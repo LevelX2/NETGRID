@@ -703,6 +703,7 @@ it("applies same-socket view patches and requests one full state for a broken an
   socket.receive(base);
   const legacy = deltaUpdate(5, 8);
   legacy.payload.playerView.side = "runner";
+  legacy.payload.playerView.turnActionsSpent = 4;
   const v1 = buildMatchViewDeltaV1(base.payload, legacy)!;
   expect(v1.payload.viewFields.remove).toContain("gameEndReason");
   expect(applyMatchViewDeltaV1(base.payload, {
@@ -713,6 +714,7 @@ it("applies same-socket view patches and requests one full state for a broken an
   })).toBeUndefined();
 
   const full = { ...stateUpdate(5, 8), payload: applyMatchViewDeltaV1(base.payload, v1)! } as const;
+  expect(full.payload.playerView.turnActionsSpent).toBe(4);
   socket.receive(v1);
   expectBoard(options.onMessage.mock.lastCall?.[0], 5, 8, [7, 8]);
   expect(options.onMessage.mock.lastCall?.[0].payload.playerView).not.toHaveProperty("gameEndReason");
@@ -727,6 +729,7 @@ it("applies same-socket view patches and requests one full state for a broken an
   expectBoard(options.onMessage.mock.lastCall?.[0], 5, 8, [7, 8]);
   const restored = { type: "state_update", payload: applyMatchViewDeltaV1(full.payload, next)! } as const;
   expect(restored.payload).toBeDefined();
+  expect(restored.payload.playerView.turnActionsSpent).toBeUndefined();
   socket.receive(restored);
   expectBoard(options.onMessage.mock.lastCall?.[0], 6, 9, [7, 8, 9]);
   expect(connection.isJoined()).toBe(true);

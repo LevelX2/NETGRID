@@ -86,7 +86,7 @@ const client = build({
     import { createRoot } from "react-dom/client";
     import { IntlProvider } from "use-intl/react";
     import { LegalActionsPanel } from "./features/actions/LegalActionsPanel";
-    import { FloatingActionPanelOverlay } from "./features/actions/FloatingActionPanelOverlay";
+    import { FloatingActionPanelOverlay, useFloatingActionAnchor } from "./features/actions/FloatingActionPanelOverlay";
     import { actionMatchesContext, runWindowActions, splitLegalActions } from "./app/action-board-ui";
     import { enrichVisibleCard } from "./features/cards/card-view-model";
     import { PhoneBoardBar } from "./features/game-board/PhoneBoardBar";
@@ -102,12 +102,16 @@ const client = build({
     const primary = groups.primaryActions
       .filter(a => !run.some(r => r.actionId === a.actionId));
     const noop = () => {};
-    const Panel = ({ children }) => d.floating ? (
-      <FloatingActionPanelOverlay position={{ kind: "custom", xPercent: 55, yPercent: 12 }}
+    const savedPosition = { kind: "custom", xPercent: 55, yPercent: 12 };
+    const Panel = ({ children }) => {
+      const anchor = useFloatingActionAnchor(savedPosition);
+      return d.floating ? (
+      <FloatingActionPanelOverlay {...anchor}
         onPosition={noop} onDock={noop}>
         {children}
       </FloatingActionPanelOverlay>
     ) : d.inspect ? children : <div className="actionDock">{children}</div>;
+    };
     createRoot(document.getElementById("root")).render(
       <IntlProvider locale="de" messages={d.messages} timeZone="Europe/Berlin">
         <CatalogCardPresentationsProvider value={d.presentations}>

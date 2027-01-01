@@ -3133,7 +3133,7 @@
       "step": {
         "mulligan": "Choisir la main initiale",
         "mandatoryDraw": "Pioche obligatoire",
-        "actions": "Actions",
+        "actions": "Action {number}",
         "beforeEnd": "Avant la fin du tour",
         "endConfirm": "Confirmer la fin",
         "endAbilities": "Capacités de fin de tour",

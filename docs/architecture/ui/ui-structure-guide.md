@@ -705,6 +705,12 @@ Aktion samt Fokusrahmen zwischen dem Statuskopf und der eigenen Spielerleiste
 sichtbar. Bei Tab und Umschalt+Tab verschiebt sich der Ausschnitt nur so weit,
 wie es die aktuellen Positionen der beiden Leisten erfordern.
 
+In der Aktionsphase sehen beide Seiten „Aktionsphase › Aktion 1“ und
+danach die jeweils nächste Aktionsnummer. Die Engine zählt verbrauchte
+Aktionen je Zug in `turnActionsSpent`. Vor dem ersten Verbrauch fehlt das
+Feld. Zusatzaktionen erhöhen den Vorrat und lassen die Zählung weiterlaufen.
+Mehrere bezahlte Aktionen belegen entsprechend viele Nummern.
+
 In der Aktionsphase zeigen beide Sichten bei null verbleibenden Aktionen
 der Zugseite „Aktionsphase › Vor dem Zugende“. Maßgeblich ist der öffentliche
 Aktionszähler der Zugseite, auch wenn die Gegenseite gerade entscheidet.
@@ -752,11 +758,12 @@ Das schwebende Aktionsfenster ist wie die angedockte Desktop-Spalte
 300 CSS-Pixel breit. Unter 316 CSS-Pixeln Fensterbreite bleiben auf beiden
 Seiten je 8 CSS-Pixel frei.
 
-Beim Loslassen des schwebenden Aktionsfensters bestimmt die nächstgelegene
-Bildschirmecke den Anker. Nur Verschieben ändert die gespeicherten
-prozentualen Randabstände. Die Aktionen wachsen von der gewählten Ecke
-aus nach innen und scrollen bei Platzmangel im Fenster. Größenänderungen
-begrenzen die Darstellung, ohne die gewählte Position zu überschreiben.
+Das schwebende Aktionsfenster behält seine linke untere Ecke bei, auch
+wenn die Zahl der Aktionen wechselt. Beim ersten Anzeigen bestimmt die
+bisherige Platzierung diese Ecke. Nur Verschieben speichert die prozentualen
+Abstände zum linken und unteren Rand. Das Fenster wächst nach oben und
+scrollt bei Platzmangel intern. Größenänderungen begrenzen die Darstellung,
+ohne die gewählte Position zu überschreiben.
 
 Ab 1181 Pixeln Breite nutzt das Spielfeld auch die linke Spalte samt
 Zwischenraum, sobald Aktionsdock und Seitenleiste leer sind. Bei schwebendem

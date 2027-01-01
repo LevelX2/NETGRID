@@ -24,7 +24,7 @@ import { RunTimelineHeading } from "./RunTimelineHeading";
 import { GameScreen } from "./GameScreen";
 import { turnDecisionHost } from "../match-session/match-overlay-presentation";
 import { trioFixture } from "../../../../tests/cards/breaker-trio/fixture";
-import { apply, toRunnerTurn } from "../../../../packages/engine/src/test-fixtures/mechanic-smoke-fixtures";
+import { apply, toRunnerTurn, toRunnerTurnFromCorpMain, toCorpTurnFromRunnerMain } from "../../../../packages/engine/src/test-fixtures/mechanic-smoke-fixtures";
 
 const noop = () => {};
 const render = (locale: AppLocale, children: ReactNode) =>
@@ -55,8 +55,21 @@ it.each(APP_LOCALES)(
               (a) => a.type === "mandatory_draw",
             );
       const clicks = state[side].clicks;
-      for (let i = 0; i < clicks; i++)
+      for (let i = 0; i <= clicks; i++) {
+        // Grant an extra action mid-turn without restarting the ordinal.
+        if (i === 1) state[side].clicks++;
+        for (const viewer of ["corp", "runner"] as const) {
+          const html = render(
+            locale,
+            <TurnDecisionHeader
+              view={getPlayerView(state, viewer)}
+              audience="botOpponent"
+            />,
+          );
+          expect(html).toContain(copy.step.actions.replace("{number}", String(i + 1)));
+        }
         state = apply(state, side, (a) => a.type === "gain_credit");
+      }
       for (const viewer of ["corp", "runner"] as const) {
         const html = render(
           locale,
@@ -72,6 +85,16 @@ it.each(APP_LOCALES)(
     }
   },
 );
+it("starts at action one again on both turn changes", () => {
+  let state = apply(initial(), "runner", a => a.type === "gain_credit");
+  state = toCorpTurnFromRunnerMain(state);
+  expect(getPlayerView(state, "runner").turnActionsSpent).toBeUndefined();
+  state = apply(state, "corp", a => a.type === "gain_credit");
+  expect(getPlayerView(state, "runner").turnActionsSpent).toBe(1);
+  state = toRunnerTurnFromCorpMain(state);
+  expect(getPlayerView(state, "corp").turnActionsSpent).toBeUndefined();
+});
+
 function runView() {
   const state = initial();
   const action = getLegalActions(state, "runner").find(
@@ -112,7 +135,7 @@ it.each(APP_LOCALES)(
     expect(count(ownHtml)).toBe(1);
     expect(ownHtml).toContain(copy.you);
     expect(ownHtml).toContain(copy.phase.action);
-    expect(ownHtml).toContain(copy.step.actions);
+    expect(ownHtml).toContain(copy.step.actions.replace("{number}", "1"));
     expect(botHtml).toContain(copy.bot);
     expect(neutral).not.toContain(copy.you);
     expect(neutral).toContain(

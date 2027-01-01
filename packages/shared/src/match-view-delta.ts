@@ -52,6 +52,7 @@ const viewOptional = new Set([
   "runnerNextRunBadPublicityCredits",
   "runnerAgendaWinBlocked",
   "turnSerial",
+  "turnActionsSpent",
   "traceRulesProfile",
   "trace",
   "iceRedistribution",

@@ -237,6 +237,8 @@ export type GameState = {
     paidClicks: number;
   };
   turnSerial?: number;
+  /** Public action slots consumed this turn, omitted until the first is used. */
+  turnActionsSpent?: number;
   /** Number of public installation references issued so far. */
   publicInstallationCount?: number;
   seed: string;

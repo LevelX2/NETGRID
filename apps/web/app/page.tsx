@@ -272,7 +272,7 @@ import {
 } from "../features/actions/AccessReviewModals";
 import { PlayerWindowControls } from "../features/actions/ActionControls";
 import { DamageImpactOverlay } from "../features/actions/DamageImpactOverlay";
-import { FloatingActionPanelOverlay } from "../features/actions/FloatingActionPanelOverlay";
+import { FloatingActionPanelOverlay, useFloatingActionAnchor } from "../features/actions/FloatingActionPanelOverlay";
 import {
   LegalActionsPanel,
   TurnActionSummary,
@@ -954,6 +954,7 @@ function GamePage({
     aiDecisionDebugOverlayPosition,
     setAiDecisionDebugOverlayPosition,
   } = useGameplayPreferences();
+  const floatingAnchor = useFloatingActionAnchor(actionPanelOverlayPosition);
   const backgroundStyle = useShellBackgrounds({
     world: true,
     board: cyberspaceBackgroundEnabled ? colorScheme : null,
@@ -4678,7 +4679,7 @@ function GamePage({
           {!inlineRun && runWindow}
           {showFloatingActionPanel && activeView ? (
             <FloatingActionPanelOverlay
-              position={actionPanelOverlayPosition}
+              {...floatingAnchor}
               onPosition={setActionPanelOverlayPosition}
               onDock={() => setActionPanelMode("docked")}
             >

@@ -3133,7 +3133,7 @@
       "step": {
         "mulligan": "Choose starting hand",
         "mandatoryDraw": "Mandatory draw",
-        "actions": "Actions",
+        "actions": "Action {number}",
         "beforeEnd": "Before turn end",
         "endConfirm": "Confirm end",
         "endAbilities": "Turn-end abilities",

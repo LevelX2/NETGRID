@@ -162,6 +162,10 @@ export function damagePreventionUsedThisTurn(
   );
 }
 
+export function recordTurnActionsSpent(state: GameState, amount: number): void {
+  if (amount > 0) state.turnActionsSpent = (state.turnActionsSpent ?? 0) + amount;
+}
+
 export function recordRunnerActionSpent(
   state: GameState,
   amount: number,
@@ -175,6 +179,7 @@ export function recordRunnerActionCapacityConsumed(
 ): void {
   if (!Number.isInteger(amount) || amount <= 0) return;
   const flags = ensureRunnerTurnFlags(state);
+  recordTurnActionsSpent(state, amount);
   flags.runnerActionOrdinal =
     Math.max(0, Math.floor(flags.runnerActionOrdinal ?? 0)) + amount;
   flags.currentRunnerActionOrdinal = flags.runnerActionOrdinal;
