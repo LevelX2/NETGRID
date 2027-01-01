@@ -66,7 +66,14 @@ Die Engine weist jetzt aus, wie oft die Quelle noch zahlen kann.
 Die vorhandene Finanzierungssuche nutzt diesen Bestand.
 Für die Reihenfolge der Suche und den Umgang mit bedingter ICE-Abwehr
 ergeben die Gegenproben keine allgemeine Änderung. H bleibt die reguläre
-Suche. Die Spielstärke ist offen. Etappe 6 hat nicht begonnen.
+Suche. Die Spielstärke ist offen.
+
+**Etappe 6 ist [vorbereitet](#vorbereitung-der-schlussprüfung-in-etappe-6).**
+Das heutige H soll gegen die frühere Auswahl vor Etappe 2 antreten.
+Die [Zeitmessung](#antwortzeiten-des-ausgewählten-h) verwendet
+128 Stellungen aus der Entwicklung. Die 1.280 geplanten Paare der
+Schlussgruppe sind ungespielt. Auf Entscheidung des Projektinhabers
+bleiben die Zeitgrenzen vorerst offen und die Serie gestoppt.
 
 **Heute im Spiel.** Oldboy Bot bleibt [Standard](controller-contract.md#corporation-ki), [Maestro Bot H](../../../packages/ai/src/runtime/maestro.ts) ist wählbar.
 In `main` sind die Korrekturen der zehn Planmodule, die Erweiterungen bis S/T und die [Werkstattkorrektur](#eine-offene-entscheidung-des-runners) enthalten.
@@ -1516,6 +1523,11 @@ Die nächste Aufgabe ergibt sich aus der Nachzählung und der Wirkung der ersten
 - **Verlorene Fortsetzung.** Vorschlag, erneute Fachauskunft und Ausführung getrennt prüfen. Bleiben Ziel, Frist, Empfänger und Finanzierung nachvollziehbar? Braucht eine weitere Kombination bekannter Wirkungen eine eigene strategische Vorrangregel, die Ausweitung stoppen und die erste Lücke schließen. Die zehn Planmodule behalten ihre [Aufgaben](#aufgaben-der-zehn-planmodule).
 
 ### 6. Ist der ausgewählte Maestro stärker als H vor Etappe 2?
+
+[Vorbereitung und Fallzahlrechnung](#vorbereitung-der-schlussprüfung-in-etappe-6)
+legen die beiden Fassungen, die Auswahl der Familien und die
+Auswertung fest. Die [Servermessung](#antwortzeiten-des-ausgewählten-h)
+ist die Grundlage für die Entscheidung über die Antwortzeiten.
 
 **Eine Hauptfrage, ein vorab festgelegter Kandidat.** Auf zurückgehaltenen Deckfamilien beider Seiten mit mehreren Runner-Spielweisen frische Starts paaren. Pro Paar dieselben Listen, Seeds, Runner-Fassung und [gemeinsamen Grundlagen](#was-für-einen-vergleich-gleich-bleiben-muss) verwenden. Entwicklung, Zwischenvergleich und Schlussprüfung bleiben getrennt. Kandidat, Referenz, Zeitbudget, Fallzahlen insgesamt und je Familie sowie Auswertung vor dem ersten Start festlegen. Kein Nachjustieren an der Schlussgruppe.
 
@@ -3531,7 +3543,9 @@ langsamsten Fälle ausweisen. [Messungen am Server](#antwortzeiten-im-zwischensc
 und Zeiten im Simulator unter Last getrennt halten. Die Uhr steuert
 keine Aktion. Suchbudget, 600 Befehle je Partie und die genannten
 Abbruchkriterien bleiben bestehen. Die langen Fälle für die Optimierung
-sichern. Vor der Schlussprüfung legt der Projektinhaber die verbindlichen
+sichern. Die [gemischte Servermessung](#antwortzeiten-des-ausgewählten-h) liegt vor.
+Die Zeitgrenzen bleiben auf Wunsch des Projektinhabers zunächst offen.
+Vor der Schlussprüfung legt der Projektinhaber die verbindlichen
 Antwortzeiten für Einzelbetrieb und zwei parallele Partien fest. Das
 gewählte Budget dann an einer gemischten Stichprobe am Server prüfen.
 Die Zeitregel für Entwicklungsserien ändert keine Frist im Spielbetrieb.
@@ -4174,3 +4188,191 @@ Die privaten Nachweise stehen im Hauptcheckout unter
 `docs/Berichte/Projekt-Meister/Etappe-5-ad224b4657/Bericht.md`.
 Die technische Prüfung verwendet ausschließlich Entwicklungsstellungen
 und die benannten Archivkontrollen.
+
+## Vorbereitung der Schlussprüfung in Etappe 6
+
+**Stand 01.01.2027 auf `b2cdd9329a`.** Für den Hauptvergleich ist das
+heute spielbare H ausgewählt. Die Schlussgruppe ist nur geplant.
+Noch kein Start daraus wurde gespielt. Der private Entwurf bindet
+Listen, Reihenfolge und Seeds. Erst vor dem Start die verbindlichen
+Antwortzeiten, den geprüften Ausführungsstand und den Versuchsplan
+zusammen festschreiben. Der Start benötigt einen eigenen Auftrag.
+
+### Was die beiden Fassungen voneinander trennt
+
+| Rolle | Technische Einstellung | Geprüfte Frage |
+| --- | --- | --- |
+| Bisheriges H vor Etappe 2 | `pre_stage_2` | Welchen Einstieg und welche Fortsetzung wählt die frühere Vergleichslogik mit dem heutigen Fachwissen? |
+| Kandidat, reguläres H | `reference` | Was bringen die erneute Prüfung im Restzug und die Korrekturen der freien Auswahl und des Gleichstands zusammen? |
+
+Der Name `reference` bezeichnet im Simulator das **heutige** H.
+Im [Zwischenvergleich](#zwischenvergleich-vor-der-ausweitung) trat dagegen
+`uniform` an. Die damals beobachteten Siegerwechsel und Ausfälle dienen
+nur der Fallzahlplanung für die neue Paarung. Die [Auszahlungsregel aus
+Etappe 5](#mehrere-auszahlungen-vor-der-wertung) gilt für beide Seiten
+des Vergleichs. Der Versuch kann ihren Einzelbeitrag nicht bestimmen.
+
+- [Beide H-Fassungen](../../../packages/ai/src/plans/corp-strategy-choice.ts)
+  nutzen die reguläre Suche und dasselbe [Besuchsbudget](../../../packages/ai/src/plans/corp-position-search.ts).
+  Bei freiem Vergleich gilt `max(24, 4 × n)`, beim besonderen Handvergleich
+  `max(24, 5 × n)` für die Zahl der Vergleichsplätze. Sonst gilt die
+  reguläre Grenze von 24. Die Laufzeit beeinflusst die Wahl nicht.
+- [Dieselben Einstellungen](../../../scripts/meister-c3/development.mts)
+  für beide Arme. Unbegrenzt, sieben Agendapunkte, beide Bots schwer,
+  identische Snapshots, Engine- und KI-Seeds und derselbe Runner pro Paar.
+  Verschiedene Runner-Spielweisen entstehen durch die Decks. Keine
+  Änderung des Controllers, der Module, der Stilmischung oder der Hinweise.
+- [Verfahrensbindung](../../../packages/ai/src/simulation/meister-simulator.native.test.ts)
+  und [unterschiedliche Agendawahl](../../../packages/ai/src/simulation/meister-contested-tie.native.test.ts)
+  sind gezielt geprüft. Die [Messung am Server](#antwortzeiten-des-ausgewählten-h)
+  vergleicht den spielbaren Kandidaten ohne Verfahrensvorgabe mit dem
+  ausdrücklich an `reference` gebundenen Simulator. `pre_stage_2` bleibt
+  ausschließlich eine Versuchsreferenz.
+
+### Umfang und Trennung der Schlussgruppe
+
+Der [Entwurf](../../../scripts/meister-schluss/design.mts) sieht **1.280 Paare
+mit 2.560 Partien** vor. Je eine Liste aus vier weiteren Corp- und vier
+weiteren Runner-Familien. Alle 16 Kombinationen kommen in jedem der
+80 Blöcke einmal vor. Je Kombination beginnt jedes Verfahren 40-mal,
+je Familie sind 320 Paare geplant. Keinen Siegerstand zwischen den
+Blöcken auswerten. Nur Fortschritt und technische Fehler melden.
+
+- Die Auswahl verwendet Deckbeschreibungen und Kartenbestand.
+  Der bisherige Entwicklungspool, beide früher zurückgestellten Corp-Listen
+  und die zusätzlichen Listen der technischen Gegenproben bleiben draußen.
+  Die vier Runner-Listen der früheren Paarungen waren alle bereits im Einsatz.
+- Die [Deckprüfung](../../../scripts/corp-paired-decks.mts) bestätigt
+  Format, KI-Unterstützung und Kartensätze. Die [Ähnlichkeitsprüfung](../../../scripts/corp-g2-design.mts)
+  zählt gemeinsame Karten einschließlich Kopien relativ zur kleineren Liste.
+  Ab 70 % oder ab 55 % mit mindestens zwei gemeinsamen Schlüsselkarten und
+  einer gemeinsamen Hauptstrategie scheidet eine Kombination aus.
+  Bei 80 Vergleichen derselben Spielseite lagen höchstens 40 % mit den
+  bisherigen Listen und 48,9 % innerhalb der Auswahl vor.
+  Alle 2.560 Seedwerte sind verschieden und von den 932 unterschiedlichen
+  Werten der geprüften Zwischenpläne getrennt.
+- Die Aussage betrifft den festgelegten Mix. Eine Liste je Familie und
+  viele Austeilungen derselben Listen erlauben keine Hochrechnung
+  auf alle künftigen Deckfamilien. Verwandte Strategien können trotz
+  verschiedener Listen ähnliche Schwächen haben.
+
+### Wie aussagekräftig der geplante Vergleich ist
+
+Die [Fallzahlrechnung](../../../scripts/meister-schluss/sensitivity.mts)
+zählt mögliche Ergebnisse unter einer Modellannahme. Beim Anteil
+gewechselter Corp-Siege `q` und dem wahren Unterschied `d` haben die
+beiden Wechselrichtungen die Wahrscheinlichkeiten `(q + d) / 2` und
+`(q − d) / 2`. Das bestehende [gepaarte 95-%-Scoreintervall](../../../scripts/meister-spielvergleich.mts)
+bestimmt die Grenzen. Es wird keine Partie erzeugt.
+
+Bei derselben Ausfallquote wie im Zwischenvergleich wären rund
+1.227 Paare insgesamt und 307 je Familie auswertbar. Bei 1.227 Paaren
+sind mindestens 37 zusätzliche Corp-Siege im Saldo nötig. Für die
+Rechnung sind die Starts unabhängig und die Wechselraten gleich.
+Die damaligen 24 Wechsel in 184 gewerteten Paaren dienen als
+Rechenbeispiel. Die tatsächliche Rate für das heutige H ist unbekannt.
+
+| Wechselrate | Angenommener Vorteil | Untergrenze über null | Zusätzlich mindestens drei Punkte gemessen |
+| ---: | ---: | ---: | ---: |
+| 6 % | +3 Prozentpunkte | 99,4 % | 51,1 % |
+| 13,04 % | +3 Prozentpunkte | 83,2 % | 50,9 % |
+| 15 % | +3 Prozentpunkte | 77,7 % | 50,9 % |
+| 13,04 % | +4 Prozentpunkte | 97,5 % | 84,2 % |
+
+Die letzte Spalte berücksichtigt beide Gewinnbedingungen vor der
+Prüfung auf Familienverluste. Direkt an der Schwelle von drei Punkten
+liegt etwa die Hälfte der Messungen unter dem Mindestgewinn. Mehr
+Paare allein lösen das nicht. Bei 13,04 % Wechseln würde ein tatsächlicher
+Rückgang von fünf Punkten insgesamt mit rund 84,4 % Wahrscheinlichkeit
+den Stopp auslösen. In einer einzelnen Familie wären es bei 7,5 Punkten
+Verlust nur 24,7 %, bei zehn Punkten 76,1 %. Ein ausgebliebener Stopp
+belegt daher keine Unbedenklichkeit.
+
+### Auswertung und Wiederaufnahme
+
+1. Vor dem ersten Start die private Auswahl gegen ihren Prüfwert und
+   den [gemeinsamen Stand](#was-für-einen-vergleich-gleich-bleiben-muss)
+   prüfen. Den endgültigen Lauf an genau diese zwei Fassungen,
+   die Antwortzeitentscheidung und die zugehörigen Quellstände binden.
+   Der frühere Starter und Auswerter für 192 Paare sind fest auf
+   `uniform` ausgerichtet. Den Entwurf dort nicht als `compare` starten.
+2. Je Paar beide Journale und den Prüfbeleg sichern. Den ersten Unterschied
+   in Befehl, Bindung oder Gedächtnis von der ersten Änderung des
+   Zustands unterscheiden. Nur bei gleicher Vorgeschichte, Eingabe,
+   Zufallsstand und Gedächtnis direkt vergleichen. Jede Partie mit
+   `replayPolicy: "always"`, gültiger Aktionsbindung und StateHash prüfen.
+   Ein technischer Fehler, ein Sichtverstoß oder Replayfehler stoppt
+   den betroffenen Vergleich sofort. Die [Regel zur Wiederaufnahme](#zwischenvergleich-vor-der-ausweitung)
+   gilt weiter. Erfolgreiche Paare erhalten. Bei einer Korrektur nur
+   konkret betroffene Paare mit beiden Armen und den bisherigen Seeds
+   erneut prüfen. Kein selbstständiger Gesamtneustart.
+3. Einmal nach vollständiger technischer Abnahme auswerten.
+   Bei 600 Befehlen ohne Ergebnis in einem Arm das Paar von der
+   Siegwertung ausnehmen, beide Verläufe erhalten und die Ausfälle je
+   Arm und Gruppe nennen. Kein Ersatz. Ein Remis ist kein Corp-Sieg.
+   Pro gewertetem Paar zählt Corp-Sieg mit heutigem H minus Corp-Sieg
+   mit früherem H. Den Saldo durch die Zahl gewerteter Paare teilen.
+   Beide Wechselrichtungen, Endgründe und Antwortzeiten einschließlich
+   limitierter Verläufe gesondert berichten.
+4. [Unveränderte Grenzen](#entscheidungen-vor-dem-spielvergleich)
+   am ungerundeten Ergebnis prüfen. Je ein Intervall insgesamt sowie
+   für jede der acht Familien ohne Mehrfachkorrektur. Obere Grenze
+   unter −2 Punkten insgesamt oder unter −5 in einer Familie hat
+   Vorrang vor einem Gesamtgewinn. Ohne wertbare Paare in einer
+   Gruppe bleibt die Prüfung offen. Für den Nachweis zählen mindestens
+   +3 Punkte insgesamt und eine Untergrenze über null. Keine Änderung
+   an der Schlussgruppe nach Sichtung der Ergebnisse.
+
+### Antwortzeiten des ausgewählten H
+
+Aus den acht bereits gespielten H-Verläufen der [Nachmessung](#wahl-zwischen-besseren-agendaeinbauten)
+wurden je 16 Corp-Hauptentscheidungen ohne ausgeführtes Zugende
+[rekonstruiert](../../../scripts/meister-schluss/positions.mts). Die Auswahl
+nimmt die Mitte jedes Sechzehntels in zeitlicher Reihenfolge,
+unabhängig von Ergebnis und Aufwand. Auf die 128 Stellungen entfallen
+66 Planentscheidungen, 38 Prioritätsentscheidungen und 24 gebundene
+Fortsetzungen. Vor jeder Stellung stimmen Eingabe, Plangedächtnis und
+Zufallszähler mit dem Archiv überein. Alle acht Vorgeschichten bestehen
+die Replayprüfung bis zum letzten ausgewählten Schritt.
+
+Der [warme Server-Worker](../../../apps/server/src/meister-decision-cost.native.test.ts)
+entscheidet jede Stellung einmal einzeln und einmal zusammen mit einer
+Stellung aus einer anderen Partie. Die Reihenfolge der beiden Lasten
+wechselt. Gemessen wird vom Aufbau der KI-Eingabe bis zur Rückgabe
+der Entscheidung mit Gedächtnis. Künstliche Wartezeit, Laden der
+Stellung, Anwendungsprüfung und Replay liegen außerhalb der Messung.
+Bei allen 256 Abrufen stimmen Eingabe, gewählte Bindung, Aktion,
+Folgegedächtnis und StateHash mit dem Simulator überein. Das Replay
+der angewandten Aktion bestätigt den Zustand.
+
+| Gleichzeitige Anfragen | Median | 95. Perzentil | 99. Perzentil | Maximum |
+| --- | ---: | ---: | ---: | ---: |
+| Eine | 0,294 s | 2,570 s | 11,122 s | 21,060 s |
+| Zwei | 0,366 s | 2,849 s | 11,133 s | 20,910 s |
+
+Empirische Ränge `ceil(p × 128)` pro Last. Bei beiden Lasten bleiben
+122 der 128 Antworten unter drei Sekunden. Dieselben zwei Stellungen
+dauern jeweils länger als zehn Sekunden.
+
+- **005/318, Ivory Bastion.** 20 legale Aktionen, 19 Bindungen.
+  Auf den Aufbau der Eingabe entfallen einzeln 0,310 der 11,122 Sekunden.
+- **008/481, Hidden Node & Region Trap.** 37 legale Aktionen,
+  35 Bindungen. Auf den Aufbau der Eingabe entfallen einzeln 0,744 der
+  21,060 Sekunden. Die Wahl bleibt bei der bisherigen Empfehlung.
+
+Beide Spitzen treten schon einzeln auf. Die meiste Zeit fällt nach
+dem Aufbau der Eingabe an. Welcher Teil der Entscheidung sie braucht,
+ist noch offen. Das 99. Perzentil beruht hier auf der zweitlangsamsten
+Stellung. Acht gleich gewichtete Verläufe belegen keine allgemeine
+Häufigkeit im Spielbetrieb. Die Grenzen betreffen die Abnahme am
+Server. Eine Stoppuhr verändert weder Suchbesuche noch Spielverlauf.
+
+**Entscheidung des Projektinhabers vom 01.01.2027.** Die verbindlichen
+Antwortzeiten bleiben vorerst offen. Die Schlussserie bleibt gestoppt.
+Die gemessenen Zeiten sind keine Grenzwerte. Vor einem späteren Start
+die Grenzen für beide Lasten mit dem Projektinhaber festlegen, das
+gewählte Budget daran prüfen und die Startfreigabe gesondert einholen.
+
+Der private Bericht zu Deckauswahl, Prüfwerten, Messdaten, langsamen
+Stellungen und Wiederholung liegt im Hauptcheckout
+unter `docs/Berichte/Projekt-Meister/Etappe-6-Vorbereitung-b2cdd9329a/Bericht.md`.
