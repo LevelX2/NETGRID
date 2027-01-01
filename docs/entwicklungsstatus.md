@@ -37,15 +37,16 @@ The [Proper Engine review](architecture/engine/proper-engine.md#gesamtbilanz-nac
 covers the original 1,637 files and the follow-up work through U54.
 Local `main` includes the Edgerunner timing and AI changes and the credit
 check fix at `97fcfb8f83`. All 36 initial high-severity findings are
-resolved. Dot has three new reviews (P30–P32) and two implementation
-assignments (U55 and U56) in the queue. Local acceptance is pending.
+resolved. Of the 1,745 files at U54, 383 had changed and 108 were new
+since the initial review. Groups of matching production function bodies
+fell from 26 to four using the same formatting rules.
 
-Of the 1,745 current files, 383 have changed and 108 are new since the
-initial review. The number of groups of matching production function
-bodies fell from 26 to four using the same formatting rules. The
-[follow-up assignments](architecture/engine/proper-engine.md#verbleibende-optimierungspotenziale)
-start with checking existing evidence for 25 production files changed
-outside the U46–U54 work since the P29 baseline.
+[All five follow-up assignments](architecture/engine/proper-engine.md#verbleibende-optimierungspotenziale)
+passed local review. U55 and U56 share public trace filtering, the set
+of drawn cards and two test suites’ setup. P31 leaves four corrections
+open for Arasaka, Private Kelp Tank and Pavit Bharat. P32 found no
+consistent benefit for full AI decisions. The Corp planning error after
+the Edgerunner window closes still needs a regular-play reproduction.
 
 ### Better Tests
 
