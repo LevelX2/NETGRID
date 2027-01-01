@@ -102,14 +102,16 @@ export function revealedSearchInstallPart(event: PublicGameEvent) {
   const facts = part && readRevealedSearchInstallReceipt(event, part);
   return part && facts ? { part, facts } : undefined;
 }
-export function revealedSearchInstallRenderable(event: PublicGameEvent, cards?: PublicCardPresentationsById, language?: CardLanguage) {
+function renderableSearchInstallPart(event: PublicGameEvent, cards?: PublicCardPresentationsById, language?: CardLanguage) {
   const result = revealedSearchInstallPart(event);
-  if (!result) return false;
-  if (!cards) return true;
+  if (!result || !cards) return result;
   const {part, facts} = result;
   const ids = [facts.sourceDefinitionId, ...(part.step === 1 ? facts.foundDefinitionIds : []),
     ...("targetDefinitionId" in facts && facts.targetDefinitionId !== undefined ? [facts.targetDefinitionId] : [])];
-  return ids.every(id => isCardDefinitionId(id) && !!publicCardTitle(id, cards, language));
+  return ids.every(id => isCardDefinitionId(id) && !!publicCardTitle(id, cards, language)) ? result : undefined;
+}
+export function revealedSearchInstallRenderable(event: PublicGameEvent, cards?: PublicCardPresentationsById, language?: CardLanguage) {
+  return !!renderableSearchInstallPart(event, cards, language);
 }
 function ownsSearchSourceTrash(event: PublicGameEvent) {
   const local = revealedSearchInstallPart(event);
@@ -592,14 +594,37 @@ function localOwnsAction(part:PublicChroniclePart) {
     (receipt.kind==="directStackInstall" || receipt.kind==="corpArchivesRecovery"&&receipt.phase==="opened" ||
       receipt.kind==="temporaryProgramInstall"&&receipt.phase==="source");
 }
-function supported(step: ChronicleStep, event: PublicGameEvent, local:readonly LocalPrimaryResult[], cards?: PublicCardPresentationsById, language?: CardLanguage) {
+type LocalClaimMap = Map<PublicChroniclePart["receipt"]["kind"], PublicChroniclePart | undefined>;
+const noLocalClaims: ReadonlyMap<PublicChroniclePart["receipt"]["kind"], PublicChroniclePart | undefined> = new Map();
+function localListClaims(event: PublicGameEvent, owners: readonly LocalPrimaryResult[],
+  cards?: PublicCardPresentationsById, language?: CardLanguage) {
+  // Preserve diagnostic order, including a claimed but invalid local part.
+  let claims: LocalClaimMap | undefined;
+  const record = (kind: PublicChroniclePart["receipt"]["kind"], part: PublicChroniclePart | undefined) =>
+    (claims ??= new Map()).set(kind, part);
+  if (hasRevealedStackInstallClaim(event.publicPayload)) {
+    const raw = (Array.isArray(event.publicPayload.chronicleParts) ? event.publicPayload.chronicleParts : [])
+      .filter(part => part?.receipt?.kind === "revealedStackInstall");
+    const part = raw.length === 1 ? readPublicChroniclePart(raw[0]) : undefined;
+    record("revealedStackInstall", part && revealedStackInstallRenderable(event, part, cards, language) ? part : undefined);
+  }
+  if (owners.length) {
+    for (const kind of ["directStackInstall", "corpArchivesRecovery", "runnerGripReturn", "temporaryProgramInstall"] as const) {
+      const local = owners.find(result => result.owner.kind === kind);
+      if (local) record(kind, local.part);
+    }
+  }
+  if (hasAgendaPurgeClaim(event)) record("agendaPurge", agendaPurgePart(event, cards, language)?.part);
+  if (hasChosenExposureClaim(event)) record("exposure", chosenExposurePart(event, cards, language)?.part);
+  if (hasRevealedSearchInstallClaim(event)) record("revealedSearchInstall", renderableSearchInstallPart(event, cards, language)?.part);
+  return claims ?? noLocalClaims;
+}
+function supported(step: ChronicleStep, event: PublicGameEvent, local: ReturnType<typeof localListClaims>, cards?: PublicCardPresentationsById, language?: CardLanguage) {
   const receipt = step.part.receipt;
-  if(localOwners.some(owner=>owner.kind===receipt.kind))return samePublicEvent(event,step.event)&&local.some(result=>result.owner.kind===receipt.kind&&result.part!==undefined);
-  if (receipt.kind === "agendaPurge") return !!agendaPurgePart(event,cards,language);
+  if (localOwners.some(owner => owner.kind === receipt.kind)) return samePublicEvent(event, step.event) && !!local.get(receipt.kind);
   if (receipt.kind === "stackInspection") return stackInspectionRenderable(event,step.part,cards,language);
   if (receipt.kind === "revealedStackInstall") return revealedStackInstallRenderable(event,step.part,cards,language);
-  if (receipt.kind === "revealedSearchInstall") return revealedSearchInstallRenderable(event, cards, language);
-  if (chosenExposureReceipt(step.part)) return !!chosenExposurePart(event,cards,language);
+  if (receipt.kind === "agendaPurge" || receipt.kind === "revealedSearchInstall" || chosenExposureReceipt(step.part)) return !!local.get(receipt.kind);
   if (receipt.kind === "exposure" || receipt.kind === "freeMaintenance") return true;
   if (receipt.kind !== "effect") return false;
   const effect = exactEffect(event, receipt.effectId);
@@ -613,8 +638,12 @@ export function chronicleResultListPresentation(
 ) {
   const byId = new Map(events.map(event => [event.eventId, event]));
   // Scoped to this exact public view and invocation; never reuse a different revision.
-  const localByEvent=new Map(events.map(event=>[event,localPrimaryResults(event)]));
-  const localPrimaries=(event:PublicGameEvent)=>localByEvent.get(event)??[];
+  const localByEvent = new Map(events.map(event => {
+    const owners = localPrimaryResults(event);
+    return [event, { owners, claims: localListClaims(event, owners, cards, language) }];
+  }));
+  const localPrimaries = (event: PublicGameEvent) => localByEvent.get(event)?.owners ?? [];
+  const localClaims = (event: PublicGameEvent) => localByEvent.get(event)!.claims;
   const nativeFor=(event:PublicGameEvent)=>{
     const native=byId.get(event.eventId);
     return native&&samePublicEvent(native,event)?native:event;
@@ -634,7 +663,7 @@ export function chronicleResultListPresentation(
     if (!anchor) continue;
     const bound = sequence.steps.flatMap(step => {
       const event = byId.get(step.event.eventId);
-      return event && supported(step, event, localPrimaries(event), cards, language) ? [{ step, event }] : [];
+      return event && supported(step, event, localClaims(event), cards, language) ? [{ step, event }] : [];
     });
     // Do not partly adopt an unsupported sequence or consume unproven facts.
     if (bound.length !== sequence.steps.length) continue;
@@ -704,111 +733,67 @@ export function chronicleResultListPresentation(
     }
   }
   // At a cut, gap or rejected link, each independently valid local receipt may
-  // describe its own current facts. A later receipt never reconstructs the
-  // earlier search payment, shuffle or list of finds.
+  // describe its own current facts, never reconstruct an earlier payment or find.
   for (const event of events) {
-    if (hasRevealedStackInstallClaim(event.publicPayload)) {
-      const claims=claimsByEvent.get(event.eventId)??createClaims();
-      if (!claims.revealedStackPrimary) {
-        const raw=(Array.isArray(event.publicPayload.chronicleParts)?event.publicPayload.chronicleParts:[])
-          .filter(part=>part?.receipt?.kind==="revealedStackInstall");
-        const part=raw.length===1 ? readPublicChroniclePart(raw[0]) : undefined;
-        if (part && isCardDefinitionId(part.sourceDefinitionId) && revealedStackInstallRenderable(event,part,cards,language)) {
-          const plan:ResultListPlan={
-            sourceDefinitionId:part.sourceDefinitionId,owner:part.owner,anchor:event,startId:part.startId,
-            ownsAction:part.step===0,steps:[{step:{event:publicEventIdentity(event),part,slot:"revealedStackInstall"},event}],
-          };
-          const anchored=listsByAnchor.get(event.eventId)??[];
-          // Shared already emitted its local list for a cut/gap; avoid claiming
-          // this slot twice if only the association was rejected.
-          if (!anchored.some(list=>list.steps.some(entry=>entry.step.part.receipt.kind==="revealedStackInstall"))) {
-            anchored.push(plan); listsByAnchor.set(event.eventId,anchored);
-          }
-          claims.revealedStackPrimary=part;
-          claims.actionSourceDefinitionId=part.sourceDefinitionId;
-          claims.ownsAction ||= plan.ownsAction;
-        }
-      }
-      claimsByEvent.set(event.eventId,claims);
-    }
-    if (hasChosenExposureClaim(event)) {
-      // A paid, local Korp reaction has its own public receipt. A damaged
-      // batch claim cannot consume it or infer any prior Runner action.
-      const reaction = hasScopedExposureClaim(event) ? scopeReaction(event) : undefined;
-      if (reaction && !chosenExposurePart(event,cards,language))
-        reactionByEvent.set(event.eventId,event);
-      const claims = claimsByEvent.get(event.eventId) ?? createClaims();
-      if (!claims.chosenExposurePrimary) {
-        const local = chosenExposurePart(event,cards,language);
-        const source = local?.part.sourceDefinitionId;
-        if (local && isCardDefinitionId(source)) {
-          const {part} = local;
-          if (part.receipt.kind==="exposure" && part.receipt.phase==="breachClosed") {
-            claims.chosenExposurePrimary=part;
-            claimsByEvent.set(event.eventId,claims);
-            continue;
-          }
-          const ownsAction = part.step === 0 && !(part.receipt.kind==="exposure" && part.receipt.phase.startsWith("breach"));
-          const plan: ResultListPlan = {sourceDefinitionId:source,
-            owner:part.owner,anchor:event,startId:part.startId,ownsAction,
-            steps:[{step:{event:publicEventIdentity(event),part,slot:"exposure"},event}]};
-          const anchored = listsByAnchor.get(event.eventId) ?? [];
-          if (!anchored.some(list=>list.steps.some(entry=>chosenExposureReceipt(entry.step.part)))) {
-            anchored.push(plan); listsByAnchor.set(event.eventId,anchored);
-          }
-          claims.chosenExposurePrimary = part;
-          if (!(part.receipt.kind==="exposure" && part.receipt.phase.startsWith("breach"))) claims.actionSourceDefinitionId = plan.sourceDefinitionId;
-          claims.ownsAction ||= ownsAction;
-        }
-      }
-      claimsByEvent.set(event.eventId,claims);
-    }
-    for(const {owner,part} of localPrimaries(event)){
-      const claims=claimsByEvent.get(event.eventId)??createClaims();
-      if(!claims[primaryKey(owner.kind)]&&part&&isCardDefinitionId(part.sourceDefinitionId)){
-        const ownsAction=localOwnsAction(part),sourceDefinitionId=part.sourceDefinitionId;
-        const plan:ResultListPlan={sourceDefinitionId,owner:part.owner,anchor:event,startId:part.startId,ownsAction,
-          steps:[{step:{event:publicEventIdentity(event),part,slot:owner.kind},event}]};
-        const anchored=listsByAnchor.get(event.eventId)??[];
-        anchored.push(plan);listsByAnchor.set(event.eventId,anchored);
-        claimLocalPrimary(claims,owner.kind,part,sourceDefinitionId);claims.ownsAction||=ownsAction;
-      }
-      claimsByEvent.set(event.eventId,claims);
-    }
-    if (hasAgendaPurgeClaim(event)) {
-      const claims=claimsByEvent.get(event.eventId)??createClaims();
-      const local=agendaPurgePart(event,cards,language);
-      if (!claims.agendaPurgePrimary && local) {
-        const {part,facts}=local,ownsAction=part.step===0 && event.type==="score_agenda";
-        const plan:ResultListPlan={sourceDefinitionId:facts.sourceDefinitionId,owner:part.owner,anchor:event,
-          startId:part.startId,ownsAction,steps:[{step:{event:publicEventIdentity(event),part,slot:"agendaPurge"},event}]};
-        const anchored=listsByAnchor.get(event.eventId)??[];
-        anchored.push(plan);listsByAnchor.set(event.eventId,anchored);
-        claims.agendaPurgePrimary=part;claims.actionSourceDefinitionId=facts.sourceDefinitionId;
-        claims.ownsAction ||= ownsAction;
-      }
-      claimsByEvent.set(event.eventId,claims);
-    }
-    if (!hasRevealedSearchInstallClaim(event)) continue;
+    const local = localClaims(event);
+    if (!local.size) continue;
     const claims = claimsByEvent.get(event.eventId) ?? createClaims();
-    if (claims.revealedSearchInstall) continue;
-    claims.revealedSearchInstall = true;
-    const local = revealedSearchInstallPart(event);
-    if (local && revealedSearchInstallRenderable(event, cards, language)) {
-      const source = local.facts.sourceDefinitionId;
-      const plan: ResultListPlan = {
-        sourceDefinitionId: source, owner:"runner", anchor:event, startId:local.part.startId,
-        ownsAction:local.part.step === 0,
-        steps:[{ step:{event:publicEventIdentity(event),part:local.part,slot:"revealedSearchInstall"}, event }],
-      };
-      const anchored = listsByAnchor.get(event.eventId) ?? [];
-      anchored.push(plan);
+    claimsByEvent.set(event.eventId, claims);
+    const anchored = listsByAnchor.get(event.eventId) ?? [];
+    const register = (part: PublicChroniclePart, slot: ChronicleStep["slot"],
+      sourceDefinitionId: CardDefinitionId, ownsAction: boolean,
+      alreadyBound?: (part: PublicChroniclePart) => boolean) => {
+      claims.ownsAction ||= ownsAction;
+      if (alreadyBound && anchored.some(list => list.steps.some(entry => alreadyBound(entry.step.part)))) return;
+      anchored.push({ sourceDefinitionId, owner: part.owner, anchor: event, startId: part.startId,
+        ownsAction, steps: [{ step: { event: publicEventIdentity(event), part, slot }, event }] });
       listsByAnchor.set(event.eventId, anchored);
+    };
+    const stack = local.get("revealedStackInstall");
+    if (!claims.revealedStackPrimary && stack && isCardDefinitionId(stack.sourceDefinitionId)) {
+      const ownsAction = stack.step === 0;
+      register(stack, "revealedStackInstall", stack.sourceDefinitionId, ownsAction, p => p.receipt.kind === "revealedStackInstall");
+      claims.revealedStackPrimary = stack;
+      claims.actionSourceDefinitionId = stack.sourceDefinitionId;
+    }
+    if (local.has("exposure")) {
+      // A paid, local Korp reaction does not infer a prior Runner action.
+      const reaction = hasScopedExposureClaim(event) ? scopeReaction(event) : undefined;
+      const part = local.get("exposure");
+      if (reaction && !part) reactionByEvent.set(event.eventId, event);
+      if (!claims.chosenExposurePrimary && part && isCardDefinitionId(part.sourceDefinitionId)) {
+        claims.chosenExposurePrimary = part;
+        if (part.receipt.kind === "exposure" && part.receipt.phase === "breachClosed") continue;
+        const breach = part.receipt.kind === "exposure" && part.receipt.phase.startsWith("breach");
+        const ownsAction = part.step === 0 && !breach;
+        register(part, "exposure", part.sourceDefinitionId, ownsAction, chosenExposureReceipt);
+        if (!breach) claims.actionSourceDefinitionId = part.sourceDefinitionId;
+      }
+    }
+    for (const {owner, part} of localPrimaries(event)) {
+      if (!claims[primaryKey(owner.kind)] && part && isCardDefinitionId(part.sourceDefinitionId)) {
+        const ownsAction = localOwnsAction(part);
+        register(part, owner.kind, part.sourceDefinitionId, ownsAction);
+        claimLocalPrimary(claims, owner.kind, part, part.sourceDefinitionId);
+      }
+    }
+    const agenda = local.get("agendaPurge");
+    if (!claims.agendaPurgePrimary && agenda && isCardDefinitionId(agenda.sourceDefinitionId)) {
+      const ownsAction = agenda.step === 0 && event.type === "score_agenda";
+      register(agenda, "agendaPurge", agenda.sourceDefinitionId, ownsAction);
+      claims.agendaPurgePrimary = agenda;
+      claims.actionSourceDefinitionId = agenda.sourceDefinitionId;
+    }
+    if (!local.has("revealedSearchInstall") || claims.revealedSearchInstall) continue;
+    claims.revealedSearchInstall = true;
+    const part = local.get("revealedSearchInstall");
+    if (part && isCardDefinitionId(part.sourceDefinitionId)) {
+      const source = part.sourceDefinitionId, ownsAction = part.step === 0;
+      register(part, "revealedSearchInstall", source, ownsAction);
       claims.renderedSearchPrimary = true;
-      claims.ownsAction = plan.ownsAction;
+      claims.ownsAction = ownsAction;
       claims.actionSourceDefinitionId = source;
     }
-    claimsByEvent.set(event.eventId, claims);
   }
   function present(event: ChoiceEvent): ChoiceEvent {
     const inspection = hasStackInspectionClaim(byId.get(event.eventId) ?? event);
@@ -1015,7 +1000,7 @@ export function chronicleResultListPresentation(
     }
     return { ...event, publicPayload: payload };
   }
-  return { listsByAnchor, claimsByEvent, reactionByEvent, present, localPrimaries };
+  return { listsByAnchor, claimsByEvent, reactionByEvent, present, localClaims };
 }
 
 function cardName(id: CardDefinitionId | undefined, cards: PublicCardPresentationsById | undefined, t: ChronicleTranslate) {

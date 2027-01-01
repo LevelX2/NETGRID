@@ -1,6 +1,6 @@
 # Chronik-Rework
 
-Stand: 01.01.2027 · Status: teilweise umgesetzt, Gesamtabnahme offen
+Stand: 02.01.2027 · Status: teilweise umgesetzt, Gesamtabnahme offen
 
 Diese Seite führt Ziel, Entscheidungen, Umsetzungsstand, offene Arbeit und
 Abnahme des Chronik-Reworks. Sie gilt für alle beteiligten Chats, den
@@ -41,8 +41,8 @@ Journal bleibt vollständig; es wird nicht durch die sichtbare Chronik ersetzt.
 | Gesamtgoal | Das persistente Gesamtgoal wurde vom Nutzer gelöscht. Die weitere Umsetzung erfolgt über den ausdrücklich neu beauftragten Dot-Paketzyklus; kein paralleles lokales Umsetzungsgoal |
 | Gesonderter Paketzyklus | Wiederaufnahme über den bestehenden 30-Minuten-Zyklus. Genau eine P2-Einheit für Dot, lokale Gegenprüfung und Rückintegration durch Codex. [Kernziel und Reihenfolge](#vorrang-für-gemeinsame-ergebnisbausteine-und-rückbau) führen vor dem weiteren Familienausbau. |
 | Letzte vollständig abgenommene sichtbare Chronikfunktion | CHR-06b.16 A: atomare öffentliche Heap→Rig-Installation im bestehenden direkten Installationsbeleg. Tatsächliche Quell-RFG, Aktivierung, Installationszahlung einschließlich Null, Host- und Zielplatzierung stehen einmal im gemeinsamen Ergebnislistenpfad; unabhängige Folgen bleiben erhalten. Drei Produktreviews und Paketabschluss unabhängig bestanden. Nach den aktuellen main-Abgleichen dieselben 40 Native-/Shared- und 41 Webfälle erneut grün; strikte 17/12 Einstiege mit 2462/2739 Dateien ohne Diagnose. [Nachweise und Grenzen](Messung.md). |
-| Aktuelles Arbeitspaket | [CHR-05a.5a mit N1](https://chatgpt.com/space/page_d7cdb24054608191b3869c4a3d0d44c7) ist unabhängig abgenommen. Einzelansicht und Panel nutzen für vier bestehende Abläufe denselben Plan für Aktionsmarke und Restfolgen. Die zusätzliche Kombination mit nicht finanzierbarer 268 besteht einschließlich Replay, Ausschnitt und Lücke. Als Nächstes führt CHR-05a.5b die wiederholte Registrierung lokaler Ergebnislisten zusammen. |
-| Produktumfang | Die unabhängige Architekturprüfung bestätigt die gemeinsame Verarbeitung in CHR-05a.3, .4 und .5a. Seit `ae5d873` hat das Modell 45 Zeilen mehr und das Panel 10 weniger. Zusammen sind das 35 zusätzliche Produktzeilen bei 3.283 Bytes weniger. Aktuell 28.343 Modellzeilen in 138 Dateien und 1.034 Panelzeilen. Weitere Familien warten auf die tatsächliche Gesamtreduktion und die nächste Gegenprüfung. [Messung](Messung.md). |
+| Aktuelles Arbeitspaket | [CHR-05a.5b](https://chatgpt.com/space/page_ab7e56bef9548191ae872f34370a101e) ist unabhängig abgenommen. Fünf Stellen nutzen dieselbe Registrierung lokaler Ergebnislisten. Die Diagnose verwendet die bereits geprüften Belege. Zwei ICE derselben Definition bleiben nach Ort unterscheidbar. CHR-05a.5c soll die mehrfachen Prüfungen derselben Suchöffnung und die wiederholte Bereinigung bereits erklärter Folgen zusammenführen. |
+| Produktumfang | Die unabhängige Architekturprüfung bestätigt den Rückbau um 38 Produktzeilen gegenüber `f8ee04e396`. Seit `ae5d873` sind Modell und Panel zusammen drei Zeilen und 5.591 Bytes kleiner. Das Modell hat 28.305 Zeilen in 138 Dateien, das Panel 1.034 Zeilen. Der Rückbau bleibt bis zur Prüfung des Suchpfads und der abschließenden Gegenprobe offen. [Messung](Messung.md). |
 | Gesamtabdeckung | Offen; zusätzliche Familien, Pilot-Gesamtabnahmen, Bediennachweise, Modusrückbau und Abschlussaudit dürfen nicht aus Einzelpaketen abgeleitet werden |
 
 

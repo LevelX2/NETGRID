@@ -936,3 +936,51 @@ Seit Rückbaubeginn sind die vier Produktdateien 3.283 Bytes kleiner,
 aber 35 Zeilen länger. Die Tests der drei Pakete wuchsen um 185 Zeilen.
 Der Rückbau bleibt offen. Der nächste Vergleich beginnt mit dem geprüften
 Stand nach drei Paketen und bezieht weiterhin `ae5d873` ein.
+
+### CHR-05a.5b – Gemeinsame Registrierung lokaler Ergebnislisten
+
+Fünf Stellen in `result-list.ts` erzeugten und registrierten je eine
+Ergebnisliste für einen einzelnen Schritt. Jetzt verwenden Stackvorlage,
+gewählte Offenlegung, die vier zuvor gebündelten Abläufe, Agenda-Bereinigung
+und Suche dieselbe Registrierung. Die Diagnose in `sequence-presentation.ts`
+unterscheidet anhand derselben lokalen Belege fehlende und ungültige Teile.
+Die Auswertung gilt für das konkrete öffentliche Ereignis, seine Sicht,
+Sprache und Kartentitel in diesem Aufruf. Shared gruppiert die Schritte.
+Eine akzeptierte Gruppe behält den tatsächlich gebundenen Teil.
+
+Bei Stackvorlage und Offenlegung kann der Gruppierer den lokalen Schritt
+bereits erfasst haben. Die Aktionszuordnung bleibt dann ohne zweite Liste
+erhalten. Der Breach-Abschluss trägt keine neue Aktion oder Quelle.
+Eine bezahlte Korp-Reaktion bleibt eigenständig. Die Suche markiert auch
+einen abgewiesenen Versuch und weist die Aktion weiterhin separat zu.
+
+Die native Gegenprobe deckt zwei ICE derselben Definition 491 an HQ und
+Remote 1 auf. Jede Position erscheint einmal. Die nicht gewählte Karte 117
+fehlt im Ergebnis. Der isolierte Abschluss übernimmt weder Zahlung noch
+Aktion. Die Prüfung umfasst die vollständige Folge, eine kontrollierte
+Lücke, die Diagnose am richtigen Ereignis und Replay für beide Seiten
+und Beobachter in DE/EN/FR. Die Kombination benötigt keine zusätzliche
+Ausgabeentscheidung oder Übersetzung.
+
+Dot prüfte 29 gezielte Fälle und verglich die Typdiagnosen für die drei
+geänderten TypeScript-Einstiege mit der Basis. Lokal bestanden 16 dieser
+Fälle mit Namensfilter. Die übrigen Nachweise wurden übernommen.
+
+| Vergleich | Modell (138 Dateien) | Panel | Summe |
+| --- | ---: | ---: | ---: |
+| Rückbaubeginn `ae5d873` | 28.298 | 1.044 | 29.342 |
+| Paketbasis `f8ee04e396` | 28.343 | 1.034 | 29.377 |
+| Abgenommen `2aeeec84ba` | 28.305 | 1.034 | 29.339 |
+
+Die beiden Modelldateien verlieren zusammen 38 Zeilen (+99/−137) und
+2.308 Bytes. Die Testdatei wächst um 79 Zeilen. Panel, Engine, Shared,
+Hilfen und Kataloge bleiben im Paket unverändert. Seit `ae5d873` sind
+Modell und Panel zusammen drei Zeilen und 5.591 Bytes kleiner. Gegenüber
+dem ursprünglichen Modell mit 25.677 Zeilen bleiben 2.628 zusätzliche
+Modellzeilen. Die Messung erlaubt keine Aussage zur Laufzeit.
+
+Die unabhängige Architekturprüfung bestätigt die Zusammenführung.
+Der Rückbau geht weiter. Bei einer gültigen Suchöffnung kann die
+Einzelansicht denselben lokalen Beleg bis zu sechsmal lesen. Titel,
+Quellabwurf und Bereinigung sollen ihn in unverändertem Kontext gemeinsam
+nutzen. Die Prüfung des konkreten Gruppenschritts bleibt eigenständig.
