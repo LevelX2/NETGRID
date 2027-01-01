@@ -619,6 +619,23 @@ function validateRestrictedActionGrants(
         side,
         key as RestrictedActionGrantKey,
       );
+      const window = grant.paidInstallWindow;
+      if (
+        window &&
+        !state.winner &&
+        (state.phase !== "corp_action_phase" ||
+          state.timingPoint !== "corp_action.main" ||
+          state.run ||
+          (!state.pendingChoice &&
+            !state.trace &&
+            !state.eventModificationWindow &&
+            !state.runnerCostPenaltySupportWindow &&
+            !state.strengthCounterTransfer &&
+            state.activeSide !== window.priority))
+      )
+        errors.push(
+          `${grantPath}.paidInstallWindow is outside its bound priority.`,
+        );
     } catch (error) {
       errors.push(
         `${grantPath}: ${error instanceof Error ? error.message : "invalid grant"}.`,

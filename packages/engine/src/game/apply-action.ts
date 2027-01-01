@@ -1,4 +1,5 @@
 import { temporaryProgramInstallBindingError } from "./hidden-zone/temporary-program-install-origin";
+import { recordRestrictedInstallPaidOption } from "../mechanics/restricted-install-paid-window";
 import { directStackInstallBindingError } from "./hidden-zone/direct-stack-install-chronicle";
 import { revealedStackInstallBindingError } from "./hidden-zone/revealed-stack-install-chronicle";
 import { createChronicleOutputContext, type ChronicleOutputContext } from "../mechanics/chronicle-output-context";
@@ -330,6 +331,7 @@ function performLegalActionTransition(
   beginRunnerDepartureJournal(next);
   if (!quoteOnly) beginTrashedProgramReserveJournal(next);
   try {
+    recordRestrictedInstallPaidOption(next,legalAction);
     // A missing choice must not turn a suspended return into a main action.
     if (legalAction.type !== "resolve_choice" &&
         (next.run?.startDamage || next.pendingFirstDamageRewards || next.pendingTagDamageReactions || next.executionStack)) {

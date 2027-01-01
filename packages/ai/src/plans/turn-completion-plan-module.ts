@@ -1,3 +1,4 @@
+import { isRestrictedInstallWindowPass } from "../actions/restricted-install-window";
 import { currentLegalActionsById } from "../actions/current-legal-action";
 import type { Side } from "@netgrid/shared";
 import type { PlanAssessment, PriorityClaim } from "./plan-assessment";
@@ -27,6 +28,7 @@ const completionOffers = new WeakMap<PlanSchedulerContext, CompletionOffer>();
 type TurnCompletionState = {
   kind: "turn_completion";
   standardEndTurnActionIds: string[];
+  restrictedWindow?: true;
 };
 
 export function createTurnCompletionPlanModule(side: Side): PlanModule {
@@ -45,6 +47,8 @@ export function createTurnCompletionPlanModule(side: Side): PlanModule {
           moduleId,
           candidates.map((candidate) => candidate.actionId),
           (context.actionDispositions ?? []).map((entry) => entry.evidenceCode),
+          candidates[0]?.semanticActionType ===
+            "turn_flow.pass_restricted_install_window",
         ),
       ];
     },
@@ -57,15 +61,23 @@ export function createTurnCompletionPlanModule(side: Side): PlanModule {
       );
     },
     materialize: (instance, _assessment, context) => {
+      const pass = completionState(instance).restrictedWindow === true;
       return {
         step: {
-          stepId: `${instance.instanceId}:complete_turn`,
+          stepId: `${instance.instanceId}:${pass ? "pass_restricted_install_window" : "complete_turn"}`,
           capability: {
-            capabilityId: "complete_turn_after_productive_routes_exhausted",
-            semanticActionTypes: ["turn_flow.end_turn"],
+            capabilityId: pass
+              ? "pass_after_owner_declines"
+              : "complete_turn_after_productive_routes_exhausted",
+            semanticActionTypes: [
+              pass
+                ? "turn_flow.pass_restricted_install_window"
+                : "turn_flow.end_turn",
+            ],
           },
-          purpose:
-            "Complete the turn after every productive LegalAction route is exhausted.",
+          purpose: pass
+            ? "Pass installation priority after every competing legal option is expressly declined by its domain owner."
+            : "Complete the turn after every productive LegalAction route is exhausted.",
         },
         candidates: completionCandidates(instance, context).map(
           (candidate) => ({ candidate, stepValue: -10_000 }),
@@ -79,8 +91,9 @@ function admissibleCompletionCandidates(
   context: PlanSchedulerContext,
   side: Side,
 ) {
-  if (context.input.side !== side || context.input.playerView.own.clicks !== 0)
-    return [];
+  if (context.input.side !== side) return [];
+  const mayPass = context.input.playerView.timingPoint === "corp_action.main";
+  if (!mayPass && context.input.playerView.own.clicks !== 0) return [];
   const { actionCandidates, actionDispositions } = context;
   const { stateVersion } = context.input.playerView;
   const cached = completionOffers.get(context);
@@ -95,19 +108,15 @@ function admissibleCompletionCandidates(
     return cached.candidates;
   }
 
-  const actionsById = currentLegalActionsById(context.input);
-  const standardOffers = actionCandidates.filter((candidate) =>
-    isCurrentStandardEndTurn(
-      context.input,
-      candidate,
-      actionsById.get(candidate.actionId),
-    ),
-  );
   const candidates =
-    standardOffers.length > 0 &&
-    unresolvedVoluntaryActionIds(context).length === 0
-      ? standardOffers
-      : [];
+    mayPass &&
+    actionCandidates.some(
+      (candidate) =>
+        candidate.semanticActionType ===
+        "turn_flow.pass_restricted_install_window",
+    )
+      ? restrictedWindowCompletionCandidates(context)
+      : standardCompletionCandidates(context);
   completionOffers.set(context, {
     actionCandidates,
     actionDispositions,
@@ -120,6 +129,78 @@ function admissibleCompletionCandidates(
   return candidates;
 }
 
+function standardCompletionCandidates(context: PlanSchedulerContext) {
+  if (context.input.playerView.own.clicks !== 0) return [];
+  const { actionCandidates } = context;
+  const actionsById = currentLegalActionsById(context.input);
+  const standardOffers = actionCandidates.filter((candidate) =>
+    isCurrentStandardEndTurn(
+      context.input,
+      candidate,
+      actionsById.get(candidate.actionId),
+    ),
+  );
+  return standardOffers.length > 0 &&
+    unresolvedVoluntaryActionIds(context).length === 0
+    ? standardOffers
+    : [];
+}
+
+/** The existing completion owner only sequences the domain owners' explicit
+ * refusals. Unknown, contradictory or unassessed options never authorize a pass.
+ * The one-offer mechanical case remains with rules.window_resolution. */
+export function restrictedWindowCompletionCandidates(
+  context: Pick<
+    PlanSchedulerContext,
+    "input" | "actionCandidates" | "actionDispositions"
+  >,
+) {
+  const { input, actionCandidates, actionDispositions } = context;
+  if (
+    input.playerView.run ||
+    input.playerView.pendingChoice ||
+    input.legalActions.length < 2
+  )
+    return [];
+  const actions = currentLegalActionsById(input);
+  if (
+    actions.size !== input.legalActions.length ||
+    actionCandidates.length !== actions.size
+  )
+    return [];
+
+  // The index contains only current side, timing and state-version bindings.
+  const remaining = new Set(actions.keys());
+  let pass: (typeof actionCandidates)[number] | undefined;
+  for (const candidate of actionCandidates) {
+    if (
+      !remaining.delete(candidate.actionId) ||
+      candidate.actorSide !== input.side ||
+      candidate.stateVersion !== input.playerView.stateVersion
+    )
+      return [];
+    const action = actions.get(candidate.actionId)!;
+    if (isRestrictedInstallWindowPass(action)) {
+      if (
+        pass ||
+        candidate.semanticActionType !==
+          "turn_flow.pass_restricted_install_window"
+      )
+        return [];
+      pass = candidate;
+    }
+  }
+  if (!pass) return [];
+  const declined = new Set<string>();
+  for (const entry of actionDispositions ?? []) {
+    if (entry.actionId === pass.actionId || !actions.has(entry.actionId))
+      continue;
+    if (entry.disposition !== "explicitly_nonproductive") return [];
+    declined.add(entry.actionId);
+  }
+  return declined.size === actions.size - 1 ? [pass] : [];
+}
+
 function completionCandidates(
   instance: PlanInstance,
   context: PlanSchedulerContext,
@@ -127,8 +208,12 @@ function completionCandidates(
   const candidates = admissibleCompletionCandidates(context, instance.side);
   if (candidates.length === 0) return candidates;
   const current = completionState(instance);
-  return candidates.filter((candidate) =>
-    current.standardEndTurnActionIds.includes(candidate.actionId),
+  return candidates.filter(
+    (candidate) =>
+      current.standardEndTurnActionIds.includes(candidate.actionId) &&
+      (current.restrictedWindow === true) ===
+        (candidate.semanticActionType ===
+          "turn_flow.pass_restricted_install_window"),
   );
 }
 
@@ -137,11 +222,14 @@ function completionProposal(
   moduleId: PlanProposal["moduleId"],
   standardEndTurnActionIds: string[],
   dispositionEvidenceCodes: string[],
+  restrictedWindow: boolean,
 ): PlanProposal {
   return {
     moduleId,
     moduleVersion: "1",
-    dedupeKey: "standard-turn-completion",
+    dedupeKey: restrictedWindow
+      ? "restricted-install-window-completion"
+      : "standard-turn-completion",
     side,
     strategyLineIds: [],
     executionClass: "bounded_sequence",
@@ -156,15 +244,20 @@ function completionProposal(
       protectedWhileCommitted: false,
     },
     target: { kind: "player", id: side },
-    phase: "complete_turn",
+    phase: restrictedWindow
+      ? "pass_restricted_install_window"
+      : "complete_turn",
     milestone: "productive_routes_exhausted",
     moduleState: {
       kind: "turn_completion",
       standardEndTurnActionIds,
+      ...(restrictedWindow && { restrictedWindow: true }),
     } satisfies TurnCompletionState,
     blockers: [],
     resumeConditions: [],
-    completionConditions: [{ code: "turn_ended" }],
+    completionConditions: [
+      { code: restrictedWindow ? "priority_passed" : "turn_ended" },
+    ],
     abandonmentConditions: [{ code: "productive_route_available" }],
     evidenceRefs: [
       {
@@ -184,6 +277,7 @@ function completionAssessment(
   routeExists: boolean,
   executorInstanceId: string | undefined,
 ): PlanAssessment {
+  const pass = completionState(instance).restrictedWindow === true;
   const priorityClaim: PriorityClaim = {
     requestedClass: "P6",
     reasonCode: "turn_completion",
@@ -198,21 +292,25 @@ function completionAssessment(
     ...(routeExists
       ? {
           nextStepPreview: {
-            stepId: `${instance.instanceId}:complete_turn`,
-            capability: "turn_flow.end_turn",
-            purpose: "Complete the exhausted turn.",
+            stepId: `${instance.instanceId}:${pass ? "pass_restricted_install_window" : "complete_turn"}`,
+            capability: pass
+              ? "turn_flow.pass_restricted_install_window"
+              : "turn_flow.end_turn",
+            purpose: pass
+              ? "Pass after current domain owners decline every option."
+              : "Complete the exhausted turn.",
           },
         }
       : {}),
     feasibility: {
       currentRouteHeadPossible: routeExists,
       projectedActionCount: routeExists ? 1 : 0,
-      opponentCanReact: false,
+      opponentCanReact: pass,
       confidence: "rules_proven",
     },
     resourceGaps: [],
     expectedOutcome: {
-      outcomeKind: "turn_completion",
+      outcomeKind: pass ? "restricted_install_window_pass" : "turn_completion",
       minimumValue: 0,
       expectedValue: 0,
       maximumValue: 0,

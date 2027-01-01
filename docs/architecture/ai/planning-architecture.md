@@ -1692,6 +1692,18 @@ Zugabschluss dennoch durch ein enges Systemplanmodul
 Damit bleibt die Invariante „keine freiwillige Hauptaktion ohne Plan, Phase
 und Step“ auch für den Zugabschluss erhalten.
 
+**Priorität zwischen Installationen.** Im
+[Installationsfenster](../engine/turn-runtime-architecture.md) bleibt
+die Aktionskapazität beim Passen erhalten. Ist nur der aktuelle Pass
+legal, löst `rules.window_resolution` ihn aus. Bei echten Alternativen
+entscheidet der jeweilige Fachplan über Nutzung oder Verzicht.
+Erst wenn jede Alternative ausdrücklich als unproduktiv bewertet ist,
+bindet [das Abschlussmodul](../../../packages/ai/src/plans/turn-completion-plan-module.ts)
+den Schritt `turn_flow.pass_restricted_install_window` an die aktuelle
+Seite, Aktion und Zustandsversion. Fehlende, veraltete oder widersprüchliche
+Bewertungen erlauben keinen Pass. Nach der Übergabe benötigt die Planung
+die neuen Engine-Angebote. Ein Zugabschlusszertifikat entfällt hier.
+
 ### 17.1 Noch ungelöster normativer Quellenkonflikt
 
 Die aktuelle NETGRID-Quellenlage ist widersprüchlich:

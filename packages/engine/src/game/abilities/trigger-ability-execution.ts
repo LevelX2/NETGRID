@@ -1,3 +1,4 @@
+import { passRestrictedInstallPaidWindow } from "../../mechanics/restricted-install-paid-window";
 import { bankResourceSacrificeRemoteRun } from "../run/resource-sacrifice-remote-run";
 import { activateRunnerDistinctFortProgramme,forfeitRunnerDistinctFortProgramme } from "../run/runner-distinct-fort-programme";
 import { FORFEIT_DISTINCT_FORT_PROGRAMME,RUNNER_DISTINCT_FORT_PROGRAMME } from "../turn/runner-connection-programme";
@@ -313,6 +314,7 @@ export function handleTriggerAbilityExecution(
     );
     return handled(legalAction);
   }
+  if (passRestrictedInstallPaidWindow(state,legalAction)) return handled(legalAction);
   if (
     legalAction.payload?.actionEconomyAbility === "accept_extra_action_offer"
   ) {

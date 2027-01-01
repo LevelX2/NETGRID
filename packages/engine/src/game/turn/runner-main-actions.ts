@@ -1,3 +1,4 @@
+import { restrictedInstallPaidOption } from "../../mechanics/restricted-install-paid-window";
 import {
   hasResourceSacrificeRemoteRun,
   resourceSacrificeRemoteRunActions,
@@ -287,6 +288,28 @@ export type RunnerMainActionGenerationHost = {
   };
 };
 
+function appendRunnerRigAbilities(
+  host: RunnerMainActionGenerationHost,
+  actions: LegalAction[],
+  canStartRun: boolean,
+): void {
+  const { state } = host;
+  const { programs, hardware, resources } = state.runner.rig;
+  for (const id of [...programs, ...hardware, ...resources].sort()) {
+    host.cardImplementation.pushActivatedActions(
+      state, actions, "runner", id, host.cards.definitionFor(state, id), { canStartRun },
+    );
+  }
+}
+
+export function buildRunnerRestrictedInstallPaidActions(
+  host: RunnerMainActionGenerationHost,
+): LegalAction[] {
+  const actions: LegalAction[] = [];
+  appendRunnerRigAbilities(host, actions, false);
+  return actions.filter(restrictedInstallPaidOption);
+}
+
 function runnerEventClickCost(
   host: RunnerMainActionGenerationHost,
   definition: CardDefinition,
@@ -512,8 +535,6 @@ export function buildRunnerMainActions(
     host.cardImplementation.runnerEventResolver;
   const printedCostCardImplementationMakeRunEffect =
     host.cardImplementation.printedCostMakeRunEffect;
-  const pushActivatedCardImplementationActions =
-    host.cardImplementation.pushActivatedActions;
   const runnerDrawActionContext = host.runner.runnerDrawActionContext;
   const runnerUtilityLongtailKindForCard =
     host.runner.runnerUtilityLongtailKindForCard;
@@ -646,22 +667,7 @@ export function buildRunnerMainActions(
     nextSequenceServerId === undefined;
   // Paid abilities stay open after the last basic action. The canonical
   // generator checks each ability's timing and its actual resource costs.
-  for (const cardId of [
-    ...state.runner.rig.programs,
-    ...state.runner.rig.hardware,
-    ...state.runner.rig.resources,
-  ]
-    .slice()
-    .sort()) {
-    pushActivatedCardImplementationActions(
-      state,
-      actions,
-      "runner",
-      cardId,
-      definitionFor(state, cardId),
-      { canStartRun },
-    );
-  }
+  appendRunnerRigAbilities(host, actions, canStartRun);
   const valuPakRestrictedActionsRemaining =
     valuPakProgramInstallActionsRemaining(state);
   if (

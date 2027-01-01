@@ -162,10 +162,11 @@ growth contracts stand. No incorrect AI decision was reproduced in those
 two cases. The decisions and [four P2 orders](architecture/engine/proper-engine.md#p2-aufträge-u51-bis-u54)
 are on local `main` at `77510a938b`. U51 and U52 are integrated locally
 at `8825aa4d00`. Only remaining temporary credits are returned, and
-flatline stops further payments and pending rewards. U53 passed local
-review in the worktree. Each AI Board Member offer resolves before the
-mandatory draw. Dot has received the P2 follow-up for U54 to cover the
-five AI decisions between Edgerunner installs.
+flatline stops further payments and pending rewards. U53 is integrated
+locally at `b2cdd9329a`. Each AI Board Member offer resolves before the
+mandatory draw. U54 passed local review in the worktree, including the
+five AI cases for priority between Edgerunner installs. The credit-gain
+check now skips fixture directories at every depth.
 [P29](architecture/engine/proper-engine.md#lokale-abnahme-von-p29)
 verified all 26 assigned paths and distinguished eight later changes.
 All 65 focused tests and an additional numbered Mystery Box offer check

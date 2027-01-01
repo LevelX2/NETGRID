@@ -1,3 +1,8 @@
+import {
+  restrictedInstallWindowGrant,
+  PASS_RESTRICTED_INSTALL_WINDOW,
+} from "../mechanics/restricted-install-paid-window";
+import { restrictedInstallPayload } from "./state/restricted-action-grants";
 import { isChoiceSourceOf } from "@netgrid/shared";
 import { startSelectiveVirusRemovalActions } from "./play/corp-selective-virus-removal";
 import { visibleRunnerLicenseEncounterBreakQuote } from "./view/runner-license-encounter-break-quote";
@@ -119,6 +124,7 @@ import {
 } from "./turn/corp-main-actions";
 import {
   buildRunnerMainActions,
+  buildRunnerRestrictedInstallPaidActions,
   type RunnerMainActionGenerationHost,
 } from "./turn/runner-main-actions";
 import { runnerCostPenaltySupportOriginalActionReady } from "./payment/runner-payment-support";
@@ -494,6 +500,24 @@ function buildLegalActionsUnchecked(
       host.counters.purgeableRunnerVirusCounterTotal() > 0
       ? [host.actions.buildPurgeableRunnerVirusPurgeAction()]
       : [];
+  const grant = restrictedInstallWindowGrant(state);
+  if (grant?.paidInstallWindow) {
+    if (side !== grant.paidInstallWindow.priority) return [];
+    const actions = side === "corp"
+      ? buildCorpMainActions(host.hosts.corpMainActionGenerationHost(), onlyCorpRootRezSourceId)
+      : buildRunnerRestrictedInstallPaidActions(host.hosts.runnerMainActionGenerationHost());
+    // An existing mandatory private offer must be resolved at its own owner,
+    // before a paid-window pass or another installation is possible.
+    if (onlyCorpRootRezSourceId !== undefined ||
+        (side === "corp" && state.actionEconomy?.pendingOffer?.side === "corp"))
+      return actions;
+    actions.push(buildLegalAction(state, side, "trigger_ability", "Priorität abgeben", "game_rule", [], {
+      actionEconomyAbility: PASS_RESTRICTED_INSTALL_WINDOW,
+      sourceDefinitionId: grant.sourceDefinitionId,
+      ...restrictedInstallPayload(grant),
+    }));
+    return actions;
+  }
   const sharedRunWindow =
     state.timingPoint === "run.approach_ice" ||
     state.timingPoint === "run.jack_out_window" ||

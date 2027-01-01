@@ -1645,6 +1645,17 @@ export function applyPublicCardAbilityContext(
     if (typeof legalAction.payload.corpCreditsAfter === "number")
       context.corpCreditsAfter = legalAction.payload.corpCreditsAfter;
   }
+  if (legalAction.payload?.restrictedInstallWindowPassed === true) {
+    context.restrictedInstallWindowPassed = true;
+    context.restrictedInstallWindowClosed =
+      legalAction.payload.restrictedInstallWindowClosed;
+    if (typeof legalAction.payload.restrictedInstallWindowNextSide === "string")
+      context.restrictedInstallWindowNextSide =
+        legalAction.payload.restrictedInstallWindowNextSide;
+    context.edgerunnerTempsInstallActionsRemaining =
+      legalAction.payload.edgerunnerTempsInstallActionsRemaining;
+    context.sourceDefinitionId = legalAction.payload.sourceDefinitionId;
+  }
   if (typeof legalAction.payload?.v1922CorpOperationAbility === "string") {
     context.v1922CorpOperationAbility =
       legalAction.payload.v1922CorpOperationAbility;

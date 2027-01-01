@@ -1,3 +1,5 @@
+import { isRestrictedInstallWindowPass } from "../../actions/restricted-install-window";
+import { actionMatchesCurrentDecision } from "../../actions/current-legal-action";
 import { needsRunWindowOwnerAfterExposeDecline } from "../../runner/run-window/run-window-expose-trace-handoff";
 import { isCorpHandArchiveChoiceSource } from "../../actions/corp-hand-archive-facts";
 import { fortCapacityCleanupSource } from "../../corp/hand-management/fort-capacity-cleanup";
@@ -430,7 +432,14 @@ export function resolveEngineWindow(
     (action) => action.actionId === singleActionId,
   );
   const onlyActionId = onlyLegalAction?.actionId;
-  if (!onlyActionId) return undefined;
+  if (!onlyLegalAction || !onlyActionId) return undefined;
+  if (
+    isRestrictedInstallWindowPass(onlyLegalAction) &&
+    (!actionMatchesCurrentDecision(context.input, onlyLegalAction) ||
+      context.input.playerView.pendingChoice ||
+      context.input.playerView.run)
+  )
+    return undefined;
   if (needsRunWindowOwnerAfterExposeDecline(context.input, previous))
     return undefined;
   const candidate = context.actionCandidates.find(
@@ -463,7 +472,8 @@ function engineWindowSemanticIsAutomatic(semantic: string): boolean {
     semantic === "draw.mandatory" ||
     semantic === "run.continue" ||
     semantic === "corp_window.decline_rez" ||
-    semantic === "turn_flow.forgo_action"
+    semantic === "turn_flow.forgo_action" ||
+    semantic === "turn_flow.pass_restricted_install_window"
   );
 }
 

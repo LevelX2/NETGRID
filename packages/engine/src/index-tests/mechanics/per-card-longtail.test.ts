@@ -1,3 +1,4 @@
+import { createRemote } from "../../game/state/zone-mutation";
 import { serializedDefinitionReferences } from "../../test-fixtures/serialized-definition-references";
 import { describe, expect, it } from "vitest";
 import { cardSpecRuntimeDefinitionIds } from "@netgrid/cards/engine";
@@ -34,6 +35,9 @@ import { trashRunnerInstalledCardToHeap as trashRunnerInstalledCardToHeapForTest
 import {
   MECHANIC_SMOKE_CARD_IDS,
   MECHANIC_SMOKE_DECKS,
+  edgerunnerInstallWindowStart,
+  edgerunnerExtendedWindowSequence,
+  passRestrictedCorpInstallWindow,
   MECHANIC_SMOKE_GAMES,
   ONR_V1_0_5K_FINAL_CARD_IDS,
   ONR_V1_0_6K_FINAL_CARD_IDS,
@@ -6525,6 +6529,343 @@ describe("V1.9.22 Per-card Longtail WIP", () => {
     });
   });
 
+  it("Edgerunner retains immediately offered asset rez after its first actual installation (RGE U54)", () => {
+    const { initial, first, asset } = edgerunnerInstallWindowStart();
+    expect(
+      first.corpTurnFlags?.restrictedActionGrants?.edgerunner_temps_install
+        ?.remainingActions,
+    ).toBe(2);
+    const offered = getLegalActions(first, "corp").find(
+      (a) => a.type === "rez_card" && a.source === asset,
+    );
+    expect(offered).toBeDefined();
+    const rezzed = apply(
+      first,
+      "corp",
+      (a) => a.actionId === offered!.actionId,
+    );
+    expect(rezzed.cardInstances[asset]!.rezzed).toBe(true);
+    expect(
+      rezzed.corpTurnFlags?.restrictedActionGrants?.edgerunner_temps_install
+        ?.remainingActions,
+    ).toBe(2);
+    expect(rezzed.corp.clicks).toBe(first.corp.clicks);
+    const runnerPriority = passRestrictedCorpInstallWindow(rezzed, "corp");
+    expect(runnerPriority.activeSide).toBe("runner");
+    expect(getLegalActions(runnerPriority, "corp")).toEqual([]);
+    const closed = passRestrictedCorpInstallWindow(runnerPriority, "runner");
+    expect(closed.activeSide).toBe("corp");
+    expect(closed.corp.clicks).toBe(rezzed.corp.clicks);
+    expect(
+      closed.corpTurnFlags?.restrictedActionGrants?.edgerunner_temps_install
+        ?.remainingActions,
+    ).toBe(2);
+    expect(validateGameState(closed).ok).toBe(true);
+    const replay = replayEvents(
+      initial,
+      closed.eventLog.slice(initial.eventLog.length),
+    );
+    expect(replay.ok).toBe(true);
+    expect(hashState(replay.state)).toBe(hashState(closed));
+  });
+
+  it("Edgerunner opens two real Corp-first paid windows with private interruption and retained installation capacity", () => {
+    const f = edgerunnerExtendedWindowSequence();
+    const remaining = (g: GameState) =>
+      g.corpTurnFlags?.restrictedActionGrants?.edgerunner_temps_install
+        ?.remainingActions ?? 0;
+    const verify = (g: GameState, n: number) => {
+      expect(remaining(g)).toBe(n);
+      expect(g.corp.clicks - n).toBe(f.played.corp.clicks - 3);
+    };
+    const noClickOptions = (g: GameState, side: "corp" | "runner") => {
+      const offers = getLegalActions(g, side);
+      expect(
+        offers.some(
+          (a) =>
+            [
+              "gain_credit",
+              "draw_card",
+              "advance_card",
+              "play_operation",
+              "install_card",
+              "start_run",
+              "rez_ice",
+              "purge_virus_counters",
+              "end_turn",
+            ].includes(a.type) || a.costs.some((c) => (c.clicks ?? 0) > 0),
+        ),
+      ).toBe(false);
+    };
+    verify(f.first, 2);
+    noClickOptions(f.first, "corp");
+    expect(getLegalActions(f.first, "runner")).toEqual([]);
+    const actionBefore = getLegalActions(f.first, "corp").find(
+      (a) => a.type === "rez_card" && a.source === f.asset,
+    )!;
+    expect(f.rez1.cardInstances[f.asset]!.rezzed).toBe(true);
+    expect(f.score1.corp.scoreArea).toContain(f.agenda1);
+    verify(f.score1, 2);
+    expect(f.score1.pendingChoice?.source).toBe(
+      "scored_agenda.runner_bonus_response",
+    );
+    expect(getLegalActions(f.score1, "corp")).toEqual([]);
+    expect(f.passScore.activeSide).toBe("corp");
+    expect(f.vapor1.corp.credits).toBe(f.passScore.corp.credits + 1);
+    expect(f.vapor1.cardInstances[f.vapor]!.advancementCounters).toBe(1);
+    verify(f.vapor1, 2);
+    expect(f.cpass.activeSide).toBe("runner");
+    expect(getLegalActions(f.cpass, "corp")).toEqual([]);
+    noClickOptions(f.cpass, "runner");
+    const wrong = applyAction(f.cpass, {
+      matchId: f.cpass.matchId,
+      side: "corp",
+      actionId: actionBefore.actionId,
+      clientKnownStateVersion: f.cpass.stateVersion,
+    });
+    expect(wrong.ok).toBe(false);
+    expect(wrong.state).toEqual(f.cpass);
+    expect(f.look.runner.credits).toBe(f.cpass.runner.credits - 3);
+    expect(f.look.runner.heap).toContain(f.sandbox);
+    expect(f.look.pendingChoice?.side).toBe("runner");
+    expect(getLegalActions(f.look, "corp")).toEqual([]);
+    expect(getLegalActions(f.look, "runner").map((a) => a.type)).toEqual([
+      "resolve_choice",
+    ]);
+    verify(f.look, 2);
+    expect(getPlayerView(f.look, "corp").pendingChoice).toBeUndefined();
+    expect(f.seen.activeSide).toBe("runner");
+    expect(f.seen.pendingChoice).toBeUndefined();
+    verify(f.seen, 2);
+    // Runner used a paid option after receiving priority: its pass is not the closing pass.
+    expect(f.rpass.activeSide).toBe("corp");
+    expect(
+      f.rpass.corpTurnFlags?.restrictedActionGrants?.edgerunner_temps_install
+        ?.paidInstallWindow,
+    ).toMatchObject({ priority: "corp", opponentPassed: true });
+    expect(
+      f.closed1.corpTurnFlags?.restrictedActionGrants?.edgerunner_temps_install
+        ?.paidInstallWindow,
+    ).toBeUndefined();
+    verify(f.closed1, 2);
+    expect(f.second.activeSide).toBe("corp");
+    verify(f.second, 1);
+    noClickOptions(f.second, "corp");
+    expect(f.rez2.corp.credits).toBe(f.second.corp.credits - 1);
+    expect(f.rez2.cardInstances[f.upgrade]!.rezzed).toBe(true);
+    expect(f.paid2.corp.credits).toBe(f.rez2.corp.credits + 1);
+    expect(f.paid2.cardInstances[f.vapor]!.advancementCounters).toBe(0);
+    expect(f.scored.pendingChoice?.side).toBe("corp");
+    expect(getLegalActions(f.scored, "runner")).toEqual([]);
+    expect(getLegalActions(f.scored, "corp").map((a) => a.type)).toEqual([
+      "resolve_choice",
+    ]);
+    verify(f.scored, 1);
+    expect(f.scoredDone.pendingChoice).toBeUndefined();
+    expect(f.scoredDone.cardInstances[f.ice]!.rezzed).toBe(true);
+    expect(f.scoredDone.corp.credits).toBe(f.scored.corp.credits);
+    verify(f.scoredDone, 1);
+    verify(f.final, 0);
+    expect(
+      f.final.corpTurnFlags?.restrictedActionGrants?.edgerunner_temps_install,
+    ).toBeUndefined();
+    for (const g of [
+      f.first,
+      f.vapor1,
+      f.look,
+      f.seen,
+      f.closed1,
+      f.second,
+      f.scored,
+      f.scoredDone,
+      f.close2,
+      f.final,
+    ])
+      expect(validateGameState(g)).toMatchObject({ ok: true });
+    for (const side of ["corp", "runner"] as const) {
+      const events = getPlayerView(f.final, side).publicEvents;
+      const passes = events.filter(
+        (e) => e.publicPayload.restrictedInstallWindowPassed === true,
+      );
+      expect(
+        passes.map((e) => [
+          e.publicPayload.actor,
+          e.publicPayload.restrictedInstallWindowClosed,
+          e.publicPayload.restrictedInstallWindowNextSide,
+          e.publicPayload.edgerunnerTempsInstallActionsRemaining,
+        ]),
+      ).toEqual([
+        ["corp", false, "runner", 2],
+        ["runner", false, "corp", 2],
+        ["corp", true, undefined, 2],
+        ["corp", false, "runner", 1],
+        ["runner", true, undefined, 1],
+      ]);
+      expect(JSON.stringify(passes)).not.toContain(
+        "restrictedActionGrantSourceInstanceId",
+      );
+    }
+    const replay = replayEvents(
+      f.initial,
+      f.final.eventLog.slice(f.initial.eventLog.length),
+    );
+    expect(replay.ok).toBe(true);
+    expect(hashState(replay.state)).toBe(hashState(f.final));
+    expect(replay.state.randomDrawRecords).toEqual(f.final.randomDrawRecords);
+    for (const side of ["corp", "runner"] as const) {
+      const live = getPlayerView(f.final, side),
+        restored = getPlayerView(replay.state, side);
+      // replayEvents preserves the real action suffix, not the genesis-only game_created entry.
+      expect(live.publicEvents[0]?.type).toBe("game_created");
+      expect(restored).toEqual({
+        ...live,
+        publicEvents: live.publicEvents.slice(1),
+      });
+    }
+  });
+
+  it("Edgerunner admits canonical own-turn and dedicated paid abilities, but not their click alternatives", () => {
+    let initial = createGameAfterSetup({
+      seed: "p28-edgerunner-paid-owner",
+      agendaPointsToWin: 7,
+      runnerDeck: MECHANIC_SMOKE_DECKS.globalModifiers.runner,
+      corpDeck: {
+        ...MECHANIC_SMOKE_DECKS.globalModifiers.corp,
+        cards: [501, 116, 546, 1002, 1010, 575]
+          .map((id) => ({ id, quantity: 1 }))
+          .concat(MECHANIC_SMOKE_DECKS.globalModifiers.corp.cards),
+      },
+    });
+    initial = apply(initial, "corp", (a) => a.type === "mandatory_draw");
+    initial.corp.credits = 30;
+    initial.corp.maxHandSize = 100;
+    const edgerunner = moveCorpCardToHq(initial, 501),
+      asset = moveCorpCardToHq(initial, 116),
+      sysop = moveCorpCardToHq(initial, 575);
+    const prepared = (
+      definition: number,
+      advancement: number,
+      rezzed: boolean,
+    ) => {
+      const id = putCorpRootInRemote(initial, definition);
+      const old = initial.corp.servers.find((server) =>
+        server.root.includes(id),
+      )!;
+      if (old.root.length > 1) {
+        old.root = old.root.filter((card) => card !== id);
+        const remote = createRemote(initial);
+        remote.root.push(id);
+        initial.cardInstances[id]!.zone = {
+          side: "corp",
+          zone: "serverRoot",
+          serverId: remote.id,
+        };
+      }
+      initial.cardInstances[id]!.advancementCounters = advancement;
+      initial.cardInstances[id]!.rezzed = rezzed;
+      initial.cardInstances[id]!.faceup = rezzed;
+      return id;
+    };
+    const pacifica = prepared(546, 1, true),
+      figure = prepared(1010, 0, true),
+      critical = prepared(1002, 4, false);
+    initial = apply(
+      initial,
+      "corp",
+      (a) => a.type === "score_agenda" && a.source === critical,
+    );
+    expect(initial.corp.scoreArea).toContain(critical);
+    const played = apply(
+      initial,
+      "corp",
+      (a) => a.type === "play_operation" && a.source === edgerunner,
+    );
+    const first = apply(
+      played,
+      "corp",
+      (a) =>
+        a.type === "install_card" &&
+        a.source === asset &&
+        a.payload?.serverId === "new_remote",
+    );
+    const remain = (g: GameState) =>
+      g.corpTurnFlags?.restrictedActionGrants?.edgerunner_temps_install
+        ?.remainingActions;
+    const bonus = apply(
+      first,
+      "corp",
+      (a) =>
+        a.type === "activated_card_ability" &&
+        a.source === pacifica &&
+        a.payload?.cardImplementationAbilityTiming === "corp_main",
+    );
+    expect(bonus.corp.clicks).toBe(first.corp.clicks + 1);
+    expect(bonus.cardInstances[pacifica]!.advancementCounters).toBe(0);
+    expect(remain(bonus)).toBe(2);
+    const support = apply(
+      bonus,
+      "corp",
+      (a) =>
+        a.payload?.corpRootSupportMode === "install" && a.source === figure,
+    );
+    expect(support.pendingChoice?.source).toBe("corp.root_support_install");
+    expect(getLegalActions(support, "corp").map((a) => a.type)).toEqual([
+      "resolve_choice",
+    ]);
+    expect(getLegalActions(support, "runner")).toEqual([]);
+    const offered = support.pendingChoice!.options.find(
+      (o) => o.metadata?.targetCardInstanceId === sysop,
+    )!;
+    expect(offered).toBeDefined();
+    const installed = applyChoice(support, "corp", offered.id);
+    expect(installed.cardInstances[sysop]!.rezzed).toBe(true);
+    expect(installed.corp.archives).toContain(figure);
+    expect(remain(installed)).toBe(2);
+    expect(installed.corp.clicks).toBe(bonus.corp.clicks);
+    const criticalOffers = getLegalActions(installed, "corp").filter(
+      (a) => a.source === critical && a.payload?.criticalPathMode,
+    );
+    expect(criticalOffers.map((a) => a.payload?.criticalPathMode)).toEqual([
+      "credits",
+    ]);
+    const search = apply(
+      installed,
+      "corp",
+      (a) => a.source === critical && a.payload?.criticalPathMode === "credits",
+    );
+    expect(search.corp.credits).toBe(installed.corp.credits - 6);
+    expect(search.corp.permanentHandSizeLoss).toBe(
+      (installed.corp.permanentHandSizeLoss ?? 0) + 1,
+    );
+    expect(search.corp.clicks).toBe(installed.corp.clicks);
+    expect(search.pendingChoice?.source).toBe(
+      "corp.paid_rd_maintenance_search",
+    );
+    expect(remain(search)).toBe(2);
+    expect(getLegalActions(search, "corp").map((a) => a.type)).toEqual([
+      "resolve_choice",
+    ]);
+    const chosen = search.pendingChoice!.options[0]!;
+    const done = applyChoice(search, "corp", chosen.id);
+    expect(done.pendingChoice).toBeUndefined();
+    expect(done.activeSide).toBe("corp");
+    expect(remain(done)).toBe(2);
+    const closed = passRestrictedCorpInstallWindow(
+      passRestrictedCorpInstallWindow(done, "corp"),
+      "runner",
+    );
+    expect(remain(closed)).toBe(2);
+    expect(closed.corp.clicks).toBe(bonus.corp.clicks);
+    expect(validateGameState(closed).ok).toBe(true);
+    const replay = replayEvents(
+      initial,
+      closed.eventLog.slice(initial.eventLog.length),
+    );
+    expect(replay.ok).toBe(true);
+    expect(hashState(replay.state)).toBe(hashState(closed));
+    expect(replay.state.randomDrawRecords).toEqual(closed.randomDrawRecords);
+  });
+
   it("plays Edgerunner, Inc., Temps as a consecutive Corp install-only action bundle", () => {
     const corpDeck: DeckDefinition = {
       ...MECHANIC_SMOKE_DECKS.globalModifiers.corp,
@@ -6664,6 +7005,10 @@ describe("V1.9.22 Per-card Longtail WIP", () => {
     expect(JSON.stringify(state.eventLog.at(-1)?.publicPayload)).not.toMatch(
       /"hq"|"rd"|"cardInstances"|"privatePayload"/,
     );
+    state = passRestrictedCorpInstallWindow(
+      passRestrictedCorpInstallWindow(state, "corp"),
+      "runner",
+    );
     state = apply(
       state,
       "corp",
@@ -6710,10 +7055,7 @@ describe("V1.9.22 Per-card Longtail WIP", () => {
       agendaPointsToWin: 7,
     });
     state = apply(state, "corp", (action) => action.type === "mandatory_draw");
-    const operationId = moveCorpCardToHq(
-      state,
-      501,
-    );
+    const operationId = moveCorpCardToHq(state, 501);
     keepOnlyCorpHqCard(state, operationId);
     const runnerCardId = Object.keys(state.cardInstances).find(
       (cardId) => state.cardInstances[cardId]?.owner === "runner",
@@ -6858,6 +7200,11 @@ describe("V1.9.22 Per-card Longtail WIP", () => {
           "restrictedActionGrantSourceInstanceId",
         );
       }
+      if (i < 2)
+        state = passRestrictedCorpInstallWindow(
+          passRestrictedCorpInstallWindow(state, "corp"),
+          "runner",
+        );
     }
     expect(
       state.corpTurnFlags?.restrictedActionGrants?.edgerunner_temps_install,

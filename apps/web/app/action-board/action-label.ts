@@ -89,6 +89,7 @@ export function actionButtonLabel(
   )
     return actionPresentationText(locale, "actionBeginTurnEnd");
   if (
+    action.payload?.actionEconomyAbility === "pass_restricted_install_window" ||
     action.payload?.runnerEndRunPairAction !== undefined ||
     (action.type === "end_turn" &&
       action.payload?.runnerRunHistoryEndTurnGainQuote !== undefined)

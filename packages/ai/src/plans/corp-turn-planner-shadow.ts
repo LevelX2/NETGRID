@@ -2994,7 +2994,11 @@ function creditObligationAfterHead(
 ): { minimum: number; general?: number } | undefined {
   // The actual close settles the deadline itself. Preserve the reserve on the
   // actions leading up to it, then use the exact payment from the Engine quote.
-  if (head.moduleId === "corp.complete_turn") return undefined;
+  if (
+    head.moduleId === "corp.complete_turn" &&
+    candidate.semanticActionType === "turn_flow.end_turn"
+  )
+    return undefined;
   const due = currentCorpCreditObligation(input);
   // A suggested rez reserve is part of the strategic comparison. Only
   // an actual payment deadline constrains the neutral execution binding.
@@ -3496,6 +3500,17 @@ function boundaryForCandidate(
       uncertainty: [
         { code: "installed_target_requires_current_rez_support_quote" },
       ],
+    });
+  }
+  if (
+    candidate.semanticActionType === "turn_flow.pass_restricted_install_window"
+  ) {
+    return assessTurnObservationBoundary({
+      boundaryKind: "opponent_response_window",
+      remainingActionCapacity,
+      residualTurnValueBasis: "remaining_capacity",
+      immediateOutcomeCodes: ["corp_restricted_install_priority_passed"],
+      uncertainty: [{ code: "next_priority_requires_current_legal_actions" }],
     });
   }
   if (head?.moduleId === "corp.complete_turn") {

@@ -143,7 +143,7 @@ bleiben vom historischen Prüfumfang getrennt.
   sind mit `325d8a99e7` ebenfalls lokal integriert. Die P28-Entscheidungen
   und vier Folgeaufträge sind mit `77510a938b` auf lokalem `main`.
   [U51 und U52](#p2-aufträge-u51-bis-u54) sind mit `8825aa4d00` lokal integriert.
-  U53 ist im Worktree abgenommen. U54 liegt zur KI-Nacharbeit bei Dot.
+  U53 ist mit `b2cdd9329a` auf lokalem `main`. U54 ist im Worktree abgenommen.
 - Die [Auftragsliste und Arbeitsseiten im Netgrid-Space](https://chatgpt.com/space/page_ae24123ad2f0819189a1765a1b77790c)
   dienen der Übergabe, Fortsetzung und lokalen Abnahme. P3 umfasst
   Analyse und Vorschläge. Eine Umsetzung erfordert einen eigenen Auftrag.
@@ -154,14 +154,14 @@ bleiben vom historischen Prüfumfang getrennt.
 ### Offene Arbeiten nach U39
 
 **Stand vom 01.01.2027.** Der Optimierungsplan ist mit `51fa0304f2` auf
-lokalem `main` integriert. U01 bis U53 sind abgenommen. Die 36 ursprünglichen
+lokalem `main` integriert. U01 bis U54 sind abgenommen. Die 36 ursprünglichen
 HIGH-Befunde und die drei später bestätigten Fehler aus P17 und P19 sind
 korrigiert. Die [neun Folgeaufträge](#dot-aufträge-nach-u39) wurden als
 fünf P2- und vier P3-Aufträge eingereiht und sind abgenommen.
 Die drei zuerst bestätigten Fehler aus P28 sind auf lokalem `main`
 behoben. Die fünf [Fachentscheidungen zu P28](#fachentscheidungen-zu-p28) ergeben
-vier weitere Korrekturen. Von den [P2-Aufträgen U51 bis U54](#p2-aufträge-u51-bis-u54)
-ist noch U54 offen. Dot hat die KI-Nacharbeit als P2 erhalten.
+vier weitere Korrekturen. Die [P2-Aufträge U51 bis U54](#p2-aufträge-u51-bis-u54)
+sind einschließlich der KI-Nacharbeit zu Edgerunner abgenommen.
 Für Zugplan und Handreserve ist kein Fehler nachgewiesen.
 Den aktuellen Bearbeitungsstand
 führen die [Auftragsliste](https://chatgpt.com/space/page_ae24123ad2f0819189a1765a1b77790c)
@@ -797,15 +797,13 @@ Nur alle drei ungenutzten Aktionen tragen die [Virusbereinigung](../../source/Ne
 Die historische [Runner-Priorität](../../source/Netrunner%20Errata%201.70.md#L159-L169)
 weicht für das gemeinsame Fenster von 9.2.7a ab.
 
-**Abweichung.** Seed `p28-edgerunner`, Grundstellung `globalModifiers`
-mit 501 und 116 im Korpdeck. Nach Pflichtziehung beide ins HQ legen,
-501 spielen, 116 installieren. Bei zwei verbleibenden Installationen
-fehlt der legale Rez von 116. Erst Verzicht bringt ihn zurück
-(Replay `fnv1a:a3b12250`). Der [Aktionsfilter](../../../packages/engine/src/game/turn/corp-main-actions.ts#L1004-L1054)
-und der [einzelne Rez-Aufruf](../../../packages/engine/src/game/turn/corp-main-actions.ts#L615-L625)
-müssen dieselbe Fensterregel nutzen. Auch Wertung, gegnerische Priorität
-und Rückkehr nach einer Folgeauswahl prüfen. Keine generelle Freigabe
-anhand von null Klickkosten.
+**Mit U54 korrigiert.** Nach der Installation von 116 über 501 fehlte
+der Rez bei zwei übrigen Installationen (Seed `p28-edgerunner`, Replay
+vor der Korrektur `fnv1a:a3b12250`). Die [Einzelabfrage und die vollständige
+Aktionsliste](../../../packages/engine/src/game/turn/corp-main-actions.ts)
+geben den Rez jetzt im selben Fenster frei. Eine offene Auswahl hat Vorrang.
+Die [Fensterregel](../../../packages/engine/src/mechanics/restricted-install-paid-window.ts)
+bindet die Priorität an die laufende Installationsfolge.
 
 **2 · RGE-01 S3-A · AI Board Member.** Jede fällige
 [Kopie](../../../packages/cards/src/specs/proteus/onr_proteus_001_ai-board-member.card-spec.ts)
@@ -913,17 +911,28 @@ und die Gegenproben auf `325d8a99e7`. Stand am 01.01.2027
 | --- | --- |
 | [U51 · Credit-Verlust](https://chatgpt.com/space/page_95d7ec576440819190a9f86b5b063051) | Auf lokalem `main` über `56796f0c47`. Alle fünf Belege aus 5a und die Nullzahlung stimmen. |
 | [U52 · Spielende](https://chatgpt.com/space/page_5029d5a2e0c88191ab8489269ffd1b96) | Auf lokalem `main` über `d731c80e00`. Nach Flatline bleiben in den beiden Fällen aus 5b sechs bzw. drei Credits. |
-| [U53 · AI Board Member](https://chatgpt.com/space/page_0af3061fa8f881918989db98513d95d9) | Lokal abgenommen in `d567c78797`. Die Korp entscheidet über beide Kopien vor der Pflichtziehung. Automatik und KI verwenden die aktuellen Angebote. |
-| [U54 · Edgerunner](https://chatgpt.com/space/page_822d7b5459c4819180616ef24c92111f) | P2-Nacharbeit am 01.01.2027 auf derselben Seite freigegeben. Der Teilpatch bleibt bis zur gemeinsamen Abnahme zurückgestellt. |
+| [U53 · AI Board Member](https://chatgpt.com/space/page_0af3061fa8f881918989db98513d95d9) | Auf lokalem `main` über `d567c78797`. Die Korp entscheidet über beide Kopien vor der Pflichtziehung. Automatik und KI verwenden die aktuellen Angebote. |
+| [U54 · Edgerunner](https://chatgpt.com/space/page_822d7b5459c4819180616ef24c92111f) | Lokal abgenommen in `4b1bdcfe48`. Die fünf ursprünglichen KI-Fälle bestehen auf dem gemeinsamen Stand. |
 
-**U54 · KI-Nacharbeit.** Im Teilstand `b5c440b6ff` ermittelt die KI laut
-Dot die richtige Seite. Vier Gegenproben scheitern im Scheduler, eine bei
-der Planregistrierung (`missing_plan_module_coverage`). Ist Passen die
-einzige legale Aktion, soll die Regelauflösung greifen. Bei echten Alternativen
-müssen die zuständigen Pläne Nutzung und Verzicht abwägen. Die fünf
-Originalfälle, die native Ausführung und der gemeinsame Stand mit Engine
-und Chronik sind noch zu prüfen. Der Diff für die einzige mit U53 geteilte
-Datei `legal-actions.ts` bestand lokal `git apply --check`.
+**U54 · Abnahme auf `b2cdd9329a`.** Die 24 Pfade des Teilpatches und die
+zehn Pfade der KI-Nacharbeit ergeben denselben Zielbaum `2edd67fca2` wie
+der Gesamtpatch. Der neuere Import in `apply-action.ts` und die
+U53-Reihenfolge in `legal-actions.ts` bleiben erhalten. Auf dem Teilstand
+scheiterten lokal alle fünf Originalproben mit `missing_plan_module_coverage`.
+Mit der KI-Anbindung bestehen sie für beide Seiten. Nur ein erzwungener
+Pass läuft über die Regelauflösung. Bei Alternativen gilt der
+[Planvertrag](../ai/planning-architecture.md#17-endturn-vertrag).
+
+Die Engine spart im Fenster die Berechnung regulärer Hauptaktionen und
+die zweite Filterung der Angebote. Runner-Fähigkeiten nutzen denselben
+Aufbau wie im regulären Zug. Die KI prüft die Ablehnungen anhand der
+aktuellen Angebote und nutzt den vorhandenen Cache. Lokal bestanden 131 gezielte
+Tests, davon 37 Engine-Fälle einschließlich U53, 92 KI-Fälle und zwei
+Chronikfälle. Die fünf Originalproben sind separat gezählt.
+Die Prüfung umfasst Priorität, Kosten, Wertung mit Folgeauswahl, Restmenge,
+verdeckte F&E-Karten, beide Spielersichten, Chronik in DE, EN und FR sowie
+Replay und StateHash. Gezielte Typ- und Strukturprüfungen, KI-Verträge,
+Paketgrenzen und Sprachkataloge bestanden.
 
 **U53 · Lokale Abnahme auf `8825aa4d00`.** Alle drei Anlagen, acht Pfade
 und der Zielbaum `5429bd371b` stimmen mit Dots Manifest überein. Vor dem
@@ -960,11 +969,13 @@ und 19 Chronikfälle einschließlich beider Spielersichten in DE, EN und FR.
 
 Die gezielten Typprüfungen einschließlich der Web-Sprachdeklarationen,
 Paketgrenzen, Engine-Struktur, ChoiceSource und i18n bestanden.
-`check:engine-credit-gain-boundary` meldet auf unverändertem `77510a938b`
-und mit beiden Patches dieselbe Zeile in
-[`cumulative-tag-avoidance-fixture.ts`](../../../packages/engine/src/test-fixtures/cumulative-tag-avoidance-fixture.ts).
-Separat klären, wie die Pfadprüfung `test-fixtures/` direkt unter `src`
-erfasst.
+**Credit-Prüfung.** Auf `b2cdd9329a` meldete die
+[Prüfung](../../../scripts/check-engine-credit-gain-boundary.mjs) fälschlich
+die Testvorbereitung in `test-fixtures/cumulative-tag-avoidance-fixture.ts`.
+Seit `c8bcfb5afb` überspringt sie beim Durchlaufen des Quellbaums genau
+Verzeichnisse namens `test-fixtures` auf jeder Ebene. Das Gate besteht.
+Drei absichtlich unzulässige Buchungen im isolierten Gegenversuch wurden
+erkannt, auch unter `test-fixtures-more`.
 
 Für Zugplan und Handreserve genügen die bestehenden Verträge mit den
 oben beschriebenen Prüfgrenzen.
@@ -3518,8 +3529,8 @@ die Abrechnung einer tatsächlich verbrauchten Aktion. Bei S3 ist die
 Fortsetzung noch fälliger Quellen der gemeinsame Schritt. Die private
 Einsicht und die Entscheidung über einen Zusatzklick bleiben getrennt.
 
-**Offene Umsetzung.** Bei Edgerunner fehlt das reguläre Fenster
-zwischen Installationen (S1-C). Siehe [Fachentscheidungen zu P28](#fachentscheidungen-zu-p28).
+**S1-C · Edgerunner.** Das [Fenster zwischen den Installationen](#fachentscheidungen-zu-p28)
+ist mit U54 einschließlich der KI-Anbindung lokal abgenommen.
 
 **Geklärt.** Bei Viacox mit Wurf 6 muss die
 Korp [laut Errata](../../source/Netrunner%20Errata%201.70.md#L1569-L1578)

@@ -9,12 +9,7 @@ const violations = [];
 
 for (const file of await sourceFiles(engineSource)) {
   const relative = path.relative(engineSource, file).replaceAll("\\", "/");
-  if (
-    relative.endsWith(".test.ts") ||
-    relative.includes("/test-fixtures/") ||
-    allowed.has(relative)
-  )
-    continue;
+  if (relative.endsWith(".test.ts") || allowed.has(relative)) continue;
   const source = await readFile(file, "utf8");
   for (const [index, line] of source.split(/\r?\n/u).entries()) {
     if (
@@ -44,8 +39,9 @@ async function sourceFiles(directory) {
   const files = [];
   for (const entry of entries) {
     const target = path.join(directory, entry.name);
-    if (entry.isDirectory()) files.push(...(await sourceFiles(target)));
-    else if (entry.isFile() && entry.name.endsWith(".ts")) files.push(target);
+    if (entry.isDirectory()) {
+      if (entry.name !== "test-fixtures") files.push(...(await sourceFiles(target)));
+    } else if (entry.isFile() && entry.name.endsWith(".ts")) files.push(target);
   }
   return files;
 }

@@ -29,6 +29,7 @@ export function setRestrictedActionGrant(
     ...(flags.restrictedActionGrants ?? {}),
     [key]: {
       ...grant,
+      ...(grant.paidInstallWindow && { paidInstallWindow: { ...grant.paidInstallWindow } }),
       ...(grant.temporaryCredits && {
         temporaryCredits: { ...grant.temporaryCredits },
       }),
@@ -86,6 +87,8 @@ export function consumeRestrictedActionGrant(
     throw Error("restricted_action_grant_exhausted");
   const remaining = grant.remainingActions - 1;
   grant.remainingActions = remaining;
+  if (key === RESTRICTED_ACTION_GRANT_KEYS.edgerunnerTempsInstall && remaining > 0)
+    grant.paidInstallWindow = { priority: "corp", opponentPassed: false };
   if (remaining === 0 && grant.binding === "consecutive") {
     if (grant.temporaryCredits) grant.temporaryCredits.amount = 0;
     clearRestrictedActionGrant(flags, key);
@@ -134,6 +137,11 @@ function validateGrant(
     grant.remainingActions > grant.grantedActions ||
     (grant.binding === "consecutive" && grant.remainingActions === 0) ||
     grant.spendingCap ||
+    (grant.paidInstallWindow !== undefined &&
+      (key !== RESTRICTED_ACTION_GRANT_KEYS.edgerunnerTempsInstall ||
+       grant.remainingActions >= grant.grantedActions ||
+       !["corp","runner"].includes(grant.paidInstallWindow.priority) ||
+       typeof grant.paidInstallWindow.opponentPassed !== "boolean")) ||
     !matchesGrantSource(key, grant)
   )
     throw Error("restricted_action_grant_profile_invalid");

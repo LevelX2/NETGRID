@@ -33,6 +33,8 @@ export function localizedActionButtonLabel(
   actionCard?: VisibleCard,
   cardContext = false,
 ): string {
+  if (action.payload?.actionEconomyAbility === "pass_restricted_install_window")
+    return actionPresentationText(locale, "choicePass");
   const pair = action.payload?.runnerEndRunPairAction;
   if (pair !== undefined) {
     const source =
