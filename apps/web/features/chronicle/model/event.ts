@@ -14,7 +14,7 @@ import { groupLabelFor } from "./grouping";
 import { applyCounterDetails } from "./counters";
 import { applyInstallationDetails } from "./installation";
 import { citySurveillanceChronicleDetails } from "./card-summary";
-import { hasStackInspectionPrimary, formatChronicleResultList, formatExposureReaction, stackInspectionLocalActionUse, revealedStackInstallLocalActionUse, hasChosenExposureClaim, hasHqBreachExposureClaim, chosenExposureLocalActionUse, hasAgendaPurgeClaim, agendaPurgeLocalActionUse, agendaPurgePaymentRows, hasDirectStackInstallClaim, directStackInstallLocalActionUse, directStackInstallLocalRows, hasTemporaryProgramInstallClaim, temporaryProgramInstallLocalActionUse, temporaryProgramInstallLocalRows, hasCorpArchivesRecoveryClaim, corpArchivesRecoveryLocalActionUse, corpArchivesRecoveryLocalRows, corpArchivesRecoveryLocalSource, hasRunnerGripReturnClaim, runnerGripReturnLocalActionUse, runnerGripReturnLocalRows, runnerGripReturnLocalSource } from "./result-list";
+import { hasStackInspectionPrimary, formatChronicleResultList, formatExposureReaction, stackInspectionLocalActionUse, revealedStackInstallLocalActionUse, hasChosenExposureClaim, hasHqBreachExposureClaim, chosenExposureLocalActionUse, hasAgendaPurgeClaim, agendaPurgeLocalActionUse, agendaPurgePaymentRows, hasDirectStackInstallClaim, directStackInstallLocalActionUse, directStackInstallLocalRows, hasDirectHeapInstallClaim, directStackInstallLocalSource, hasTemporaryProgramInstallClaim, temporaryProgramInstallLocalActionUse, temporaryProgramInstallLocalRows, hasCorpArchivesRecoveryEventClaim, corpArchivesRecoveryLocalActionUse, corpArchivesRecoveryLocalRows, corpArchivesRecoveryLocalSource, hasRunnerGripReturnClaim, runnerGripReturnLocalActionUse, runnerGripReturnLocalRows, runnerGripReturnLocalSource } from "./result-list";
 import { chronicleSequencePresentation } from "./sequence-presentation";
 
 export function formatChronicleEvent(
@@ -106,7 +106,7 @@ export function formatChronicleEvent(
   const agendaPurge = !event.agendaPurgePrimaryHandled && hasAgendaPurgeClaim(event);
   const directStack=!event.directStackInstallPrimaryHandled&&hasDirectStackInstallClaim(event);
   const temporaryProgram=!event.temporaryProgramInstallPrimaryHandled&&hasTemporaryProgramInstallClaim(event);
-  const archivesRecovery=!event.corpArchivesRecoveryPrimaryHandled&&hasCorpArchivesRecoveryClaim(event.publicPayload);
+  const archivesRecovery=!event.corpArchivesRecoveryPrimaryHandled&&hasCorpArchivesRecoveryEventClaim(event);
   const gripReturn = !event.runnerGripReturnPrimaryHandled && hasRunnerGripReturnClaim(event);
   if (gripReturn || archivesRecovery || temporaryProgram || directStack || agendaPurge || chosenExposure || (!event.revealedStackInstallPrimaryHandled && hasRevealedStackInstallClaim(event.publicPayload))) {
     const sequence = chronicleSequencePresentation([event], normalized.cardPresentationsById);
@@ -130,7 +130,7 @@ export function formatChronicleEvent(
       diagnostic:gripReturn?"runner-grip-return-invalid":archivesRecovery?"corp-archives-recovery-invalid":temporaryProgram?"temporary-program-install-invalid":directStack?"direct-stack-install-invalid":agendaPurge?"agenda-purge-invalid":chosenExposure?"chosen-exposure-invalid":"revealed-stack-install-invalid",hasProjectedOutcome:true,
       title:t("panel.sequenceInvalid",{eventId:event.eventId}),chips:[],cardDetailLines:[],groupLabel:t("category.system"),
       ...(currentAction && {actionUse:currentAction}),
-      ...(!ordinary.diagnostic && (ordinary.hasProjectedOutcome===true || ((breachPrimary || archivesRecovery || gripReturn) && currentAction) || (archivesRecovery && corpArchivesRecoveryLocalSource(event)!==undefined) || (gripReturn && runnerGripReturnLocalSource(event)!==undefined) || (agendaPurge && action==="score_agenda")) && {description:ordinary.title}),
+      ...(!ordinary.diagnostic && (ordinary.hasProjectedOutcome===true || ((breachPrimary || archivesRecovery || gripReturn) && currentAction) || (archivesRecovery && corpArchivesRecoveryLocalSource(event)!==undefined) || (gripReturn && runnerGripReturnLocalSource(event)!==undefined) || (directStack && hasDirectHeapInstallClaim(event) && (currentAction || directStackInstallLocalSource(event)!==undefined)) || (agendaPurge && action==="score_agenda")) && {description:ordinary.title}),
       ...((reactionItem || independentPayment.length || (!ordinary.diagnostic && ordinary.resultLines?.length)) && {resultLines:[
         ...independentPayment,
         ...(reactionItem ? [{key:"exposure:reaction",text:reactionItem.title,cardDefinitionIds:reactionItem.cardDefinitionId===undefined?[]:[reactionItem.cardDefinitionId]}] : []),

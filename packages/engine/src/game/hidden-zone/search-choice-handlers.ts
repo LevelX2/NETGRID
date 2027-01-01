@@ -3,6 +3,7 @@ import { requireDirectStackInstall, reportDirectStackInstall } from "./direct-st
 import { assertRevealedStackInstallMemoryBinding, requireRevealedStackInstallCursor, reportRevealedStackInstall } from "./revealed-stack-install-chronicle";
 import {
   programInstallTargets,
+  publicProgramInstallTarget,
   programInstallOptions,
   programInstallChoiceSelection,
   type InstallSelection,
@@ -399,17 +400,8 @@ export function handleSearchStackInstallChoice(
     const paid=p.installCostPaid, spent=p.runnerRecombinedReserveSpent, returned=p.runnerRecombinedReserveReturned;
     if(typeof paid!=="number" || paid<0 || (reserved ? typeof spent!=="number" || typeof returned!=="number" || spent+returned!==direct.origin.reserve || paid+spent!==price : paid!==price))throw Error("direct_stack_install_payment_invalid");
     const program=state.cardInstances[cardId];
-    let targetReceipt:import("@netgrid/shared").DirectStackInstallTarget|undefined;
-    if(target?.selectedCardId) {
-      const ice=state.cardInstances[target.selectedCardId],zone=ice?.zone;
-      const server=zone?.side==="corp"&&zone.zone==="serverIce"?state.corp.servers.find(s=>s.id===zone.serverId):undefined;
-      const position=server?server.ice.indexOf(ice!.instanceId)+1:0;
-      if(program?.selectedCardId!==target.selectedCardId || !server || position<1)throw Error("direct_stack_install_target_receipt_invalid");
-      targetReceipt={kind:"ice",serverId:server.id,position,...(ice!.rezzed&&{definitionId:ice!.definitionId})};
-    } else if(target?.selectedSubtype) {
-      if(program?.selectedSubtype!==target.selectedSubtype)throw Error("direct_stack_install_target_receipt_invalid");
-      targetReceipt={kind:"subtype",subtype:target.selectedSubtype};
-    }
+    if(target?.selectedCardId&&program?.selectedCardId!==target.selectedCardId||target?.selectedSubtype&&program?.selectedSubtype!==target.selectedSubtype)throw Error("direct_stack_install_target_receipt_invalid");
+    const targetReceipt=target?publicProgramInstallTarget(state,target):undefined;
     reportDirectStackInstall(state,host.legalAction,direct.origin,direct.cursor,{kind:"directStackInstall",phase:"installed",definitionId:definition.id,creditsPaid:paid,...(reserved&&{reserveSpent:spent as number,reserveReturned:returned as number}),...(targetReceipt&&{target:targetReceipt})});
   }
   return {

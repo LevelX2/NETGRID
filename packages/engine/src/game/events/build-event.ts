@@ -540,7 +540,10 @@ export function buildEventWithHost(
     publicPayload.directStackInstallPhase=receipt.phase;
     // This local receipt is emitted by the same native owner that resolved
     // the action, not reconstructed from the public narrative or balance.
-    publicPayload.directStackInstallLocal={
+    publicPayload.directStackInstallLocal=receipt.installCost==="heap_discount"?{
+      sourceDefinitionId,originStateVersion:cursor.originStateVersion,turnSerial:state.turnSerial!,step:cursor.step,
+      installCost:receipt.installCost,phase:receipt.phase,receipt,
+    }:{
       sourceDefinitionId,originStateVersion:cursor.originStateVersion,turnSerial:state.turnSerial!,step:cursor.step,
       installCost:receipt.installCost,phase:receipt.phase,
       ...(cursor.step===0&&{paidCredits:receipt.paidCredits,paidClicks:receipt.paidClicks}),

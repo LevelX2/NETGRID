@@ -3,6 +3,7 @@ import type {
   CardInstanceId,
   ChoiceOption,
   GameState,
+  DirectStackInstallTarget,
 } from "@netgrid/shared";
 import { cardImplementationForDefinitionId } from "../../card-implementations/registry";
 
@@ -62,6 +63,21 @@ export function assertProgramInstallSelection(
         : undefined) === selection.selectedSubtype,
   );
   if (!valid) throw Error("program_install_target_invalid");
+}
+
+/** Read the public placement of the actual selected ICE; unrezzed identity is never published. */
+export function publicProgramInstallTarget(
+  state: Pick<GameState,"corp"|"cardInstances">,
+  selection: InstallSelection,
+): DirectStackInstallTarget|undefined {
+  if(selection.selectedCardId){
+    const ice=state.cardInstances[selection.selectedCardId],zone=ice?.zone;
+    const server=zone?.side==="corp"&&zone.zone==="serverIce"?state.corp.servers.find(s=>s.id===zone.serverId):undefined;
+    const position=server ? server.ice.indexOf(selection.selectedCardId)+1 : 0;
+    if(!ice||!server||position<1)throw Error("direct_stack_install_target_receipt_invalid");
+    return {kind:"ice",serverId:server.id,position,...(ice.rezzed&&{definitionId:ice.definitionId})};
+  }
+  if(selection.selectedSubtype)return {kind:"subtype",subtype:selection.selectedSubtype};
 }
 
 /** Only an ordinal and a public position cross the choice boundary for face-down ICE. */
