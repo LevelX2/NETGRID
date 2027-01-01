@@ -25,6 +25,7 @@ import {
 import { localizedServerDisplayLabel } from "./servers";
 import {
   recoveryChoiceCreditCost,
+  runnerDrawTaxCreditCost,
   normalMaintenanceDrawAmount,
   encounterAugmentationAmount,
   LEGACY_CHOICE_CARD_IDS,
@@ -844,10 +845,15 @@ export function choicePromptPresentationLabel(
       return actionPresentationText(locale, "choicePromptRezOrTrashIce");
     case "run_bit_spend":
       return actionPresentationText(locale, "choicePromptRunBitSpend");
-    case "runner_draw_tax":
+    case "runner_draw_tax": {
+      const amount = runnerDrawTaxCreditCost(choice);
+      if (choice.sourceCardDefinitionId === undefined) throw Error("runner_draw_tax_presentation_source_missing");
       return actionPresentationText(locale, "choicePromptRunnerDrawTax", {
-        card: titleOf(LEGACY_CHOICE_CARD_IDS.citySurveillance),
+        card: titleOf(choice.sourceCardDefinitionId),
+        amount,
+        credits: actionPresentationNoun(locale, "credit", amount),
       });
+    }
     case "runner_draw_tax_rez":
       return actionPresentationText(locale, "choicePromptRunnerDrawTaxRez", {
         card: titleOf(LEGACY_CHOICE_CARD_IDS.citySurveillance),

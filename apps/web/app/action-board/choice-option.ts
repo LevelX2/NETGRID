@@ -47,6 +47,7 @@ import {
 } from "../../lib/presented-player-view";
 import {
   recoveryChoiceCreditCost,
+  runnerDrawTaxCreditCost,
   LEGACY_CHOICE_CARD_IDS,
   normalMaintenanceDrawAmount,
   encounterAugmentationAmount,
@@ -744,8 +745,10 @@ function specificOptionLabel(data: OptionContext): string | undefined {
     case "successful_run_tag_toll":
       return successfulRunTagTollOption(data);
     case "runner_draw_tax":
-      if (optionPresentation(option) === "pay_credit")
-        return actionPresentationText(locale, "choicePayOneCredit");
+      if (optionPresentation(option) === "pay_credit") {
+        const amount = runnerDrawTaxCreditCost(choice);
+        return actionPresentationText(locale, "choicePayCredits", { amount, credits: creditLabel(amount) });
+      }
       if (optionPresentation(option) === "take_tag")
         return actionPresentationText(locale, "choiceTakeOneTag");
       return undefined;

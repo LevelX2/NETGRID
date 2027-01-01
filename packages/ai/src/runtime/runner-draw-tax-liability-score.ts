@@ -1,3 +1,7 @@
+import {
+  projectRunnerDrawTaxes,
+  visibleRunnerDrawTaxSourceCosts,
+} from "@netgrid/engine";
 import type {
   AiDecisionInput,
   AiDecisionScoreComponent,
@@ -97,12 +101,11 @@ export function runnerDrawTaxLiabilityProjection(
   }
 
   const drawCount = drawCountFor(action, candidate);
-  const sourceCount =
-    input.side === "runner" && drawCount > 0
-      ? (runnerDrawProjectionFor(action)?.visibleDrawTaxSourceCount ??
-        visibleRunnerDrawTaxSourceCount(input))
-      : 0;
-  const obligations = drawCount * sourceCount;
+  const sourceCosts =
+    drawCount > 0
+      ? visibleRunnerDrawTaxSourceCosts(input.playerView.servers)
+      : [];
+  const sourceCount = sourceCosts.length;
   const actionCreditCost = action.costs.reduce(
     (sum, cost) => sum + Math.max(0, cost.credits ?? 0),
     0,
@@ -111,13 +114,18 @@ export function runnerDrawTaxLiabilityProjection(
     0,
     (input.playerView.own.credits ?? 0) - actionCreditCost,
   );
-  const projectedCreditsPaid = Math.min(obligations, availableCredits);
+  const taxes = projectRunnerDrawTaxes(
+    drawCount,
+    sourceCosts,
+    availableCredits,
+  );
+  const projectedCreditsPaid = taxes.creditsPaid;
   return {
     knowledge: "known",
     drawCount,
     sourceCount,
     projectedCreditsPaid,
-    projectedTagsAdded: Math.max(0, obligations - projectedCreditsPaid),
+    projectedTagsAdded: taxes.tagsAdded,
   };
 }
 

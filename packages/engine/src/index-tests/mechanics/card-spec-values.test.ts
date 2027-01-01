@@ -3,7 +3,11 @@ import type { CardInstanceId, GameState } from "@netgrid/shared";
 import { getLegalActions, getPlayerView } from "../../index";
 import { CARD_IMPLEMENTATIONS } from "../../card-implementations/registry";
 import { linkReductionForCounters } from "../../mechanics/link-reduction-counters";
-import { projectRunnerDrawTaxes } from "../../mechanics/runner-draw-tax";
+import {
+  projectRunnerDrawTaxes,
+  runnerDrawTaxCreditsRequired,
+  visibleRunnerDrawTaxSourceCosts,
+} from "../../mechanics/runner-draw-tax";
 import { addCorpCardToHqForTest } from "../../test-fixtures/index-test-helpers";
 import { varyCardRule } from "../../test-fixtures/card-rule-variant";
 import {
@@ -89,6 +93,20 @@ describe("printed card values reach the rules", () => {
     });
   });
 
+  it("settles zero-credit obligations without creating points or end-turn debt", () => {
+    varyCardRule(ACME, "remainingReplacementLongtail", {
+      endTurnCreditDebt: 0, removeDebtCost: 0, agendaPointsOnRemove: 0,
+    });
+    let state = corpMain("card-values-zero-obligation");
+    state.activeObligationDebtCount = 1;
+    state.corp.credits = 0;
+    expect(getPlayerView(state, "corp").own.corpEndTurnCreditObligation?.creditsDue).toBe(0);
+    state = apply(state, "corp", (action) => action.payload?.obligationDebtAbility === "remove_obligation");
+    expect(state.corp.credits).toBe(0);
+    expect(state.corpBonusAgendaPoints).toBe(0);
+    expect(state.activeObligationDebtCount).toBe(0);
+  });
+
   it("hosts and pays out the printed diverted credits", () => {
     varyCardRule(INVESTMENT_FIRM, "remainingReplacementLongtail", {
       hostedCreditsPerDivertedCredit: 3,
@@ -126,6 +144,15 @@ describe("printed card values reach the rules", () => {
     );
     rezzedRoot(state, CITY_SURVEILLANCE);
     state.runner.credits = 3;
+    const sources = visibleRunnerDrawTaxSourceCosts(
+      getPlayerView(state, "runner").servers,
+    );
+    expect(sources).toEqual([2]);
+    expect(runnerDrawTaxCreditsRequired(2, sources)).toBe(4);
+    expect(projectRunnerDrawTaxes(1, sources, 1)).toEqual({
+      creditsPaid: 0,
+      tagsAdded: 1,
+    });
     state = apply(state, "runner", (action) => action.type === "draw_card");
     expect(state.pendingChoice?.options.map((option) => option.label)).toEqual([
       "2 Credits zahlen",
@@ -139,7 +166,49 @@ describe("printed card values reach the rules", () => {
     ]);
   });
 
+  it("allows free draw tax payment and excludes hidden roots and Archives discards", () => {
+    varyCardRule(CITY_SURVEILLANCE, "remainingReplacementLongtail", {
+      avoidTagCost: 0,
+    });
+    let state = toRunnerTurn(
+      MECHANIC_SMOKE_GAMES.assetNodeEffects("card-values-free-draw-tax"),
+    );
+    rezzedRoot(state, CITY_SURVEILLANCE);
+    state.runner.credits = 0;
+    const view = getPlayerView(state, "runner");
+    const source = view.servers
+      .flatMap((server) => server.root)
+      .find((card) => card.definitionId === CITY_SURVEILLANCE)!;
+    expect(visibleRunnerDrawTaxSourceCosts(view.servers)).toEqual([0]);
+    expect(
+      visibleRunnerDrawTaxSourceCosts([
+        { id: "archives", root: [source], archivesInstalledRoot: [] },
+      ]),
+    ).toEqual([]);
+    expect(
+      visibleRunnerDrawTaxSourceCosts([
+        { id: "archives", root: [], archivesInstalledRoot: [source] },
+      ]),
+    ).toEqual([0]);
+    expect(
+      visibleRunnerDrawTaxSourceCosts([
+        { id: "r1", root: [{ ...source, known: false }] },
+      ]),
+    ).toEqual([]);
+    state = apply(state, "runner", (action) => action.type === "draw_card");
+    expect(state.pendingChoice?.options[0]).toMatchObject({
+      id: "pay_credit",
+      metadata: { creditCost: 0 },
+    });
+    state = applyChoice(state, "runner", "pay_credit");
+    expect(state.runner).toMatchObject({ credits: 0, tags: 0 });
+  });
+
   it("projects draw taxes source by source", () => {
+    expect(projectRunnerDrawTaxes(2, [2, 0, 1], 1)).toEqual({
+      creditsPaid: 1,
+      tagsAdded: 3,
+    });
     expect(projectRunnerDrawTaxes(3, [1, 1], 4)).toEqual({
       creditsPaid: 4,
       tagsAdded: 2,

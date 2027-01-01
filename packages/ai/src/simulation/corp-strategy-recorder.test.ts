@@ -1889,6 +1889,8 @@ describe("same ICE for a central and a scoring remote", () => {
     const head = {
       plan: "defense",
       step: "install",
+      stepFingerprint: "defense-install-step",
+      invocation: "defense-install-invocation",
       module: "corp.defend_servers" as const,
       priority: "P4" as const,
       searched: true,

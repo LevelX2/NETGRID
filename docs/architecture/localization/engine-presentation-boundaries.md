@@ -1,5 +1,15 @@
 # Präsentation an Engine- und Servergrenzen
 
+Ziehsteuer-Auswahlen tragen ihren CardSpec-Preis als
+`metadata.creditCost` an Zahlungs- und Tagoption sowie die öffentliche
+`sourceCardDefinitionId`. Prompt und Zahlungsoption lesen diese Daten in
+DE/EN/FR für native und nummerierte Angebote. Ein nicht bezahlbarer Preis
+bleibt auf der Tagoption erhalten; Null wird als kostenlose Zahlung
+angezeigt. Fehlende oder widersprüchliche Preise scheitern sichtbar.
+`just-a-small-favor-chronicle.test.tsx` prüft abweichende und kostenlose
+Preise bis zur tatsächlichen Zahlung und zur gerenderten Chronik beider
+Seiten, einschließlich Replay und StateHash.
+
 Die lokalisierte Detailchronik hebt einen verborgenen Zugriffseffekt nur dann
 als öffentlich hervor, wenn sein vorgelagerter Eintrag die Quelle bereits
 öffentlich bindet oder die Effektquelle mit der expliziten öffentlichen

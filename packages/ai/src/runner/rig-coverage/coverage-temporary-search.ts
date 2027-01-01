@@ -1,3 +1,4 @@
+import { visibleRunnerDrawTaxSourceCosts } from "@netgrid/engine";
 import {
   runPurposeForEvaluation,
   runnerInformationProbeKnownPathIsAdmitted,
@@ -236,7 +237,7 @@ export function runnerTemporaryCoverageSearchHorizonBinding(
         a.type === "draw_card" &&
         actionMatchesCurrentDecision(input, a) &&
         a.payload?.projectedNetHandDelta === 1 &&
-        a.payload?.visibleDrawTaxSourceCount === 0 &&
+        visibleRunnerDrawTaxSourceCosts(projected.playerView.servers).every((cost) => cost === 0) &&
         a.costs.reduce((n, c) => n + (c.clicks ?? 0), 0) === 1 &&
         a.costs.every((c) => (c.credits ?? 0) === 0),
     );

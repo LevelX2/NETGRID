@@ -1,3 +1,4 @@
+import { visibleRunnerDrawTaxSourceCosts } from "@netgrid/engine";
 import {
   type AiDecisionInput,
   type LegalAction,
@@ -58,7 +59,7 @@ export function runnerCanFitHandBufferDrawsBeforeRun(
     draw !== undefined &&
     draw.expiresAtStateVersion === input.playerView.stateVersion &&
     draw.payload?.projectedNetHandDelta === 1 &&
-    draw.payload?.visibleDrawTaxSourceCount === 0 &&
+    visibleRunnerDrawTaxSourceCosts(input.playerView.servers).every((cost) => cost === 0) &&
     draw.costs.reduce((sum, cost) => sum + (cost.clicks ?? 0), 0) === 1 &&
     draw.costs.every((cost) => (cost.credits ?? 0) === 0)
   );

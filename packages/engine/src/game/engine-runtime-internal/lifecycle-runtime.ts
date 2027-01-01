@@ -779,7 +779,8 @@ export function createLifecycleRuntime(
       sequence.currentDrawTaxSourceIds[sequence.currentDrawTaxSourceIndex];
     if (!sourceCardId) throw new Error("Die Quelle der Ziehsteuer fehlt.");
     const cost = runnerDrawTaxCost(state, sourceCardId);
-    const sourceTitle = deps.definitionFor(state, sourceCardId).title;
+    const definition = deps.definitionFor(state, sourceCardId);
+    const sourceTitle = definition.title;
     const options = [
       ...(state.runner.credits >= cost
         ? [
@@ -787,6 +788,7 @@ export function createLifecycleRuntime(
               id: "pay_credit",
               label: `${cost} ${cost === 1 ? "Credit" : "Credits"} zahlen`,
               value: "pay_credit",
+              metadata: { creditCost: cost },
             },
           ]
         : []),
@@ -794,6 +796,7 @@ export function createLifecycleRuntime(
         id: "take_tag",
         label: "1 Tag nehmen",
         value: "take_tag",
+        metadata: { creditCost: cost },
       },
     ];
     state.pendingChoice = {
@@ -804,6 +807,7 @@ export function createLifecycleRuntime(
         sourceCardId,
         sourceIndex: sequence.currentDrawTaxSourceIndex,
       }),
+      sourceCardDefinitionId: definition.id,
       prompt: `${sourceTitle}: ${cost} ${cost === 1 ? "Credit" : "Credits"} zahlen oder 1 Tag nehmen?`,
       presentationKey: "runner_draw_tax",
       kind: "select_option",

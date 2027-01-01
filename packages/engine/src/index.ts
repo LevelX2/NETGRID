@@ -208,3 +208,9 @@ export {
 export { runnerVirusCounterEffectThreshold } from "./game/counters/runner-virus-counter-effect-threshold";
 export { quoteCorpGlobalPurgeMandatoryGrossDraw } from "./game/counters/virus-purge-preservation";
 export { activeFortVirusCounterCount } from "./mechanics/fort-virus-counter-effects";
+
+export {
+  visibleRunnerDrawTaxSourceCosts,
+  runnerDrawTaxCreditsRequired,
+  projectRunnerDrawTaxes,
+} from "./mechanics/runner-draw-tax";
