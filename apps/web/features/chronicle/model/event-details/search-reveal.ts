@@ -92,11 +92,7 @@ export function stackAndHeapSearchDetail(
     (action === "activated_card_ability" || action === "play_event")
   )
     return say("heapSearchOpened");
-  if (
-    hidden === "p3_37_search_trash_to_grip" ||
-    hidden === "p3_38_move_top_trash_to_grip" ||
-    (b("returnedToGrip") === true && s("sourceZone") === "heap")
-  )
+  if (hidden === "p3_37_search_trash_to_grip")
     return { ...say("heapToGrip", {
       card:
         name(

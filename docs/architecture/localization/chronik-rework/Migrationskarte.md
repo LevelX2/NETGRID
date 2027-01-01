@@ -163,7 +163,7 @@ Ein expliziter öffentlicher Negativbeleg `programFound:false` darf ab positiver
 | Zweig / Status | Nativer Besitzer, Fähigkeit, öffentliche Fakten und verbleibende Grenze |
 | --- | --- |
 | `projectSearch` und `stackAndHeapSearchDetail`: p3_37 Stack-/Heap-Suche mit Einzel-/Mehrfachfund, Cyberpunk, Resource, Hardware, öffentliche/private Auflösung, Start | Migriert. `E/hidden-zone/search-choice-activations.ts::startSearchStackToGripActivation/startSearchTrashToGripActivation`, `search-choice-handlers.ts::handleCardImplementationSearchToGripChoice` (Source/Filter, optional/pflichtig, Auswahl/Mischen und ggf. installFoundCard), `applyResolvedSearchToGripMoves`, Slot 7 / Shared `revealedSearchInstall`. Nur tatsächliche öffentliche Definitionen oder private Fundzahl, Preis und Mischen. Profile und Nachweise 05c.1/06a.1–6 oben; der alte Paarweg wird auch bei beschädigtem Marker ausgeschlossen, Detailtexte bleiben für unbeanspruchte Altquittungen. Kein neuer Parametersatz aus Cyberpunk-/Territory-Sondertext ableiten. |
-| `stackAndHeapSearchDetail`: Heap-Rücknahme und unmittelbare gehostete Programmrücknahme | CHR-06b.15 ist der nächste geplante gemeinsame Anschluss, noch keine Produktabnahme: Junkyard BBS (C/originalset-v1/onr_v1_165_junkyard-bbs), `E/hidden-zone/arrange-choice-handlers.ts::moveTopTrashToGripForCardImplementation`, und Microtech Backup Drive (C/onr_v1_131_microtech-backup-drive), `moveTopHostedProgramToGripForCardImplementation`. Beide führen die tatsächliche Topinstanz unmittelbar nach Grip; Quellzone heap/hosted_on_source als Parameter desselben Ergebnisses. Vorhandene Kosten-/Mutationsowner bleiben zuständig, keine Suchauswahl oder neue Hostingmechanik. |
+| `stackAndHeapSearchDetail`: Heap-Rücknahme und unmittelbare gehostete Programmrücknahme | CHR-06b.15 N1 verbindet beide aktuellen atomaren Rücknahmen im gemeinsamen Ergebnisweg; Ersatz für die lokal nicht abgenommene erste Lieferung, lokale N1-Codex-Abnahme offen: Junkyard BBS (C/originalset-v1/onr_v1_165_junkyard-bbs), `E/hidden-zone/arrange-choice-handlers.ts::moveTopTrashToGripForCardImplementation`, und Microtech Backup Drive (C/onr_v1_131_microtech-backup-drive), `moveTopHostedProgramToGripForCardImplementation`. Beide führen die tatsächliche Topinstanz unmittelbar nach Grip; Quellzone heap/hosted_on_source als Parameter desselben Ergebnisses. Vorhandene Kosten-/Mutationsowner bleiben zuständig, keine Suchauswahl oder neue Hostingmechanik. |
 | `stackAndHeapSearchDetail` search_stack / v1911_short_circuit_search; `revealedReorderAndInstallationDetail` v1911_aujourdoui_top5 | Alttexte noch im Detailbesitzer. Heutige Short Circuit und Aujourd'Oui CardSpecs (C/originalset-v1/onr_v1_177 und onr_v1_151) verwenden search_stack_to_grip bzw. look_top_stack_take_matching, gemeinsame aktuelle Besitzer und oben nachgewiesene Receipt-Profile. Historische `HIDDEN_ZONE_SEARCH_CHOICES` (v098/v1911/v1912.search_stack, v1911.search_stack_card, runner.stack_search_to_grip, v1911.aujourdoui_top5) bleiben tatsächlich registriert, Handler erzeugen search_stack/runner_stack_search_to_grip bzw. v1911_aujourdoui_top5; alte Top-5-Auflösung prüft Programmauswahl, zahlt je Fund, bewegt und mischt. Startfunktionen sind noch Bootstrap-Abhängigkeit, kein heutiger Aufrufer aus den genannten CardSpecs nachgewiesen; v1911_short_circuit_search ist nur ein verbleibender Text-/Economy-Zweig, kein belegter aktueller Emittent. Offene importierte Choices/Alt-Ereignisse nicht als unerreichbar behandeln. Rückbau nur nach gesonderter Freigabe und Klärung unterstützter Altstände. |
 | `revealedReorderAndInstallationDetail` und `revealedStackInstallationDetail` Mystery Box / revealedStackInstallStatus | Migriert 06b.4 N1. Native `startLookTopStackShowToCorpThenInstallMatchingActivation` / `handleLookTopStackShowInstallChoice` / öffentliche Installation und MU-/Trashschutzfortsetzung. Shared `revealedStackInstall` und ResultList übernehmen Phasen, Quelle, öffentlich gezeigte Karten, tatsächliche Installation/Null, Mischen und Quellendisposition. Schutz-/MU-Zusatz im card-movement-Zweig ist unabhängige lokale Folge, kein entfernbarer Zweitowner; unbeanspruchte Alttexte keine neue Abnahme. `programInstallationMemoryDetail` unterdrückt nur den bereits übernommenen Installationsschritt. |
 | `exposeDetail` single review/finish | Bereits vorhandener gemeinsamer **exposure**-Beleg, nicht bloß Sonderfall eines Credit-Withdrawals. `E/engine-runtime-internal/corp-zone-runtime-hosts.ts::exposeInstalledCorpCardForImplementation` erzeugt Slot expose, `startExposeInstalledCorpCardReviewChoice` / `resolveExposeInstalledCorpCardsChoice` und Prävention reportExposure; C u. a. Mouse/SeeYa/Arc Lamp (expose_installed_card). S/chronicle-receipt.ts prüft Phase, Quelle, echte Position und genau die zulässige öffentliche Definition; W/result-list.ts beansprucht diese skalaren Fakten und rendert review/prevented/closed; keine zweite Einzelchronik entwickeln. Scope-Fort-Batches benutzen ausdrücklich keinen solchen Cursor pro Element. |
@@ -1975,19 +1975,39 @@ Aufdeckung, Junkyard- oder Test-Spin-Migration. Lokale unabhängige Paketabnahme
 werden getrennt geführt; [Prüfung](Messung.md),
 [detaillierter Auftrag](https://chatgpt.com/space/page_91379adbb8988191b3c4f5cdc1336ff8).
 
-**CHR-06b.15 (P2, geplant): unmittelbare Runner-Rücknahme nach Grip.**
-Der nächste kleine Produktanschluss führt die vorhandenen atomaren Übergänge
-von Junkyard BBS und Microtech Backup Drive in denselben Ergebnisweg.
-Zuständig bleiben die tatsächlichen Top-/Mutationsowner in
-`arrange-choice-handlers.ts`; Kosten und Aktionsverbrauch stammen vom
-bestehenden Kostenowner (1 Aktion + 1 Credit bzw. 1 Aktion + 0 Credits).
-Quellzone Heap oder Quelle als Host ist ein Parameter; bei Microtech
-werden nur die Metadaten der wirklich zurückgegebenen Instanz gelöst.
-Bestehenden Effect-/Result-Vertrag zuerst wiederverwenden, parallele
-Heap-Alttexte erst nach produktivem Anschluss ursächlich ersetzen.
-Keine neue Auswahlhistorie, Karten-/Zonenklone, allgemeine Hostingmigration
-oder Rückgabe am Zugende. Quellen-/Topdrift, leere Bestände, echte Zahlung,
-Reihenfolge, Sicht, Replay und unabhängige sichtbare Ergebnisse einschließlich
-beschädigter eigener Belege sind Abnahmeziele, noch keine Nachweise.
-[Vorbereiteter Auftrag](https://chatgpt.com/space/page_81fcc9c89cdc81919f1e373c2e548447); tatsächliche Freigabe und Rückgabe
-bleiben auf derselben Auftragsseite. Dieses Paket ist noch nicht umgesetzt.
+**CHR-06b.15 (P2): unmittelbare Runner-Rücknahme nach Grip.**
+Junkyard BBS und Microtech Backup Drive verwenden denselben atomaren
+`runnerGripReturn`-Beleg, parametrisiert durch Heap oder Quelle als Host.
+Der vorhandene LegalAction-/Aktivierungsowner revalidiert vor Zahlung
+die tatsächliche physische Topinstanz einschließlich Zone, Zuordnung,
+öffentlicher Quelle und aktueller Bezahlbarkeit. Der Kostenowner berichtet
+die wirklich konsumierten Credits und Aktionen einschließlich explizit
+null Credits. `arrange-choice-handlers.ts` bewegt die konkrete Instanz
+nach Grip und entfernt beim gehosteten Programm ausschließlich ihre
+tatsächliche Host-/Ordnungsbindung. Die verbleibende Reihenfolge und
+übrige Bindungen bleiben erhalten. Keine Auswahlhistorie oder neue
+Hostingmechanik.
+
+Der allgemeine Effect-Receipt trägt keine konkrete Kartenbewegung mit
+Ziel Grip; eine geschlossene atomare Ergebnisform (abgeschlossen, Schritt
+0) verwendet den bestehenden `PublicChroniclePart`, Shared-Sammler und
+die vorhandene ResultList-/Formatter-/Panel-/Claims-Pipeline. Quelle,
+tatsächlich gezahlter Betrag, Aktionsmarke und öffentlich zulässige
+Rückgabeidentität werden genau einmal und ohne weitere Hand-/Hostkarten
+gezeigt. Microtech hat keinen nativen searchedZone-Spiegel; unzulässige
+flache und nested Aliasfelder bleiben auch bei gleicher Definition
+ungültig. Bei fehlendem oder beschädigtem eigenen Primärbeleg werden
+Fakten je Folge anhand eigenständig gültiger nativer Belege und
+Spiegel übernommen. Fehlende innere Felder in Local oder Part dürfen
+keinen gültigen Beleg der anderen Quelle verdrängen; fachlich gebundene
+Widersprüche bleiben für ihre eigene Folge wirksam. Fehlen beide
+Belegquellen, werden keine Fakten ergänzt. Die Primärdiagnose bleibt
+erhalten. Fremde Runner-Locals beeinflussen keine Archives-Zahlung;
+die gemeinsame Web-Claim-Erkennung bindet die positiv bestätigte
+Archives-Quelle am Originalereignis, unabhängig von der Anzeigeprojektion.
+Unbelegte Runner-Aliasse werden weiterhin am bestehenden Kartenleser
+ausgeschlossen, unabhängige öffentliche Effekte bleiben erhalten. Der alte unmittelbare Heap-Text ist gezielt
+abgelöst; der andere Suchpfad bleibt unverändert. Keine Änderung an
+Regeln, LegalActions, Speicher-/Trashaustausch oder weiteren Familien.
+[Auftrag und Abnahme](https://chatgpt.com/space/page_81fcc9c89cdc81919f1e373c2e548447);
+[Prüfungen](Messung.md). Lokale enge Codex-Prüfungen und drei unabhängige Produktreviews sind bestanden: 38 Native-/Sharedfälle einschließlich unveränderter 16 Root-Gegenproben, 43 Webfälle sowie strikte vier/neun Einstiege ohne Diagnose. Vier unveränderte Native-Nachbarfälle sind quellengebunden wiederverwendet. Abschließendes Paketreview und Integration bleiben offen.

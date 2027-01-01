@@ -254,3 +254,58 @@ it.each(locales)("Archives→HQ: scoped invalid aliases, mirrors, local facts, i
   }
  }
 },60_000);
+
+// N1 F1: real Archives opening plus a synthetic unrelated Runner Local on its
+// copied wire event. It neither owns this action nor proves a returned card.
+it.each(locales)("Archives→HQ N1: foreign Runner Local cannot steal a proven Archives opening (%s)",locale=>{
+ const f=corpArchivesRecoveryFixture(1008),p=profile(1008);
+ for(const side of sides){
+  const u=ui(locale,side),opening=project(f.opened,f.before,side)[0]!;
+  const expectedRows=[...u.paid(p),...u.host(p),u.progress(p)],head=u.head(p),badge=u.badge(p);
+  const event=wire([opening])[0]!;
+  Object.assign(event.publicPayload,{runnerGripReturnLocal:{receipt:{paidCredits:999,paidClicks:999}}});
+  const v=presentation(listPublicCardViews(),locale,side),direct=v.show(event);
+  // Soft independent assertions let the RED log show direct, collector and
+  // Panel outcomes without the first failure hiding other observations.
+  expect.soft(direct.title).toBe(head);
+  expect.soft(direct.resultLines).toEqual(expectedRows);
+  expect.soft(direct.diagnostic).toBeUndefined();
+  expect.soft(direct.actionUse).toEqual({...badge,label:"1",title:u.t("actionUse.single",{start:1})});
+  expect.soft(new Set(publicChronicleCardDefinitionIds(event))).toEqual(new Set([1008]));
+  for(const mode of modes){
+   const html=v.renderMarkup([event],mode);
+   expect.soft(markupElementTexts(html,"li",undefined,true)).toEqual(expectedRows.map(r=>r.text));
+   expect.soft(markupElementTexts(html,"strong",undefined,true)).toEqual([head]);
+   expect.soft(badges(html)).toEqual([u.t("actionUse.single",{start:1})]);
+   expect.soft(markupAttributes(html,"p","data-chronicle-diagnostic")).toEqual([]);
+  }
+  expect.soft(chronicleSequencePresentation([event],u.cards,locale).diagnostics).toEqual([]);
+ }
+},60_000);
+
+// A forged alias must not become public merely because the proven Archives
+// owner survives a foreign Local. This is a copied public wire counterprobe.
+it.each(locales)("Archives→HQ N1: foreign Runner aliases never expose an unproven card (%s)",locale=>{
+ const f=corpArchivesRecoveryFixture(1008),p=profile(1008);
+ for(const side of sides){
+  const u=ui(locale,side),opening=project(f.opened,f.before,side)[0]!;
+  const expectedRows=[...u.paid(p),...u.host(p),u.progress(p)],head=u.head(p),badge=u.badge(p);
+  for(const scope of ["flat","targets","amounts"] as const){
+   for(const key of ["returnedDefinitionId","returnedDefinitionIds"] as const){
+    const event=wire([opening])[0]!;
+    Object.assign(event.publicPayload,{runnerGripReturnLocal:{receipt:{paidCredits:999,paidClicks:999}}});
+    const alias={[key]:key==="returnedDefinitionIds"?"596":596};
+    Object.assign(event.publicPayload,scope==="flat"?alias:{[scope]:{...event.publicPayload[scope],...alias}});
+    // A genuinely independent public result is not part of either primary.
+    event.publicPayload.resolvedEffects=[{effectId:0,kind:"add_hosted_credits",visibility:"public",side:"corp",sourceDefinitionId:223,amount:3,reason:"synthetic independent"}];
+    const effectTitle=locale==="de"?"3 Credits auf "+u.card(223)+" gelegt.":locale==="en"?"Added 3 credits to "+u.card(223)+".":"3 crédits placés sur "+u.card(223)+".";
+    expect.soft(new Set(publicChronicleCardDefinitionIds(event))).toEqual(new Set([1008,223]));
+    const projected=chronicleSequencePresentation([event],u.cards,locale).present(event);
+    expect.soft(new Set(publicChronicleCardDefinitionIds(projected))).toEqual(new Set([1008,223]));
+    u.structured([event],[{title:head,rows:expectedRows,badge}]);
+    u.panel([event],expectedRows,[effectTitle,head],[badge]);
+    for(const mode of modes)expect.soft(presentation(listPublicCardViews(),locale,side).renderMarkup([event],mode)).not.toContain(u.card(596));
+   }
+  }
+ }
+},60_000);

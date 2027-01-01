@@ -55,7 +55,7 @@ import {
 import { maintenancePaymentChronicle } from "./maintenance-payment-chronicle";
 import { formatSemanticChronicleEffect } from "./localized-effect";
 import { discardPriceHqChronicle } from "./chronicle-discard-price-hq";
-import { hasRevealedSearchInstallClaim, revealedSearchInstallPart, revealedSearchInstallStandaloneTitle, withoutRevealedSearchInstallPrimary, corpArchivesRecoveryLocalSource } from "./result-list";
+import { hasRevealedSearchInstallClaim, revealedSearchInstallPart, revealedSearchInstallStandaloneTitle, withoutRevealedSearchInstallPrimary, corpArchivesRecoveryLocalSource, runnerGripReturnLocalSource } from "./result-list";
 import { hqOperationReviewChronicle } from "./chronicle-hq-operation-review";
 import { cyberpunkBreachChronicle } from "./chronicle-cyberpunk-breach";
 import { runRezSurchargeChronicle } from "./chronicle-run-rez-surcharge";
@@ -1004,6 +1004,7 @@ export function formatSemanticChronicleEvent(
     payload.traceBidsRevealed === true &&
     typeof payload.traceSuccessful === "boolean";
   const visibility: ChronicleVisibility =
+    event.runnerGripReturnPrimaryHandled ? "redacted" :
     actionType === "resolve_choice" && payload.discardResolved === true && actor === "corp"
       ? "redacted"
       : actionType === "game_created" ||
@@ -1075,16 +1076,18 @@ export function formatSemanticChronicleEvent(
       : undefined;
   // An installed recovery source is public independently of the hidden
   // Archives choice. Do not unredact the event or infer an unproved target.
-  const archivesPublicSourceId=event.corpArchivesRecoveryPrimaryHandled&&actionType==="trigger_ability"
-    ?corpArchivesRecoveryLocalSource(event):undefined;
-  const archivesPublicSourceTitle=publicCardTitle(archivesPublicSourceId,context.cardPresentationsById);
+  const scopedPublicSourceId = event.runnerGripReturnPrimaryHandled
+    ? runnerGripReturnLocalSource(event)
+    : event.corpArchivesRecoveryPrimaryHandled && actionType === "trigger_ability"
+      ? corpArchivesRecoveryLocalSource(event) : undefined;
+  const scopedPublicSourceTitle = publicCardTitle(scopedPublicSourceId, context.cardPresentationsById);
   const title =
     explicitTitle ??
     translate(titleKey, {
       subject: titleSubject,
       amount: paidTrash?.amount ?? amount,
       count: titleCount,
-      card: installedListTitle ?? (visibility === "redacted" ? archivesPublicSourceTitle??translate("card.unknown") : cardTitle),
+      card: installedListTitle ?? (event.runnerGripReturnPrimaryHandled || visibility === "redacted" ? scopedPublicSourceTitle??translate("card.unknown") : cardTitle),
       server,
       strength: Math.abs(
         presentedPumpStrength ?? numberValue(payload.pumpStrengthAmount) ?? 1,
@@ -1206,8 +1209,8 @@ export function formatSemanticChronicleEvent(
     // The title can cite a public grant even if the simultaneous access is protected.
     if (additionalRun?.publicTitleSource)
       result.publicTitleSource = additionalRun.publicTitleSource;
-    else if(archivesPublicSourceId!==undefined&&archivesPublicSourceTitle)
-      result.publicTitleSource={cardDefinitionId:archivesPublicSourceId,title:archivesPublicSourceTitle};
+    else if(scopedPublicSourceId!==undefined&&scopedPublicSourceTitle)
+      result.publicTitleSource={cardDefinitionId:scopedPublicSourceId,title:scopedPublicSourceTitle};
   }
   const cyberpunk = cyberpunkBreachChronicle(event, context);
   if (cyberpunk) appendOutcome(cyberpunk);

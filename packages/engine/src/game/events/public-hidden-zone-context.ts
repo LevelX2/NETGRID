@@ -108,6 +108,12 @@ export function applyPublicHiddenZoneContext(
     context.runnerPileShuffleCount = legalAction.payload.runnerPileShuffleCount;
   }
   const p = legalAction.payload;
+  const gripReturn = legalAction.runnerGripReturnChronicle;
+  if(gripReturn && typeof p?.normalCreditsSpent === "number") {
+    context.normalCreditsSpent=p.normalCreditsSpent;
+    if(gripReturn.receipt.sourceZone === "hosted_on_source")
+      context.hostedProgramCountAfter=gripReturn.receipt.hostedProgramCountAfter;
+  }
   if(legalAction.corpArchivesRecoveryChronicle?.receipt.phase==="opened"&&typeof p?.normalCreditsSpent==="number")
     context.normalCreditsSpent=p.normalCreditsSpent;
   if(legalAction.corpArchivesRecoveryChronicle?.receipt.phase==="completed"&&p?.corpArchivesRecoveryReveal===true)

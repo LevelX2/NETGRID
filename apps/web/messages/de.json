@@ -3763,6 +3763,7 @@
   },
   "Chronicle": {
     "resultList": {
+      "runnerGripReturned": "{card} {zone, select, heap {aus der Ablage} hosted_on_source {von der Quellenkarte} other {}} auf die Hand zurückgenommen",
       "archivesRecoverySelect": "{filter, select, ice {ICE} upgrade {Upgrade} other {Karte}} aus dem Archiv für die Rücknahme nach HQ auswählen",
       "archivesRecoverySelectAny": "Beliebig viele ICE aus dem Archiv für die Rücknahme nach HQ auswählen",
       "archivesRecoveryNone": "Keine Karte aus dem Archiv nach HQ genommen",

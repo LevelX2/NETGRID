@@ -290,6 +290,8 @@ export type LegalAction = EncounterActionTargets & {
   revealedSearchInstallChronicle?: { cursor: ChronicleFlowCursor; sourceDefinitionId: CardDefinitionId; receipt: import("./chronicle-sequence").RevealedSearchInstallReceipt };
   discardPriceHqChronicle?: { cursor: ChronicleFlowCursor; sourceDefinitionId: CardDefinitionId; phase: import("./chronicle-sequence").DiscardPriceHqReceiptPhase };
   temporaryProgramInstallPaid?: {credits: number; clicks: number};
+  runnerGripReturnPaid?: {credits:number;clicks:number};
+  runnerGripReturnChronicle?: {cursor:ChronicleFlowCursor;sourceDefinitionId:CardDefinitionId;receipt:import("./chronicle-sequence").RunnerGripReturnReceipt};
   corpArchivesRecoveryChronicle?: {cursor:ChronicleFlowCursor;sourceDefinitionId:CardDefinitionId;receipt:import("./chronicle-sequence").CorpArchivesRecoveryReceipt};
   temporaryProgramInstallChronicle?: {cursor:ChronicleFlowCursor;sourceDefinitionId:CardDefinitionId;receipt:import("./chronicle-sequence").TemporaryProgramInstallReceipt};
   directStackInstallChronicle?: { cursor: ChronicleFlowCursor; sourceDefinitionId: CardDefinitionId; receipt: import("./chronicle-sequence").DirectStackInstallReceipt };

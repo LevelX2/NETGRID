@@ -9,6 +9,7 @@ import {
   type ChronicleReceipt,
   type PublicGameEvent,
   drawReplacementTrashEffect,
+  readCorpArchivesRecoveryLocal,
   type PublicEventPayload,
   type PublicResolvedGameEffect,
 } from "@netgrid/shared";
@@ -31,6 +32,18 @@ export function hasCorpArchivesRecoveryClaim(p:PublicEventPayload){
   return p.corpArchivesRecoveryPhase!==undefined||p.corpArchivesRecoveryLocal!==undefined||p.corpArchivesRecoveryReveal!==undefined||
     (Array.isArray(p.chronicleParts)&&p.chronicleParts.some(part=>part?.receipt?.kind==="corpArchivesRecovery"));
 }
+/** Both already existing atomary sources share one current result scope.
+ * The native marker alone cannot prove a movement or payment. */
+export function hasRunnerGripReturnClaim(event: ChoiceEvent) {
+  const p = event.ownPayload ?? event.publicPayload;
+  if (p.hiddenZoneAction === "p3_38_move_top_trash_to_grip" ||
+      p.hiddenZoneAction === "move_top_hosted_program_to_grip" ||
+      (Array.isArray(p.chronicleParts) && p.chronicleParts.some(part => part?.receipt?.kind === "runnerGripReturn"))) return true;
+  // A stray Local cannot establish a second owner over a positively bound
+  // Archives action. Genuine Runner markers/parts still quarantine malformed
+  // evidence, including mismatched actor and action metadata.
+  return p.runnerGripReturnLocal !== undefined && !readCorpArchivesRecoveryLocal({ ...event, publicPayload:p });
+}
 // Only the display copy carries facts from earlier steps. Keep the final event's
 // identity, grouping and effects, including reactions with a different source.
 export type ChoiceEvent = PublicGameEvent & {
@@ -45,6 +58,7 @@ export type ChoiceEvent = PublicGameEvent & {
   directStackInstallPrimaryHandled?: true;
   temporaryProgramInstallPrimaryHandled?: true;
   corpArchivesRecoveryPrimaryHandled?: true;
+  runnerGripReturnPrimaryHandled?: true;
   hqBreachExposurePrimaryHandled?: true;
   /** Exact effects already represented by a verified primary receipt of this event. */
   primaryClaimedEffectIds?: ReadonlySet<number>;

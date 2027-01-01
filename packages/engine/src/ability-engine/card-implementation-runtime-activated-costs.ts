@@ -1,3 +1,4 @@
+import { runnerGripReturnZone } from "../mechanics/runner-grip-return";
 import { cardImplementationForDefinitionId } from "../card-implementations/registry";
 import type {
   CardInstanceId,
@@ -428,6 +429,10 @@ export function payActivatedCardImplementationCosts(
     deps.spendClick(state, side);
   }
   if (creditCost > 0) deps.spendCredits(state, side, creditCost);
+  if (side === "runner" && runnerGripReturnZone(ability.effects.length === 1 ? ability.effects[0]?.kind : undefined)) {
+    legalAction.runnerGripReturnPaid = { credits: creditCost, clicks };
+    publicPayload.normalCreditsSpent = creditCost;
+  }
   if (side === "runner" && ability.effects.some(e=>e.kind==="search_stack_install" && e.installCost==="normal")) {
     publicPayload.directStackInstallPaidCredits=creditCost;
     publicPayload.directStackInstallPaidClicks=clicks;

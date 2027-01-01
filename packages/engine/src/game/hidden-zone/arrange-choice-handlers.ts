@@ -7,6 +7,7 @@ import {
 import type {
   CardDefinition,
   CardDefinitionId,
+  RunnerGripReturnMovement,
   CardInstance,
   CardInstanceId,
   ChoiceRequest,
@@ -213,7 +214,7 @@ export function moveTopTrashToGripForCardImplementation(
   input: {
     sourceDefinitionId: CardDefinitionId;
   },
-): { publicPayload: HiddenZonePayload } {
+): { publicPayload: HiddenZonePayload; movement: RunnerGripReturnMovement } {
   const targetCardId = topRunnerHeapCardId(host);
   if (!targetCardId) throw new Error("Der Runner-Trash ist leer.");
   const boundTargetId = String(
@@ -247,7 +248,7 @@ export function moveTopTrashToGripForCardImplementation(
     ...(host.legalAction.payload ?? {}),
     ...payload,
   };
-  return { publicPayload: payload };
+  return { publicPayload: payload, movement: {sourceZone:"heap",returnedDefinitionId:targetDefinition.id} };
 }
 
 export function moveTopHostedProgramToGripForCardImplementation(
@@ -256,7 +257,7 @@ export function moveTopHostedProgramToGripForCardImplementation(
     sourceCardId: CardInstanceId;
     sourceDefinitionId: CardDefinitionId;
   },
-): { publicPayload: HiddenZonePayload } {
+): { publicPayload: HiddenZonePayload; movement: RunnerGripReturnMovement } {
   const source = host.cards.mustInstance(input.sourceCardId);
   if (
     source.zone.side !== "runner" ||
@@ -305,7 +306,7 @@ export function moveTopHostedProgramToGripForCardImplementation(
     ...(host.legalAction.payload ?? {}),
     ...payload,
   };
-  return { publicPayload: payload };
+  return { publicPayload: payload, movement: {sourceZone:"hosted_on_source",returnedDefinitionId:targetDefinition.id,hostedProgramCountAfter} };
 }
 
 export function startCorpRdArrangeChoice(

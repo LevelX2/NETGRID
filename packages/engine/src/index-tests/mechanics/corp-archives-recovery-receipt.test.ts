@@ -134,6 +134,13 @@ describe("actual Archives recovery receipt",()=>{
     expect(second.corp.hq.slice(0,2)).toEqual([f.targets[1],f.targets[0]]);
     expect(f.before.corp.credits-second.corp.credits).toBe(2);
   });
+  it("a synthetic unrelated Runner Grip Return Local cannot veto actual Archives opening facts",()=>{
+    const f=corpArchivesRecoveryFixture(1008),event=structuredClone(getPlayerView(f.opened,"corp").publicEvents.at(-1)!);
+    Object.assign(event.publicPayload,{runnerGripReturnLocal:{receipt:{paidCredits:999,paidClicks:999}}});
+    const expected={sourceDefinitionId:1008,paidCredits:1,paidClicks:1,actionUse:{clicks:1,start:1,end:1},payment:{credits:1,clicks:1}};
+    expect(readCorpArchivesRecoveryIndependentFacts(event)).toEqual(expected);
+    expect(readCorpArchivesRecoveryReceipt(event,event.publicPayload.chronicleParts![0]!)).toMatchObject({phase:"opened",paidCredits:1,paidClicks:1});
+  });
   it("synthetic supplemental outcome on an actual paid opening never substitutes net balance for payment",()=>{
     const f=corpArchivesRecoveryFixture(1008),event=structuredClone(f.opened.eventLog.at(-1)!);
     expect(event.publicPayload.normalCreditsSpent).toBe(1);

@@ -7,7 +7,6 @@ import {
 import {
   phrase,
   openArchivesCardCountText,
-  cardCountText,
   creditText,
   creditLabel,
   abilityTextFromLabel,
@@ -85,50 +84,6 @@ export function describeActivatedCardAbility(
     item.title = phrase(subject, `${source} genutzt und ${lookText}`);
     item.cardDefinitionId = item.cardDefinitionId ?? sourceDefinitionId;
     item.chips.push(source, ...privateLookChips(payload));
-    return;
-  }
-  if (
-    hiddenZoneAction === "p3_38_move_top_trash_to_grip" ||
-    (payload.returnedToGrip === true &&
-      stringValue(payload.sourceZone) === "heap" &&
-      stringValue(payload.destinationZone) === "grip")
-  ) {
-    const returnedCount =
-      numberValue(payload.returnedCount) ??
-      numberValue(payload.movedCardCount) ??
-      1;
-    const returnedDefinitionId =
-      cardDefinitionIdValue(payload.returnedCardDefinitionId) ??
-      cardDefinitionIdValue(payload.targetDefinitionId) ??
-      cardDefinitionIdValue(payload.targetCardDefinitionId);
-    const returnedTitle = titleForDefinitionId(returnedDefinitionId);
-    const source =
-      titleForDefinitionId(sourceDefinitionId) ??
-      sourceTitle ??
-      item.cardTitle ??
-      "eine Karte";
-    item.category = "card";
-    item.importance = "important";
-    item.visibility = "public";
-    item.title = returnedTitle
-      ? phrase(
-          subject,
-          `${source} genutzt und ${returnedTitle} aus der Ablage auf die Hand genommen`,
-        )
-      : phrase(
-          subject,
-          `${source} genutzt und ${cardCountText(returnedCount)} aus der Ablage auf die Hand genommen`,
-        );
-    if (returnedDefinitionId) item.cardDefinitionId = returnedDefinitionId;
-    if (returnedTitle) item.cardTitle = returnedTitle;
-    item.cardText = undefined;
-    item.cardDetailLines = [];
-    item.chips.push(
-      source,
-      "Ablage",
-      "Hand",
-      ...(returnedTitle ? [returnedTitle] : [`${returnedCount} bewegt`]),
-    );
     return;
   }
   if (mergedCardResolverEffect) {

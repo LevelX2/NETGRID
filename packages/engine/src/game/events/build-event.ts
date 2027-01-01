@@ -501,6 +501,14 @@ export function buildEventWithHost(
   const revealedStackInstallPart = publicRevealedStackInstallPart(state, legalAction);
   if (revealedStackInstallPart) publicPayload.chronicleParts = [...(publicPayload.chronicleParts ?? []), revealedStackInstallPart]
     .sort((left,right) => left.originStateVersion - right.originStateVersion || left.startId - right.startId);
+  const gripReturn=legalAction.runnerGripReturnChronicle;
+  if(gripReturn){
+    const {cursor,receipt,sourceDefinitionId}=gripReturn;
+    const part=readPublicChroniclePart({originStateVersion:cursor.originStateVersion,startId:cursor.startId,step:cursor.step,owner:"runner",sourceDefinitionId,status:"completed",receipt});
+    if(!part||cursor.startId!==CHRONICLE_START_SLOTS.runnerGripReturn||cursor.step!==0||cursor.lastReportedStateVersion!==state.stateVersion||cursor.originStateVersion!==state.stateVersion)throw Error("public_runner_grip_return_invalid");
+    publicPayload.runnerGripReturnLocal={sourceDefinitionId,originStateVersion:cursor.originStateVersion,step:0,turnSerial:state.turnSerial!,receipt};
+    publicPayload.chronicleParts=[...(publicPayload.chronicleParts??[]),part].sort((a,b)=>a.originStateVersion-b.originStateVersion||a.startId-b.startId);
+  }
   const recovery=legalAction.corpArchivesRecoveryChronicle;
   if(recovery){
     const {cursor,receipt,sourceDefinitionId}=recovery;

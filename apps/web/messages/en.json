@@ -3763,6 +3763,7 @@
   },
   "Chronicle": {
     "resultList": {
+      "runnerGripReturned": "{card} returned {zone, select, heap {from the heap} hosted_on_source {from the source card} other {}} to the grip",
       "archivesRecoverySelect": "Choose {filter, select, ice {an ICE} upgrade {an upgrade} other {a card}} from Archives to move to HQ",
       "archivesRecoverySelectAny": "Choose any number of ICE from Archives to move to HQ",
       "archivesRecoveryNone": "No cards moved from Archives to HQ",

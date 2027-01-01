@@ -749,6 +749,8 @@ export type PublicEventPayload = Partial<AccessProgress> & {
       };
   /** Ordered references to public receipts from this transition. */
   chronicleParts?: PublicChroniclePart[];
+  /** Native atomic Grip return. The movement identity was already public. */
+  runnerGripReturnLocal?: import("./chronicle-sequence").RunnerGripReturnLocalFacts;
   /** Native Archives-to-HQ phase and permission; no private card identity. */
   corpArchivesRecoveryReveal?: true;
   corpArchivesRecoveryPhase?: import("./chronicle-sequence").CorpArchivesRecoveryReceipt["phase"];

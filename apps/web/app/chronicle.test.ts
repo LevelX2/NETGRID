@@ -6243,7 +6243,10 @@ describe("formatChronicleEvent", () => {
     expect(withChroniclePresentationForTest(event, presentation => shouldSuppressChronicleEventItem(presentation.event, undefined, presentation.item.hasProjectedOutcome))).toBe(false);
   });
 
-  it("names the public heap card returned by Junkyard BBS", () => {
+  it("diagnoses the historical Junkyard BBS fragment without a current atomic receipt", () => {
+    // Controlled historical wire fragment: no current atomic receipt, actual
+    // payment/ordinal or complete movement mirrors. The native positive
+    // result and visible identity are proven by the new real-action matrix.
     const item = formatChronicleEvent(
       makeEvent("activated_card_ability", {
         actor: "runner",
@@ -6261,16 +6264,13 @@ describe("formatChronicleEvent", () => {
     );
 
     expect(item.title).toBe(
-      "Du: mit Junkyard BBS Crash Everett, Inventive Fixer aus der Ablage auf die Hand genommen (1 Karte).",
+      "Bei Ereignis 1 lassen sich die Ergebnisse nicht eindeutig zuordnen.",
     );
-    expect(item.category).toBe("card");
-    expect(item.importance).toBe("important");
-    expect(item.visibility).toBe("public");
-    expect(item.cardDefinitionId).toBe(
-      369,
-    );
-    expect(item.cardTitle).toBe("Crash Everett, Inventive Fixer");
-    expect(item.chips).toEqual(["Junkyard BBS"]);
+    expect(item.diagnostic).toBe("runner-grip-return-invalid");
+    expect(item.visibility).toBe("redacted");
+    expect(item.cardDefinitionId).toBeUndefined();
+    expect(item.actionUse).toBeUndefined();
+    expect(item.resultLines ?? []).toEqual([]);
   });
 
   it("describes Aujourd'Oui top-five program choices with revealed selected programs only", () => {

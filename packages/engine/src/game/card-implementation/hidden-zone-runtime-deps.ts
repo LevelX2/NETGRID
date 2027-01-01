@@ -1,3 +1,4 @@
+import { assertRunnerGripReturnTarget, reportRunnerGripReturn, requireRunnerGripReturnPayment } from "../../mechanics/runner-grip-return";
 import { bindStackInspectionOrigin } from "../hidden-zone/stack-inspection-origin";
 import {
   RandomPurposeCode,
@@ -252,26 +253,20 @@ export function createHiddenZoneCardImplementationRuntimeDeps(
           ...(distinctTitleLimit === undefined ? {} : { distinctTitleLimit }),
         },
       ),
-    moveTopTrashToGrip: (
-      state,
-      legalAction,
-      _sourceCardId,
-      sourceDefinitionId,
-    ) =>
-      moveTopTrashToGripForCardImplementation(
-        host.hiddenZone.arrangeChoiceHandlerHost(state, legalAction),
-        { sourceDefinitionId },
-      ),
-    moveTopHostedProgramToGrip: (
-      state,
-      legalAction,
-      sourceCardId,
-      sourceDefinitionId,
-    ) =>
-      moveTopHostedProgramToGripForCardImplementation(
-        host.hiddenZone.arrangeChoiceHandlerHost(state, legalAction),
-        { sourceCardId, sourceDefinitionId },
-      ),
+    moveTopTrashToGrip: (state, legalAction, sourceCardId, sourceDefinitionId) => {
+      requireRunnerGripReturnPayment(legalAction);
+      assertRunnerGripReturnTarget(state, legalAction, sourceCardId, sourceDefinitionId, "heap", host.cards.topRunnerHeapCardId(state));
+      const result = moveTopTrashToGripForCardImplementation(host.hiddenZone.arrangeChoiceHandlerHost(state, legalAction), {sourceDefinitionId});
+      reportRunnerGripReturn(state, legalAction, sourceDefinitionId, result.movement);
+      return result;
+    },
+    moveTopHostedProgramToGrip: (state, legalAction, sourceCardId, sourceDefinitionId) => {
+      requireRunnerGripReturnPayment(legalAction);
+      assertRunnerGripReturnTarget(state, legalAction, sourceCardId, sourceDefinitionId, "hosted_on_source", microtechHostedProgramIds(state, sourceCardId).at(-1));
+      const result = moveTopHostedProgramToGripForCardImplementation(host.hiddenZone.arrangeChoiceHandlerHost(state, legalAction), {sourceCardId, sourceDefinitionId});
+      reportRunnerGripReturn(state, legalAction, sourceDefinitionId, result.movement);
+      return result;
+    },
     startSearchStackInstallChoice: (
       state,
       legalAction,

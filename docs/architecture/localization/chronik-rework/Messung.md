@@ -517,3 +517,123 @@ Keine Gesamtreduktion; keine neue Browser-/CI-/Projektgesamtabnahme.
 25 Pfade +452/−48; Tests/Fixtures 5 Pfade +584/−10; Dokumentation getrennt.
 Keine Verlagerung als Einsparung, keine Gesamtreduktion. Keine interaktive
 Browser-, CI-, Undo-, Transportlast-, Performance- oder Gesamtabnahme.
+
+
+## CHR-06b.15 – unmittelbare Runner-Rücknahme nach Grip
+
+Feste Basis `d9511ef18b0a470a63407ce8cf802f344edb0d5b`, Baum
+`35e35349e65e2393b299e360407fa6bfc3cc2148`, Migrationskarte
+`c95149086d3908ae6756467b06974d07c67db874`. 18 eindeutige gezielte
+Native-Fälle (14 aktuelle Familienfälle, vier gebundene Nachbartitel;
+letzter Alias zusätzlich exakt nachgeprüft) grün. Native angebotene
+Aktionen für beide Quellen, zwei echte Nutzungen, gleiche Definition
+mit unterschiedlichen physischen Instanzen, tatsächliche Zahlung,
+fehlende Mittel/Bestände, Quell- und Ziel-/Topdrift, öffentliche Hosts,
+JSON, Replay-Endhash und unveränderte Input-/Result-State-/Views bei
+Ablehnung. Vorbereitete Zustände, kontrolliert beschädigte Belege und
+direkte Helperprobe werden getrennt von tatsächlichen Spielaktionen
+gekennzeichnet. Kein neuer Speicher-/Trashaustausch- oder Hostingowner.
+
+13 eindeutige Webfälle: neun vollständige Familienmatrizen und vier
+gezielt gebundene Bestands-/Nachbarfälle (letzte zehn nach bloßer
+Testtyp-/Titelpräzisierung wieder grün). Unabhängige vollständige
+geordnete DTOs und gerenderte Zeilen, Überschrift, Diagnose und echte
+Badgewerte DE/EN/FR × Runner/Korp/serverprojizierter Beobachter ×
+simple/medium/full einschließlich Teilkatalog, Replay, JSON, getrennten
+Rücknahmen, Ausschnitt/Lücke, Delivery/Revision, unabhängigen Folgen,
+fehlenden oder widersprüchlichen eigenen Belegen und nicht nativ
+emittierten Aliasfeldern. Die alte synthetische Heap-Markerprobe ist
+als solche benannt und prüft die tatsächliche Diagnose; die positive
+Rückgabe wird durch native Aktionen mit vollständigem Receipt getestet.
+
+Strikt Native 14 und Web 14 explizite veränderte Roots mit tatsächlichen
+Imports und realen Deklarationen: jeweils Exit 0. Engine-Struktur
+1098 Module/0 Zyklen, ChoiceSource 21 Selbsttests/276 Arten,
+Paketgrenzen 4955 Dateien und I18n 5987/3/74 grün. Unabhängige
+quellengebundene Reviews von Native-/Shared-, Web- und Prüfkorrekturen.
+Fehlende Originalfixtures der Sparse-Arbeitskopie wurden vor der
+gezielten Nachprüfung bytegenau aus der festen Basis ergänzt.
+Keine breite lokale Paket-/Workspace-/CI-/Browser-/Undo-/Transportlast-
+oder Performanceprüfung. Keine Behauptung einer Gesamtabnahme.
+
+Modellbilanz: 138 Modell-TS/TSX-Dateien ohne Tests, 28.159 → 28.192
+physische Zeilen (+33 eigen, +2515 gegenüber Ursprung 25.677). Produkt
+25 Pfade +394/−105, Tests/Fixtures 4 +583/−10, Dokumentation separat.
+Keine Verlagerung als Einsparung oder Gesamtreduktion. Vollständiger
+Patch, Prüfnachweis und Rohbelege in der privaten Space-Auftragsseite.
+Diese A-Lieferung wurde trotz der gezielten grünen Kontrollen lokal
+wegen drei Shared-Mängeln nicht abgenommen: unzulässiger fremder
+Runner-Local-Einfluss auf Archives-Zahlung, fehlendes inneres Local-Feld
+verdrängt gültigen Part, fehlendes inneres Part-Feld verdrängt gültigen
+Local. Lokale Root-Gegenproben: 9 rot / 7 grün. N1 ersetzt A; keine
+Integration von A.
+
+
+### CHR-06b.15 N1 – unabhängige Belegquellen
+
+Ersatz für A auf unverändertem d9511ef1/Basisbaum 35e35349e65e2393b299e360407fa6bfc3cc2148.
+Originale Root-Gegenproben mit ausschließlich vier angepassten Importpfaden
+in der Cloud: 9 rot / 7 grün vor Korrektur, anschließend alle 16 grün.
+Finale enge Auswahl 38/38 (16 originale Root-Gegenproben, 16 tatsächliche
+Runner-Familientests einschließlich zweier neuer Dauerproben, vier
+gebundene Archives-Prüfungen einschließlich einer neuen F1-Dauerprobe,
+zwei Shared-Collector-Prüfungen; 76 nicht ausgewählt). Tatsächliche
+native Aktion/Topinstanz, Sicht und Replay bleiben gebunden; absichtlich
+fehlende oder widersprüchliche innere Wire-Felder sind synthetische
+Kopien nativer Ereignisse, keine behauptete native Erzeugung. Unveränderte
+native Produktquellen anhand exakter Blob- und SHA-Bindungen aus A.
+
+Web: 43/43 gezielte Fälle (24 N1-Inner-Field-Fälle, sechs N1-F1-/Alias-Fälle,
+neun bestehende Runner-Matrizen, vier gebundene Nachbarkontrollen;
+228 nicht ausgewählt). Die neuen 24 Fälle waren vor Korrektur sämtlich
+rot, die drei F1-Fälle und anschließenden drei Aliasfälle reproduzierten
+zusätzlich verdrängte gültige Archives-Folgen, eine spuriöse Diagnose,
+einen Projektionsfehler bzw. unzulässige Kartenidentität. Vorhandene
+Assertions unverändert. DE/EN/FR, Runner/Korp/serverprojizierter
+Beobachter, simple/medium/full einschließlich tatsächlicher atomarer
+Ausschnitte. Zahlung 1 oder echte Null, Bewegung, tatsächliche
+Aktionsmarke und unabhängige gleichartige Folgen bleiben vollständig.
+Fremde Runner-Aliasse werden in Roh- und Projektionskartenleser nicht
+freigegeben; legitime Archives-Zahlung, Quelle und unabhängige Effekte
+bleiben sichtbar. Keine Primärrekonstruktion oder neue native Mechanik.
+
+Strikt vier explizite Shared/Native-Roots mit 2.461 tatsächlichen
+Dateien und neun Web-Roots mit 2.724 tatsächlichen Dateien, beide Exit 0.
+Eine frühere optionale Turn-Typdiagnose im neuen Test wurde mit einem
+expliziten Bindungsnachweis korrigiert; keine Compileroption oder Assertion
+abgeschwächt. Paketgrenzen (4.955 Dateien) und ChoiceSource (276 Arten)
+frisch grün; unveränderte native Strukturgates und
+unveränderte Sprachkataloge anhand A-Quellbindung wiederverwendet.
+Unabhängige erneute Shared-, Native-, Web- und Paketabschlussprüfung.
+138 Modell-TS/TSX-Dateien ohne Tests, 28.159 → 28.197 physische Zeilen
+(+38 gegen Basis, +5 zu A). Produkt 25 Pfade +436/−104,
+Tests/Fixtures sechs Pfade +752/−10; Dokumentation getrennt. Keine
+Gesamtreduktion, keine vollständige Paket-/Workspace-/CI-/Browser-/Undo-/
+Transportlast-/Performanceabnahme. N1-Ersatzpatch, vollständiger
+Prüfnachweis und Rohbelege auf derselben privaten Space-Auftragsseite;
+lokale Codex-N1-Abnahme und Integration bleiben offen.
+
+### Lokale Codex-Nachprüfung von N1
+
+Der vollständige N1-Ersatz wurde nach unabhängiger Eingangs- und frischer
+A-Sicherungsprüfung genau einmal auf d951 angewandt. Alle 35 Pfade,
+Neublobs und vollständigen Arbeitsbytes stimmen mit dem Originalmanifest
+und Rohbaum fe6f6fd9cade205bdb889d4c603c37a92adcfb87 überein. A bleibt
+im neuen verifizierten Stash und als vollständige Index-/Arbeitsbytesicherung
+erhalten; sämtliche 18 alten Stashes bleiben unverändert.
+
+Lokal frisch ausgeführt: 38 Native-/Sharedfälle und 43 Webfälle, alle grün.
+Darin bestehen die originalen 16 Root-Erwartungen unverändert, ohne
+Importanpassung. Das sind 65 dauerhafte Fälle und 16 zusätzliche private
+Root-Gegenproben. Vier unveränderte Native-Nachbarfälle sind anhand
+identischer maßgeblicher Quellen und vorhandener A-Logs wiederverwendet,
+nicht erneut ausgeführt. Die 69 dauerhaften Fälle werden deshalb nicht
+als 69 frisch ausgeführte Fälle dargestellt. Strikt vier Native-/Shared-
+Einstiege mit 2461 tatsächlichen Programmdateien sowie neun Web-Einstiege
+mit 2724 Dateien: jeweils Exit 0 und keine Diagnose. Paketgrenzen lokal
+4957, Cloud 4955 getrennt; ChoiceSource lokal 276. Engine-Struktur
+1098/0, I18n 5987/3/74 und Choice-Selbsttest 21 gelten quellengebunden
+unverändert weiter. Frische getrennte Native-, Shared- und Web-Produktreviews
+sind bestanden. Abschließendes Paketreview und Integration bleiben offen.
+Die oben genannte Modellbilanz von 138/28197 (+38) bleibt unverändert.
+Keine Browser-, Undo-, Transportlast-, CI-, Performance- oder Gesamtabnahme.

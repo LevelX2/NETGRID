@@ -12,7 +12,7 @@ export type CompletionDrawPhase = "opened" | "result";
 /** New multi-start producers share this reserved per-transition namespace. */
 export const CHRONICLE_DYNAMIC_START_BASE = 32;
 
-export const CHRONICLE_START_SLOTS = { choice: 0, drawInstall: 1, firstDamage: 2, expose: 3, freeMaintenance: 4, turnStartTagRoll: 5, discardPriceHq: 6, revealedSearchInstall: 7, agendaPurge: 8, directStackInstall: 9, temporaryProgramInstall: 10, corpArchivesRecovery: 11 } as const;
+export const CHRONICLE_START_SLOTS = { choice: 0, drawInstall: 1, firstDamage: 2, expose: 3, freeMaintenance: 4, turnStartTagRoll: 5, discardPriceHq: 6, revealedSearchInstall: 7, agendaPurge: 8, directStackInstall: 9, temporaryProgramInstall: 10, corpArchivesRecovery: 11, runnerGripReturn: 12 } as const;
 
 /** Private continuation provenance; its public part contains no report clock. */
 export type ChronicleFlowCursor = {
@@ -141,11 +141,26 @@ export type CorpArchivesRecoveryReceipt = {kind:"corpArchivesRecovery";profile:C
 );
 export type CorpArchivesRecoveryLocalFacts = {sourceDefinitionId:CardDefinitionId;originStateVersion:number;step:number;turnSerial:number;receipt:CorpArchivesRecoveryReceipt};
 
+export type RunnerGripReturnMovement =
+  | {sourceZone:"heap";returnedDefinitionId:CardDefinitionId;hostedProgramCountAfter?:never}
+  | {sourceZone:"hosted_on_source";returnedDefinitionId:CardDefinitionId;hostedProgramCountAfter:number};
+export type RunnerGripReturnReceipt = {kind:"runnerGripReturn";paidCredits:number;paidClicks:number} & RunnerGripReturnMovement;
+export type RunnerGripReturnLocalFacts = {sourceDefinitionId:CardDefinitionId;originStateVersion:number;step:0;turnSerial:number;receipt:RunnerGripReturnReceipt};
+
+export function readRunnerGripReturnShape(value:unknown):RunnerGripReturnReceipt|undefined {
+  if(!record(value)||value.kind!=="runnerGripReturn"||!isCardDefinitionId(value.returnedDefinitionId)||!integer(value.paidCredits)||!integer(value.paidClicks)||value.paidClicks===0)return;
+  const base={kind:value.kind,returnedDefinitionId:value.returnedDefinitionId,paidCredits:value.paidCredits,paidClicks:value.paidClicks} as const;
+  const common=["kind","sourceZone","returnedDefinitionId","paidCredits","paidClicks"];
+  if(value.sourceZone==="heap"&&fields(value,common))return {...base,sourceZone:"heap"};
+  if(value.sourceZone==="hosted_on_source"&&integer(value.hostedProgramCountAfter)&&fields(value,[...common,"hostedProgramCountAfter"]))return {...base,sourceZone:"hosted_on_source",hostedProgramCountAfter:value.hostedProgramCountAfter};
+}
+
 export type ChronicleReceipt =
   | AgendaPurgeReceipt
   | DirectStackInstallReceipt
   | TemporaryProgramInstallReceipt
   | CorpArchivesRecoveryReceipt
+  | RunnerGripReturnReceipt
   | { kind: "revealedStackInstall"; phase: RevealedStackInstallReceiptPhase }
   | StackInspectionReceipt
   | RevealedSearchInstallReceipt
@@ -308,6 +323,7 @@ function readReceipt(value: unknown): ChronicleReceipt | undefined {
   if (!record(value)) return;
   const { kind, effectId } = value;
   if (kind === "agendaPurge") return readAgendaPurge(value);
+  if (kind === "runnerGripReturn") return readRunnerGripReturnShape(value);
   if (kind === "corpArchivesRecovery") return readCorpArchivesRecoveryShape(value);
   if (kind === "temporaryProgramInstall") return readTemporaryProgramInstallShape(value);
   if (kind === "directStackInstall") {

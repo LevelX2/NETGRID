@@ -1,3 +1,4 @@
+import { assertRunnerGripReturnTarget, runnerGripReturnZone } from "../mechanics/runner-grip-return";
 import { restrictedInstallPaidWindow } from "../mechanics/restricted-install-paid-window";
 import { concealedRunnerResourceExposureTarget } from "../mechanics/concealed-runner-resource-exposure";
 import {
@@ -274,6 +275,9 @@ export function validateActivatedCardImplementationAbility(
       ability,
       cardId,
     );
+    const gripReturnZone = runnerGripReturnZone(ability.effects.length === 1 ? ability.effects[0]?.kind : undefined);
+    if (gripReturnZone) assertRunnerGripReturnTarget(state, legalAction, cardId, match.definition.id, gripReturnZone,
+      gripReturnZone === "heap" ? deps.topTrashToGripTargetId(state) : deps.topHostedProgramToGripTargetId(state, cardId));
     const routes = currentPrepaidRunRoutes(deps, state, cardId, ability);
     if (routes !== undefined) {
       const route = routes.find(

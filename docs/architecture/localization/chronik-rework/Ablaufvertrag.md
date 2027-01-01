@@ -981,3 +981,32 @@ und sonstige gültige Folgen erhalten. Private Identitäten werden nie aus
 Mengen, späteren Kartenpositionen oder vermeintlich gleichwertigen
 Aliasfeldern abgeleitet. Die tatsächliche öffentliche Reveal-Reihenfolge
 wird nur durch den vorhandenen Bewegungsowner veröffentlicht.
+
+### Unmittelbare Runner-Rücknahme nach Grip
+
+Zwei native Top-Quellen (Heap oder gehostetes Programm an der
+Aktivierungsquelle) sind Parameter eines atomaren `runnerGripReturn`
+Belegs mit abgeschlossenem Schritt 0. Die echte aktuelle physische
+Topinstanz, Quellplatzierung und öffentliche Autorität führen vor der
+Zahlung. Der bestehende Zahler berichtet die tatsächlich verbrauchten
+Credits einschließlich echter Null und Aktionen; keine Saldoableitung.
+Die Bewegung und ggf. Auflösung ausschließlich ihrer Hostbindung liegen
+beim vorhandenen Mutationsowner. Shared-Leser und Sammler prüfen die
+jeweils emittierten eigenen Spiegel, und die vorhandene Ergebnisliste
+führt Quelle, echte Zahlung/Aktionsmarke und öffentlich belegte
+Rückgabeidentität zusammen. Fehlende/inkonsistente eigene Belege werden
+diagnostiziert. Unabhängige Belege für einzelne fachliche Folgen werden
+am gemeinsamen Shared-Leser separat gebunden; ein fehlendes oder
+ungültiges Feld in einer anderen Belegquelle ist kein Gegenbeleg.
+Tatsächlich widersprechende, fachlich gebundene Werte verhindern die
+betroffene Folge, nicht die übrigen unabhängigen Fakten. Eine fehlende
+Primärquittung wird nicht rekonstruiert. Nicht emittierte Kartenaliase
+und private Instanz-IDs liefern keine zusätzliche öffentliche Identität.
+Fremde Runner-Belege sind keine Autorität für Archives-Zahlungsfakten.
+Die gemeinsame Web-Claim-Erkennung bindet das ursprüngliche Ereignis
+(auch bei bereits projizierter Anzeige) und lässt fremde Local-only-
+Belege keinen positiv gebundenen Archives-Owner verdrängen. Die
+vorhandene Aliasquarantäne bleibt unabhängig vom Ergebnisanspruch
+wirksam; tatsächliche Archives-Identitäten stammen weiter aus ihrem
+Shared-Leser. Native Runner-Marker und -Parts behalten ihre Diagnose. Aus der atomaren
+Rücknahme entsteht keine neue Such- oder Auswahlhistorie.

@@ -17,6 +17,8 @@ import {
   readAgendaPurgePayment,
   readTemporaryProgramInstallShape,
   readCorpArchivesRecoveryShape,
+  readRunnerGripReturnShape,
+  type RunnerGripReturnMovement,
 } from "./chronicle-sequence";
 
 const rollBindingKeys = ["originStateVersion", "sourceDefinitionId", "turnSerial", "sourceOrdinal", "runAttempts", "dieFaces", "tagOn"];
@@ -617,6 +619,170 @@ export function readCorpArchivesRecoveryReceipt(event:PublicGameEvent,input:Publ
   return valid;
 }
 
+/** These are the current family-owned aliases, not an event-wide allowlist. */
+const gripReturnPrimaryAliases = [
+  "cardImplementationTopTrashTargetId", "targetCardId", "targetDefinitionId", "targetCardDefinitionId",
+  "targetCardDefinitionIds", "returnedCardDefinitionIds", "returnedDefinitionId", "returnedDefinitionIds", "returnedProgramDefinitionId", "returnedProgramDefinitionIds",
+  "returnedCardInstanceId", "returnedCardInstanceIds", "publicRevealDefinitionId", "publicRevealDefinitionIds",
+  "publicRevealTitles", "publicRevealKind", "revealKind", "cardImplementationEffectKind", "choiceKind", "sourceTitle",
+] as const;
+const gripReturnFlatOnly = [
+  "hiddenZoneAction", "hiddenZoneBarrier", "sourceZone", "searchedZone", "destinationZone", "returnedToGrip",
+  "hostedProgramCountAfter", "normalCreditsSpent", "actionCostClicks", "turnActionOrdinalStart", "turnActionOrdinalEnd",
+  "runnerGripReturnLocal", "actor", "actionType", "label", "title", "cardImplementationAbility", "cardImplementationAbilityTiming",
+  "abilityId", "abilityFamily", "effectKind", "cardDefinitionId", "sourceCardInstanceId",
+] as const;
+export const runnerGripReturnOwnFields = [
+  ...gripReturnPrimaryAliases, ...gripReturnFlatOnly.filter(key=>key!=="actor"&&key!=="actionType"),
+  "sourceDefinitionId", "returnedCardDefinitionId", "returnedCount", "movedCardCount", "runnerCreditsAfter",
+] as const;
+/** Remove only this family's own raw primary fields. Valid independent effects and net changes stay. */
+export function stripRunnerGripReturnPrimary(payload: PublicEventPayload):PublicEventPayload {
+  const clean:PublicEventPayload={...payload, ...(payload.targets && {targets:{...payload.targets}}), ...(payload.amounts && {amounts:{...payload.amounts}})};
+  for(const key of runnerGripReturnOwnFields){
+    delete clean[key];
+    if(clean.targets)delete clean.targets[key];
+    if(clean.amounts)delete clean.amounts[key];
+  }
+  return clean;
+}
+const gripReturnLocalKeys=["sourceDefinitionId","originStateVersion","step","turnSerial","receipt"] as const;
+const gripReturnPartKeys=["sourceDefinitionId","originStateVersion","startId","step","status","owner","receipt"] as const;
+
+/** Common event and own carrier binding. Primary shape validation remains
+ * closed; a damaged unrelated field does not itself refute a valid fact. */
+function gripReturnEventBound(event:PublicGameEvent){
+  const p=event.publicPayload;
+  return p.actor==="runner"&&p.actionType===event.type&&event.type==="activated_card_ability"&&
+    positiveInteger(event.stateVersionAfter)&&event.stateVersionBefore+1===event.stateVersionAfter&&integer(event.turnSerial);
+}
+function gripReturnLocalBinding(event:PublicGameEvent){
+  const local=event.publicPayload.runnerGripReturnLocal;
+  if(!gripReturnEventBound(event)||!record(local)||!isCardDefinitionId(local.sourceDefinitionId)||
+     local.step!==0||local.originStateVersion!==event.stateVersionAfter||local.turnSerial!==event.turnSerial||
+     !record(local.receipt)||local.receipt.kind!=="runnerGripReturn")return;
+  return local;
+}
+function gripReturnLocalCore(event:PublicGameEvent){
+  const local=gripReturnLocalBinding(event);
+  return local&&exactKeys(local,gripReturnLocalKeys)?local:undefined;
+}
+
+type GripReturnWitness={sourceDefinitionId:import("./identifiers").CardDefinitionId;receipt:Record<string,unknown>;establishes:boolean};
+/** Independently bind each carrier to this exact atomary event. An invalid
+ * clock/owner/phase has no claim here. A carrier with extra outer fields
+ * cannot establish a fact on its own, but a separately well-bound, typed
+ * value can still dispute the same fact (even when its other fields fail).
+ * The strict primary readers below still require both complete receipts. */
+function gripReturnWitnesses(event:PublicGameEvent):GripReturnWitness[]{
+  if(!gripReturnEventBound(event))return [];
+  const witnesses:GripReturnWitness[]=[];
+  const local=gripReturnLocalBinding(event);
+  if(local)witnesses.push({sourceDefinitionId:local.sourceDefinitionId,receipt:local.receipt,establishes:exactKeys(local,gripReturnLocalKeys)});
+  const parts:unknown=event.publicPayload.chronicleParts;
+  if(Array.isArray(parts))for(const raw of parts){
+    if(!record(raw)||raw.owner!=="runner"||raw.step!==0||raw.status!=="completed"||
+       raw.startId!==CHRONICLE_START_SLOTS.runnerGripReturn||raw.originStateVersion!==event.stateVersionAfter||
+       !isCardDefinitionId(raw.sourceDefinitionId)||!record(raw.receipt)||raw.receipt.kind!=="runnerGripReturn")continue;
+    witnesses.push({sourceDefinitionId:raw.sourceDefinitionId,receipt:raw.receipt,establishes:exactKeys(raw,gripReturnPartKeys)});
+  }
+  return witnesses;
+}
+
+/** Missing/ill-typed values are not contradictory evidence. At least one
+ * bound carrier must establish this specific fact, and every independently
+ * valid witness of it must agree. No complete primary is synthesized. */
+function gripReturnAgreedFact<T>(witnesses:readonly GripReturnWitness[],read:(w:GripReturnWitness)=>T|undefined,equal:(a:T,b:T)=>boolean=(a,b)=>a===b):T|undefined{
+  let established:T|undefined;
+  const values:{value:T;establishes:boolean}[]=[];
+  for(const witness of witnesses){
+    const value=read(witness);
+    if(value!==undefined)values.push({value,establishes:witness.establishes});
+  }
+  for(const entry of values)if(entry.establishes){
+    established=entry.value;
+    break;
+  }
+  return established!==undefined&&values.every(entry=>equal(entry.value,established!))?established:undefined;
+}
+const gripReturnZone=(value:unknown)=>value==="heap"||value==="hosted_on_source"?value:undefined;
+function gripReturnMovementWitness({receipt:r}:GripReturnWitness):RunnerGripReturnMovement|undefined{
+  if(!isCardDefinitionId(r.returnedDefinitionId))return;
+  if(r.sourceZone==="heap"&&r.hostedProgramCountAfter===undefined)return {sourceZone:"heap",returnedDefinitionId:r.returnedDefinitionId};
+  if(r.sourceZone==="hosted_on_source"&&integer(r.hostedProgramCountAfter))return {sourceZone:"hosted_on_source",returnedDefinitionId:r.returnedDefinitionId,hostedProgramCountAfter:r.hostedProgramCountAfter};
+}
+function gripReturnMovementFact(witnesses:readonly GripReturnWitness[]):RunnerGripReturnMovement|undefined{
+  // Movement must be positively supplied together by one carrier. A present,
+  // well-bound typed field can contradict that movement even if the rest
+  // of its receipt is damaged; an absent field is not a second result.
+  const movement=gripReturnAgreedFact(witnesses,gripReturnMovementWitness,(a,b)=>
+    a.sourceZone===b.sourceZone&&a.returnedDefinitionId===b.returnedDefinitionId&&a.hostedProgramCountAfter===b.hostedProgramCountAfter);
+  if(!movement)return;
+  for(const {receipt:r} of witnesses){
+    const zone=gripReturnZone(r.sourceZone);
+    if(zone!==undefined&&zone!==movement.sourceZone||
+       isCardDefinitionId(r.returnedDefinitionId)&&r.returnedDefinitionId!==movement.returnedDefinitionId||
+       integer(r.hostedProgramCountAfter)&&movement.sourceZone==="hosted_on_source"&&r.hostedProgramCountAfter!==movement.hostedProgramCountAfter)return;
+  }
+  return movement;
+}
+function gripReturnActionMarker(sourceZone:unknown){
+  return sourceZone==="heap"?"p3_38_move_top_trash_to_grip":sourceZone==="hosted_on_source"?"move_top_hosted_program_to_grip":undefined;
+}
+function gripReturnTargetMirror(p:PublicEventPayload,key:"sourceDefinitionId"|"returnedCardDefinitionId"){
+  return p.targets?.[key]===p[key]&&p.targets?.[key]!==undefined&&p.amounts?.[key]===undefined;
+}
+function gripReturnAmountMirror(p:PublicEventPayload,key:"returnedCount"|"movedCardCount"|"runnerCreditsAfter"){
+  return p.amounts?.[key]===p[key]&&p.amounts?.[key]!==undefined&&p.targets?.[key]===undefined;
+}
+export function readRunnerGripReturnIndependentFacts(event:PublicGameEvent){
+  const witnesses=gripReturnWitnesses(event),p=event.publicPayload;
+  const facts:{sourceDefinitionId?:import("./identifiers").CardDefinitionId;paidCredits?:number;paidClicks?:number;actionUse?:{clicks:number;start:number;end:number};movement?:RunnerGripReturnMovement;payment?:{credits:number;clicks:number}}={};
+  const sourceDefinitionId=gripReturnAgreedFact(witnesses,w=>w.sourceDefinitionId);
+  if(sourceDefinitionId!==undefined&&p.sourceDefinitionId===sourceDefinitionId&&p.cardDefinitionId===sourceDefinitionId&&
+     gripReturnTargetMirror(p,"sourceDefinitionId")&&recoveryFlatOnly(p,["cardDefinitionId"]))facts.sourceDefinitionId=sourceDefinitionId;
+  const paidCredits=gripReturnAgreedFact(witnesses,w=>integer(w.receipt.paidCredits)?w.receipt.paidCredits:undefined);
+  if(paidCredits!==undefined&&p.normalCreditsSpent===paidCredits&&recoveryFlatOnly(p,["normalCreditsSpent"]))facts.paidCredits=paidCredits;
+  const paidClicks=gripReturnAgreedFact(witnesses,w=>positiveInteger(w.receipt.paidClicks)?w.receipt.paidClicks:undefined);
+  if(paidClicks!==undefined&&p.actionCostClicks===paidClicks&&recoveryFlatOnly(p,["actionCostClicks"])){
+    facts.paidClicks=paidClicks;
+    const start=p.turnActionOrdinalStart,end=p.turnActionOrdinalEnd;
+    if(positiveInteger(start)&&positiveInteger(end)&&end-start+1===paidClicks&&recoveryFlatOnly(p,["turnActionOrdinalStart","turnActionOrdinalEnd"]))facts.actionUse={clicks:paidClicks,start,end};
+  }
+  if(facts.paidCredits!==undefined&&facts.paidClicks!==undefined)facts.payment={credits:facts.paidCredits,clicks:facts.paidClicks};
+  const movement=gripReturnMovementFact(witnesses);
+  if(!movement)return facts;
+  const marker=gripReturnActionMarker(movement.sourceZone);
+  if(marker&&p.hiddenZoneAction===marker&&p.hiddenZoneBarrier===true&&p.sourceZone===movement.sourceZone&&p.destinationZone==="grip"&&p.returnedToGrip===true&&p.returnedCount===1&&p.movedCardCount===1&&
+     p.returnedCardDefinitionId===movement.returnedDefinitionId&&gripReturnTargetMirror(p,"returnedCardDefinitionId")&&
+     gripReturnAmountMirror(p,"returnedCount")&&gripReturnAmountMirror(p,"movedCardCount")&&
+     recoveryFlatOnly(p,["hiddenZoneAction","hiddenZoneBarrier","sourceZone","destinationZone","returnedToGrip"])&&
+     (movement.sourceZone!=="heap"||p.searchedZone==="runner_heap"&&recoveryFlatOnly(p,["searchedZone"]))&&
+     (movement.sourceZone==="heap"||p.hostedProgramCountAfter===movement.hostedProgramCountAfter&&recoveryFlatOnly(p,["hostedProgramCountAfter"])))facts.movement=movement;
+  return facts;
+}
+export function readRunnerGripReturnLocal(event:PublicGameEvent){
+  const local=gripReturnLocalCore(event),p=event.publicPayload;if(!local)return;
+  const receipt=readRunnerGripReturnShape(local.receipt),facts=readRunnerGripReturnIndependentFacts(event);
+  if(!receipt||facts.sourceDefinitionId!==local.sourceDefinitionId||!facts.payment||!facts.actionUse||!facts.movement||
+     !recoveryFlatOnly(p,gripReturnFlatOnly)||gripReturnPrimaryAliases.some(key=>p[key]!==undefined||!recoveryFlatOnly(p,[key]))||
+     event.visibilityClass!=="hidden_info_barrier"||p.redactedKind!=="hidden_zone"||p.targets?.redactedKind!=="hidden_zone"||p.amounts?.redactedKind!==undefined||
+     p.visibility?.class!=="hidden_info_barrier"||p.visibility.hiddenZoneBarrier!==true||p.visibility.redactedKind!=="hidden_zone"||
+     p.abilityFamily!=="hidden-zone"||p.abilityId!==gripReturnActionMarker(receipt.sourceZone)||p.effectKind!=="hidden_zone"||
+     p.cardImplementationAbility!=="activated"||p.cardImplementationAbilityTiming!=="runner_main")return;
+  if(receipt.sourceZone==="heap"){
+    if(p.hostedProgramCountAfter!==undefined||!integer(p.runnerCreditsAfter)||!gripReturnAmountMirror(p,"runnerCreditsAfter"))return;
+  }else if(p.searchedZone!==undefined||p.runnerCreditsAfter!==undefined||!recoveryFlatOnly(p,["runnerCreditsAfter"]))return;
+  return {...receipt,sourceDefinitionId:local.sourceDefinitionId};
+}
+export function readRunnerGripReturnReceipt(event:PublicGameEvent,input:PublicChroniclePart){
+  const part=readPublicChroniclePart(input),local=gripReturnLocalCore(event),valid=readRunnerGripReturnLocal(event);
+  if(!part||part.receipt.kind!=="runnerGripReturn"||!local||!valid||part.owner!=="runner"||part.startId!==CHRONICLE_START_SLOTS.runnerGripReturn||part.sourceDefinitionId!==local.sourceDefinitionId||part.step!==0||part.originStateVersion!==local.originStateVersion||part.status!=="completed")return;
+  const {sourceDefinitionId,...receipt}=valid;
+  if(JSON.stringify(part.receipt)!==JSON.stringify(receipt))return;
+  return valid;
+}
+
 export type TemporaryProgramInstallIndependentFacts={
   payment?:{credits:number;clicks:number};
   installed?:{zone:"stack"|"heap";definitionId:import("./identifiers").CardDefinitionId;creditsPaid:0;shuffled:true};
@@ -901,7 +1067,7 @@ export function chronicleReceiptSlot(
   const { kind, effectId } = value.receipt;
   if (kind === "stackInspection" && integer(value.originStateVersion) && integer(value.startId))
     return `stackInspection:${value.originStateVersion}:${value.startId}`;
-  if (kind === "corpArchivesRecovery" || kind === "temporaryProgramInstall" || kind === "directStackInstall" || kind === "agendaPurge" || kind === "exposure" || kind === "freeMaintenance" || kind === "discardPriceHq" || kind === "revealedSearchInstall" || kind === "revealedStackInstall") return kind;
+  if (kind === "runnerGripReturn" || kind === "corpArchivesRecovery" || kind === "temporaryProgramInstall" || kind === "directStackInstall" || kind === "agendaPurge" || kind === "exposure" || kind === "freeMaintenance" || kind === "discardPriceHq" || kind === "revealedSearchInstall" || kind === "revealedStackInstall") return kind;
   if (kind === "turnStartTagRoll") return typeof value.receipt.phase === "string" ? `turnStartTagRoll:${value.receipt.phase}` : kind;
   if (kind === "completionDraw") {
     const { profile, phase } = value.receipt;
@@ -954,6 +1120,7 @@ export function chronicleReceiptBinding(
   event?: PublicGameEvent,
 ): string | undefined {
   const { receipt, sourceDefinitionId, owner, status, step } = part;
+  if(receipt.kind==="runnerGripReturn")return event&&readRunnerGripReturnReceipt(event,part)?JSON.stringify([receipt.kind,sourceDefinitionId,receipt.sourceZone,event.turnSerial]):undefined;
   if(receipt.kind==="corpArchivesRecovery"){
     if(!event||!readCorpArchivesRecoveryReceipt(event,part))return;
     return JSON.stringify([receipt.kind,sourceDefinitionId,receipt.profile,event.turnSerial]);
@@ -1305,6 +1472,7 @@ export function isValidWithdrawalReceipt(
 
 /** Questions settle on an answer; cumulative progress settles on completion. */
 export function chronicleReceiptPresentationRole(receipt: PublicChroniclePart["receipt"]) {
+  if(receipt.kind==="runnerGripReturn")return "outcome";
   if(receipt.kind==="corpArchivesRecovery")return receipt.phase==="opened"?"question":"outcome";
   if(receipt.kind==="temporaryProgramInstall")return receipt.phase==="installed"||receipt.phase==="returned"?"outcome":"cumulative";
   if (receipt.kind === "directStackInstall") return receipt.phase === "installed" || receipt.phase === "unavailable" ? "outcome" : "cumulative";
@@ -1339,6 +1507,7 @@ export function chronicleReceiptTransitionValid(
   before: PublicEventPayload, after: PublicEventPayload,
 ): boolean {
   const a = prior.receipt, b = part.receipt;
+  if(a.kind==="runnerGripReturn"||b.kind==="runnerGripReturn")return false;
   if(a.kind==="corpArchivesRecovery"||b.kind==="corpArchivesRecovery")return a.kind==="corpArchivesRecovery"&&b.kind==="corpArchivesRecovery"&&a.phase==="opened"&&b.phase==="completed"&&JSON.stringify(a.profile)===JSON.stringify(b.profile);
   if(a.kind==="temporaryProgramInstall"||b.kind==="temporaryProgramInstall"){
     if(a.kind!=="temporaryProgramInstall"||b.kind!=="temporaryProgramInstall")return false;

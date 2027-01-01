@@ -8,11 +8,12 @@ import {
 import {
   isCardDefinitionId,
   readCorpArchivesRecoveryLocal, readCorpArchivesRecoveryIndependentFacts,
+  readRunnerGripReturnIndependentFacts, stripRunnerGripReturnPrimary,
   readTemporaryProgramInstallIndependentFacts, readTemporaryProgramInstallLocal, readTemporaryProgramInstallReceipt, readPublicChroniclePart,
   type CardDefinitionId,
   type PublicGameEvent,
 } from "@netgrid/shared";
-import { hasCorpArchivesRecoveryClaim } from "./model/resolved-choices";
+import { hasCorpArchivesRecoveryClaim, hasRunnerGripReturnClaim } from "./model/resolved-choices";
 import { cardDefinitionIdsFromCsv } from "../cards/card-definition-id";
 import {
   breakCostReceipt,
@@ -50,10 +51,20 @@ export function publicChronicleCardDefinitionIds(
     const receipt=part&&readTemporaryProgramInstallReceipt(event,part);
     if(receipt?.phase==="returned")for(const entry of receipt.results){ids.add(entry.sourceDefinitionId);ids.add(entry.definitionId);for(const id of entry.trashedDefinitionIds)ids.add(id);}
     for(const id of local.hostTrashedDefinitionIds??[])ids.add(id);
+  } else if (hasRunnerGripReturnClaim(event)) {
+    const scoped = stripRunnerGripReturnPrimary(payload);
+    collectPublicCardDefinitionIds(scoped, ids);
+    const independent = readRunnerGripReturnIndependentFacts(event);
+    if (independent.sourceDefinitionId !== undefined) ids.add(independent.sourceDefinitionId);
+    if (independent.movement) ids.add(independent.movement.returnedDefinitionId);
   }else if(hasCorpArchivesRecoveryClaim(payload)){
     // Own archive recovery identities can only come from Shared's local
     // witnesses. Other effect definitions still belong to their native owner.
-    const scoped:PublicGameEvent["publicPayload"]={...payload,targets:{...payload.targets},amounts:{...payload.amounts}};
+    // A foreign Grip Return Local cannot own this Archives receipt, but
+    // its unproven aliases still must not enter the generic collector.
+    const scoped:PublicGameEvent["publicPayload"]=payload.runnerGripReturnLocal!==undefined
+      ? stripRunnerGripReturnPrimary(payload)
+      : {...payload,targets:{...payload.targets},amounts:{...payload.amounts}};
     for(const key of ["cardDefinitionId","sourceDefinitionId","corpOperationHostId","corpOperationHostDefinitionId",
       "archivesRevealDefinitionIds","archivesRevealAgendaDefinitionIds","publicRevealDefinitionId","publicRevealDefinitionIds","targetCardDefinitionId","targetCardDefinitionIds"] as const){
       delete scoped[key];delete scoped.targets?.[key];delete scoped.amounts?.[key];
@@ -112,7 +123,7 @@ function collectPublicCardDefinitionIds(
   }
   for (const [key, entry] of Object.entries(value)) {
     // Only the original receipt can disclose a card, never its sequence reference.
-    if (key === "chronicleParts" || key === "corpArchivesRecoveryLocal" || key === "temporaryProgramInstallLocal" || key === "breakCostReceipt" || key === "rezzedIceRewind") continue;
+    if (key === "chronicleParts" || key === "runnerGripReturnLocal" || key === "corpArchivesRecoveryLocal" || key === "temporaryProgramInstallLocal" || key === "breakCostReceipt" || key === "rezzedIceRewind") continue;
     if (key.endsWith("DefinitionId") && isCardDefinitionId(entry)) {
       ids.add(entry);
     } else if (key.endsWith("DefinitionIds")) {
