@@ -2,7 +2,6 @@ import type { CardInstanceId, ChoiceRequest } from "@netgrid/shared";
 import { describe, expect, it } from "vitest";
 import {
   resolveLookTopStackTakeMatchingSelection,
-  resolveRevealedStackProgramInstallSelection,
   resolveSearchStackInstallSelection,
   resolveSearchToGripSelection,
   resolvePaidStackProgramInstallSelection,
@@ -155,7 +154,7 @@ describe("hidden-zone search choice resolvers", () => {
     ).toThrow("Der Runner kann die gewaehlten Stack-Karten nicht bezahlen.");
   });
 
-  it("validates SMC, Sneak Preview and Mystery Box install selections", () => {
+  it("validates SMC and Sneak Preview install selections", () => {
     const programId = "program" as CardInstanceId;
     expect(
       resolvePaidStackProgramInstallSelection({
@@ -205,21 +204,6 @@ describe("hidden-zone search choice resolvers", () => {
       shuffleNeeded: true,
     });
 
-    expect(
-      resolveRevealedStackProgramInstallSelection({
-        choice: choice({
-          source:
-            "v1915.revealed_stack_program_install:source_card:top_a,top_b:8",
-        }),
-        selectedCardId: programId,
-        currentTopCardIds: [programId],
-        isSelectedProgram: true,
-      }),
-    ).toEqual({
-      sourceCardId: "source_card",
-      selectedCardId: programId,
-      shuffleNeeded: true,
-    });
     expect(() =>
       resolvePaidStackProgramInstallSelection({
         choice: choice({

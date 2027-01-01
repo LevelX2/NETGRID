@@ -4,7 +4,6 @@
 // only add a discriminator when execution dispatch genuinely needs one.
 export const ABILITY_PAYLOAD_DISCRIMINATOR_FIELDS = [
   "v1912CounterAbility",
-  "v1915RunnerProgramAbility",
   "v1917AssetAbility",
   "v1918UpgradeAbility",
   "v1919OperationAbility",

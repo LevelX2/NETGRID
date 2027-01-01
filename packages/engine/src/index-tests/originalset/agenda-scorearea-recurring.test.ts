@@ -1796,12 +1796,13 @@ describe("Originalset Spotcheck 2026-05-15 Agenda/Run/Recurring Nachtest", () =>
     reversed.runner.stack.reverse();
     const output = playerOutput(state, "runner");
     expect(playerOutput(reversed, "runner")).toEqual(output);
-    const trigger = output.offer.legalActions.find(
-      (a) => a.type === "trigger_ability" && a.source === mysteryId,
+    const offers = output.offer.legalActions.filter(
+      (a) => a.source === mysteryId,
     );
-    expect(trigger?.payload).toMatchObject({ cardId: mysteryId });
-    expect(trigger?.payload).not.toHaveProperty("revealedCardDefinitionIds");
-    expect(trigger?.payload).not.toHaveProperty("revealedProgramCount");
+    expect(offers.map((a) => a.type)).toEqual(["activated_card_ability"]);
+    expect(offers[0]?.payload).toMatchObject({ cardId: mysteryId });
+    expect(offers[0]?.payload).not.toHaveProperty("revealedCardDefinitionIds");
+    expect(offers[0]?.payload).not.toHaveProperty("revealedProgramCount");
     const mysteryAction = mustAction(
       state,
       "runner",

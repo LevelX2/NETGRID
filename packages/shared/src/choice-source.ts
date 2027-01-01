@@ -274,7 +274,6 @@ export const CHOICE_SOURCE_KINDS = [
   "v1911.temporary_program_install_stack_install",
   "v1912.delayed_install_memory",
   "v1912.search_stack",
-  "v1915.revealed_stack_program_install",
   "v1917.corp_hq_agenda_reveal",
   "v1922.corp_archives_to_hq",
   "v1922.corp_rd_arrange_top5",

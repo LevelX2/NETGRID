@@ -92,7 +92,6 @@ export type RunnerAccessActionHost = {
     // Optional activations before the first access.
     successfulRunProgramActions: (run: ActiveRun) => LegalAction[];
     runnerDuringRunCardImplementationLegalActions: () => LegalAction[];
-    hiddenStackInstallRunActions: (run: ActiveRun) => LegalAction[];
   };
 };
 
@@ -218,15 +217,13 @@ function buildOrdinaryRunnerAccessActions(
         ],
       };
     }
-    const hiddenStackInstallActions = [
-      ...host.callbacks.runnerDuringRunCardImplementationLegalActions(),
-      ...host.callbacks.hiddenStackInstallRunActions(run),
-    ];
+    const duringRunActions =
+      host.callbacks.runnerDuringRunCardImplementationLegalActions();
     if (accessPending)
       return {
         handled: true,
         legalActions: [
-          ...hiddenStackInstallActions,
+          ...duringRunActions,
           host.actions.buildLegalAction(
             "runner",
             "access_card",
@@ -235,8 +232,8 @@ function buildOrdinaryRunnerAccessActions(
           ),
         ],
       };
-    if (hiddenStackInstallActions.length > 0)
-      return { handled: true, legalActions: hiddenStackInstallActions };
+    if (duringRunActions.length > 0)
+      return { handled: true, legalActions: duringRunActions };
     return {
       handled: true,
       legalActions: [

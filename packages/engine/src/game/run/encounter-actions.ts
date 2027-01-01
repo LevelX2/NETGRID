@@ -16,7 +16,6 @@ import type {
   CardInstanceId,
   GameState,
   LegalAction,
-  RunState,
 } from "@netgrid/shared";
 import { icebreakerStrengthMeetsRequirement } from "../../ability-engine/icebreaker-strength-requirement";
 import { dynamicSubroutineAttributionFor } from "../../ability-engine/additional-subroutine-modifiers";
@@ -923,7 +922,6 @@ export function buildRunnerMovementActions(
   const actions: LegalAction[] = [...subtypeConversions];
   actions.push(...host.run.runnerDuringRunCardImplementationLegalActions());
   actions.push(...host.callbacks.postPassSpecialWindowActions());
-  actions.push(...buildRevealedStackProgramInstallRunActions(host, run));
   const exit = jackOutOffer(
     host.payment.runJackOutAdditionalCost(run),
     host.payment.availableRunnerRunCredits(),
@@ -1216,46 +1214,4 @@ function postPassPayOrEndRunActions(
     ),
   );
   return actions;
-}
-
-export function buildRevealedStackProgramInstallRunActions(
-  host: RunnerEncounterActionHost,
-  run: ActiveRun,
-): LegalAction[] {
-  const state = host.state;
-  const used = new Set(run.successfulRunAbilityUsedSourceIds ?? []);
-  if (state.runner.stack.length === 0) return [];
-  return state.runner.rig.programs
-    .slice()
-    .sort()
-    .filter((cardId) => !used.has(cardId))
-    .filter((cardId) =>
-      cardImplementationForDefinitionId(
-        host.cards.definitionFor(cardId).id,
-      )?.abilities?.some(
-        (ability) =>
-          ability.kind === "activated" &&
-          ability.limit?.kind === "once_per_run_per_source" &&
-          ability.limit.scope === "source" &&
-          ability.effects?.some(
-            (effect) =>
-              effect.kind ===
-              "look_top_stack_show_to_corp_then_install_matching",
-          ),
-      ),
-    )
-    .map((sourceCardId) => {
-      return host.actions.buildLegalAction(
-        "trigger_ability",
-        `${host.cards.definitionFor(sourceCardId).title}: Stack-Spitze pruefen`,
-        sourceCardId,
-        [],
-        {
-          cardId: sourceCardId,
-          v1915RunnerProgramAbility: "top5_program_install",
-          hiddenZoneBarrier: true,
-          hiddenZoneAction: "revealed_stack_program_install_top5_reveal",
-        },
-      );
-    });
 }

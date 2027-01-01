@@ -4,7 +4,6 @@ import {
   buildLookTopStackTakeMatchingChoice,
   buildLookTopStackShowToCorpThenInstallMatchingChoice,
   buildLookTopStackTakeMatchingPayload,
-  buildRevealedStackProgramInstallChoice,
   buildSearchStackInstallChoice,
   buildSearchStackInstallPayload,
   buildSearchStackToGripChoice,
@@ -245,20 +244,6 @@ describe("hidden-zone search choice builders", () => {
       sourceDefinitionId,
       options: [{ id: "card_program", label: "Program", value: "program" }],
     });
-    const mystery = buildRevealedStackProgramInstallChoice({
-      stateVersion: 7,
-      sourceCardId,
-      sourceDefinitionId,
-      topCards: ["top_a", "top_b"] as CardInstanceId[],
-      options: [
-        {
-          id: "card_top_a",
-          label: "Program",
-          publicLabel: "Program",
-          value: "top_a",
-        },
-      ],
-    });
     const reviewedMystery =
       buildLookTopStackShowToCorpThenInstallMatchingChoice({
         stateVersion: 7,
@@ -314,23 +299,6 @@ describe("hidden-zone search choice builders", () => {
         publicRevealKind: "reveal",
         showNonMatchingCards: true,
         temporaryReturnAtEndOfTurn: true,
-      },
-    });
-    expect(mystery).toMatchObject({
-      choiceId: "v1915_revealed_stack_program_install_8",
-      source: "v1915.revealed_stack_program_install:source_card:top_a,top_b:8",
-      sourceCardInstanceId: sourceCardId,
-      sourceCardDefinitionId: sourceDefinitionId,
-      prompt: "Programm aus offengelegtem Stack installieren",
-      visibility: "public",
-      cardSearchPresentation: {
-        sourceZone: "stack",
-        selectableFilter: "program",
-        reveal: "public",
-        destination: "install_program",
-        shuffleAfter: true,
-        publicRevealKind: "reveal",
-        showNonMatchingCards: false,
       },
     });
     expect(reviewedMystery).toMatchObject({
