@@ -68,11 +68,11 @@ all retry restrictions before replaying a case.
 
 Der [Chronik-Rework](architecture/localization/chronik-rework/Projektblatt.md)
 führt Live-Spiel und Replay auf gemeinsame Ereignisfolgen zurück.
-Dot setzt jeweils ein P2-Paket um; Codex prüft die Rückgaben unabhängig und
-integriert abgenommene Änderungen im vereinbarten 30-Minuten-Zyklus.
-Die direkte Stack→Rig-Programminstallation ist einschließlich N1-Nacharbeit abgenommen;
-als Nächstes folgt der vorhandene temporäre Stack-/Heap-Installationsowner samt Zugendrückgabe,
-während weitere Familien und Gesamtabnahme offen bleiben.
+Dot bearbeitet jeweils eine P2-Einheit; Codex prüft die Rückgaben unabhängig
+und integriert abgenommene Änderungen im vereinbarten 30-Minuten-Zyklus.
+Mehrere Such-, Installations- und Rücknahmefamilien sind umgestellt;
+als Nächstes folgt eine weitere kleine produktive Einheit am gemeinsamen
+Modell, während weitere Familien und Gesamtabnahme offen bleiben.
 
 ## Paused projects
 

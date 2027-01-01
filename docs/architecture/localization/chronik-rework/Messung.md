@@ -611,7 +611,7 @@ Tests/Fixtures sechs Pfade +752/−10; Dokumentation getrennt. Keine
 Gesamtreduktion, keine vollständige Paket-/Workspace-/CI-/Browser-/Undo-/
 Transportlast-/Performanceabnahme. N1-Ersatzpatch, vollständiger
 Prüfnachweis und Rohbelege auf derselben privaten Space-Auftragsseite;
-lokale Codex-N1-Abnahme und Integration bleiben offen.
+die anschließende lokale Codex-N1-Abnahme ist im folgenden Abschnitt belegt.
 
 ### Lokale Codex-Nachprüfung von N1
 
@@ -634,6 +634,36 @@ mit 2724 Dateien: jeweils Exit 0 und keine Diagnose. Paketgrenzen lokal
 4957, Cloud 4955 getrennt; ChoiceSource lokal 276. Engine-Struktur
 1098/0, I18n 5987/3/74 und Choice-Selbsttest 21 gelten quellengebunden
 unverändert weiter. Frische getrennte Native-, Shared- und Web-Produktreviews
-sind bestanden. Abschließendes Paketreview und Integration bleiben offen.
+sind bestanden. Der frische unabhängige Paketabschlussreview ist ebenfalls bestanden.
 Die oben genannte Modellbilanz von 138/28197 (+38) bleibt unverändert.
 Keine Browser-, Undo-, Transportlast-, CI-, Performance- oder Gesamtabnahme.
+
+### N1 nach aktuellem main-Abgleich
+
+Akzeptierter eigener Produktcommit a7c60574f9f0a0a4df4335f51ade21296945a0c2.
+Main c5898b4562ffee90d0cb9ce98da4be92b6cfdcaa wurde zuerst konfliktfrei
+in den Arbeitsbranch übernommen. Prüfstand 17949ca5982eeede57c02617ec214069178c5cde,
+Baum 1552878e6a3d1790cb32b740bfd1b67b6fabda54. Alle 35 eigenen
+und 95 fremden geänderten Pfade sind jeweils blobgenau erhalten.
+Der frische unabhängige Integrationsreview ist bestanden.
+
+Wegen geänderter gemeinsamer Ausführungs- und Präsentationspfade
+lokal erneut gezielt ausgeführt: dieselben 38 Native-/Sharedfälle und
+43 Webfälle, alle grün. Dazu sechs vom Reviewer benannte bestehende
+Webfälle für tatsächliche Agendapunktzahlung und Wartungsabgang in
+DE/EN/FR, ebenfalls grün. Insgesamt 87 frisch ausgeführte Fälle auf
+diesem kombinierten Stand, darin weiterhin 16 unveränderte private
+Root-Gegenproben. Kein neuer breiter Nachbartestlauf. Dieselben vier
+Native-/Shared-Einstiege mit 2463 tatsächlichen Programmdateien und
+neun Web-Einstiege mit 2726 Dateien sind ohne Diagnose. ChoiceSource
+276 und Paketgrenzen 4964 frisch grün. Diese lokalen Zahlen bleiben
+von der festen Cloudbasis getrennt. Vier Native-Nachbarn und unveränderte
+Struktur-/I18n-/Choice-Selbsttestbelege weiterhin quellengebunden gültig.
+
+Modell nach main-Abgleich: 138 Dateien/28219 Zeilen; +38 eigenes B15
+und +22 aus fremden Main-Änderungen (credit-payment und event-supplements),
+insgesamt +2542 gegenüber ursprünglichen 25677 Zeilen. Produkt-, Test-
+und Dokumentationsänderungen bleiben getrennt. Keine Gesamtreduktion.
+Tatsächliche spätere Übernahme und Upstreambestätigung sind im privaten
+Integrationsnachweis geführt; daraus folgt keine Browser-, Undo-, CI-,
+Transportlast-, Performance- oder Gesamtabnahme.
