@@ -7,11 +7,12 @@ welchen Verlust muss sie verhindern und welcher andere Siegweg bleibt offen?
 ## Arbeitsstand
 
 **Oberste Priorität hat die vollständige Umstellung aller zehn Planmodule.**
-Nach dem [Umsetzungsplan](#umsetzungsplan-für-maestro) ist
-**1 von 10 Modulen einzeln abgenommen.** Die [Bestandsaufnahme](#bestandsaufnahme-der-zehn-module)
-liegt für alle zehn vor. [Hand und Agenden](#einzelabnahme-von-hand-und-agenden)
-ist abgeschlossen. Als Nächstes folgt Wirtschaft. Für Wirtschaft und
-Wertung liegen Teilnachweise vor. Die [gemeinsame Abnahme](#gemeinsame-abnahme-aller-zehn-module)
+Nach dem [Umsetzungsplan](#umsetzungsplan-für-maestro) sind
+**2 von 10 Modulen einzeln abgenommen.** Auf die [Bestandsaufnahme](#bestandsaufnahme-der-zehn-module)
+folgten [Hand und Agenden](#einzelabnahme-von-hand-und-agenden) und
+[Wirtschaft](#einzelabnahme-der-wirtschaft). Als Nächstes folgt die
+Wertung mit ihrem [Teilnachweis](#wertungsfrist-und-fehlende-credits).
+Die [gemeinsame Abnahme](#gemeinsame-abnahme-aller-zehn-module)
 geht jeder weiteren Optimierung von Bewertung, Suche und Ausführung voraus.
 
 **Die bisherige Schlussprüfung bleibt pausiert.** Nach [Paar 53](#unterbrechungen-der-schlussprüfung)
@@ -163,7 +164,7 @@ vorhandene Funktionen und frühere Gegenproben nutzbar.
 | Modul und Stand | Was Maestro vom Modul braucht | Unterscheidende Gegenproben |
 | --- | --- | --- |
 | Hand und Agenden · `corp.hand_and_agenda_management` · [Abgenommen](#einzelabnahme-von-hand-und-agenden) `4581d8cc8b` | Handbestand, freie und gebundene Karten, Entlastung, zulässige Treffer, Pflichtziehen und HQ-Risiko auch für fremde Einstiege. Abwurf und Verwendung bleiben an die tatsächlichen Karten gebunden. | Gleiche Sicht bei anderer oberster Karte, Suchverzicht mit verfügbarer Operation, Einbau gegen Nachzug und die einzige finanzierte Siegkombination vor und nach dem Abwurf sind geprüft. |
-| Wirtschaft · `corp.economy` · [Teilstand](#finanzierung-verdeckter-kampagnen) `4a4242b852` | Die Finanzierung verdeckter Kampagnen mit endlicher automatischer Auszahlung ist belegt. Grundgeld, Operationen, aktive Quellen und umgeleitete oder gebundene Mittel mit Nettozufluss, Vorleistung, Empfänger und Zahlungszeitpunkt gegenüberstellen. | Grundgeld und *Forderungseinzug* gegen *Helix R-4* und *Forderungseinzug* prüfen. Eine Pfändung oder eine konkurrierende Reserve ändern. Den nach Abwehr tatsächlich freien Betrag bis zur Zahlung verfolgen. |
+| Wirtschaft · `corp.economy` · [Abgenommen](#einzelabnahme-der-wirtschaft) `1961f650a1` | Grundgeld, Operationen, aktive und künftige Quellen nach Kosten, Nettozufluss, Zweckbindung und Fälligkeit unterscheiden. Für jeden Auftrag Empfänger und Zahlungsweg erhalten. | Mit und ohne Pfändung bis zum Rez geprüft. Auch die verfügbare Summe neben verfallenden Credits, die Entnahme vor dem Agendaeinbau und die tatsächliche Anlage über eine gebundene Auswahl sind belegt. |
 | Wertung · `corp.score_agenda` · [Teilstand](#wertungsfrist-und-fehlende-credits) `32e5f94d38` | Die Berechnung von Frist und fehlenden Credits für HQ und Fort ist belegt. Je Kopie und Ort auch Halten, Einbauen, Entwickeln, Werten, Aufschub, Punkte und rechtzeitige Nutzung der Fähigkeit darstellen. | Zwei Agenden oder zwei Orte mit derselben Abwehrreserve vergleichen. Einen Klick, einen Credit oder ein Ziel der Fähigkeit entziehen. Bis zur Wertung, zum Verlust oder zur verpassten Frist prüfen. |
 | Verteidigung · `corp.defend_servers` · Offen | Allein für ICE-Zuteilung, Einbau, Schutz und Aktivierung zuständig. Bezahlbare Kombinationen und Verzicht mit gemeinsamem Preis, verbleibenden Zugriffen und Schutzverlust an anderen Orten ausweisen. | Dieselbe Stellung wie bei der Wertung verwenden. Dasselbe ICE vor HQ, F&E und dem Wertungsfort vergleichen. Sichtbaren Brecher oder Budget ändern und die Prognose mit tatsächlicher Aktivierung, Kosten und Zugriff im Run abgleichen. |
 | Wertungsfort · `corp.establish_scoring_remote` · Offen | Neubau, Wiederverwendung und Austausch je Ort mit Belegung, Freigabe, Frist und Finanzierungsbedarf anbieten. Den Schutz bei der Verteidigung anfragen. | Auch ohne Agenda in HQ den Weg vom Bedarf bis zum gebauten Fort verfolgen. Ein Fort belegen oder seinen Schutz entziehen. Bei späterer Agenda prüfen, ob der reservierte Ort noch frei, bezahlbar und rechtzeitig nutzbar ist. |
@@ -868,7 +869,7 @@ Schritten. Die Zuordnung folgt den [Einstiegen im Prüfablauf](../../runbooks/co
 | Modul | Wo eine Möglichkeit entsteht oder ausscheidet | Was die Vorschau und die Ausführung davon brauchen |
 | --- | --- | --- |
 | Hand und Agenden | `agendaSearchSignals`, `buildCorpHandManagementSignals`, Archivfunktionen, Reaktionen und Auswahlbindungen. Vor dem Scheduler wirken Suchpräferenzen, Platzbedarf, Pflichtziehreserve und konkurrierende Verwendungen. `independentCorpDraw` erfasst gesondert den Grundnachzug. | Vor der Wahl auch den entgangenen Einsatz einer Karte und den bedingten Nutzen eines Treffers kennen. Nach Beobachtung neu planen. Abwurf, Rückführung und begrenzte Konversion an konkrete Karten und den Auftrag binden. |
-| Wirtschaft | `buildCorpEconomySignals` verbindet freie Quellen mit Zahlungsaufträgen. `economySignalCanPropose` und die Bindung an konkrete Quellen begrenzen die Angebote. `independentEconomyInstall` prüft weitere Einbauten. | Geldweg und geförderten Plan im selben Budget verfolgen. Empfänger, Reserve und tatsächliche Zahlung je Zeitpunkt trennen. Die Aktivierung einer Kampagne bleibt eine spätere Wahl. |
+| Wirtschaft | `buildCorpEconomySignals` und `economySignalCanPropose` bestimmen die Angebote und binden Quelle und Zweck. `independentEconomyInstall` prüft weitere Einbauten. `economyAlternative` beurteilt auch fremde Einstiege. `operationFundingTargets` ermittelt den Preis sichtbarer, noch unbezahlbarer Geldoperationen. | Empfänger und Nettozufluss vom Einstieg bis zur tatsächlichen Zahlung verfolgen. Verfall, Pfändung, Pflichtzahlung und Abwehr nur einmal berücksichtigen. Nach Einbau, Rez, Entnahme oder einer Auswahl die verfügbaren Mittel neu bestimmen. |
 | Wertung | `discoverCorpDirectScoreProjects` und `reconcileCorpScoreProjects` behandeln Kopien, Ort, Frist und bestehende Bindungen. `contestedScoreFrame` öffnet einzelne Vergleiche erneut. | Die Wertung liefert die Frist auch für eine gehaltene Agenda. Bei Einbau, Fortschritt, Zahlung und Belohnung den tatsächlichen Empfänger einschließlich seiner Unterstützung verfolgen. |
 | Verteidigung | `buildCorpDefenseProtectionSignals` und `corpDefensePlanningPortfolio` ordnen Einbauvarianten, feste Aufträge und Reserven. Die separate Prüfung einzelner ICE kann weitere Routen erschließen. | Zentrale, Wertungsort und andere Empfänger teilen Mittel. Vorschau mit tatsächlicher Aktivierung, Verzicht und Zugriff am betreffenden Fort abgleichen. |
 | Wertungsfort | `buildCorpScoringRemoteDiscovery` berücksichtigt Belegung, Nutzung durch die Wertung und verfügbare Unterstützung. Der Plan kann ohne ausführbaren eigenen Schritt fortbestehen. | `remoteResourceGaps` reicht den Bedarf weiter. Die Verteidigung baut das ICE. Bei Ortswechsel, tatsächlichem Bau und Belegung den Bedarf des ursprünglichen Plans prüfen. |
@@ -959,6 +960,74 @@ Fristen. Eine Wirkung mit ungeklärtem Ersatz oder weiteren Auswahlen
 erhält keinen pauschalen Ziehwert. Die [gemeinsame Prüfung](#gemeinsame-abnahme-aller-zehn-module)
 mit den übrigen neun Modulen, die Antwortzeiten und die Spielstärke
 bleiben offen. Die bisherige Schlussprüfung bleibt pausiert.
+
+### Einzelabnahme der Wirtschaft
+
+**Abgenommen auf `1961f650a1`.** Der [Teilnachweis für verdeckte Kampagnen](#finanzierung-verdeckter-kampagnen)
+bleibt gültig. [Wirtschaft](corp-plan-contracts.md#wahl-der-geldquelle-und-des-finanzierungszwecks)
+liefert Oldboy weiter die Empfehlung mit ihrem Finanzierungszweck.
+Für Maestro beschreibt sie zusätzlich die wirtschaftliche Wirkung jedes
+freien Einstiegs, auch wenn ein anderer Plan oder der direkte Ausführer
+ihn anbietet. Der [Zugplaner](turn-campaign-planner.md#fachgrößen-im-freien-vergleich-von-maestro)
+verfolgt die Mittel bis zur Verwendung. Die erste gemeinsame Abweichung
+lag bereits beim Erzeugen der Angebote. Beide Bots rechneten bei einer
+Operationsvorbereitung mit zweckgebundenen Credits. Die Korrektur gilt
+auch bei der erneuten Prüfung des gewählten Schritts.
+
+| Aufgabe | Beobachtung und Gegenprobe |
+| --- | --- |
+| [Verfügbarer Betrag](../../../packages/ai/src/corp/economy/funding-alternatives.native.test.ts) | *Staatsauftrag* stellt drei Credits für Einbau und Rez bereit. Bei einem freien Credit galt ein Geldklick zuvor als ausreichende Vorbereitung für *Forderungseinzug*. Bei vier freien Credits fehlte diese Vorbereitung. Jetzt scheidet der erste Weg aus. Im zweiten nehmen beide Bots Geld, spielen die Operation für fünf und behalten nach dem Verfall neun Credits. Eine fällige Pflichtzahlung hat weiter Vorrang. |
+| [Mehrere Geldklicks](../../../packages/ai/src/corp/economy/funding-alternatives.native.test.ts) | Bei drei Credits und drei Klicks endete die Vorschau des Geldwegs mit sechs Credits. Jetzt nimmt Maestro in der Teststellung zweimal Grundgeld und spielt dann *Forderungseinzug*. Das Guthaben steigt von drei auf vier, fünf und schließlich neun Credits. Die Entnahme des letzten Credits einer *BBS-Flüsterkampagne* eröffnet denselben Weg. Maestro wählt Grundgeld und behält die Quelle. Beginnt die Corp mit drei Credits und wird ein Credit gepfändet, reichen dieselben Klicks nur bis fünf. |
+| [Letzter Klick](../../../packages/ai/src/simulation/meister-install-window.native.test.ts) | Nach einer Entnahme prüft Maestro denselben Agendaeinbau wie nach Grundgeld. Von elf Credits sind sieben für den gemeinsamen Rez reserviert. Vier bleiben für die Entwicklung. Der Weg scheidet aus. Bei zwölf bleiben die nötigen fünf. Sowohl die direkte Entnahme eines Credits als auch eine vom Modul empfohlene Entnahme von zwei erreichen bei passendem Ausgangsbetrag den Vergleich derselben Kopie. |
+| [Anlage und Zuteilung](../../../packages/ai/src/simulation/meister-money-clicks.native.test.ts) | Mit *Investmentgesellschaft* kann derselbe Geldklick einen Credit auszahlen oder zwei auf die Karte legen. Die Vorschau hält vor der Auswahl an. Auch die Verwendungsrechnung wartet jetzt auf die Gutschrift. Im Prüffall legt Maestro über denselben Plan zwei Credits an. Das Guthaben bleibt bei 25. Getrennte Kontrollen prüfen die Auszahlung und den Erhalt der Bindung. |
+| [Finanzierung anderer Pläne](../../../packages/ai/src/corp/economy/funding-alternatives.native.test.ts) | Beide zulässigen ICE-Verkäufe liefern Erlös, verkaufte Position und verbleibenden Schutz für den konkreten Empfänger. Für eine Agenda erhalten beide einen Preis. Für eine Falle erreichen sie den Vergleich, dessen lineare Bewertung diesen Zweck noch nicht erfasst. Bei Verteidigungsbedarf verkaufen beide Bots genau ein ICE. *Nachtschicht* deckt von drei Credits zwei, bei einer Pfändung nur einen. |
+
+**Abwehr bis zur Zahlung.** Mit vier Credits und zwei Klicks erreichen
+[beide Geldwege](../../../packages/ai/src/corp/economy/funding-alternatives.native.test.ts)
+Maestros Vergleich. Grundgeld und *Forderungseinzug* ergeben neun Credits,
+*Helix R-4* und *Forderungseinzug* elf. Beide Bots wählen die zweite
+Folge. Auch mit einem *Rauschwall* vor F&E wählt Maestro *Helix R-4*.
+Beim kontrollierten Run bezahlt die Corp auf beiden Wegen drei Credits
+für den Rez. Auf dem vorgegebenen Grundgeldweg bleiben sechs, auf dem
+gewählten Weg acht. Wird ein Credit gepfändet, reicht Grundgeld nicht
+mehr. *Helix R-4* bringt das Guthaben auf sechs, die Operation auf zehn.
+Nach dem Rez bleiben sieben. Die Zahlungen stimmen mit der Vorschau überein.
+Beim [Planwechsel](../../../packages/ai/src/corp/defense/defense-protection-review.native.test.ts)
+zählt eine schon wirksame günstigere Abwehr. Ein freier Geldklick
+schließt nur die nach Abzügen noch erreichbare Lücke.
+
+**Grenze der Bewertung.** Trotz der bekannten Restbeträge erhalten die
+beiden Geldwege ohne Pfändung denselben Preis. Der allgemeine
+[Liquiditätswert](../../../packages/ai/src/simulation/corp-linear-comparison.ts)
+steigt nur bis zwei frei verfügbaren Credits. Ohne weiteren belegten
+Bedarf entscheidet hier die bisherige Empfehlung. Für die spätere
+Bewertungsprüfung bleibt die Frage, wann ein zusätzlicher Vorrat über
+diese Grenze hinaus einen konkreten Vorteil bringt. Die Gewichte, die
+Wahl bei Gleichstand und das Suchbudget bleiben unverändert.
+
+**Weitere Quellen und gebundene Fenster.** Die Gegenproben unterscheiden
+[wiederholbare und automatische Einnahmen](../../../packages/ai/src/corp/economy/repeatable-income.native.test.ts),
+[bedingten Ertrag am Zuganfang](../../../packages/ai/src/corp/economy/conditional-start-income.native.test.ts)
+und [Einkommen nach einem erfolglosen Run](../../../packages/ai/src/corp/economy/anika-pell.native.test.ts).
+Bei [endlichem Vorrat](../../../packages/ai/src/corp/economy/hosted-credit-reserve.native.test.ts)
+gehören Einbau, Rez, Aufladen, Reihenfolge und Auszahlungswahl zur
+jeweiligen Quelle. [Veraltete Belege](../../../packages/ai/src/corp/economy/meta-565-hosted-bank-horizon.native.test.ts)
+und bereits verbrauchte [Fortschrittsbelohnungen](../../../packages/ai/src/corp/score/normal-advance-score-planning.native.test.ts)
+tragen keine weitere Zahlung. Beide Bots [reparieren](../../../packages/ai/src/runtime/maintenance-strategy.native.test.ts)
+die gestörte Quelle. Die nächste Auszahlung erfordert ein neues Angebot.
+Bei *Konzernbonus* erkennt Maestro den sofortigen Zusatzklick. Die
+Engine liefert dafür keine vollständige Zugvorschau. Die vorgegebene
+Aktivierung verbraucht einen Marker und erhöht nur die Klickzahl.
+[Angebote vor der Pflichtziehung](../../../packages/ai/src/simulation/proteus-ai-board-member-plan.test.ts)
+bleiben an ihre Reihenfolge gebunden.
+
+**Prüfumfang.** 477 unterschiedliche gezielte Fälle aus 32 Dateien
+bestanden, einschließlich der [Zahlungsfolge bis zur Wertung](../../../packages/ai/src/simulation/meister-rd-funding.native.test.ts)
+bei geänderter verdeckter Reihenfolge in F&E. Die direkte Typprüfung der
+20 geänderten TypeScript-Dateien und `corepack pnpm check:ai` bestanden.
+Die kontrollierten Fortsetzungen mit Replay prüfen die Zahlungswege.
+Die [gemeinsame Abnahme](#gemeinsame-abnahme-aller-zehn-module), Antwortzeit
+und Spielstärke bleiben offen. Die Schlussprüfung bleibt pausiert.
 
 ### Umstellung aller zehn Planmodule
 
