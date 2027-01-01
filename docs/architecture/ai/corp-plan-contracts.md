@@ -8372,7 +8372,11 @@ kann den Preis auch nach mehreren Schritten erreichen. Dafür genügt
 zunächst die belegte feste Zahlung für eine sichtbare eigene Kopie.
 Erst das aktuelle Engine-Angebot und die erneute Prüfung durch den
 zuständigen Plan erlauben den nächsten Schritt. Ein zugewiesener Auftrag
-behält seine konkrete Kopie und seinen Zweck.
+behält seine konkrete Kopie und seinen Zweck. Nach einem freien Geldeingang kann
+die [Wertung](turn-campaign-planner.md#fachgrößen-im-freien-vergleich-von-maestro)
+einen bislang fehlenden Agendaeinbau in der erreichten Stellung
+bestätigen. Ein Geldauftrag für das Fort oder eine akute Gefahr für
+HQ sind dafür keine Voraussetzung.
 
 Bei wiederholbarem Einkommen für einen Klick ohne zusätzliche Kosten
 oder Verbrauch der Quelle erhöht der Überschuss den Wert der Vorbereitung
