@@ -65,6 +65,17 @@ if (process.argv.includes("--self-test")) {
   process.exit(0);
 }
 
+// Each owner states whether a card lands face up and which consequences follow.
+// Projections listed here work on a copied state that no player receives.
+const discardPileOwners = new Set([
+  "game/state/move-card.ts",
+  "game/state/zone-mutation.ts",
+  "mechanics/program-reserve-departure.ts",
+  "game/board/board-state-action-execution.ts",
+  "game/view/runner-access-agenda-impact-quote.ts",
+  "game/view/visible-ice-strength-pulse-quote.ts",
+]);
+
 const productionFiles = collectSourceFiles(engineRoot);
 const productionFileSet = new Set(productionFiles);
 const graph = new Map(productionFiles.map((file) => [file, new Set()]));
@@ -100,6 +111,14 @@ for (const file of productionFiles) {
         `${relativeEnginePath(file)} captures ${dependencySnapshots} runtime dependency object destructuring snapshot(s)`,
       );
   }
+  if (
+    !discardPileOwners.has(relativeEnginePath(file)) &&
+    !relativeEnginePath(file).startsWith("test-fixtures/")
+  )
+    for (const pile of directDiscardPileWrites(source))
+      findings.push(
+        `${relativeEnginePath(file)} puts cards into ${pile} itself; use moveCard or an owner in game/state/zone-mutation.ts`,
+      );
   for (const statement of source.statements) {
     if (!isModuleDeclaration(statement)) continue;
     const specifier = statement.moduleSpecifier;
@@ -507,6 +526,25 @@ function signature(entries) {
   return entries.slice().sort().join("|");
 }
 
+function directDiscardPileWrites(source) {
+  const piles = new Set();
+  const visit = (node) => {
+    if (
+      ts.isCallExpression(node) &&
+      ts.isPropertyAccessExpression(node.expression) &&
+      ["push", "unshift", "splice"].includes(node.expression.name.text)
+    ) {
+      const pile = /(?:^|\.)(runner\.heap|corp\.archives)$/.exec(
+        node.expression.expression.getText(source),
+      );
+      if (pile) piles.add(pile[1]);
+    }
+    ts.forEachChild(node, visit);
+  };
+  visit(source);
+  return [...piles].sort();
+}
+
 /** Tests count as consumers: they read a binding to reach the composed engine. */
 function engineSourcesImporting(moduleName) {
   const pending = [engineRoot];
@@ -518,8 +556,7 @@ function engineSourcesImporting(moduleName) {
       if (entry.isDirectory()) pending.push(file);
       else if (entry.name.endsWith(".ts")) {
         const text = readFileSync(file, "utf8");
-        if (text.includes(moduleName))
-          sources.push(parseSource(file, text));
+        if (text.includes(moduleName)) sources.push(parseSource(file, text));
       }
     }
   }
@@ -542,18 +579,32 @@ function unusedRuntimePortBindings(bindings, consumers) {
       if (named && ts.isNamespaceImport(named)) namespaces.add(named.name.text);
       else if (named)
         for (const element of named.elements)
-          imports.set(element.name.text, (element.propertyName ?? element.name).text);
+          imports.set(
+            element.name.text,
+            (element.propertyName ?? element.name).text,
+          );
     }
     const visit = (node) => {
       if (ts.isImportDeclaration(node)) return;
-      if (ts.isIdentifier(node) && imports.has(node.text) &&
-          !(ts.isPropertyAccessExpression(node.parent) && node.parent.name === node) &&
-          !(ts.isPropertyAssignment(node.parent) && node.parent.name === node))
+      if (
+        ts.isIdentifier(node) &&
+        imports.has(node.text) &&
+        !(
+          ts.isPropertyAccessExpression(node.parent) &&
+          node.parent.name === node
+        ) &&
+        !(ts.isPropertyAssignment(node.parent) && node.parent.name === node)
+      )
         used.add(imports.get(node.text));
-      if ((ts.isPropertyAccessExpression(node) || ts.isElementAccessExpression(node)) &&
-          ts.isIdentifier(node.expression) && namespaces.has(node.expression.text)) {
+      if (
+        (ts.isPropertyAccessExpression(node) ||
+          ts.isElementAccessExpression(node)) &&
+        ts.isIdentifier(node.expression) &&
+        namespaces.has(node.expression.text)
+      ) {
         if (ts.isPropertyAccessExpression(node)) used.add(node.name.text);
-        else if (ts.isStringLiteral(node.argumentExpression)) used.add(node.argumentExpression.text);
+        else if (ts.isStringLiteral(node.argumentExpression))
+          used.add(node.argumentExpression.text);
       }
       ts.forEachChild(node, visit);
     };
@@ -660,6 +711,17 @@ function runSelfTest() {
   )
     throw new Error(
       "engine source structure self-test failed: declarative contracts",
+    );
+
+  const pileWrites = directDiscardPileWrites(
+    parseSource(
+      "piles.ts",
+      "host.state.runner.heap.push(id); state.corp.archives.unshift(id); state.runner.grip.push(id);",
+    ),
+  );
+  if (signature(pileWrites) !== "corp.archives|runner.heap")
+    throw new Error(
+      "engine source structure self-test failed: direct discard pile write",
     );
 
   const unusedBindings = unusedRuntimePortBindings(

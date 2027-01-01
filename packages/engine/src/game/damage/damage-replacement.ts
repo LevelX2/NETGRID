@@ -1,3 +1,4 @@
+import { moveCard } from "../state/move-card";
 import { recordMarkerResult } from "./marker-result";
 import { openRemainingDamageWindows } from "./after-replacement";
 import { recordRunnerOwnDepartureDamageReceipt } from "./runner-own-departure-damage-receipts";
@@ -31,9 +32,7 @@ import {
   drawRunnerCard,
   hasReplacementConflict,
   mustArrayValue,
-  mustInstance,
   numberPayload,
-  removeFromAllZones,
   sanitizeId,
   trashRunnerInstalledCardToHeap,
   damageTypePayload,
@@ -515,14 +514,7 @@ export function resolveIdentityDonorReplacement(
   windowConsumeReplacementCandidate(state, candidate.candidateId);
   const originalAmount = numberPayload(event, "amount");
   const definition = definitionFor(state, cardId);
-  removeFromAllZones(state, cardId);
-  state.runner.heap.push(cardId);
-  state.cardInstances[cardId] = {
-    ...mustInstance(state.cardInstances, cardId),
-    faceup: true,
-    rezzed: true,
-    zone: { side: "runner", zone: "heap" },
-  };
+  moveCard(state, cardId, { side: "runner", zone: "heap" }, { faceup: true, rezzed: true });
   const before = state.corp.badPublicity;
   const badPublicityAdded = addRunnerCausedBadPublicity(state, 2, definition.id);
   legalAction.payload = {
@@ -584,14 +576,7 @@ export function resolveGripFlatlineTagReplacement(
   const originalAmount = numberPayload(event, "amount");
   const removedTags = state.runner.tags;
   const coreDamageRemoved = state.runner.coreDamage;
-  removeFromAllZones(state, cardId);
-  state.runner.heap.push(cardId);
-  state.cardInstances[cardId] = {
-    ...mustInstance(state.cardInstances, cardId),
-    faceup: true,
-    rezzed: true,
-    zone: { side: "runner", zone: "heap" },
-  };
+  moveCard(state, cardId, { side: "runner", zone: "heap" }, { faceup: true, rezzed: true });
   if (source.resolution.removeAllCoreDamage) state.runner.coreDamage = 0;
   const targetHandSize = source.resolution.refreshGripToMax
     ? maxHandSize(state, "runner")
@@ -666,14 +651,7 @@ export function resolveInstalledFlatlinePreventionReplacement(
   const gripCardsLost = state.runner.grip.length;
   if (source.resolution.trashAllGrip)
     for (const gripCardId of state.runner.grip.slice()) {
-      removeFromAllZones(state, gripCardId);
-      state.runner.heap.push(gripCardId);
-      state.cardInstances[gripCardId] = {
-        ...mustInstance(state.cardInstances, gripCardId),
-        faceup: true,
-        rezzed: true,
-        zone: { side: "runner", zone: "heap" },
-      };
+      moveCard(state, gripCardId, { side: "runner", zone: "heap" }, { faceup: true, rezzed: true });
     }
   if (source.resolution.removeAllCoreDamage) state.runner.coreDamage = 0;
   state.runner.maxHandSize = Math.max(

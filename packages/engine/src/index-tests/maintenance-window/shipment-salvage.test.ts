@@ -135,7 +135,7 @@ it("can salvage a Runner part without trashing or removing its source", () => {
     playSparePartRun(runner.state, runner.event),
   );
   const after = applyChoice(open, "runner", f.target);
-  expect(after.runner.heap[0]).toBe(f.target);
+  expect(after.runner.heap.at(-1)).toBe(f.target);
   expect(after.runner.rig.programs).toContain(f.source);
   expect(after.cardInstances[f.target]!.programReserve).toBeUndefined();
   expect(after.runner.credits).toBe(13);

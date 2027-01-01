@@ -79,6 +79,7 @@ import { corpCentralRezShortfall } from "../corp/defense/corp-defense-domain-sig
 import { corpAgendaSafekeepingCreditReserve } from "../corp/defense/agenda-safekeeping-reserve";
 import type { CorpScoreProjectSignal } from "./corp-score-contracts";
 import { scoreDevelopmentForHead } from "../corp/score/score-development-projection";
+import { corpRootExit } from "./corp-root-availability";
 import { scoreMilestoneBoundary } from "../corp/score/score-milestone-boundary";
 import { PlanResolutionFailure } from "./plan-resolution-failure";
 import { candidatePreservesMandatoryCreditObligation } from "./turn-remainder-search";
@@ -3059,6 +3060,7 @@ function offersForHeads(params: {
   moduleSelectedActionId: string;
   moduleSelectedPlanInstanceId: string;
 }): TurnRemainderSearchOffer[] {
+  const actions = currentLegalActionsById(params.input);
   const candidateIdsByActionId = new Map<string, string[]>();
   for (const head of params.heads) {
     const actionId = head.currentBinding.actionId;
@@ -3080,10 +3082,10 @@ function offersForHeads(params: {
     if (!step) return [];
     const { candidate, projection: currentStepProjection, requiredCredits: mandatoryCredits } = step;
     const paidExit = candidate.semanticActionType === "corp.defense.paid_fort_ice_strength";
-    const action = paidExit
-      ? params.input.legalActions.find((a) => a.actionId === candidate.actionId)
-      : undefined;
-    const turnExitCredits = action
+    const action = actions.get(candidate.actionId);
+    const target = action?.type === "install_card" ? action.payload?.serverId : undefined;
+    const rootExit = action && corpRootExit(params.input, action);
+    const turnExitCredits = paidExit && action
       ? projectedNextRunnerWindow(params.input, action)?.own.credits
       : undefined;
     if (
@@ -3140,6 +3142,7 @@ function offersForHeads(params: {
         head,
         pendingCentralInstall,
         order,
+        rootExit === "recheck",
       );
       const boundaryMustBeImmediate =
         boundary !== undefined &&
@@ -3194,6 +3197,10 @@ function offersForHeads(params: {
           ? { dependencyCandidateIds, rootEligible: false }
           : {}),
         ...(continuationScope ? { continuationScope } : {}),
+        ...(rootExit ? { rootExit } : {}),
+        ...(typeof target === "string" && target !== "new_remote"
+          ? { requiresServer: target }
+          : {}),
         incompatibleCandidateIds: [
           ...new Set([
             // These are alternative uses of the same pre-installation budget.
@@ -3398,6 +3405,7 @@ function boundaryForCandidate(
   head: TurnPlanningHeadCandidate,
   pendingCentralInstall: boolean,
   order: CorpFundingOrder | undefined,
+  recheckRoot: boolean,
 ): BoundaryActionAssessment | undefined {
   if (head && isExactScoreRootHead(head)) {
     const scoreBoundary = scoreMilestoneBoundary(input, candidate);
@@ -3413,6 +3421,15 @@ function boundaryForCandidate(
       input.playerView.own.clicks - (candidate.costProfile.clickCost ?? 0),
     ),
   };
+  if (recheckRoot) {
+    return assessTurnObservationBoundary({
+      boundaryKind: "projection_not_supported",
+      remainingActionCapacity,
+      residualTurnValueBasis: "remaining_capacity",
+      immediateOutcomeCodes: ["corp_root_change_requires_revalidation"],
+      uncertainty: [{ code: "post_action_root_availability_unknown" }],
+    });
+  }
   if (
     head.moduleId === "corp.economy" &&
     head.rootPlanModuleId === "corp.punish_campaign"

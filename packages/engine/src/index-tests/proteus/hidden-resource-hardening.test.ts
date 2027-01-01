@@ -2803,6 +2803,12 @@ describe("PRO012 hidden resource prevention and sabotage", () => {
     const addedArchives = state.corp.archives.filter((id) => !beforeChoice.corp.archives.includes(id));
     expect(removedHq).toHaveLength(2);
     expect([...addedArchives].sort()).toEqual([...removedHq].sort());
+    // A discard from HQ stays face down: the Runner learns only the number.
+    for (const id of addedArchives)
+      expect(state.cardInstances[id]).toMatchObject({
+        faceup: false,
+        rezzed: false,
+      });
     expect(state.randomCounter).toBe(randomBefore + 3);
     expect(state.eventLog.at(-1)?.publicPayload).toMatchObject({
       hiddenResourcePostMeatDamageDecision: "apply",

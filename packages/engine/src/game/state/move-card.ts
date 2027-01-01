@@ -31,7 +31,8 @@ export function moveCard(
   to: OutOfPlayZoneRef,
   face: {
     faceup: boolean;
-    rezzed: boolean;
+    /** Unchanged when omitted. */
+    rezzed?: boolean;
     controller?: Side;
     /** Position in the target pile; the end of the pile by default. */
     index?: number;
@@ -57,7 +58,7 @@ export function moveCard(
     ...cardInstanceWithoutCounters(departed),
     ...(face.controller ? { controller: face.controller } : {}),
     faceup: face.faceup,
-    rezzed: face.rezzed,
+    rezzed: face.rezzed ?? departed.rezzed,
     zone: to,
   };
   clearDepartedBreakerStrength(state, cardId);

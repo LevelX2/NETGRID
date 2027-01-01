@@ -20,8 +20,10 @@ Die [17 Credits für HQ bei 72](#alle-credits-für-den-schutz-von-hq)
 verteuerten den Zugriff und erschwerten einen anschließenden Run auf
 F&E. Ein Fehler im gespielten Fall ist nicht belegt. Bei bekannter
 Agenda in HQ kann derselbe Rez einen Wertungstermin kosten.
-Offen bleiben insbesondere die [fünf Fälle aus TRQ 12](#fünf-prüfstellungen-aus-trq-12)
-und die beiden [BBS-Fälle](#zusätzliche-prüfungen-für-modulübergreifende-zugfolgen).
+Die [BBS-Korrekturen](#bbs-flüsterkampagne-nach-den-drei-korrekturen) sichern
+die Verfügbarkeit der Quelle und die Auszahlung im Einbauzug. Bei der
+Ortswahl bleibt der Preis für die verdrängte Quelle offen.
+Weitere Prüfstellungen liefern die [fünf Fälle aus TRQ 12](#fünf-prüfstellungen-aus-trq-12).
 
 Auf die [Bestandsaufnahme](#bestandsaufnahme-der-zehn-module) folgten
 [Hand und Agenden](#einzelabnahme-von-hand-und-agenden),
@@ -1712,12 +1714,12 @@ rechtfertigt, bleibt bei vollständigen Angeboten eine Bewertungsfrage.
 
 #### Zusätzliche Prüfungen für modulübergreifende Zugfolgen
 
-**Auf `fc25771371` geprüft. Die gemeinsame Abnahme bleibt offen.**
-Bei der [Auszahlung im Einbauzug](#die-erste-auszahlung-im-einbauzug)
-fehlt ein legaler Weg im Vergleich. Beim [Austausch](#auszahlung-nach-dem-austausch)
-zählt die Restzugsuche eine unmögliche Entnahme. Die folgenden Fragen
-gelten auch für andere Karten mit denselben Abhängigkeiten. Nach einer
-Korrektur jeweils Empfehlung, Suche, Bewertung und Ausführung nachprüfen.
+**Die [drei BBS-Korrekturen](#bbs-flüsterkampagne-nach-den-drei-korrekturen)
+sind geprüft. Die gemeinsame Abnahme bleibt offen.** Auf `fc25771371`
+fehlte eine legale Auszahlung, nach dem Austausch zählte eine unmögliche
+Entnahme und bei Gleichstand ging der gemessene Rez verloren. Die
+folgenden Fragen gelten auch für andere Karten mit denselben
+Abhängigkeiten.
 
 1. **Was fällt vor dem Vergleich weg?** Bei der [ersten Auszahlung](#die-erste-auszahlung-im-einbauzug)
    zwei und drei Klicks vergleichen. Ist ein Weg regeltechnisch unmöglich,
@@ -4528,6 +4530,47 @@ sowie [aktuellem Entnahmerecht](../../../packages/ai/src/corp/economy/funding-al
 bestanden. Der Test mit zwei Auszahlungen schränkt die ICE-Angebote ein.
 Die freie Folgewahl bei 20 und der Verlust einer anderen Quelle beim
 Austausch werden dadurch nicht geprüft.
+
+#### BBS-Flüsterkampagne nach den drei Korrekturen
+
+Die drei Fehler betrafen die Voraussetzungen einer Zugfolge, die Suche
+nach einer Auszahlung und die nächste freie Wahl. Die Preisfunktion und
+die örtlichen Zuschläge der Bestrafungsplanung bleiben gleich. Die
+[neuen Prüfstellungen](../../../packages/ai/src/simulation/meister-campaign-availability.native.test.ts)
+kommen ohne die private Aufzeichnung aus.
+
+| Stellung | Ergebnis der erneuten freien Wahl |
+| --- | --- |
+| [33 mit dem letzten Klick](#einbauort-und-verlust-einer-einnahmequelle) | Austausch und Neubau erreichen die reguläre Suche getrennt. Maestro ersetzt die Kampagne mit zehn gespeicherten Credits weiterhin durch *Stadtüberwachung*. Der Verlust hat noch keinen Vergleichspreis. |
+| [33 mit einem zusätzlichen Klick](#auszahlung-nach-dem-austausch) | Maestro entnimmt zuerst zwei Credits und tauscht dann. Er endet mit sechs freien Credits und fünf Handkarten. Nach dem Austausch ist die alte Quelle gesperrt. Der separate Einbau mit anschließender Entnahme bleibt möglich und lässt acht Credits auf der Karte. |
+| [108 mit zwei Klicks](#die-erste-auszahlung-im-einbauzug) | Alle vier vorhandenen Forts und der Neubau erreichen Einbau, Rez und eine Entnahme im Vergleich. Der Weg liefert fünf freie Credits, fünf Handkarten und 14 Credits auf der Karte. Maestro nimmt weiterhin zweimal Grundgeld. Der Stand mit fünf Credits und sechs Handkarten hat noch eine offene Abwurfentscheidung. |
+| 108 mit einem zusätzlichen Klick | Die Suche erreicht an allen fünf Orten zwei Entnahmen und sieben freie Credits. Maestro wählt Grundgeld, Einbau in Fort 1, Rez und *Konzernkrieg* in Fort 2. Ihm bleiben vier Credits und vier Handkarten. |
+| [19 bis 22 mit fortgeschriebenem Plangedächtnis](#welche-fortsetzung-nach-dem-einbau-gewinnt) | Auf den Einbau folgen der kostenlose Rez und zwei Entnahmen. Das ergibt vier freie Credits und zwölf auf der Karte. Zuvor waren es drei und 14. |
+
+Bei 33 vergleicht der [Zugplaner](../../../packages/ai/src/plans/corp-root-availability.ts)
+die bekannten Karten vor und nach genau dieser Aktion. Auch bei zwei
+gleichen Karten in einem Fort zählt die tatsächlich entfernte Kopie.
+Leert die Entnahme den letzten Vorrat von zwei Credits und verschwindet
+das Fort, entfällt auch der dort angebotene Einbau. Fehlt der Nachweis
+über die neue Belegung, endet diese Vorschau am fraglichen Schritt.
+
+Bei 108 bleibt der Einbau für die Wirtschaft mit zwei Klicks gleichauf
+mit Grundgeld. Die [Suche](../../../packages/ai/src/plans/corp-position-search.ts)
+prüft den Rez auch nach einer Empfehlung der Handplanung und nach einer
+direkten Aktion. Bei 20 bleiben beide Preise bei −4. Die
+[freie Prognose](../../../packages/ai/src/plans/corp-free-forecast.ts)
+liefert jetzt den gemessenen Rez zur erneuten Prüfung. Die abweichende
+Empfehlung für Grundgeld verliert damit ihren alleinigen Vorrang im
+Gleichstand. Nach dem Rez und nach der ersten Entnahme prüft Maestro
+die jeweils nächste Auszahlung erneut.
+
+Die Nachstellungen ab 33, 108 und 19 sowie die beiden Varianten mit
+einem zusätzlichen Klick liefen in beiden Angebotsreihenfolgen mit
+dem vorherigen Planstand. Die Engine bestätigte die Folgen und den
+Endzustand im Replay. Die folgenden Einzelbefunde beschreiben den
+Ausgangsstand. Offen bleiben der Wert der verdrängten Einkommensquelle,
+der Vergleich über die Abwurfentscheidung hinweg und die Spielstärke
+der jeweiligen Ortswahl.
 
 #### Einbauort und Verlust einer Einnahmequelle
 

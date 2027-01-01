@@ -1,4 +1,5 @@
 import { actionCreditCost } from "../../mechanics/action-cost";
+import { moveCard } from "../state/move-card";
 import { corpOperationOrigin, scoredAgendaHostedOperationIds } from "../../mechanics/corp-operation-origin";
 import {
   corpIceRezPaymentBalance,
@@ -40,7 +41,6 @@ import {
 } from "../state/card-server-lookup";
 import { spendClick, spendCredits } from "../state/economy-mutation";
 import { nextCanonicalRemoteServerId } from "../state/remote-server-id";
-import { removeFromAllZones } from "../state/zone-mutation";
 import { buildLegalAction } from "../turn/action-builders";
 import { corpNewDataFortCreationLocked } from "../turn/corp-data-fort-lock";
 import { buildCorpRootRezAction } from "../turn/corp-root-rez-action";
@@ -573,13 +573,12 @@ function afterOperation(
   const projected = copy(state);
   spendClick(projected, "corp");
   spendCredits(projected, "corp", cost);
-  removeFromAllZones(projected, sourceId);
-  projected.corp.archives.push(sourceId);
-  Object.assign(projected.cardInstances[sourceId]!, {
-    faceup: true,
-    rezzed: true,
-    zone: { side: "corp", zone: "archives" },
-  });
+  moveCard(
+    projected,
+    sourceId,
+    { side: "corp", zone: "archives" },
+    { faceup: true, rezzed: true },
+  );
   return projected;
 }
 export function multicompileOffers(

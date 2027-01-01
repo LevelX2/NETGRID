@@ -9,7 +9,7 @@ import {
 import { shuffleRunnerStackAndRefreshZones } from "../hidden-zone/runner-stack-shuffle";
 import { definitionFor } from "./card-server-lookup";
 import { shuffleStateIds } from "./draw-random";
-import { removeFromAllZones } from "./zone-mutation";
+import { moveCard } from "./move-card";
 
 export const RUNNER_STACK_RECALL_CHOICE = "operation.runner_stack_recall";
 export const RUNNER_STACK_RECALL_TRASH = "operation_runner_stack_recall_trash";
@@ -46,16 +46,12 @@ export function finishRunnerStackRecall(
     (id) => state.cardInstances[id]?.definitionId === chosenDefinitionId,
   );
   for (const id of stackCopies) {
-    const card = state.cardInstances[id]!;
-    removeFromAllZones(state, id);
-    state.runner.heap.push(id);
-    state.cardInstances[id] = {
-      ...card,
-      faceup: true,
-      rezzed: true,
-      controller: "runner",
-      zone: { side: "runner", zone: "heap" },
-    };
+    moveCard(
+      state,
+      id,
+      { side: "runner", zone: "heap" },
+      { faceup: true, rezzed: true, controller: "runner" },
+    );
   }
   state.runner.stack = shuffleRunnerStackAndRefreshZones({
     stack: state.runner.stack,

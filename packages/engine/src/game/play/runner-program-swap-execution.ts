@@ -1,3 +1,4 @@
+import { moveCard } from "../state/move-card";
 import {
   assertRunnerHeapTopPlay,
   removeRunnerHeapPlayedPrep,
@@ -111,16 +112,16 @@ export function executeRunnerProgramSwap(
   if (!state.runner.grip.includes(returnId))
     throw new Error("runner_program_swap_return_cost_failed");
   if (binding.actionType === "play_event") {
-    services.removeFromAllZones(sourceId);
-    if (playedFromHeap) removeRunnerHeapPlayedPrep(state, action, sourceId);
-    else {
-      state.runner.heap.push(sourceId);
-      state.cardInstances[sourceId] = {
-        ...binding.source,
-        faceup: true,
-        zone: { side: "runner", zone: "heap" },
-      };
-    }
+    if (playedFromHeap) {
+      services.removeFromAllZones(sourceId);
+      removeRunnerHeapPlayedPrep(state, action, sourceId);
+    } else
+      moveCard(
+        state,
+        sourceId,
+        { side: "runner", zone: "heap" },
+        { faceup: true },
+      );
   }
   state.pendingRunnerProgramSwap = {
     originActionId: action.actionId,
