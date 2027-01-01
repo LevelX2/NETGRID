@@ -1,3 +1,7 @@
+import {
+  runnerDrawTaxCreditsRequired,
+  visibleRunnerDrawTaxSourceCosts,
+} from "@netgrid/engine";
 import type {
   AiDecisionInput,
   LegalAction,
@@ -10,11 +14,16 @@ import type { RunnerDevelopmentSignal } from "./development-types";
 import type { ActionSemanticCandidate } from "../../action-semantic-candidate-types";
 import { PlanResolutionFailure } from "../../plans/plan-resolution-failure";
 
-function usefulReward(o: RunnerInstallationRewardOption) {
+function usefulReward(
+  input: AiDecisionInput,
+  o: RunnerInstallationRewardOption,
+) {
   return (
     o.draw.projectedNetHandDelta > 0 &&
-    o.draw.projectedGrossDrawCount * o.draw.visibleDrawTaxSourceCount <=
-      o.creditsAfterInstall &&
+    runnerDrawTaxCreditsRequired(
+      o.draw.projectedGrossDrawCount,
+      visibleRunnerDrawTaxSourceCosts(input.playerView.servers),
+    ) <= o.creditsAfterInstall &&
     o.handCountAfterInstall + o.draw.projectedNetHandDelta <=
       o.handLimitAfterInstall
   );
@@ -50,7 +59,9 @@ export function installationRewardEvaluation(
     });
   const option =
     action &&
-    currentRunnerInstallationRewardOptions(input, action).find(usefulReward);
+    currentRunnerInstallationRewardOptions(input, action).find((o) =>
+      usefulReward(input, o),
+    );
   const admitted =
     !!option &&
     evaluation.availability !== "missing_mu" &&
@@ -112,7 +123,7 @@ export function installationRewardDevelopments(
     if (action.runnerInstallationRewardQuote?.mode !== "qualifying_install")
       return [];
     const option = currentRunnerInstallationRewardOptions(input, action).find(
-      usefulReward,
+      (o) => usefulReward(input, o),
     );
     const candidate = candidates.find((c) => c.actionId === action.actionId);
     if (!option || !candidate) return [];

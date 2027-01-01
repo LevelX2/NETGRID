@@ -10,8 +10,9 @@ parts of the application.
 ### Picasso
 
 [Picasso](architecture/card-images/projekt-picasso.md) replaces illustrations
-that are hard to recognize during play. The latest artwork is in use.
-Review the remaining original images for clarity and fit with the cards.
+that are hard to recognize during play. Round 10 is published in both v12 packages.
+The next review covers 745 original illustrations. Each round ends with
+a [storage and cleanup check](architecture/card-images/projekt-picasso.md#nach-jeder-runde-aufräumen).
 
 ### Enemy
 
@@ -24,10 +25,14 @@ games show both the first signal and the last genuine choice in each case.
 
 [Meister](architecture/ai/projekt-meister.md) aims to improve Maestro’s play
 at practical response times while preserving Oldboy’s selection rules.
-The [first priority](architecture/ai/projekt-meister.md#umsetzungsplan-für-maestro)
-is to separate facts from recommendations in all ten Corp plan modules,
-including the partially revised hand, economy and scoring modules, and
-verify them together before further optimization.
+The [inventory](architecture/ai/projekt-meister.md#bestandsaufnahme-der-zehn-module)
+covers all ten Corp plan modules. [Hand and agenda management](architecture/ai/projekt-meister.md#einzelabnahme-von-hand-und-agenden)
+is the first to pass individual review. Maestro can now assess the hand
+impact of another plan’s action, including a draw that the search plan
+declined to recommend. Both bots account for cards needed to keep a
+funded scoring route. Economy is next. All ten modules still need
+[joint verification](architecture/ai/projekt-meister.md#gemeinsame-abnahme-aller-zehn-module)
+before further optimization.
 The [earlier comparison](architecture/ai/projekt-meister.md#unterbrechungen-der-schlussprüfung)
 remains paused with 51 of 1,280 pairs complete.
 
@@ -67,11 +72,10 @@ all retry restrictions before replaying a case.
 
 Der [Chronik-Rework](architecture/localization/chronik-rework/Projektblatt.md)
 führt Live-Spiel und Replay auf gemeinsame Ereignisfolgen zurück.
-Dot bearbeitet jeweils eine P2-Einheit; Codex prüft die Rückgaben unabhängig
-und integriert abgenommene Änderungen im vereinbarten 30-Minuten-Zyklus.
-Mehrere Such-, Installations- und Rücknahmefamilien sind umgestellt;
-als Nächstes folgt eine weitere kleine produktive Einheit am gemeinsamen
-Modell, während weitere Familien und Gesamtabnahme offen bleiben.
+Mehrere Such-, Installations- und Rücknahmefamilien sind unabhängig
+abgenommen; weitere Familien, Konsolidierung und Gesamtabnahme bleiben offen.
+Die weitere Umsetzung und der automatische Dot-Zyklus sind auf Nutzerwunsch
+am geprüften Integrationspunkt pausiert.
 
 ## Paused projects
 

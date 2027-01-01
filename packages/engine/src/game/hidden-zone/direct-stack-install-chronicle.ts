@@ -1,4 +1,4 @@
-import { CHRONICLE_START_SLOTS, isCardDefinitionId, isCanonicalCapabilityId, readCompleteChoiceBindings, bindChoiceSource, isChoiceSourceOf, type CardDefinition, type CardDefinitionId, type CardInstanceId, type ChoiceRequest, type DirectStackInstallPhaseReceipt, type GameState, type LegalAction } from "@netgrid/shared";
+import { CHRONICLE_START_SLOTS, isCardDefinitionId, isCanonicalCapabilityId, readCompleteChoiceBindings, bindChoiceSource, isChoiceSourceOf, type CardDefinition, type CardDefinitionId, type CardInstanceId, type ChoiceRequest, type DirectStackInstallPhaseReceipt, type DirectHeapInstallReceipt, type GameState, type LegalAction } from "@netgrid/shared";
 import { activatedAbilityBindingsForDefinition, onPlayAbilityBindingForDefinition } from "../../ability-engine/card-capability-binding";
 import { ownUninstallablePrograms } from "../../mechanics/own-uninstallable-programs";
 import { activeRunnerHeapTopPlayGrant } from "../play/runner-heap-top-play";
@@ -61,6 +61,30 @@ export function requireDirectStackInstall(state:Current,choice:ChoiceRequest, ph
 }
 export function reportDirectStackInstall(state:Pick<GameState,"stateVersion">,action:LegalAction,origin:Origin,cursor:NonNullable<ChoiceRequest["directStackInstallChronicle"]>,receipt:DirectStackInstallPhaseReceipt) {
   action.directStackInstallChronicle={sourceDefinitionId:origin.sourceDefinitionId,cursor:reportChronicleFlowCursor(state,cursor),receipt:{...receipt,installCost:origin.installCost,...(cursor.step===0&&{paidCredits:origin.paidCredits,paidClicks:origin.paidClicks})}};
+}
+/** The atom has no choice origin. Its public source is a current installed
+ * card, never a hidden or already departed instance. */
+export function isPublicHeapInstallCard(state:GameState,id:CardInstanceId):boolean {
+  const card=state.cardInstances[id];
+  return !!card&&card.owner==="runner"&&card.controller==="runner"&&card.faceup&&card.rezzed&&card.zone.side==="runner"&&card.zone.zone==="rig"&&
+    (state.runner.rig.programs.includes(id)||state.runner.rig.hardware.includes(id)||state.runner.rig.resources.includes(id));
+}
+export function reportDirectHeapInstall(
+  state:Pick<GameState,"stateVersion">,
+  action:LegalAction,
+  sourceDefinitionId:CardDefinitionId,
+  result:import("../../ability-engine/card-implementation-runtime-extended-deps").HeapProgramInstallResult,
+  paid:Record<string,string|number|boolean>,
+):void {
+  const {directStackInstallPaidCredits:credits,directStackInstallPaidClicks:clicks}=paid;
+  if(paid.sourceRemoved!==true||paid.removedCardDefinitionId!==sourceDefinitionId||paid.specialZone!=="removed_from_game"||paid.specialZoneVisibility!=="public"||
+     typeof credits!=="number"||typeof clicks!=="number")throw Error("heap_install_actual_activation_missing");
+  const receipt:DirectHeapInstallReceipt={
+    kind:"directStackInstall",installCost:"heap_discount",phase:"installed",definitionId:result.definitionId,creditsPaid:result.creditsPaid,paidCredits:credits,paidClicks:clicks,sourceRemoved:true,
+    payment:result.payment,
+    target:result.target??null,host:result.host??null,
+  };
+  action.directStackInstallChronicle={sourceDefinitionId,cursor:reportChronicleFlowCursor(state,startDirectStackInstallCursor(state)),receipt};
 }
 export function startDirectStackInstallCursor(state:Pick<GameState,"stateVersion">) {return createChronicleFlowCursor(state,CHRONICLE_START_SLOTS.directStackInstall);}
 

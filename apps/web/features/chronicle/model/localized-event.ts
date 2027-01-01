@@ -55,7 +55,7 @@ import {
 import { maintenancePaymentChronicle } from "./maintenance-payment-chronicle";
 import { formatSemanticChronicleEffect } from "./localized-effect";
 import { discardPriceHqChronicle } from "./chronicle-discard-price-hq";
-import { hasRevealedSearchInstallClaim, revealedSearchInstallPart, revealedSearchInstallStandaloneTitle, withoutRevealedSearchInstallPrimary, corpArchivesRecoveryLocalSource, runnerGripReturnLocalSource } from "./result-list";
+import { hasRevealedSearchInstallClaim, revealedSearchInstallPart, revealedSearchInstallStandaloneTitle, withoutRevealedSearchInstallPrimary, corpArchivesRecoveryLocalSource, runnerGripReturnLocalSource, hasDirectHeapInstallClaim, directStackInstallLocalSource } from "./result-list";
 import { hqOperationReviewChronicle } from "./chronicle-hq-operation-review";
 import { cyberpunkBreachChronicle } from "./chronicle-cyberpunk-breach";
 import { runRezSurchargeChronicle } from "./chronicle-run-rez-surcharge";
@@ -1003,8 +1003,9 @@ export function formatSemanticChronicleEvent(
     actionType === "resolve_choice" &&
     payload.traceBidsRevealed === true &&
     typeof payload.traceSuccessful === "boolean";
+  const atomaryHeap=event.directStackInstallPrimaryHandled&&hasDirectHeapInstallClaim(event);
   const visibility: ChronicleVisibility =
-    event.runnerGripReturnPrimaryHandled ? "redacted" :
+    event.runnerGripReturnPrimaryHandled || atomaryHeap ? "redacted" :
     actionType === "resolve_choice" && payload.discardResolved === true && actor === "corp"
       ? "redacted"
       : actionType === "game_created" ||
@@ -1078,7 +1079,8 @@ export function formatSemanticChronicleEvent(
   // Archives choice. Do not unredact the event or infer an unproved target.
   const scopedPublicSourceId = event.runnerGripReturnPrimaryHandled
     ? runnerGripReturnLocalSource(event)
-    : event.corpArchivesRecoveryPrimaryHandled && actionType === "trigger_ability"
+    : atomaryHeap ? directStackInstallLocalSource(event)
+      : event.corpArchivesRecoveryPrimaryHandled && actionType === "trigger_ability"
       ? corpArchivesRecoveryLocalSource(event) : undefined;
   const scopedPublicSourceTitle = publicCardTitle(scopedPublicSourceId, context.cardPresentationsById);
   const title =
@@ -1087,7 +1089,7 @@ export function formatSemanticChronicleEvent(
       subject: titleSubject,
       amount: paidTrash?.amount ?? amount,
       count: titleCount,
-      card: installedListTitle ?? (event.runnerGripReturnPrimaryHandled || visibility === "redacted" ? scopedPublicSourceTitle??translate("card.unknown") : cardTitle),
+      card: installedListTitle ?? (event.runnerGripReturnPrimaryHandled || atomaryHeap || visibility === "redacted" ? scopedPublicSourceTitle??translate("card.unknown") : cardTitle),
       server,
       strength: Math.abs(
         presentedPumpStrength ?? numberValue(payload.pumpStrengthAmount) ?? 1,

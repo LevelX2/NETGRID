@@ -201,16 +201,24 @@ export function sanitizeRunnerPreventionOptionQuote(
         typeof s.id !== "string" ||
         typeof s.label !== "string" ||
         Object.keys(s).some(
-          (k) => !["id", "label", "root", "ice"].includes(k),
+          (k) =>
+            !["id", "label", "root", "ice", "archivesInstalledRoot"].includes(
+              k,
+            ),
         ) ||
         !Array.isArray(s.root) ||
-        !Array.isArray(s.ice)
+        !Array.isArray(s.ice) ||
+        (s.archivesInstalledRoot !== undefined &&
+          (s.id !== "archives" || !Array.isArray(s.archivesInstalledRoot)))
       )
         return fail();
       return {
         id: s.id,
         label: s.label,
         root: s.root.map(card),
+        ...(s.archivesInstalledRoot !== undefined
+          ? { archivesInstalledRoot: s.archivesInstalledRoot.map(card) }
+          : {}),
         ice: s.ice.map(card),
       };
     }),

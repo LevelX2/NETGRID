@@ -7,14 +7,11 @@ welchen Verlust muss sie verhindern und welcher andere Siegweg bleibt offen?
 ## Arbeitsstand
 
 **Oberste Priorität hat die vollständige Umstellung aller zehn Planmodule.**
-Nach dem [neuen Umsetzungsplan](#umsetzungsplan-für-maestro) sind
-**0 von 10 Modulen vollständig abgenommen.** Für Hand, Wirtschaft und
-Wertung liegen Teilnachweise vor. Alle drei bleiben im Arbeitsumfang.
-
-**Nächster Schritt nach einem Umsetzungsauftrag.** Zuerst für alle zehn
-Module erfassen, wo Angebote entstehen, eingeschränkt und verwendet werden.
-Dann [Hand und Agenden](#aufgaben-der-zehn-planmodule) als erstes Modul
-vollständig bearbeiten. Die [gemeinsame Abnahme](#gemeinsame-abnahme-aller-zehn-module)
+Nach dem [Umsetzungsplan](#umsetzungsplan-für-maestro) ist
+**1 von 10 Modulen einzeln abgenommen.** Die [Bestandsaufnahme](#bestandsaufnahme-der-zehn-module)
+liegt für alle zehn vor. [Hand und Agenden](#einzelabnahme-von-hand-und-agenden)
+ist abgeschlossen. Als Nächstes folgt Wirtschaft. Für Wirtschaft und
+Wertung liegen Teilnachweise vor. Die [gemeinsame Abnahme](#gemeinsame-abnahme-aller-zehn-module)
 geht jeder weiteren Optimierung von Bewertung, Suche und Ausführung voraus.
 
 **Die bisherige Schlussprüfung bleibt pausiert.** Nach [Paar 53](#unterbrechungen-der-schlussprüfung)
@@ -157,14 +154,15 @@ Die Bewertung bleibt für alle Spielstile gleich. Die Risikoneigung steuert, wie
 Die Tabelle legt die [Reihenfolge der Umstellung](#umstellung-aller-zehn-planmodule)
 fest. Sie ändert keinen Vorrang im Spiel. Die Aufgaben beginnen mit der
 Eröffnung und umfassen auch Bedarf ohne sofortige Aktion. Die [Modulübersicht](../../runbooks/corp-plan-module-review.md#module-und-leitfragen)
-führt zu den Implementierungen. **Teilstand** bezeichnet eine bereits
+führt zu den Implementierungen. **Abgenommen** bezieht sich auf die
+Einzelprüfung des Moduls. **Teilstand** bezeichnet eine bereits
 geprüfte Änderung mit begrenztem Umfang. **Offen** bedeutet, dass die
-Umstellung für das Modul noch aussteht. In beiden Fällen bleiben
+Umstellung für das Modul noch aussteht. In allen Fällen bleiben
 vorhandene Funktionen und frühere Gegenproben nutzbar.
 
-| Modul und Stand | Was Maestro vom Modul braucht | Was für das ganze Modul noch zu belegen ist |
+| Modul und Stand | Was Maestro vom Modul braucht | Unterscheidende Gegenproben |
 | --- | --- | --- |
-| Hand und Agenden · `corp.hand_and_agenda_management` · [Teilstand](#freier-nachzug-im-handmodul) `2a82395eb1` | Der freie Grundnachzug ist belegt. Gezielte Suche, Halten, Entlastung und Abwurf mit Handlimit, Pflichtziehen und HQ-Risiko prüfen. Welche Treffer aus dem zulässigen Restwissen wären noch nutzbar? | Bei gleicher Sicht die oberste Karte wechseln. Vor dem Ziehen muss die Auskunft gleich bleiben. Danach bis zur Verwendung oder zum Abwurf prüfen, ob das einzige Mittel für eine fristgerechte Wertung erhalten bleibt. |
+| Hand und Agenden · `corp.hand_and_agenda_management` · [Abgenommen](#einzelabnahme-von-hand-und-agenden) `4581d8cc8b` | Handbestand, freie und gebundene Karten, Entlastung, zulässige Treffer, Pflichtziehen und HQ-Risiko auch für fremde Einstiege. Abwurf und Verwendung bleiben an die tatsächlichen Karten gebunden. | Gleiche Sicht bei anderer oberster Karte, Suchverzicht mit verfügbarer Operation, Einbau gegen Nachzug und die einzige finanzierte Siegkombination vor und nach dem Abwurf sind geprüft. |
 | Wirtschaft · `corp.economy` · [Teilstand](#finanzierung-verdeckter-kampagnen) `4a4242b852` | Die Finanzierung verdeckter Kampagnen mit endlicher automatischer Auszahlung ist belegt. Grundgeld, Operationen, aktive Quellen und umgeleitete oder gebundene Mittel mit Nettozufluss, Vorleistung, Empfänger und Zahlungszeitpunkt gegenüberstellen. | Grundgeld und *Forderungseinzug* gegen *Helix R-4* und *Forderungseinzug* prüfen. Eine Pfändung oder eine konkurrierende Reserve ändern. Den nach Abwehr tatsächlich freien Betrag bis zur Zahlung verfolgen. |
 | Wertung · `corp.score_agenda` · [Teilstand](#wertungsfrist-und-fehlende-credits) `32e5f94d38` | Die Berechnung von Frist und fehlenden Credits für HQ und Fort ist belegt. Je Kopie und Ort auch Halten, Einbauen, Entwickeln, Werten, Aufschub, Punkte und rechtzeitige Nutzung der Fähigkeit darstellen. | Zwei Agenden oder zwei Orte mit derselben Abwehrreserve vergleichen. Einen Klick, einen Credit oder ein Ziel der Fähigkeit entziehen. Bis zur Wertung, zum Verlust oder zur verpassten Frist prüfen. |
 | Verteidigung · `corp.defend_servers` · Offen | Allein für ICE-Zuteilung, Einbau, Schutz und Aktivierung zuständig. Bezahlbare Kombinationen und Verzicht mit gemeinsamem Preis, verbleibenden Zugriffen und Schutzverlust an anderen Orten ausweisen. | Dieselbe Stellung wie bei der Wertung verwenden. Dasselbe ICE vor HQ, F&E und dem Wertungsfort vergleichen. Sichtbaren Brecher oder Budget ändern und die Prognose mit tatsächlicher Aktivierung, Kosten und Zugriff im Run abgleichen. |
@@ -837,9 +835,134 @@ Die [parallelen Fachfragen](#parallele-fachfragen-der-corp-bots) behalten
 ihre eigenen Aufträge. Dieser Plan erteilt keine Freigabe zur Umsetzung,
 Integration oder Simulation.
 
+### Bestandsaufnahme der zehn Module
+
+**Ausgangsstand `bb7241f8a2`.** Die [Registrierung](../../../packages/ai/src/runtime/plan-first-live-runtime.ts)
+ruft vier Kernmodule, fünf taktische Module und den Zugabschluss auf.
+Die [Zuständigkeiten](../../../packages/ai/src/plans/corp-turn-planning-coverage.ts)
+beschreiben mögliche Aktionsfamilien. Ob und für welchen Zweck eine
+Aktion tatsächlich zur Wahl steht, ergibt sich erst aus den folgenden
+Schritten. Die Zuordnung folgt den [Einstiegen im Prüfablauf](../../runbooks/corp-plan-module-review.md#module-und-leitfragen).
+
+1. Im [Corp-Kontext](../../../packages/ai/src/runtime/plan-first/corp.ts)
+   entstehen aus Sicht, aktuellen Angeboten, Vorgeschichte und Plänen
+   die Fachauskünfte. Schon hier können Zwecke entfallen. Die Handinventur
+   sieht die Ansprüche vor der Ziehzulassung und danach die verbleibenden
+   Ansprüche samt Ausschlussgründen.
+2. Der [Scheduler](../../../packages/ai/src/plans/plan-scheduler.ts)
+   bildet Vorschläge, gleicht bestehende Pläne ab und prüft ausführbare
+   Schritte. Der [Zugplaner](../../../packages/ai/src/plans/corp-turn-planner-shadow.ts)
+   ergänzt spezialisierte Routen, fasst gleiche Bindungen zusammen
+   und bestimmt je Aktion das ausführende Modul. Der Empfänger eines
+   Unterstützungsauftrags kann ein anderer sein.
+3. Oldboys Wahl dient im freien Fenster als Ausgangspunkt. Für Maestro
+   kommen unter anderem separate Prüfungen von Einbauorten, ICE,
+   Nachzug und Einkommen hinzu. Die [Angebote](../../../packages/ai/src/plans/corp-strategic-offers.ts)
+   gehen über die [Strategieauswahl](../../../packages/ai/src/plans/corp-strategy-choice.ts)
+   an den [Vergleich](../../../packages/ai/src/simulation/corp-plan-competition.ts).
+   Die Ausführung bindet den aktuellen Schritt mit seiner konkreten
+   Variante. [`corp.maestro_action`](../../../packages/ai/src/plans/maestro-action-module.ts)
+   vertritt genau den gebundenen Befehl, ohne Fachurteil. Pflichtfenster
+   und gebundene Auswahlen haben eigene Wege.
+
+| Modul | Wo eine Möglichkeit entsteht oder ausscheidet | Was die Vorschau und die Ausführung davon brauchen |
+| --- | --- | --- |
+| Hand und Agenden | `agendaSearchSignals`, `buildCorpHandManagementSignals`, Archivfunktionen, Reaktionen und Auswahlbindungen. Vor dem Scheduler wirken Suchpräferenzen, Platzbedarf, Pflichtziehreserve und konkurrierende Verwendungen. `independentCorpDraw` erfasst gesondert den Grundnachzug. | Vor der Wahl auch den entgangenen Einsatz einer Karte und den bedingten Nutzen eines Treffers kennen. Nach Beobachtung neu planen. Abwurf, Rückführung und begrenzte Konversion an konkrete Karten und den Auftrag binden. |
+| Wirtschaft | `buildCorpEconomySignals` verbindet freie Quellen mit Zahlungsaufträgen. `economySignalCanPropose` und die Bindung an konkrete Quellen begrenzen die Angebote. `independentEconomyInstall` prüft weitere Einbauten. | Geldweg und geförderten Plan im selben Budget verfolgen. Empfänger, Reserve und tatsächliche Zahlung je Zeitpunkt trennen. Die Aktivierung einer Kampagne bleibt eine spätere Wahl. |
+| Wertung | `discoverCorpDirectScoreProjects` und `reconcileCorpScoreProjects` behandeln Kopien, Ort, Frist und bestehende Bindungen. `contestedScoreFrame` öffnet einzelne Vergleiche erneut. | Die Wertung liefert die Frist auch für eine gehaltene Agenda. Bei Einbau, Fortschritt, Zahlung und Belohnung den tatsächlichen Empfänger einschließlich seiner Unterstützung verfolgen. |
+| Verteidigung | `buildCorpDefenseProtectionSignals` und `corpDefensePlanningPortfolio` ordnen Einbauvarianten, feste Aufträge und Reserven. Die separate Prüfung einzelner ICE kann weitere Routen erschließen. | Zentrale, Wertungsort und andere Empfänger teilen Mittel. Vorschau mit tatsächlicher Aktivierung, Verzicht und Zugriff am betreffenden Fort abgleichen. |
+| Wertungsfort | `buildCorpScoringRemoteDiscovery` berücksichtigt Belegung, Nutzung durch die Wertung und verfügbare Unterstützung. Der Plan kann ohne ausführbaren eigenen Schritt fortbestehen. | `remoteResourceGaps` reicht den Bedarf weiter. Die Verteidigung baut das ICE. Bei Ortswechsel, tatsächlichem Bau und Belegung den Bedarf des ursprünglichen Plans prüfen. |
+| Fallen und Bluff | `buildCorpAmbushPlanSignals` berücksichtigt reservierte Orte und Mittel. `corpSpecialDevelopmentAdmission` prüft Auftrag, Zweck, Duplikat und Finanzierbarkeit. | Einbau über den gebundenen Schritt, Entwicklung und Aktivierung getrennt verfolgen. Ohne Zugriff bleiben Kosten und belegter Ort, die Wirkung bleibt bedingt. |
+| Bestrafung planen | `punishSignals` liefert die Kampagne. Bei Suchbedarf oder konkreter Folge hält der Hauptplan das Ziel. `punishRootResourceGaps` nennt den fehlenden Beitrag. | Die Hand kann eine Komponente suchen, die Wirtschaft eine Lücke finanzieren. Wirkung nur unter der jeweiligen Runner-Antwort und mit tatsächlichem Zahlungsweg ausweisen. |
+| Bestrafung ausführen | `punishSequenceModule` verlangt eine vollständige Quote, Ausführungszeitpunkt, aktuellen Einstieg und den Bedarf des übergeordneten Plans. | `punishMaterialization` bindet die gewählte Variante. Quelle, Ziel und Zahlung nach jedem Schritt erneut prüfen. Eine verlorene Bindung geht an die Kampagne zurück. |
+| Virusdruck | `buildCorpVirusPressureSignals` berechnet die Wirkung. Nur als nützlich eingestufte Bereinigungen mit Markern kommen in die Auswahl. Eine Zahlung kann Unterstützung erfordern. | Vor der freien Wahl die zwingende Rettung bis zur Pflichtziehung abgrenzen. Freiwillige Bereinigung mit Aufschub und rechtzeitiger Wertung vergleichen. |
+| Zugabschluss | `admissibleCompletionCandidates` prüft das aktuelle Zugende und noch offene freiwillige Aktionen. `restrictedWindowCompletionCandidates` verlangt für den Verzicht die ausdrücklichen Ablehnungen der zuständigen Module. | Ende und Verzicht nur im aktuellen Fenster ausführen. Die Hand entscheidet über den anschließenden Pflichtabwurf. Eine rein mechanische Einzeloption kann bereits die Fensterauflösung übernehmen. |
+
+**Aufrufnachweis am Ausgangsstand.** In neun gezielt ausgewählten Fällen
+aus sieben Dateien erschienen alle zehn Module mit mindestens einem
+Vorschlag. Die Beobachtung im Speicher erfasste nach `discover`,
+`materialize` und dem Abgleich der ausführenden Module jeweils das
+Vorkommen, keine Häufigkeiten. Acht Fachmodule stellten in dieser
+Auswahl selbst einen ausführbaren Schritt. Beim Wertungsfort erschien
+der Bedarf. Bei der Bestrafung war die Kampagne der Empfänger und die
+Folge der Ausführer. Die Wirtschaft lieferte auch Schritte für die
+Wertung. Der direkte Ausführer erschien zusätzlich. Alle neun Fälle
+bestanden. Das belegt die Aufrufwege, lässt die vollständige Abnahme
+der einzelnen Module aber offen.
+
+Die Fälle prüfen [verdeckte Zwillinge](../../../packages/ai/src/simulation/meister-stock.native.test.ts),
+[letzten Credit und Pflichtziehen](../../../packages/ai/src/simulation/meister-bound-agenda.native.test.ts),
+[gebundene Bestrafung](../../../packages/ai/src/simulation/corp-punish-alternatives.native.test.ts),
+[drei Fallenorte](../../../packages/ai/src/simulation/corp-ambush-alternatives.native.test.ts),
+[Zahlung und Zugende](../../../packages/ai/src/corp/virus-pressure/virus-rescue.native.test.ts),
+[lokale Rettung](../../../packages/ai/src/corp/virus-pressure/local-purge-draw-horizon.native.test.ts)
+und [Fortunterstützung](../../../packages/ai/src/evaluation/decision-checkpoints/match-9f8cecdd78b35d0e-remote-support-d78.test.ts).
+
+### Einzelabnahme von Hand und Agenden
+
+**Abgenommen auf `4581d8cc8b`.** Der [frühere Teilstand](#freier-nachzug-im-handmodul)
+deckte den freien Grundnachzug gegen Geld ab. Beim [Abgleich der zehn
+Module](#bestandsaufnahme-der-zehn-module) zeigte sich die erste Lücke
+zwischen der Empfehlung der Agendasuche und der Auskunft zu anderen
+legalen Wegen. Im Vergleich konnte eine Ziehoperation auch dann noch
+vorkommen, wenn der Suchplan sie zurückgestellt hatte. Ob sie eine
+vergleichbare Handrechnung erhielt, hing vom Anbieter und von einer
+zweiten, engeren Erkennung der Ziehwirkung ab.
+
+Jetzt fragt Maestro [Hand und Agenden](corp-plan-contracts.md#handauskunft-für-freie-entscheidungen)
+zu jedem freien Vergleichskandidaten. Der [Zugplaner](turn-campaign-planner.md#74-handinventar-und-cleanup-projektion)
+prüft den konkreten Befehl und die erreichten Stellungen. Oldboy behält
+seine Vorrang- und Auswahlregeln. Die korrigierte Platzprüfung kann bei
+beiden Bots die verfügbaren Vorschläge ändern. Auch die Korrektur beim
+Abwurf gilt für beide Bots. Der aktuelle Ausführer behält die Verantwortung für
+die gewählte Aktion und ihre gebundenen Auswahlen.
+
+| Aufgabe | Beobachtung und Gegenprobe |
+| --- | --- |
+| [Freier Nachzug](../../../packages/ai/src/simulation/meister-stock.native.test.ts) | Gleiche Sicht, sechs Karten in F&E und unterschiedliche oberste Karte. Oldboy nimmt Geld. Maestro zieht in beiden Fällen mit gleicher Auskunft. Erst danach spielt er die tatsächlich gezogene Operation für drei bzw. vier Credits. Bei fehlendem Folgeklick, Platz, Geldreserve oder Pflichtziehung bleibt er beim Geld. |
+| [Gezielte Suche und Verzicht](../../../packages/ai/src/simulation/corp-hand-search.native.test.ts) | Ohne Agenda in HQ oder mit einer zu langsamen Agenda finden beide Bots im Prüffall die rechtzeitige Agenda und werten sie nach dem kontrollierten Runner-Verzicht. Bei zwei oder drei Karten in F&E reicht die mögliche Siegwertung für die verkürzte Suchreserve. Auch bei 36 Karten ist genau eine passende Kopie vorhanden. Bei einer einzigen Karte nehmen beide Geld. Maestro sieht den direkten Nachzug mit Restbestand null, ohne ihn als nutzbaren Treffer zu bewerten. |
+| [Andere Auftraggeber](../../../packages/ai/src/simulation/corp-agenda-search-counterfactual.native.test.ts) | Eine rechtzeitige Agenda wird bei beiden Bots eingebaut. Ein hinzugenommenes Suchangebot ändert das nicht. Bei sieben Credits führt die Verteidigung den Nachzug aus. Maestros Handrechnung bleibt mit und ohne das zusätzliche Suchangebot gleich. Nach vier Credits für die Zentralen und zwei für das Fort bleibt ein Credit für Fortschritt. Die Gegenprobe ändert nur den Suchfilter im Speicher. |
+| [Operation mit Einkommen](../../../packages/ai/src/simulation/corp-hand-search.native.test.ts) | Nach einem früheren Nachzug empfiehlt die Agendasuche beiden Bots keinen weiteren Versuch. Für die legale *Tagschicht* erfährt Maestro trotzdem, dass er zwei Karten zieht, danach eine Karte mehr in HQ hat und einen Credit erhält. Der kontrolliert ausgeführte Gegenweg bestätigt die Rechnung. Bei regulärer Suche wählen beide Bots diese Operation und werten anschließend die gezogene Agenda. |
+| [Halten und Entlasten](../../../packages/ai/src/simulation/meister-opening-hand.native.test.ts) | Sechs Karten bei Limit fünf. Zwei Einbauten und Geld enden mit vier Handkarten. Ersetzt ein Grundnachzug den Geldklick, bleiben fünf. Bei einer Operation für drei Karten bleiben sechs und ein Abwurf. Die Gegenprobe prüft die tatsächliche Klickfolge, vertauschte Angebote und die Ablehnung einer Rechnung mit falscher Zahlung. |
+| [Abwurf und nächste Wertung](../../../packages/ai/src/corp/hand-management/meta-590-placement-retention.native.test.ts) | Vor dem letzten, kontrollierten Nachzug zählt *Systematischer Stellenabbau* bei sechs Credits als benötigte Karte. Beim echten Abwurf bleibt die Karte in HQ. Nach dem Runner-Verzicht führt die Corp sie aus und gewinnt. Bei fünf Credits geht sie ins Archiv. Getrennte Kontrollen variieren HQ-Schutz, Zugriffe und die Wiederaufnahme des Plans. |
+| [Begrenzte Abwurfsuche](../../../packages/ai/src/runtime/corp-discard-choice-selection.test.ts) | In der konstruierten Hand mit zwölf Karten und sieben Abwürfen ging der einzige finanzierte Weg bereits bei der Begrenzung auf acht Teilgruppen verloren. Bei gezielt ungünstigem Einzelwert fiel der Sechs-Credit-Fall vor der Korrektur durch. Jetzt bleiben *Personalabbau* und *Systematischer Stellenabbau* zusammen verfügbar. Bei fünf Credits kann die Operation weg. Das gilt auch bei umgekehrter Optionsreihenfolge. Unmittelbarer Verlust über die Archive und konkrete Planbindungen haben Vorrang. |
+
+**Gebundene Ausführung.** Die [begrenzte Entlastung](../../../packages/ai/src/runtime/plan-first-live-runtime.test.ts)
+prüft den verbleibenden Überhang nach jedem Schritt und respektiert einen
+Wertungsauftrag. Der [Gegenfall mit Ersatz](../../../packages/ai/src/corp/hand-management/overflow-replacement.native.test.ts)
+verhindert einen unbegründeten Austausch. Die bestehenden Ausführer für
+[Abwurf, Filter und Rückmischen](../../../packages/ai/src/runtime/selected-choices-for-decision.test.ts),
+[Archivvorbereitung](../../../packages/ai/src/corp/hand-management/hand-archive-preparation.native.test.ts),
+[Rückführung](../../../packages/ai/src/corp/hand-management/archives-recycling-deadline.native.test.ts),
+[Handzahlung](../../../packages/ai/src/corp/hand-management/hq-retain-payment.native.test.ts),
+[Reparatur](../../../packages/ai/src/corp/hand-management/repair-reactive-hand.native.test.ts)
+und [Pflichtauswahl](../../../packages/ai/src/corp/hand-management/unique-cleanup.native.test.ts)
+bleiben an ihre jeweiligen Fenster gebunden. Geprüft sind auch
+[optionales Ziehen](../../../packages/ai/src/corp/hand-management/optional-start-defense-draw.native.test.ts),
+[volle Pflichtziehmenge](../../../packages/ai/src/corp/hand-management/hand-mandatory-gross.native.test.ts)
+und [fehlende oder veraltete Bindungen](../../../packages/ai/src/corp/hand-management/score-draw-choice-horizon.native.test.ts).
+Eine gebundene Auswahl eröffnet keine zweite freie Strategiewahl.
+
+**Prüfumfang.** 260 unterschiedliche gezielte Fälle aus 21 Dateien bestanden.
+Wiederholungen und die Bestandsaufnahme zählen nicht zusätzlich. Die
+Typprüfung der 29 geänderten TypeScript-Dateien und `corepack pnpm check:ai`
+waren grün. Einen bereits auf `bb7241f8a2` nachgewiesenen Importkreis
+zwischen Vorschau und Prüfung beseitigt `e5843dd6b2` durch die gemeinsame
+[Pfadkennung](../../../packages/ai/src/runtime/maestro-review-prefix.ts).
+Die [Vorschauprüfung](../../../packages/ai/src/simulation/meister-opening-risk.native.test.ts)
+unterscheidet auch verschiedene Pfade mit gleicher Zustandsversion.
+
+**Reichweite.** Die Gegenproben betreffen einzelne Stellungen und ihre
+Folgeaktionen. Die Berechnung kennt keine Reihenfolge in F&E. Für eine
+nur bedingt erreichbare Wertung gelten die ausgewiesenen Mittel und
+Fristen. Eine Wirkung mit ungeklärtem Ersatz oder weiteren Auswahlen
+erhält keinen pauschalen Ziehwert. Die [gemeinsame Prüfung](#gemeinsame-abnahme-aller-zehn-module)
+mit den übrigen neun Modulen, die Antwortzeiten und die Spielstärke
+bleiben offen. Die bisherige Schlussprüfung bleibt pausiert.
+
 ### Umstellung aller zehn Planmodule
 
-**Zuerst den Umfang für alle zehn festhalten.** Vom
+Für die [Bestandsaufnahme](#bestandsaufnahme-der-zehn-module) vom
 [aktiven Aufruf](../../../packages/ai/src/runtime/plan-first-live-runtime.ts)
 über [Kernmodule](../../../packages/ai/src/plans/corp-core-plan-modules.ts),
 [taktische Module](../../../packages/ai/src/plans/corp-tactical-plan-modules.ts)
@@ -916,7 +1039,7 @@ offen. Bei reiner Ausführung Gültigkeit und Wegfall der Bindung nachweisen.
 Je Modul in der Arbeitstabelle Stand, abgedeckte Aufgaben, Beleg und
 verbleibende Lücken nachführen. Zum Beleg gehören die geprüfte Fassung,
 die erste Abweichung oder bestätigte Gleichheit bei beiden Bots, die
-Folgewirkung und die Gegenprobe. Die drei vorhandenen Teilstände und
+Folgewirkung und die Gegenprobe. Die drei ursprünglichen Teilstände und
 frühere Modulprüfungen zählen nur für die tatsächlich belegten Wege.
 Erst wenn alle Aufgaben zugeordnet und alle nötigen Übergaben belegt
 sind, das Modul als abgenommen führen.

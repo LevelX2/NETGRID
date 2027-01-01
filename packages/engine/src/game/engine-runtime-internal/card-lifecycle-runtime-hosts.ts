@@ -330,7 +330,7 @@ export function createCardLifecycleRuntimeHosts(
             cardId,
             "on_leave_play",
           ),
-        executeOnInstall: (legalAction, definition, cardId) => {
+        executeOnInstall: (legalAction, definition, cardId, insideOtherAction) => {
           if (
             cardImplementationForDefinitionId(definition.id)?.rezTargetBinding
           )
@@ -345,6 +345,7 @@ export function createCardLifecycleRuntimeHosts(
             undefined,
             undefined,
             output,
+            insideOtherAction,
           );
         },
       },

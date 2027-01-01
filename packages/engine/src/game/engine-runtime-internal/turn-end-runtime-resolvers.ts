@@ -54,6 +54,7 @@ import {
 } from "../../ability-engine/card-implementation-runtime";
 import type { AutomaticEffectCollector, RuntimeDeps } from "./runtime-shared";
 import { currentTurnSerial } from "./turn-action-economy-runtime";
+import { obligationDebtCreditsDue } from "../../mechanics/obligation-debt";
 import { requireRunnerTurnRunHistory } from "../../mechanics/runner-turn-run-history";
 
 type TurnRuntimePort = import("./turn-runtime-port").TurnRuntimePort;
@@ -700,8 +701,9 @@ export function createTurnEndRuntimeResolvers(
   ): void {
     const obligations = deps.activeObligationCount(state);
     if (obligations <= 0) return;
+    const due = obligationDebtCreditsDue(state);
     const creditsBefore = state.corp.credits;
-    if (corpGeneralCreditAvailability(state) < obligations) {
+    if (corpGeneralCreditAvailability(state) < due) {
       state.winner = "runner";
       state.gameEndReason = "obligation_debt_unpaid";
       state.phase = "game_over";
@@ -712,7 +714,7 @@ export function createTurnEndRuntimeResolvers(
         ...(legalAction.payload ?? {}),
         obligationDebtAbility: "end_of_turn_payment",
         activeObligationDebtCount: obligations,
-        obligationDebtPaymentDue: obligations,
+        obligationDebtPaymentDue: due,
         obligationDebtPaymentPaid: 0,
         obligationDebtPaymentFailed: true,
         corpCreditsBefore: creditsBefore,
@@ -720,13 +722,13 @@ export function createTurnEndRuntimeResolvers(
       };
       return;
     }
-    state.corp.credits -= obligations;
+    state.corp.credits -= due;
     legalAction.payload = {
       ...(legalAction.payload ?? {}),
       obligationDebtAbility: "end_of_turn_payment",
       activeObligationDebtCount: obligations,
-      obligationDebtPaymentDue: obligations,
-      obligationDebtPaymentPaid: obligations,
+      obligationDebtPaymentDue: due,
+      obligationDebtPaymentPaid: due,
       corpCreditsBefore: creditsBefore,
       corpCreditsAfter: state.corp.credits,
     };

@@ -92,17 +92,26 @@ export type DirectStackInstallPhaseReceipt = { kind: "directStackInstall" } & (
   | { phase: "unavailable"; reserveSpent: number; reserveReturned: number }
 );
 
-export type DirectStackInstallReceipt=DirectStackInstallPhaseReceipt & {installCost:"normal"|"two_reserved_credits"; paidCredits?:number;paidClicks?:number};
+type DirectStackInstallStackReceipt=DirectStackInstallPhaseReceipt & {installCost:"normal"|"two_reserved_credits"; paidCredits?:number;paidClicks?:number};
+export type DirectStackInstallHost = {definitionId:CardDefinitionId;zone:"programs"|"hardware";position:number};
+export type DirectHeapInstallPayment = {normal:number;hosted:number;recurring:number;temporary:number;sourceDefinitionIds:CardDefinitionId[]};
+export type DirectHeapInstallReceipt = {
+  kind:"directStackInstall";installCost:"heap_discount";phase:"installed";
+  definitionId:CardDefinitionId;creditsPaid:number;paidCredits:number;paidClicks:number;sourceRemoved:true;
+  payment:DirectHeapInstallPayment;target:DirectStackInstallTarget|null;host:DirectStackInstallHost|null;
+  reserveSpent?:never;reserveReturned?:never;
+};
+export type DirectStackInstallReceipt=DirectStackInstallStackReceipt|DirectHeapInstallReceipt;
 
 /** Local native action coordinates and actual payment, independent of accepting a sequence part.
  * No private selected program or quote is present. */
-export type DirectStackInstallLocalFacts = {
+type DirectStackInstallStackLocalFacts = {
   sourceDefinitionId: CardDefinitionId;
   originStateVersion: number;
   turnSerial: number;
   step: number;
-  installCost: DirectStackInstallReceipt["installCost"];
-  phase: DirectStackInstallReceipt["phase"];
+  installCost: DirectStackInstallStackReceipt["installCost"];
+  phase: DirectStackInstallStackReceipt["phase"];
   paidCredits?: number;
   paidClicks?: number;
   uninstalledDefinitionIds?: [CardDefinitionId,CardDefinitionId];
@@ -111,6 +120,11 @@ export type DirectStackInstallLocalFacts = {
   reserveSpent?: number;
   reserveReturned?: number;
 };
+export type DirectHeapInstallLocalFacts={
+  sourceDefinitionId:CardDefinitionId;originStateVersion:number;turnSerial:number;step:number;
+  installCost:"heap_discount";phase:"installed";receipt:DirectHeapInstallReceipt;
+};
+export type DirectStackInstallLocalFacts=DirectStackInstallStackLocalFacts|DirectHeapInstallLocalFacts;
 
 
 export type TemporaryProgramReturnResult = {
@@ -319,6 +333,26 @@ export function readCorpArchivesRecoveryShape(value:unknown):CorpArchivesRecover
   if(profile.revealToRunner&&Array.isArray(value.revealedDefinitionIds)&&value.revealedDefinitionIds.length===movedCount&&value.revealedDefinitionIds.every(isCardDefinitionId)&&Array.isArray(value.revealedTitles)&&value.revealedTitles.length===movedCount&&value.revealedTitles.every(t=>typeof t==="string"&&t.length>0)&&fields(value,["kind","phase","profile","movedCount","revealedDefinitionIds","revealedTitles"]))return {kind,phase,profile,movedCount,revealedDefinitionIds:value.revealedDefinitionIds,revealedTitles:value.revealedTitles};
 }
 
+/** Shared public install selection: only a public ICE position (identity when known) or chosen subtype. */
+export function readDirectStackInstallTarget(value:unknown):DirectStackInstallTarget|undefined {
+  if(!record(value))return;
+  if(value.kind==="subtype"&&typeof value.subtype==="string"&&value.subtype.length&&fields(value,["kind","subtype"]))return {kind:"subtype",subtype:value.subtype};
+  if(value.kind==="ice"&&(value.serverId==="hq"||value.serverId==="rd"||value.serverId==="archives"||isRemoteServerId(value.serverId))&&integer(value.position)&&value.position>0&&(value.definitionId===undefined||isCardDefinitionId(value.definitionId))&&fields(value,["kind","serverId","position",...(value.definitionId===undefined?[]:["definitionId"])]))return {kind:"ice",serverId:value.serverId,position:value.position,...(value.definitionId!==undefined&&{definitionId:value.definitionId})};
+}
+export function readDirectStackInstallHost(value:unknown):DirectStackInstallHost|undefined{
+  if(record(value)&&fields(value,["definitionId","zone","position"])&&isCardDefinitionId(value.definitionId)&&(value.zone==="programs"||value.zone==="hardware")&&integer(value.position)&&value.position>0)return {definitionId:value.definitionId,zone:value.zone,position:value.position};
+}
+export function readDirectHeapInstallPayment(value:unknown):DirectHeapInstallPayment|undefined{
+  if(!record(value)||!fields(value,["normal","hosted","recurring","temporary","sourceDefinitionIds"])||!integer(value.normal)||!integer(value.hosted)||!integer(value.recurring)||!integer(value.temporary)||value.recurring>value.hosted||!Array.isArray(value.sourceDefinitionIds)||!value.sourceDefinitionIds.every(isCardDefinitionId)||new Set(value.sourceDefinitionIds).size!==value.sourceDefinitionIds.length||(value.hosted>0)!==(value.sourceDefinitionIds.length>0)||value.sourceDefinitionIds.length>value.hosted)return;
+  return {normal:value.normal,hosted:value.hosted,recurring:value.recurring,temporary:value.temporary,sourceDefinitionIds:value.sourceDefinitionIds};
+}
+export function readDirectHeapInstallShape(value:unknown):DirectHeapInstallReceipt|undefined{
+  if(!record(value)||value.kind!=="directStackInstall"||value.installCost!=="heap_discount"||value.phase!=="installed"||!isCardDefinitionId(value.definitionId)||!integer(value.creditsPaid)||!integer(value.paidCredits)||!integer(value.paidClicks)||value.paidClicks<1||value.sourceRemoved!==true)return;
+  const payment=readDirectHeapInstallPayment(value.payment),target=value.target===null?null:readDirectStackInstallTarget(value.target),host=value.host===null?null:readDirectStackInstallHost(value.host);
+  if(!payment||payment.normal+payment.hosted+payment.temporary!==value.creditsPaid||target===undefined||host===undefined||!fields(value,["kind","installCost","phase","definitionId","creditsPaid","paidCredits","paidClicks","sourceRemoved","payment","target","host"]))return;
+  return {kind:"directStackInstall",installCost:"heap_discount",phase:"installed",definitionId:value.definitionId,creditsPaid:value.creditsPaid,paidCredits:value.paidCredits,paidClicks:value.paidClicks,sourceRemoved:true,payment,target,host};
+}
+
 function readReceipt(value: unknown): ChronicleReceipt | undefined {
   if (!record(value)) return;
   const { kind, effectId } = value;
@@ -328,6 +362,7 @@ function readReceipt(value: unknown): ChronicleReceipt | undefined {
   if (kind === "temporaryProgramInstall") return readTemporaryProgramInstallShape(value);
   if (kind === "directStackInstall") {
     const {phase, definitionId, creditsPaid, reserveSpent, reserveReturned,installCost}=value;
+    if(installCost==="heap_discount")return readDirectHeapInstallShape(value);
     if(installCost!=="normal"&&installCost!=="two_reserved_credits")return;
     if (phase === "prepare" || phase === "selection" || phase === "memory" || phase === "target") {
       const opening=phase==="prepare"||phase==="selection"&&installCost==="normal";
@@ -345,13 +380,8 @@ function readReceipt(value: unknown): ChronicleReceipt | undefined {
       return {kind,phase,installCost,reserveSpent,reserveReturned};
     if (phase === "installed" && isCardDefinitionId(definitionId) && integer(creditsPaid)) {
       const target=value.target;
-      let bound:DirectStackInstallTarget|undefined;
-      if(target!==undefined){
-        if(!record(target))return;
-        if(target.kind==="subtype" && typeof target.subtype==="string" && target.subtype.length && fields(target,["kind","subtype"])) bound={kind:"subtype",subtype:target.subtype};
-        else if(target.kind==="ice" && (target.serverId==="hq"||target.serverId==="rd"||target.serverId==="archives"||isRemoteServerId(target.serverId)) && integer(target.position)&&target.position>0 && (target.definitionId===undefined||isCardDefinitionId(target.definitionId)) && fields(target,["kind","serverId","position",...(target.definitionId===undefined?[]:["definitionId"])])) bound={kind:"ice",serverId:target.serverId,position:target.position,...(target.definitionId!==undefined&&{definitionId:target.definitionId})};
-        else return;
-      }
+      const bound=readDirectStackInstallTarget(target);
+      if(target!==undefined&&!bound)return;
       const keys=["kind","phase","installCost","definitionId","creditsPaid",...(bound?["target"]:[])];
       const base={kind,phase,installCost,definitionId,creditsPaid,...(bound&&{target:bound})} as const;
       if (installCost==="normal"&&fields(value,keys)) return base;
@@ -517,6 +547,7 @@ export function readPublicChroniclePart(
   if (
     !fields(value, keys) ||
     !receipt ||
+    (receipt.kind==="directStackInstall"&&receipt.installCost==="heap_discount"&&(step!==0||status!=="completed"||owner!=="runner"||startId!==CHRONICLE_START_SLOTS.directStackInstall||!isCardDefinitionId(sourceDefinitionId)))||
     !integer(originStateVersion) ||
     originStateVersion === 0 ||
     !integer(startId) ||

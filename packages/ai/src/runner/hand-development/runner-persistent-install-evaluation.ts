@@ -1,3 +1,4 @@
+import { visibleRunnerDrawTaxSourceCosts } from "@netgrid/engine";
 import { publicRunnerTurnObservations } from "../../runtime/corp-fixed-tag-damage-operation-facts";
 import { hasRunnerTrashCostReduction } from "../../actions/runner-trash-cost-reduction-facts";
 import { onlyRunnerInstallationDraw } from "../../actions/runner-installation-reward-facts";
@@ -1725,7 +1726,7 @@ export function persistentIncomeInstallRecovery(
           a.source === "basic_action" &&
           a.expiresAtStateVersion === input.playerView.stateVersion &&
           a.payload?.projectedNetHandDelta === 1 &&
-          a.payload?.visibleDrawTaxSourceCount === 0 &&
+          visibleRunnerDrawTaxSourceCosts(input.playerView.servers).every((cost) => cost === 0) &&
           actionClickCost(a) === 1 &&
           a.costs.every((cost) =>
             Object.keys(cost).every(

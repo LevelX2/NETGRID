@@ -1,3 +1,4 @@
+import { requiredHandCards } from "./hand-reserve";
 import {
   type AiDecisionInput,
   type LegalAction,
@@ -528,31 +529,10 @@ function corpHandChoiceSelection(
       removalCondition: `Bind a Corp ${label} choice only when every selectable option maps to a known card in the exact current choice or HQ PlayerView.`,
     });
   }
-  const requiredCardIds = new Set<string>();
-  if (kind === "discard" && domain) {
-    for (const score of domain.scoreProjects) {
-      if (
-        !score.feasible ||
-        (!score.continuationReserve && !score.sameTurnCloseout)
-      )
-        continue;
-      if (score.agendaInstanceId) requiredCardIds.add(score.agendaInstanceId);
-      if (score.setupNeed?.sourceCardInstanceId)
-        requiredCardIds.add(score.setupNeed.sourceCardInstanceId);
-    }
-    for (const defense of domain.defenseNeeds) {
-      if (defense.kind === "score_protection_terminal_install")
-        requiredCardIds.add(defense.sourceCardInstanceId);
-      if (
-        defense.kind === "generic" &&
-        defense.urgent &&
-        defense.installRoute?.disposition === "productive"
-      )
-        requiredCardIds.add(
-          defense.installRoute.projection.sourceCardInstanceId,
-        );
-    }
-  }
+  const requiredCardIds =
+    kind === "discard" && domain
+      ? requiredHandCards(domain)
+      : new Set<string>();
   const corpDiscardBatch =
     kind === "discard"
       ? selectedCorpDiscardChoiceOptionIds(

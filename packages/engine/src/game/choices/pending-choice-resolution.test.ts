@@ -7,7 +7,14 @@ import type {
 } from "@netgrid/shared";
 import { describe, expect, it, vi } from "vitest";
 import { createGame } from "../create-game";
-import { applyAction, getLegalActions } from "../../index";
+import { applyAction, createGameAfterSetup, getLegalActions } from "../../index";
+import { DEMO_DECKS } from "@netgrid/shared";
+import {
+  apply,
+  installRunnerProgramForTest,
+  moveRunnerCardToGrip,
+  toRunnerTurn,
+} from "../../test-fixtures/mechanic-smoke-fixtures";
 import {
   resolvePendingChoice,
   type PendingChoiceResolutionHost,
@@ -34,20 +41,27 @@ describe("pending choice resolution", () => {
   ] as const)(
     "dispatches %s through its explicit Runner host",
     (source, handler) => {
-      const state = stateWithChoice("runner_domain_choice", source);
+      const state = source === RUNNER_UNINSTALL_FOR_STACK_INSTALL
+        ? uninstallChoiceState()
+        : stateWithChoice("runner_domain_choice", source);
+      const choice = state.pendingChoice!;
+      expect(choice.source).toBe(source);
+      const selectedOptionIds = choice.options.slice(0, choice.minSelections).map(o => o.id);
       const resolve = vi.fn();
       const resume = vi.fn();
-      const action = choiceAction("runner_domain_choice");
-      const player = playerChoice("runner_domain_choice");
       const offered = getLegalActions(state, "runner").find(candidate => candidate.type === "resolve_choice");
       if (!offered) throw new Error("Missing Runner choice offer");
-      const before = structuredClone(state);
-      const rejected = applyAction(state, {
-        ...player,
+      expect(selectedOptionIds).toHaveLength(choice.minSelections);
+      const player = {
+        ...playerChoice(choice.choiceId, selectedOptionIds),
         matchId: state.matchId,
         actionId: offered.actionId,
         clientKnownStateVersion: state.stateVersion,
-        selectedChoices: { choiceId: "other_choice", selectedOptionIds: ["target"] },
+      };
+      const before = structuredClone(state);
+      const rejected = applyAction(state, {
+        ...player,
+        selectedChoices: { choiceId: "other_choice", selectedOptionIds },
       });
       expect(rejected).toMatchObject({ ok: false, error: { code: "ERR_INVALID_CHOICE" } });
       expect(rejected.state).toEqual(before);
@@ -60,12 +74,12 @@ describe("pending choice resolution", () => {
           runner: { [handler]: resolve },
           turn: { resumeRunnerEndTurnAfterDamage: resume },
         }),
-        action,
+        offered,
         player,
       );
-      expect(resolve).toHaveBeenCalledExactlyOnceWith(state, action, player);
+      expect(resolve).toHaveBeenCalledExactlyOnceWith(state, offered, player);
       if (source === RUNNER_END_PROGRAM_ROLL_SOURCE) {
-        expect(resume).toHaveBeenCalledExactlyOnceWith(state, action);
+        expect(resume).toHaveBeenCalledExactlyOnceWith(state, offered);
       } else {
         expect(resume).not.toHaveBeenCalled();
       }
@@ -444,6 +458,23 @@ describe("pending choice resolution", () => {
     }]);
   });
 });
+
+function uninstallChoiceState(): GameState {
+  const state = toRunnerTurn(createGameAfterSetup({
+    seed: "uninstall-choice-dispatch",
+    runnerDeck: {
+      ...DEMO_DECKS.demo_runner_001,
+      cards: [
+        ...DEMO_DECKS.demo_runner_001.cards,
+        ...[1068, 226, 266, 268].map((id) => ({ id, quantity: 1 })),
+      ],
+    },
+  }));
+  const source = moveRunnerCardToGrip(state, 1068);
+  installRunnerProgramForTest(state, 226);
+  installRunnerProgramForTest(state, 266);
+  return apply(state, "runner", (a) => a.type === "play_event" && a.source === source);
+}
 
 function stateWithChoice(choiceId: string, source: ChoiceSource): GameState {
   const state = createGame({

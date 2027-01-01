@@ -49,6 +49,7 @@ export const RandomPurposeCode = {
   ArchivesIntoRdShuffle: 36,
   TestSpinReturnShuffle: 37,
   TestSpinInstallShuffle: 38,
+  // 39 and 40 are no longer drawn; their wire IDs stay reserved for recorded games.
   RevealedProgramInstalledShuffle: 39,
   RevealedProgramEmptyShuffle: 40,
   StackProgramInstallShuffle: 41,

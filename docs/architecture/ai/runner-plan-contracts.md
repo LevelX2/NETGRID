@@ -8935,6 +8935,25 @@ jeweils verfügbaren Credits; zukünftige Corp-Rez- und Tagantworten sind nicht
 enthalten. Offene Gewinnersatzfenster oder nicht unterstützte Folgen liefern
 `complete: false` mit Ursache und ohne behauptete Ergebniszahlen.
 
+Die Preise sichtbarer Ziehsteuerquellen stammen aus der öffentlichen
+Engine-Ableitung `visibleRunnerDrawTaxSourceCosts`. Sie liest nur bekannte,
+gerezzte installierte Korp-Rootkarten in der nativen Quellenreihenfolge und
+verwendet deren CardSpec-Parameter. Der normale Archives-Inhalt ist keine
+installierte Quelle; dafür gilt `archivesInstalledRoot`, auch in der
+Präventionsprojektion und ihrem positiven DTO-Leser. Die Quellenidentitäten
+kommen bereits aus der aktuellen Spielersicht beziehungsweise dem vollständig
+projizierten Nachherbrett. Es ist kein zusätzliches historisches Payloadformat
+und kein Zugriff auf den privaten Enginezustand erforderlich.
+
+Finanzierungs-, Handentwicklungs- und Belohnungsowner verwenden
+`runnerDrawTaxCreditsRequired` für die volle Zahlung. Prävention und
+Tagfolgekosten verwenden `projectRunnerDrawTaxes` mit den nach Kosten noch
+verfügbaren Credits. Eine nicht bezahlbare Quelle kostet einen Tag; ein Rest
+unterhalb ihres Preises ist keine Teilzahlung. Freie Quellen bleiben frei.
+Die Zahl sichtbarer Quellen ist weiterhin ein Zählfakt, kein Creditpreis.
+Native Gegenfälle variieren den Preis bei gleicher Liquidität zwischen 0, 1
+und 2 und verfolgen die gebundene Run-Window-Entscheidung bis zum Ergebnis.
+
 Coverage und Survival konsumieren dieselbe Quote. Die liquide Veränderung
 umfasst Ressourceneffekte und Steuer; selbstfinanzierte Draws werden dadurch
 nicht vor ihrem Gewinn belastet. Unbekannte Folgen beweisen keinen sicheren

@@ -1,4 +1,5 @@
 import type { AiDecisionInput, LegalAction } from "@netgrid/shared";
+import type { HandAlternative } from "../corp/hand-management/hand-outcomes";
 import type { CorpTurnForecast } from "@netgrid/engine";
 import { visibleInstalledRoot } from "../visible-installed-root";
 import {
@@ -315,6 +316,7 @@ type DrawTerms = {
   count: number;
   delta: number;
   cost: number;
+  income?: number;
   agendas: number;
   points: number;
   ice: number;
@@ -340,8 +342,8 @@ type DrawTerms = {
 export function priceHandDraw(t: DrawTerms) {
   const hand = t.startingHand + t.delta - t.plays;
   const discards = Math.max(0, hand - t.limit);
-  const cash = t.cash - 1 - t.cost;
-  const free = t.free - 1 - t.cost;
+  const cash = t.cash - 1 - t.cost + (t.income ?? 0);
+  const free = t.free - 1 - t.cost + (t.income ?? 0);
   const kept = Math.max(1, Math.min(hand, t.limit));
   const points = (t.points * t.count) / t.stock;
   const exposure = Math.min(1, t.access / kept);
@@ -523,7 +525,11 @@ export type CashEnding = {
 export function reviewHandDraws(
   input: AiDecisionInput,
   inventory: Inventory,
-  hidden: { index: number; action: LegalAction }[],
+  hidden: {
+    index: number;
+    action: LegalAction;
+    hand: Frozen<HandAlternative>;
+  }[],
   ends: CashEnding[],
   best: number | undefined,
   conditionalReference?: number,
@@ -538,7 +544,7 @@ export function reviewHandDraws(
     own.corpEndTurnCreditObligation?.creditsDue
   )
     return;
-  const { stock, agendas, points, ice, agendaValues, incomes } = inventory;
+  const { stock, ice, agendaValues, incomes } = inventory;
   // An empty HQ alone says nothing about a new agenda. Only an already
   // active, independently confirmed stop can waive the ordinary access risk.
   const hq = v.servers.find((s) => s.id === "hq");
@@ -608,7 +614,17 @@ export function reviewHandDraws(
         return [];
       // The substitution leaves the funded defense intact. For a held
       // agenda accept only a simple, reproducible HQ access model.
-      const hand = own.gripOrHq.length - (steps.length - credits);
+      // Only a known resulting hand can be the baseline for replacing
+      // one credit click. An install can have another hand effect.
+      const hand = after.hand?.size;
+      if (
+        hand === undefined ||
+        after.hand?.points !== heldPoints ||
+        after.hand.limit !== own.maxHandSize ||
+        after.hand.stock !== stock ||
+        hand !== own.gripOrHq.length - (steps.length - credits)
+      )
+        return [];
       const sealed = heldPoints ? attack.hq === 0 : !!protectedHq;
       const access = sealed
         ? 0
@@ -641,6 +657,7 @@ export function reviewHandDraws(
           credited,
           credits,
           plays: steps.length - credits,
+          placement: after.hand.placementCost,
           free: after.free,
           cash: after.cash,
           value,
@@ -655,6 +672,7 @@ export function reviewHandDraws(
     const key = [
       r.credits,
       r.plays,
+      r.placement,
       r.free,
       r.cash,
       r.value,
@@ -667,9 +685,31 @@ export function reviewHandDraws(
     seen.add(key);
     return true;
   });
-  const draws = hidden.flatMap(({ index, action }) => {
-    const draw = plainDraw(input, action);
-    if (!draw || draw.count + v.corpMandatoryGrossDrawCount! > stock) return [];
+  const draws = hidden.flatMap(({ index, action, hand }) => {
+    const quote = hand.draw;
+    // Keep compound effects without a price until every component can be
+    // substituted. A missing quote is never equivalent to a basic draw.
+    if (
+      quote?.status !== "observation" ||
+      !quote.preservesMandatory ||
+      !quote.supply ||
+      quote.income === null ||
+      quote.clicks !== own.clicks - 1 ||
+      quote.consumed !== quote.count ||
+      quote.left + quote.consumed !== stock ||
+      quote.availableDiscards === null ||
+      quote.mandatory !== v.corpMandatoryGrossDrawCount
+    )
+      return [];
+    const draw = {
+      count: quote.count,
+      delta: quote.delta,
+      cost: quote.cost,
+      ...(quote.income ? { income: quote.income } : {}),
+    };
+    const { agendas, points } = quote.supply;
+    const { availableDiscards } = quote;
+    const netCost = quote.cost - quote.income;
     const access = v.corpCentralAccessQuotes?.find(
       (q) => q.serverId === "hq" && q.complete,
     );
@@ -689,13 +729,19 @@ export function reviewHandDraws(
             draw.count,
             target - heldPoints,
           );
-    const fort = counts
-      ? scoringDraw(input, counts, draw.count, draw.cost)
-      : undefined;
+    const fort =
+      counts && !quote.income
+        ? scoringDraw(input, counts, draw.count, draw.cost)
+        : undefined;
     const trials = distinct.flatMap((route) => {
       if (
         route.access === undefined ||
-        route.free < 1 + draw.cost ||
+        // Substitution cannot assume the same board if the missing
+        // credit would break the last funded next-turn placement.
+        route.free - 1 - netCost < (route.placement ?? 0) ||
+        // Playing an already disposable card also removes it from the
+        // discard pool. Do not spend the same free slot twice.
+        quote.discards > availableDiscards ||
         !single ||
         !v.runnerNextTurnBasicClicks
       )
@@ -706,11 +752,12 @@ export function reviewHandDraws(
         access,
         baseline,
         credited,
+        placement: _placement,
         ...budget
       } = route;
       const stops =
-        heldPoints && budget.credits >= 2 && budget.free >= 2 + draw.cost
-          ? availableStops(budget.free - 2 - draw.cost)
+        heldPoints && budget.credits >= 2 && budget.free >= 2 + netCost
+          ? availableStops(budget.free - 2 - netCost)
           : undefined;
       const terms = {
         ...budget,
@@ -745,8 +792,8 @@ export function reviewHandDraws(
         target,
         maxAtRisk,
         winningPacket,
-        startingHand: own.gripOrHq.length,
-        limit: own.maxHandSize,
+        startingHand: hand.before.size,
+        limit: hand.before.limit,
       };
       return [{ anchor, slot, terms, estimate: priceHandDraw(terms) }];
     });
@@ -902,10 +949,10 @@ export function compareStockIncome(
   if (rows && (!prior || rows.some((row) => row.total > prior.total))) return;
   const candidates = options.flatMap((o, index) =>
     o.freeDrawAgainstCredit &&
-    o.hand?.drawOpportunity &&
+    o.handEffect?.basic &&
     o.outlook?.stop === "information_boundary" &&
     !o.outlook.steps.length
-      ? [{ index, facts: o.hand.drawOpportunity }]
+      ? [{ index, facts: o.handEffect.basic }]
       : [],
   );
   if (candidates.length !== 1) return;
@@ -921,7 +968,7 @@ export function compareStockIncome(
     estimate.status !== "conditional_estimate" ||
     !net ||
     facts.remainingClicksAfter + 1 !== path.steps.length ||
-    onMiss < 0 ||
+    onMiss < (path.after.hand?.placementCost ?? 0) ||
     (prior?.demand && onMiss < prior.demand.target) ||
     (trial && prior && trial.estimate.value < prior.total - 1e-9)
   )

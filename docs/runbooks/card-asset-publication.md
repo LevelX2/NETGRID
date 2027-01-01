@@ -8,6 +8,33 @@ bindet einen geprüften Stand an eine Softwareversion.
 
 ## Veröffentlichter Bestand
 
+### Picasso Runde 10 · v12 vom 01.01.2027
+
+[Spielbilder v12](https://github.com/LevelX2/NETGRID-Assets/releases/tag/assets-game-v12)
+und [Produktionsbilder v12](https://github.com/LevelX2/NETGRID-Assets/releases/tag/assets-production-v12)
+ersetzen 30 Illustrationen und 90 Kartendrucke in DE, EN und FR. Alle übrigen
+Bindungen einschließlich der Textkorrekturen für Pavit Bharat und MW-R22
+bleiben unverändert. Die Indizes enthalten 2.930 Spielbilder und 979
+Produktionsquellen und verweisen weiterhin auf alle 23 früheren Archive.
+
+| Datei | Byte | SHA-256 |
+| --- | ---: | --- |
+| `assets-game-v12.index.json` | 2.400.515 | `eac5d1439ed52f20ead44e1f445ec875372ae0f9c814f483c989323a761adc16` |
+| `assets-game-v12-part-0001.zip` | 50.841.726 | `c403d214195a9291380ac7a151cc67e02e20e526761b22658ba25b0d2a3fd94e` |
+| `assets-production-v12.index.json` | 1.112.350 | `447e740c9373f90588b7eb6829bb6b2b41a35e47384426465f9f0e251826cf9a` |
+| `assets-production-v12-part-0001.zip` | 83.807.477 | `b3169ea5d5229fe5e9d35867d4d106e24adef373f287ff0192445acaa977a10c` |
+
+Die Bildbasis ist `66f172e02c0adfc5e73b96540ff15948b1868416`.
+Der freigegebene Plan hat SHA-256 `6595c4fbfd54c614d28d01dc8012157d4cd75a93b5570cb50bce21a7aaba9ffd`.
+GitHub veröffentlichte die unveränderlichen Releases 506375356 um
+10:52:43 UTC und 506375955 um 10:52:50 UTC. Beide Tags zeigen auf
+`5f71e274a58f2b06aa16bd21da0c0001bfad4ff1`. Alle vier serverseitigen
+Prüfsummen und beide GitHub-Attestierungen stimmen mit dem Plan überein.
+Der inkrementelle Bezug prüfte beide Bestände und übertrug 138.162.068 Byte
+einschließlich der beiden Indizes. Die private Sicherung ist synchronisiert.
+Eine vollständige Rücksicherung
+oder ein vollständiger Erstbezug fand in dieser Runde nicht statt.
+
 ### MW-R22: deutscher Selbsttrash-Preis vom 30.12.2026
 
 [Spielbildkorrektur MW-R22](https://github.com/LevelX2/NETGRID-Assets/releases/tag/assets-game-better-tests-f42-20261230) setzt ausschließlich die freigegebene deutsche Kostenformulierung von „Du warst nie hier“ mit genau einem Selbsttrash-Symbol. Die übrigen 2.929 Spielbildbindungen aus v11, alle elf bisherigen Spielarchive und Produktionsstand v10 bleiben erhalten.
@@ -684,9 +711,9 @@ und getrennt vom Sicherungsziel aufbewahren. `assets:backup --verify-only`
 liest den Plan und die Liste aus der Sicherung. Es benötigt keine alten Prüfprotokolle.
 
 Den Stand in [Picasso](../architecture/card-images/projekt-picasso.md#was-nach-einer-runde-bleibt)
-aktualisieren. Nach erfolgreicher Abnahme und mit ausdrücklicher
-Löschfreigabe die entbehrlichen Arbeitskopien einschließlich der lokalen
-JSON-Berichte des Laufs bereinigen. Bei offenen Fehlern die für Diagnose
+aktualisieren und die [Checkliste für die Bereinigung](../architecture/card-images/projekt-picasso.md#nach-jeder-runde-aufräumen)
+durchgehen. Die lokalen JSON-Berichte in die Prüfung einbeziehen.
+Bei offenen Fehlern die für Diagnose
 und Wiederaufnahme benötigten Dateien behalten. Die Sicherung selbst,
 benötigte Archive und verwendete Paketstände bleiben erhalten.
 

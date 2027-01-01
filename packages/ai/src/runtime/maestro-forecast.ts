@@ -8,7 +8,7 @@ import type { DeckSnapshot } from "@netgrid/decks";
 import type { CorpSearchMethod } from "../plans/corp-strategy-choice";
 import type { GameState, LegalAction } from "@netgrid/shared";
 import type { AiDeckStrategyDeckSnapshot } from "../deck-strategy-snapshot";
-import { reviewPrefix } from "./maestro-review";
+import { reviewPrefix } from "./maestro-review-prefix";
 import { buildCorpReview } from "./ai-decision-input";
 import type { AiDecisionInputWithDeckCapabilities as Input } from "./ai-decision-input-types";
 import { corpStrategyContext } from "../plans/corp-strategy-context";

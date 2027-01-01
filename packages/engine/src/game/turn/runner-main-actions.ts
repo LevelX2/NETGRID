@@ -746,9 +746,13 @@ export function buildRunnerMainActions(
     if (state.runner.tags > 0 && availableRunnerTagRemovalCredits(state) >= 2) {
       actions.push(buildRunnerRemoveTagAction(state));
     }
+    const cryingRemovalCost = runnerTraceCounterEffectDefinitions().find(
+      (effect) => effect.counterType === "crying",
+    )?.removeCost;
     if (
+      cryingRemovalCost !== undefined &&
       cardCounter(state, state.runner.identity, "crying") > 0 &&
-      state.runner.credits + availableCostPenaltyCredits() >= 2
+      state.runner.credits + availableCostPenaltyCredits() >= cryingRemovalCost
     ) {
       actions.push(
         action(
@@ -757,13 +761,13 @@ export function buildRunnerMainActions(
           "gain_credit",
           "Crying-Counter entfernen",
           state.runner.identity,
-          [{ clicks: 1, credits: 2 }],
+          [{ clicks: 1, credits: cryingRemovalCost }],
           {
             runnerAbility: "remove_crying_counter",
             cardId: state.runner.identity,
             counterType: "crying",
             removeCounterAmount: 1,
-            counterRemoveCreditCost: 2,
+            counterRemoveCreditCost: cryingRemovalCost,
             gainCreditsAmount: 0,
           },
         ),

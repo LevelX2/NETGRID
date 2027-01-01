@@ -7,6 +7,7 @@ import {
   mkdtempSync,
   readFileSync,
   readdirSync,
+  rmSync,
   symlinkSync,
   writeFileSync,
 } from "node:fs";
@@ -168,53 +169,87 @@ test("development paths are stable per checkout and reject linked caches", () =>
   assert.throws(() => developmentPaths(cwd), /DIRECTORY_INVALID/);
 });
 
-test("registry backups are separate, consistent and never create a missing source", () => {
-  const { cwd, root, set } = fixture();
+test("registry backups share one rolling target across worktrees and require explicit extras", (t) => {
+  const { cwd, root, set, git } = fixture();
   set(root);
+  t.after(() => rmSync(path.dirname(cwd), { recursive: true, force: true }));
   const { backups } = workDirectories({ cwd, initialize: true });
-  mkdirSync(path.join(cwd, "scripts/lib"), { recursive: true });
-  for (const file of [
-    "netgrid-work.mjs",
-    "ai-selfplay-evidence-registry.mjs",
-    "lib/ai-selfplay-evidence-registry.mjs",
-    "lib/write-json-document.mjs",
-  ])
-    copyFileSync(
-      new URL(file, import.meta.url),
-      path.join(cwd, "scripts", file),
-    );
-  const source = path.join(cwd, "source.sqlite");
-  const cli = (...args) =>
-    JSON.parse(
-      execFileSync(
-        process.execPath,
-        ["scripts/ai-selfplay-evidence-registry.mjs", ...args],
-        {
-          cwd,
-          windowsHide: true,
-          encoding: "utf8",
-          stdio: ["ignore", "pipe", "pipe"],
-        },
-      ),
-    );
-  assert.throws(() => cli("backup", "--db", source));
-  assert.equal(existsSync(source), false);
-  cli("init", "--db", source);
-  const original = readFileSync(source);
-  const first = cli("backup", "--db", source).outputPath;
-  const second = cli("backup", "--db", source).outputPath;
-  assert.notEqual(first, second);
-  for (const file of [first, second]) {
-    assert.equal(path.dirname(path.dirname(file)), backups.aiEvidence);
-    assert.equal(cli("check", "--json", "--db", file).ok, true);
+  const other = path.join(path.dirname(cwd), "other");
+  git("worktree", "add", "--quiet", "--orphan", "-b", "other", other);
+  for (const checkout of [cwd, other]) {
+    for (const file of [
+      "netgrid-work.mjs",
+      "ai-selfplay-evidence-registry.mjs",
+      "deck-lab/rolling-backup.mjs",
+      "lib/ai-selfplay-evidence-registry.mjs",
+      "lib/evidence-compression.mjs",
+      "lib/evidence-backup.mjs",
+      "lib/write-json-document.mjs",
+      "../packages/ai/src/deck-performance-storage.ts",
+    ]) {
+      const target = path.join(checkout, "scripts", file);
+      mkdirSync(path.dirname(target), { recursive: true });
+      copyFileSync(new URL(file, import.meta.url), target);
+    }
   }
-  const explicit = path.join(cwd, "custom.sqlite");
+  const source = path.join(cwd, "data/local/ai-selfplay-evidence.sqlite");
+  const run = (checkout, args, db = "") =>
+    execFileSync(process.execPath, args, {
+      cwd: checkout,
+      windowsHide: true,
+      encoding: "utf8",
+      env: { ...process.env, NETGRID_SELFPLAY_EVIDENCE_DB: db },
+      stdio: ["ignore", "pipe", "pipe"],
+    }).trim();
+  const script = "scripts/ai-selfplay-evidence-registry.mjs";
+  const cli = (...args) => JSON.parse(run(cwd, [script, ...args]));
+  assert.throws(() => cli("backup"));
+  assert.equal(existsSync(source), false);
+  cli("init");
+  const original = readFileSync(source);
+  const target = path.join(backups.aiEvidence, "deck-lab-rolling.sqlite");
+  git("config", "--local", "--unset", "netgrid.workRoot");
+  assert.throws(() => cli("backup"), /NETGRID_WORK_ROOT_MISSING/);
+  assert.deepEqual(readdirSync(backups.aiEvidence), []);
+  set(root);
+  assert.equal(cli("backup").outputPath, target);
+  assert.equal(cli("backup", "--db", source).outputPath, target);
   assert.equal(
-    cli("backup", "--db", source, "--output", explicit).outputPath,
-    explicit,
+    JSON.parse(run(other, [script, "backup"], source)).outputPath,
+    target,
   );
-  assert.throws(() => cli("backup", "--db", source, "--output", source));
+  assert.equal(run(other, ["scripts/deck-lab/rolling-backup.mjs"]), target);
+  assert.equal(cli("check", "--json", "--db", target).ok, true);
+  const previous = readFileSync(target);
+  assert.throws(
+    () => cli("backup", "--db", target),
+    /NETGRID_EVIDENCE_BACKUP_SOURCE_INVALID/,
+  );
+  const isolated = path.join(cwd, "test.sqlite");
+  cli("init", "--db", isolated);
+  assert.equal(
+    cli("backup", "--db", isolated).outputPath,
+    isolated + ".isolated-backup.sqlite",
+  );
+  const extra = path.join(cwd, "custom.sqlite");
+  assert.throws(
+    () => cli("backup", "--output", extra),
+    /ADDITIONAL_REQUEST_REQUIRED/,
+  );
+  assert.throws(
+    () => cli("backup", "--additional"),
+    /ADDITIONAL_REQUEST_REQUIRED/,
+  );
+  assert.equal(existsSync(extra), false);
+  const request = (file) => cli("backup", "--additional", "--output", file);
+  assert.equal(request(extra).outputPath, extra);
+  assert.throws(() => request(extra), /TARGET_EXISTS/);
+  assert.throws(() => request(target), /RESERVED_TARGET/);
+  assert.throws(() => request(target + "-wal"), /RESERVED_TARGET/);
+  assert.throws(() => request(source));
+  assert.deepEqual(readFileSync(target), previous);
   assert.deepEqual(readFileSync(source), original);
+  assert.deepEqual(readdirSync(backups.aiEvidence), [path.basename(target)]);
 });
 
 test("storage preload respects overrides, release profiles and other checkouts", () => {

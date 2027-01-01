@@ -16,11 +16,51 @@ import {
 import {
   canUseBox,
   chooseBoxProgram,
+  mysteryBoxInstalledPosition,
   mysteryBoxPosition,
   preventBoxTrash,
 } from "../../test-fixtures/mystery-box";
 
 describe("revealed-stack free installation with preventable source trash", () => {
+  it("offers a usable Box exactly once in every run window and keeps both views readable while its trash is prevented", () => {
+    const f = mysteryBoxInstalledPosition("umbrella", 12, true, 444);
+    const offers = (state: GameState) =>
+      getLegalActions(state, "runner").filter(
+        (action) => action.payload?.cardId === f.box,
+      );
+    let window = apply(
+      f.state,
+      "runner",
+      (a) => a.type === "start_run" && a.payload?.serverId === "rd",
+    );
+    window = apply(window, "corp", (a) => a.type === "decline_rez");
+    const visited: string[] = [];
+    for (;;) {
+      visited.push(window.timingPoint);
+      expect(offers(window).map((action) => action.type)).toEqual([
+        "activated_card_ability",
+      ]);
+      const offer = offers(window)[0]!;
+      const review = apply(window, "runner", (a) => a.actionId === offer.actionId);
+      const waiting = chooseBoxProgram(
+        applyChoice(review, "corp", "done"),
+        f.target,
+      );
+      expect(
+        waiting.pendingRevealedStackProgramInstall?.selectedProgramId,
+      ).toBe(f.target);
+      for (const side of ["runner", "corp"] as const)
+        expect(() => getPlayerView(waiting, side)).not.toThrow();
+      const done = preventBoxTrash(waiting, f.guard!, f.box);
+      expect(done.runner.rig.programs).toEqual(
+        expect.arrayContaining([f.box, f.target]),
+      );
+      if (window.timingPoint !== "run.jack_out_window") break;
+      window = apply(window, "runner", (a) => a.type === "continue_run");
+    }
+    expect(visited).toEqual(["run.jack_out_window", "access.resolve_card"]);
+  });
+
   it("retains the native Backup Drive destination replacement and completes installation", () => {
     const f = mysteryBoxPosition("backup");
     const state = preventBoxTrash(

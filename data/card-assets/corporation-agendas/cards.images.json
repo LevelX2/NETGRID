@@ -1378,15 +1378,16 @@
       },
       "artwork": {
         "file": "data/card-assets/localized/de/art/onr_v1_216_security-purge.png",
-        "sha256": "48d278f9d6518f44e70dd45ac9eada626849f8214a9846cc30dd3c059d0f05ae"
+        "sha256": "c4884b6ca98c5af7b2ac609b3df7a0f92728060e322dfd60befb8c535e97681a"
       },
       "existingGermanFace": {
         "file": "data/card-assets/localized/de/rendered/full/onr_v1_216_security-purge.webp",
-        "sha256": "d8cc95bceaff97d174026ea7d2caf0f0352f4121f5573a720dc31294f2192341"
+        "sha256": "ffa95802b8a3afaa6e4ba95ea6cad85d71d3f46177c56a86d1d545381e39e203"
       },
       "en": {
-        "file": "generated-corporation-agendas/onr_v1_216_security-purge-en-57f55ace6c27dc29.webp",
-        "sha256": "57f55ace6c27dc294cd1b4c1a0fa3af70c1cfe450fa55a8c090d23a8af57bffe",
+        "file": "generated-corporation-agendas/onr_v1_216_security-purge-en-9d656f2f66b2325e.webp",
+        "sha256": "9d656f2f66b2325e107dc93460f92a5fdcfe233297aa8d09fdadb2b1e856cddd",
+        "byteSize": 555154,
         "layout": {
           "ruleFont": 36,
           "titleFont": 57,
@@ -1394,13 +1395,12 @@
           "bottom": 938.0399999999998,
           "limit": 977,
           "lineCount": 6
-        },
-        "byteSize": 502036
+        }
       },
       "fr": {
-        "file": "generated-corporation-agendas/onr_v1_216_security-purge-fr-533e77fa81c0f96b.webp",
-        "sha256": "533e77fa81c0f96b491140ff7cfe16c509f78cd8676c4b8b430c870e526e3bc0",
-        "byteSize": 501206
+        "file": "generated-corporation-agendas/onr_v1_216_security-purge-fr-37e850102867f744.webp",
+        "sha256": "37e850102867f7443758ffcded19252b5b4277ebe1e63872cbfd430b1f5e7707",
+        "byteSize": 552222
       }
     },
     {

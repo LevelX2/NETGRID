@@ -2642,6 +2642,33 @@ eine abgeschlossene Zahlung können verschieden sein.
   entscheidet die vorgelagerte Fälligkeit, welche Quellen die spätere
   Reihenfolgeprüfung überhaupt erreichen.
 
+### Gedruckte Zahlenparameter und Ziehsteuern
+
+Die Engine liest die Zahlen von ACME Savings and Loan, Investment Firm,
+City Surveillance, Hacker Tracker Central, Crybaby, Test Spin und Critical
+Path Maintenance aus den jeweiligen CardSpecs. Die kanonische
+[CardSpec-Validierung](../../../packages/cards/src/card-spec-validation.ts)
+weist für die erweiterten Parameter negative, gebrochene, nicht endliche und
+unsichere Zahlen zurück. Creditpreise und Mengen dürfen null sein; der
+verpflichtende Agendapunkt-Rezpreis bleibt positiv, entsprechend dem
+gemeinsamen Agendapunkt-Zahlungsowner.
+
+[Die gemeinsame Ziehsteuer-Ableitung](../../../packages/engine/src/mechanics/runner-draw-tax.ts)
+verwendet dieselben Preise in nativer Ausführung, geordneter Ressourcenquote
+und side-sicherer Planung. Die KI übergibt die sichtbaren installierten
+Quellen des aktuellen beziehungsweise nach Kosten projizierten Bretts.
+Die Engine ermittelt die volle Zahlungsanforderung und die tatsächlichen
+Credit-/Tagfolgen einer Zahlung mit den verfügbaren Credits. Archives-Abwürfe
+und verdeckte Karten liefern keine Preise; gerezzte installierte
+Archives-Quellen bleiben über den positiven DTO-Leser erhalten.
+
+Die Ziehsteuer-Auswahl bindet den Preis als strukturiertes
+`metadata.creditCost` an beide Alternativen, auch wenn nur der Tag wählbar
+ist. Die öffentliche Quelldefinition und der Preis erreichen native und
+nummerierte Angebote. DE/EN/FR verwenden diese Daten; rohe Engine-Labels sind
+keine Preisquelle. Regressionen prüfen die Preise 0, 1 und 2, tatsächliche
+Zahlungen, beide Spielersichten, gerenderte Chronik sowie Replay/StateHash.
+
 ### Pilot RGE-U02
 
 Der [P2-Auftrag](https://chatgpt.com/space/page_37663f53bf748191abd1b605ee340f5c)

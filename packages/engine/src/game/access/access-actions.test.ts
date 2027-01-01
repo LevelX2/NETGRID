@@ -170,7 +170,6 @@ function makeHost(
     callbacks: {
       successfulRunProgramActions: () => [],
       runnerDuringRunCardImplementationLegalActions: () => [],
-      hiddenStackInstallRunActions: () => [],
     },
   };
 }
@@ -299,9 +298,6 @@ describe("access action generation", () => {
     };
     host.callbacks.runnerDuringRunCardImplementationLegalActions = () => {
       throw new Error("during-run actions must not open between accesses");
-    };
-    host.callbacks.hiddenStackInstallRunActions = () => {
-      throw new Error("hidden-stack actions must not open between accesses");
     };
 
     expect(buildRunnerAccessActions(host).legalActions).toMatchObject([

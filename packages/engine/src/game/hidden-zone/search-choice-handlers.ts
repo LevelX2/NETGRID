@@ -3,6 +3,7 @@ import { requireDirectStackInstall, reportDirectStackInstall } from "./direct-st
 import { assertRevealedStackInstallMemoryBinding, requireRevealedStackInstallCursor, reportRevealedStackInstall } from "./revealed-stack-install-chronicle";
 import {
   programInstallTargets,
+  publicProgramInstallTarget,
   programInstallOptions,
   programInstallChoiceSelection,
   type InstallSelection,
@@ -45,9 +46,7 @@ import {
 } from "./search-choice-builders";
 import {
   buildPaidStackProgramInstallMemoryDeferredPayload,
-  buildRevealedStackProgramInstallResolvedPayload,
   buildTemporaryProgramSearchInstallResolvedPayload,
-  resolveRevealedStackProgramInstallIntent,
   buildPaidStackProgramInstallResolvedPayload,
   resolveTemporaryProgramSearchInstallIntent,
   resolvePaidStackProgramInstallIntent,
@@ -65,7 +64,6 @@ import {
   toTopNSelectedCardMove,
 } from "./topn-move-intents";
 import {
-  createRevealedStackFreeProgramInstallInput,
   createTemporaryProgramFreeInstallInput,
   executeFreeProgramInstallPlan,
 } from "./free-program-install-execution";
@@ -210,7 +208,6 @@ export const HIDDEN_ZONE_SEARCH_CHOICES = {
   "v1911.temporary_program_install_stack_install":
     handleTemporaryProgramInstallChoice,
   "p3_38.stack_or_trash_program_install": handleTemporaryProgramInstallChoice,
-  "v1915.revealed_stack_program_install": handleRevealedStackProgramInstallChoice,
   "p3_38.revealed_stack_program_install_corp_review":
     handleRevealedStackProgramInstallCorpReviewChoice,
   "p3_38.search_stack_install": handleSearchStackInstallChoice,
@@ -242,68 +239,6 @@ export function handleHiddenZoneSearchChoice(
     host.choice.source,
   );
   return resolve?.(host) ?? { handled: false };
-}
-
-export function handleRevealedStackProgramInstallChoice(
-  host: HiddenZoneSearchChoiceHandlerHost,
-): HiddenZoneChoiceHandlerResult {
-  const { choice, state } = host;
-  const selectedId = selectedChoiceCardIds(choice, host.playerAction)[0];
-  const currentTopCards = state.runner.stack.slice(0, 5);
-  const selectedDefinition = selectedId
-    ? host.cards.definitionFor(selectedId)
-    : undefined;
-  const plan = resolveRevealedStackProgramInstallIntent({
-    choice,
-    selectedCardId: selectedId,
-    topCardIds: currentTopCards,
-    selectedCardDefinition: selectedDefinition,
-  });
-  if (!selectedId)
-    throw new Error("Es muss genau ein offengelegtes Programm gewählt werden.");
-  const sourceCardId = plan.sourceCardId;
-  if (!sourceCardId)
-    throw new Error(
-      "Die offengelegte Stack-Quelle ist nicht mehr installiert.",
-    );
-  if (trashRevealedStackInstallSource(host, sourceCardId, selectedId))
-    return { handled: true, stateChanged: true };
-  const deferred = deferHiddenSearchProgramInstallForMemory(host, selectedId);
-  if (deferred) return deferred;
-  const execution = executeFreeProgramInstallPlan({
-    plan: createRevealedStackFreeProgramInstallInput(plan),
-    callbacks: {
-      installProgramForFree: (programId) =>
-        host.install.installRunnerProgramForFree(programId, {
-          checkUnique: false,
-          typeError:
-            "Der offengelegte Stack-Plan kann nur ein Programm installieren.",
-          memoryError:
-            "Nicht genug Memory fuer das Programm aus offengelegtem Stack.",
-        }),
-    },
-  });
-  if (execution.shuffleNeeded)
-    host.shuffleRunnerStack([39, sourceCardId, execution.installedProgramId!]);
-  const selfTrashed = completeRevealedStackInstallSourceTrash(host);
-  host.legalAction.payload = {
-    ...(host.legalAction.payload ?? {}),
-    ...buildRevealedStackProgramInstallResolvedPayload(
-      { ...plan, selfTrashed },
-      {
-        randomCounterAfter: state.randomCounter,
-      },
-    ),
-  };
-  return {
-    handled: true,
-    stateChanged: true,
-    deletePendingChoice: true,
-    resolvedPayload: host.legalAction.payload as HiddenZonePayload,
-    shufflePerformed: execution.shuffleNeeded,
-    installedCardId: execution.installedProgramId,
-    sourceTrashCardIds: selfTrashed ? [sourceCardId] : [],
-  };
 }
 
 export function handleSearchStackInstallChoice(
@@ -465,17 +400,8 @@ export function handleSearchStackInstallChoice(
     const paid=p.installCostPaid, spent=p.runnerRecombinedReserveSpent, returned=p.runnerRecombinedReserveReturned;
     if(typeof paid!=="number" || paid<0 || (reserved ? typeof spent!=="number" || typeof returned!=="number" || spent+returned!==direct.origin.reserve || paid+spent!==price : paid!==price))throw Error("direct_stack_install_payment_invalid");
     const program=state.cardInstances[cardId];
-    let targetReceipt:import("@netgrid/shared").DirectStackInstallTarget|undefined;
-    if(target?.selectedCardId) {
-      const ice=state.cardInstances[target.selectedCardId],zone=ice?.zone;
-      const server=zone?.side==="corp"&&zone.zone==="serverIce"?state.corp.servers.find(s=>s.id===zone.serverId):undefined;
-      const position=server?server.ice.indexOf(ice!.instanceId)+1:0;
-      if(program?.selectedCardId!==target.selectedCardId || !server || position<1)throw Error("direct_stack_install_target_receipt_invalid");
-      targetReceipt={kind:"ice",serverId:server.id,position,...(ice!.rezzed&&{definitionId:ice!.definitionId})};
-    } else if(target?.selectedSubtype) {
-      if(program?.selectedSubtype!==target.selectedSubtype)throw Error("direct_stack_install_target_receipt_invalid");
-      targetReceipt={kind:"subtype",subtype:target.selectedSubtype};
-    }
+    if(target?.selectedCardId&&program?.selectedCardId!==target.selectedCardId||target?.selectedSubtype&&program?.selectedSubtype!==target.selectedSubtype)throw Error("direct_stack_install_target_receipt_invalid");
+    const targetReceipt=target?publicProgramInstallTarget(state,target):undefined;
     reportDirectStackInstall(state,host.legalAction,direct.origin,direct.cursor,{kind:"directStackInstall",phase:"installed",definitionId:definition.id,creditsPaid:paid,...(reserved&&{reserveSpent:spent as number,reserveReturned:returned as number}),...(targetReceipt&&{target:targetReceipt})});
   }
   return {

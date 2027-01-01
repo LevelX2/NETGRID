@@ -672,15 +672,16 @@
       },
       "artwork": {
         "file": "data/card-assets/localized/de/art/onr_v1_321_esa-contract.png",
-        "sha256": "582a79137354e12c926aabc4ba91c18b6de37eecf819fd10cb4cfffa3469ccd4"
+        "sha256": "013b5882a4a101ccc4999c13425556174e6f68fc080738798485b748eef1bc05"
       },
       "existingGermanFace": {
         "file": "data/card-assets/localized/de/rendered/full/onr_v1_321_esa-contract.webp",
-        "sha256": "0249ab8539b817508db837b9f877031aaa21b6d8f413f84d99bcc0b13768e818"
+        "sha256": "2998ed0fe72c8cff62a2196ae3abe9b75b100b72a74680374a407fd8630a8dac"
       },
       "en": {
-        "file": "generated-corporation-nodes/onr_v1_321_esa-contract-en-8bc054fad2c1d886.webp",
-        "sha256": "8bc054fad2c1d8862fa425b6552ed367d30958c6fe2ad6749d9c9712edbd07ce",
+        "file": "generated-corporation-nodes/onr_v1_321_esa-contract-en-60b4f177ff3815a9.webp",
+        "sha256": "60b4f177ff3815a9ce261e6d30eda618bf8d6b02fc651e6abeb1745b1c2c6754",
+        "byteSize": 471946,
         "layout": {
           "ruleFont": 36,
           "titleFont": 57,
@@ -688,13 +689,12 @@
           "bottom": 702.64,
           "limit": 977,
           "lineCount": 1
-        },
-        "byteSize": 468590
+        }
       },
       "fr": {
-        "file": "generated-corporation-nodes/onr_v1_321_esa-contract-fr-1f95c64f06e77b82.webp",
-        "sha256": "1f95c64f06e77b825314df80b4462297261a985f93f883862e67462e4ac8722f",
-        "byteSize": 468494
+        "file": "generated-corporation-nodes/onr_v1_321_esa-contract-fr-f300e69ba28aa832.webp",
+        "sha256": "f300e69ba28aa832f3dd3e41847af831d5cd116c81c472360e38909bdab07f03",
+        "byteSize": 470916
       }
     },
     {
@@ -1507,15 +1507,16 @@
       },
       "artwork": {
         "file": "data/card-assets/localized/de/art/onr_v1_338_rustbelt-hq-branch.png",
-        "sha256": "890069cab7e2d06ea782d94dc66c5197599d5644512809b77d6b297822f1df3b"
+        "sha256": "339caa92896ce1458aa0eb2546e130d5021b61ed9f53f878eccf902b925466cc"
       },
       "existingGermanFace": {
         "file": "data/card-assets/localized/de/rendered/full/onr_v1_338_rustbelt-hq-branch.webp",
-        "sha256": "be6116eca5290139f4760594fe77a6e8de71b268677bb04dbcec90fa1da94880"
+        "sha256": "6abd1c4ba197862fa96df08eab1cfcb9494d3a70df619a687cf34bff59a32c92"
       },
       "en": {
-        "file": "generated-corporation-nodes/onr_v1_338_rustbelt-hq-branch-en-2217a06c47aae8e2.webp",
-        "sha256": "2217a06c47aae8e26a880471bf61980aac0fa21ff769f867dfea14434422ed98",
+        "file": "generated-corporation-nodes/onr_v1_338_rustbelt-hq-branch-en-aa47ac1eea2a29fb.webp",
+        "sha256": "aa47ac1eea2a29fb12eb5687f1ac7544ea29e64daca1da4e82e8cca4dd536e28",
+        "byteSize": 495540,
         "layout": {
           "ruleFont": 36,
           "titleFont": 57,
@@ -1523,13 +1524,12 @@
           "bottom": 702.64,
           "limit": 977,
           "lineCount": 1
-        },
-        "byteSize": 500620
+        }
       },
       "fr": {
-        "file": "generated-corporation-nodes/onr_v1_338_rustbelt-hq-branch-fr-29f13a72d1b73a23.webp",
-        "sha256": "29f13a72d1b73a23d1ff1ed572f983568026ad5a851a072850989fe40c1f5e99",
-        "byteSize": 501462
+        "file": "generated-corporation-nodes/onr_v1_338_rustbelt-hq-branch-fr-689f47c8f0cdecb2.webp",
+        "sha256": "689f47c8f0cdecb2793f853a8108d2ce0d4b4068d4a5aabb35ca3c1830e98e01",
+        "byteSize": 496086
       }
     },
     {
@@ -2050,15 +2050,16 @@
       },
       "artwork": {
         "file": "data/card-assets/localized/de/art/onr_proteus_054_bel-digmo-antibody.png",
-        "sha256": "377341891a7bc4a172e93fb3dfad49cd52c6ff306de57361e09da3a261d86016"
+        "sha256": "fdac162a89c62c6cf3d8a1a31b5d3d8cceea875b9daa50ce11ae7e6175fbc875"
       },
       "existingGermanFace": {
         "file": "data/card-assets/localized/de/rendered/full/onr_proteus_054_bel-digmo-antibody.webp",
-        "sha256": "4bf4868532e5e3251de4d7612ee768479792cb73dcff6c45bfb825b13903e6d9"
+        "sha256": "b9099b0455a48c2d3b0116e5cb8d3710e7017039b816b854bcef40bf2412a133"
       },
       "en": {
-        "file": "generated-corporation-nodes/onr_proteus_054_bel-digmo-antibody-en-e3b509ab3dce17b1.webp",
-        "sha256": "e3b509ab3dce17b13b98b0f6a26657606e02209779bc556edc47092c47c1bb69",
+        "file": "generated-corporation-nodes/onr_proteus_054_bel-digmo-antibody-en-a3f70a40d8a3fce4.webp",
+        "sha256": "a3f70a40d8a3fce410c8fbc83a66af80bd2ccfa03b7a6dde387c9a057e20ec82",
+        "byteSize": 466708,
         "layout": {
           "ruleFont": 36,
           "titleFont": 57,
@@ -2066,13 +2067,12 @@
           "bottom": 924.0399999999998,
           "limit": 977,
           "lineCount": 6
-        },
-        "byteSize": 214416
+        }
       },
       "fr": {
-        "file": "generated-corporation-nodes/onr_proteus_054_bel-digmo-antibody-fr-11567cbe4c8fb9a9.webp",
-        "sha256": "11567cbe4c8fb9a9e7db56c2dbd8ca58488af45d7e4a5d71e8404318e84d0cd0",
-        "byteSize": 213018
+        "file": "generated-corporation-nodes/onr_proteus_054_bel-digmo-antibody-fr-8be5d5a82991b653.webp",
+        "sha256": "8be5d5a82991b653bf11b825907410176c17e75b5792ce650201ad9001e509ca",
+        "byteSize": 463778
       }
     },
     {

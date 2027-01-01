@@ -2012,12 +2012,25 @@ Regeln, LegalActions, Speicher-/Trashaustausch oder weiteren Familien.
 [Auftrag und Abnahme](https://chatgpt.com/space/page_81fcc9c89cdc81919f1e373c2e548447);
 [Prüfungen](Messung.md). Lokale enge Codex-Prüfungen und drei unabhängige Produktreviews sind bestanden: 38 Native-/Sharedfälle einschließlich unveränderter 16 Root-Gegenproben, 43 Webfälle sowie strikte vier/neun Einstiege ohne Diagnose. Vier unveränderte Native-Nachbarfälle sind quellengebunden wiederverwendet. Frischer Paketabschlussreview und konfliktfreier aktueller main-Abgleich sind unabhängig bestanden. Nach dem Abgleich dieselben 38/43 Fälle sowie sechs zusätzliche Präsentations-Grenzfälle erneut grün; die tatsächliche Übernahme und Upstreambestätigung werden im privaten Integrationsnachweis geführt.
 
-**CHR-06b.16 (P2, Entwurf): atomare öffentliche Heap→Rig-Installation.**
-Der vorhandene Fähigkeitseffekt install_faceup_heap_program bildet einen
-atomaren Parameter desselben direkten Installationsvertrags. Tatsächliche
-Quell-RFG-Kosten und Ergebnis der internen InstallAction führen Zahlung
-und Placement; bestehende Rig-, Daemonhost-, Ziel- und Subtypeangebote
-bleiben erhalten. Kein neuer Receipt-Kind, Such-/Shuffle- oder MU-Wahlpfad.
-Der bisherige Stackzweig behält seine eigenen strengen Phasenbindungen.
-[Auftrag](https://chatgpt.com/space/page_fc882ae143008191a6106c35dc64306d);
-noch keine Umsetzung oder lokale Produktabnahme dieser Einheit.
+**CHR-06b.16 (P2): atomare öffentliche Heap→Rig-Installation.**
+Der vorhandene Fähigkeitseffekt install_faceup_heap_program /
+recover_faceup_heap_program nutzt denselben direkten Installationsvertrag
+mit geschlossenem atomarem Profil `heap_discount`. Die vorhandenen
+Aktivierungs-/Kostenowner revalidieren aktuelle Quelle, Aktion/Version,
+offenes physisches Ziel, Host und Zahlungsoption vor Verbrauch. Der
+tatsächliche Quellenabgang, Klickverbrauch und das Ergebnis der inneren
+InstallAction (einschließlich null und tatsächlichem gehostetem Anteil)
+werden am jeweiligen Owner berichtet. Die gemeinsame Installation erfasst
+vor OnInstall die physische Platzierung; Hostzone/-ordinal und öffentliche
+ICE-/Subtypebindung bleiben unabhängige Dimensionen. Eigenständige
+Quell-/Host-/OnInstall-Folgen und Pflichtfortsetzungen bleiben erhalten.
+Der bestehende ChronicleFlowCursor, Shared-Leser/Sammler und dieselbe
+ResultList-/Claims-/Panel-Pipeline führen den abgeschlossenen Schritt 0;
+keine neue Karten-Receiptfamilie, kein Such-/Shuffle- oder MU-Wahlpfad.
+Eigene Spiegel werden nur bei tatsächlicher Bindung beansprucht, unabhängige
+gültige Zeugen bleiben bei anderen defekten Feldern sichtbar, echte
+Widersprüche bleiben begrenzt; ohne Primärbeleg Diagnose, keine Rekonstruktion.
+Nicht gebundene fremde oder verdeckte Identitäten bleiben ausgeschlossen.
+Der bisherige Stackzweig behält seine strengen Phasenbindungen; Programmswap
+und weitere Familien bleiben außerhalb. [Auftrag und Lieferstatus](https://chatgpt.com/space/page_fc882ae143008191a6106c35dc64306d);
+[Cloud-Prüfungen und Grenzen](Messung.md). Lokal 40 Native-/Shared- und 41 Webfälle grün, strikte 17/12 Einstiege mit 2459/2736 Dateien ohne Diagnose; drei frische unabhängige Produktreviews bestanden. Frischer Paketabschlussreview und konfliktfreier aktueller main-Abgleich sind unabhängig bestanden. Nach dem Abgleich dieselben 40/41 Fälle und strikten 17/12 Einstiege erneut grün. Tatsächliche Übernahme und Upstreambestätigung werden im privaten Integrationsnachweis geführt.

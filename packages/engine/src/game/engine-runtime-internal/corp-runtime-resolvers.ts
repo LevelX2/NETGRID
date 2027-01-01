@@ -2,6 +2,7 @@ import { corpTrashableInstalledRunnerResourceIds } from "../install/runner-corp-
 import { corpOperationSurcharge } from "../payment/corp-operation-surcharge";
 import { isRunnerAccessTrashCounterTarget } from "../access/access-trash-counter-target";
 import { cardImplementationForDefinitionId } from "../../card-implementations/registry";
+import { activeObligationDebtCount } from "../../mechanics/obligation-debt";
 import { spendCorpAgendaPoints } from "../state/corp-agenda-point-cost";
 import { parseCanonicalCapabilityId } from "@netgrid/cards/engine";
 import {
@@ -91,19 +92,19 @@ export function createCorpRuntimeResolvers(
   }
 
   function activeObligationCount(state: GameState): number {
-    return Math.max(0, Math.floor(state.activeObligationDebtCount ?? 0));
+    return activeObligationDebtCount(state);
   }
 
   function addActiveObligation(state: GameState, amount: number): void {
     if (!Number.isInteger(amount) || amount <= 0)
-      throw new Error("ACME-Verpflichtungsmenge ist ungueltig.");
+      throw new Error("Die Verpflichtungsmenge ist ungültig.");
     state.activeObligationDebtCount = activeObligationCount(state) + amount;
   }
 
   function removeActiveObligation(state: GameState): void {
     const current = activeObligationCount(state);
     if (current <= 0)
-      throw new Error("Es gibt keine ACME-Savings-and-Loan-Verpflichtung.");
+      throw new Error("Es gibt keine aktive Verpflichtung.");
     state.activeObligationDebtCount = current - 1;
   }
 

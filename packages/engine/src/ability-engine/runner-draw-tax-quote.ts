@@ -12,7 +12,14 @@ import {
 import { printedCostOnPlayImplementation } from "./card-implementation-runtime-shared";
 import { onPlayDamageCost } from "./on-play-damage-cost";
 import { executeCardImplementationEffects } from "./effect-interpreter";
-import { runnerDirectDrawProjectionPayload } from "./runner-draw-projection";
+import {
+  runnerDirectDrawProjectionPayload,
+  visibleRunnerDrawTaxSourceIds,
+} from "./runner-draw-projection";
+import {
+  projectRunnerDrawTaxes,
+  runnerDrawTaxCost,
+} from "../mechanics/runner-draw-tax";
 import type { ActivatedCardAbilityImplementation } from "./definition-types";
 import type { CardImplementationRuntimeDependencies } from "./card-implementation-runtime-dependency-types";
 
@@ -206,12 +213,16 @@ function quoteOrderedResourceEffects(
           complete: false,
           reason: "unsupported_effect_sequence",
         };
-      const obligations =
-        draw.projectedGrossDrawCount * draw.visibleDrawTaxSourceCount;
-      const credits = Math.min(obligations, projected.runner.credits);
-      deps.spendCredits(projected, "runner", credits);
-      paid += credits;
-      tags += obligations - credits;
+      const taxes = projectRunnerDrawTaxes(
+        draw.projectedGrossDrawCount,
+        visibleRunnerDrawTaxSourceIds(projected).map((id) =>
+          runnerDrawTaxCost(projected, id),
+        ),
+        projected.runner.credits,
+      );
+      deps.spendCredits(projected, "runner", taxes.creditsPaid);
+      paid += taxes.creditsPaid;
+      tags += taxes.tagsAdded;
       drawCount += draw.projectedGrossDrawCount;
       remaining -= draw.projectedGrossDrawCount;
       sourceCount = draw.visibleDrawTaxSourceCount;

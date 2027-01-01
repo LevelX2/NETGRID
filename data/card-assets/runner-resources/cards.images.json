@@ -2730,11 +2730,12 @@
       },
       "artwork": {
         "file": "art/onr_proteus_145_mercenary-subcontract.png",
-        "sha256": "35d1f63243639f3a331f69adc630e1ac43d0bd869eba02ba560834319d798400"
+        "sha256": "b596add340a7cc3052d131ebf5bcb99b068c5ff2e8d24557992369966d72ea86"
       },
       "de": {
-        "file": "generated-runner-resources/onr_proteus_145_mercenary-subcontract-de-c08475f3b5298721.webp",
-        "sha256": "c08475f3b529872163b876b23ce878a46ed2176c09790fdf183a5abc500da00b",
+        "file": "generated-runner-resources/onr_proteus_145_mercenary-subcontract-de-ebc38483b70ad6dd.webp",
+        "sha256": "ebc38483b70ad6ddd75e1bcbc15ddff1937a584b66fbd6a081d5de1e86716952",
+        "byteSize": 685214,
         "layout": {
           "ruleFont": 36,
           "titleFont": 57,
@@ -2742,12 +2743,12 @@
           "bottom": 835.4799999999999,
           "limit": 977,
           "lineCount": 4
-        },
-        "byteSize": 596706
+        }
       },
       "en": {
-        "file": "generated-runner-resources/onr_proteus_145_mercenary-subcontract-en-4ece4bd440607c37.webp",
-        "sha256": "4ece4bd440607c376b961041f8c66cba77a3ab106e41951c89a1697e758eb692",
+        "file": "generated-runner-resources/onr_proteus_145_mercenary-subcontract-en-2e7f7343eacee789.webp",
+        "sha256": "2e7f7343eacee789c71b4c503e81f50482c616a0229a8cde7335500e69e6eac8",
+        "byteSize": 683786,
         "layout": {
           "ruleFont": 36,
           "titleFont": 53,
@@ -2755,13 +2756,12 @@
           "bottom": 835.4799999999999,
           "limit": 977,
           "lineCount": 4
-        },
-        "byteSize": 595442
+        }
       },
       "fr": {
-        "file": "generated-runner-resources/onr_proteus_145_mercenary-subcontract-fr-c6c5549357dbae33.webp",
-        "sha256": "c6c5549357dbae337887bbbdcf3a4a78a5e6dc3c1191da83b15ca8b645705fe4",
-        "byteSize": 595344
+        "file": "generated-runner-resources/onr_proteus_145_mercenary-subcontract-fr-1d0c3527c4ae93a9.webp",
+        "sha256": "1d0c3527c4ae93a929092472cd0a4cfd368109b0cada1eac54dc0e6f9fdc6f77",
+        "byteSize": 682308
       }
     },
     {

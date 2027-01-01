@@ -715,7 +715,7 @@ const EN_ACTION_PRESENTATION_MESSAGES = {
     "{target}: The Runner loses up to {amount} credits",
   choiceDecline: "Decline",
   choiceBid: "Bid {amount} {credits}",
-  choicePromptRunnerDrawTax: "{card}: pay 1 credit or take 1 tag?",
+  choicePromptRunnerDrawTax: "{card}: pay {amount} {credits} or take 1 tag?",
   choicePromptRunStartExposure:
     "Expose {count} unrezzed ice for {credits} credit(s) and put the source into maintenance, or decline",
   actionTrashSourceAndGain: "Trash this card: gain {amount} {credits}",
@@ -1998,7 +1998,7 @@ const DE_ACTION_PRESENTATION_MESSAGES: Record<
     "{target}: Der Runner verliert bis zu {amount} Credits",
   choiceDecline: "Ablehnen",
   choiceBid: "{amount} {credits} bieten",
-  choicePromptRunnerDrawTax: "{card}: 1 Credit zahlen oder 1 Tag nehmen?",
+  choicePromptRunnerDrawTax: "{card}: {amount} {credits} zahlen oder 1 Tag nehmen?",
   choicePromptRunStartExposure:
     "{count} ungerezzte ICE für {credits} Credit(s) aufdecken und die Quelle in Wartung versetzen, oder verzichten",
   actionTrashSourceAndGain: "Diese Karte trashen: {amount} {credits} erhalten",
@@ -3304,7 +3304,7 @@ const FR_ACTION_PRESENTATION_MESSAGES: Record<
     "{target} : le Runner perd jusqu’à {amount} crédits",
   choiceDecline: "Refuser",
   choiceBid: "Miser {amount} {credits}",
-  choicePromptRunnerDrawTax: "{card} : payer 1 crédit ou prendre 1 tag ?",
+  choicePromptRunnerDrawTax: "{card} : payer {amount} {credits} ou prendre 1 tag ?",
   choicePromptRunStartExposure:
     "Exposer {count} glaces non activées pour {credits} crédit(s) et mettre la source en maintenance, ou renoncer",
   actionTrashSourceAndGain: "Effacer cette carte : gagner {amount} {credits}",

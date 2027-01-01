@@ -632,7 +632,15 @@ test("records crash-safe report state and creates a consistent backup", async ()
       getStoredReport(db, "report-041-045").html_body,
       "<html><body>Test</body></html>\n",
     );
-    await backupEvidenceRegistry(db, backupPath);
+    await assert.rejects(
+      backupEvidenceRegistry(db, backupPath),
+      /ADDITIONAL_REQUEST_REQUIRED/,
+    );
+    await backupEvidenceRegistry(db, backupPath, { additional: true });
+    await assert.rejects(
+      backupEvidenceRegistry(db, backupPath, { additional: true }),
+      /TARGET_EXISTS/,
+    );
     const { db: backupDb } = openEvidenceRegistry(backupPath);
     try {
       assert.equal(

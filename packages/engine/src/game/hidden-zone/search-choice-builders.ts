@@ -414,43 +414,6 @@ export function buildTemporaryProgramInstallChoice(input: {
   };
 }
 
-export function buildRevealedStackProgramInstallChoice(input: {
-  stateVersion: number;
-  sourceCardId: CardInstanceId;
-  sourceDefinitionId: CardDefinitionId;
-  topCards: readonly CardInstanceId[];
-  options: ChoiceOptions;
-}): ChoiceRequest {
-  const nextStateVersion = input.stateVersion + 1;
-  return {
-    choiceId: `v1915_revealed_stack_program_install_${nextStateVersion}`,
-    side: "runner",
-    source: bindChoiceSource("v1915.revealed_stack_program_install", {
-      sourceCardId: input.sourceCardId,
-      topCardIds: input.topCards,
-      stateVersion: nextStateVersion,
-    }),
-    sourceCardInstanceId: input.sourceCardId,
-    sourceCardDefinitionId: input.sourceDefinitionId,
-    prompt: "Programm aus offengelegtem Stack installieren",
-    kind: "select_cards",
-    options: input.options,
-    minSelections: 1,
-    maxSelections: 1,
-    stateVersion: nextStateVersion,
-    visibility: "public",
-    cardSearchPresentation: {
-      sourceZone: "stack",
-      selectableFilter: "program",
-      reveal: "public",
-      destination: "install_program",
-      shuffleAfter: true,
-      publicRevealKind: "reveal",
-      showNonMatchingCards: false,
-    },
-  };
-}
-
 export function buildRevealedStackProgramInstallCorpReviewChoice(input: {
   stateVersion: number;
   sourceCardId: CardInstanceId;

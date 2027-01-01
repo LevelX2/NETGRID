@@ -1,4 +1,6 @@
-import { describe, expect, it } from "vitest";
+import { afterEach, describe, expect, it, vi } from "vitest";
+import { varyCardRule } from "../../../engine/src/test-fixtures/card-rule-variant";
+afterEach(() => vi.restoreAllMocks());
 import {
   RUNNER_DRAW_PROJECTION_SCHEMA_VERSION,
   type AiDecisionInput,
@@ -170,3 +172,18 @@ function action(
     payload,
   };
 }
+
+it.each([0, 1, 2])(
+  "uses printed source price %s rather than the number of sources",
+  (price) => {
+    varyCardRule(525, "remainingReplacementLongtail", { avoidTagCost: price });
+    const current = input(0, { credits: 1, visibleTagSourceDefinitionId: 525 });
+    expect(
+      runnerDrawTaxLiabilityProjection(current, action({ drawCardsAmount: 2 })),
+    ).toMatchObject({
+      knowledge: "known",
+      projectedCreditsPaid: price === 1 ? 1 : 0,
+      projectedTagsAdded: price === 0 ? 0 : price === 1 ? 1 : 2,
+    });
+  },
+);

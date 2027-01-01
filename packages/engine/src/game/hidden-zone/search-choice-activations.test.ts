@@ -8,7 +8,6 @@ import type {
 } from "@netgrid/shared";
 import { describe, expect, it } from "vitest";
 import {
-  handleTopFiveProgramInstallActivation,
   searchStackInstallTargets,
   searchStackToGripTargets,
   searchTrashToGripTargets,
@@ -453,41 +452,5 @@ describe("hidden-zone search choice activations", () => {
       hiddenZoneAction: "temporary_program_install_source_choice",
       choiceVisibility: "runner_private",
     });
-  });
-
-  it("starts Mystery Box public install choice without changing payload fields", () => {
-    const program = "program" as CardInstanceId;
-    const resource = "resource" as CardInstanceId;
-    const run = { runId: 1 };
-    const host = makeHost({
-      run: run as NonNullable<HiddenZoneSearchActivationHost["state"]["run"]>,
-      stack: [program, resource],
-      rigPrograms: [sourceCardId],
-      definitions: {
-        [sourceCardId]: card(
-          "revealed_stack_program_install",
-          "program",
-          "Mystery Box",
-        ),
-        [program]: card("program_def", "program", "Program"),
-        [resource]: card("resource_def", "resource", "Resource"),
-      },
-    });
-
-    const result = handleTopFiveProgramInstallActivation(host);
-
-    expect(result.handled).toBe(true);
-    expect(host.state.pendingChoice?.choiceId).toBe(
-      "v1915_revealed_stack_program_install_11",
-    );
-    expect(host.state.pendingChoice?.visibility).toBe("public");
-    expect(host.legalAction.payload).toMatchObject({
-      cardId: sourceCardId,
-      programFound: true,
-      choiceVisibility: "public",
-    });
-    expect(host.state.run?.successfulRunAbilityUsedSourceIds).toEqual([
-      sourceCardId,
-    ]);
   });
 });

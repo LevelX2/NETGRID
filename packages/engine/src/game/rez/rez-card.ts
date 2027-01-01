@@ -32,6 +32,7 @@ import type {
   CardVariableRezImplementation,
 } from "../../ability-engine/definition-types";
 import { cardImplementationForDefinitionId } from "../../card-implementations/registry";
+import { obligationDebtTerms } from "../../mechanics/obligation-debt";
 import { spendCardCounter } from "../state/turn-flags-counters";
 import {
   corpIceRezCreditsAvailable,
@@ -320,10 +321,10 @@ export function rezCard(
   }
   if (host.corp.isObligationDebtDefinition(definition.id)) {
     if (!legalAction)
-      throw new Error("ACME Savings and Loan braucht eine LegalAction.");
+      throw new Error("Die Verpflichtung braucht eine LegalAction.");
     const agendaCost = Number(legalAction?.payload?.agendaPointCost ?? 0);
-    if (!Number.isInteger(agendaCost) || agendaCost !== 1)
-      throw new Error("ACME Savings and Loan kostet genau 1 Agenda-Punkt.");
+    if (agendaCost !== obligationDebtTerms().agendaPointRezCost)
+      throw new Error("Die Agenda-Punkt-Kosten der Verpflichtung sind veraltet.");
     const costResult = host.corp.spendCorpAgendaPointCost(agendaCost);
     legalAction.payload = {
       ...(legalAction?.payload ?? {}),

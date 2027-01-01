@@ -315,14 +315,14 @@
         "en": "MRAM Chip"
       },
       "file": "onr_v1_134_mram-chip.png",
-      "artPrompt": "Original borderless image for a fictional 1996 Netrunner-era cyberpunk trading card, NETGRID. Vintage hard airbrush magazine illustration. Smooth synthetic gradient fields, startling juxtaposition, flat cast shadows, saturated vinyl and razor thin reflected light. Twin ivory wafers in a hinged metal memory cartridge resemble two neatly split tablets in a lurid red blister pack. Side view, clear black shadow. Wide landscape 16:9 horizontal. Later cropped on both sides for a card. Cluster essential features completely in central 58 percent of width, BELOW upper 28%, centred at 60% height. Leave breathing room even above heads. Outer parts may bleed. A single clear idea, unmistakable even very small. Surroundings extend naturally to all edges, including top. No type, numbers, labels, logos, brands, signatures, modern devices, HUD, card frames or existing characters. No glossy game concept art.",
-      "scene": "Twin ivory wafers in a hinged metal memory cartridge resemble two neatly split tablets in a lurid red blister pack. Side view, clear black shadow.",
+      "artPrompt": "Use case: illustration-story. One original full bleed illustration for NETGRID, a sardonic 1996 cyberpunk card game. Art only. Widescreen landscape 16:9. The illustration will be cropped on each side and covered by a title across its top fifth. Compose the focal action large and clearly inside the middle 60 percent of width, BELOW the top quarter, with generous surroundings. Continue the natural setting to all edges. No actual title, lettering, digits, symbols of brands, logos, signatures, watermarks, borders, panels, diagrams, card design, modern holographic UI or photographic gloss. Distinct bold shapes and strong contrast legible at thumbnail size. MRAM chip adds two mental storage slots. A witty 1990s screen-printed radiograph. Strict side profile of an adult punk's translucent turquoise X-ray head with distinct nose, teeth and short spiked hair. Two small filing cabinet drawers slide straight out of a computer chip socket just behind the ear, filled with luminous orange manila folders, one paper curl falling out. The drawers are broad enough to see clearly. Simple eerie navy negative space with subdued circuit traces, no grid, no writing. Electric cyan and hot orange medical photomontage, visible cut edges, coarse offset texture. Head centered, nose pointing left, drawers right, both inside middle two thirds, skull intact and dignified, no gore.",
+      "scene": "Two bright filing drawers slide out behind an ear on a skull X-ray.",
       "generation": {
         "method": "built-in image_gen",
         "status": "complete",
-        "generatedAt": "2026-12-12"
+        "generatedAt": "2026-12-30"
       },
-      "sha256": "5e93b6e4494353dfd18394d1b6889313c939f3f7a7b93ecb00a36c7ba01a3c41",
+      "sha256": "d5808d2cb7a3102f3465a231b73820f4e8b57c4a4a48937db0c7a0d1df81dc20",
       "width": 1672,
       "height": 941
     },
@@ -375,14 +375,14 @@
         "en": "Parraline 5750"
       },
       "file": "onr_v1_137_parraline-5750.png",
-      "artPrompt": "Original borderless image for a fictional 1996 Netrunner-era cyberpunk trading card, NETGRID. Bold minimal screenprint. Large shapes, 3 inks, one diagonal cut, no modeling, high contrast, no fine detail, strong use of negative space. A slim asymmetrical scarlet portable terminal folded like a letter, sharp silver wafer and one tiny reserve bead. Long blue shadow, top-down. Wide landscape 16:9 horizontal. Later cropped on both sides for a card. Cluster essential features completely in central 58 percent of width, BELOW upper 28%, centred at 60% height. Leave breathing room even above heads. Outer parts may bleed. A single clear idea, unmistakable even very small. Surroundings extend naturally to all edges, including top. No type, numbers, labels, logos, brands, signatures, modern devices, HUD, card frames or existing characters. No glossy game concept art.",
-      "scene": "A slim asymmetrical scarlet portable terminal folded like a letter, sharp silver wafer and one tiny reserve bead. Long blue shadow, top-down.",
+      "artPrompt": "Use case: illustration-story. One original full bleed illustration for NETGRID, a sardonic 1996 cyberpunk card game. Art only. Widescreen landscape 16:9. The illustration will be cropped on each side and covered by a title across its top fifth. Compose the focal action large and clearly inside the middle 60 percent of width, BELOW the top quarter, with generous surroundings. Continue the natural setting to all edges. No actual title, lettering, digits, symbols of brands, logos, signatures, watermarks, borders, panels, diagrams, card design, modern holographic UI or photographic gloss. Distinct bold shapes and strong contrast legible at thumbnail size. Parraline 5750. An illegally modified scarlet cyberdeck doubles as a chrome-trimmed red spring-loaded toaster! A deep slot across the top is popping up ONE large dented glowing gold coin, still trailing a sharp puff of steam, straight toward a tiny waiting little steel crocodile clip with teeth on a gooseneck cable representing an icebreaker. Front of device folds down as compact dark keyboard, tiny emerald monochrome tube display, chunky wires. A grimy runner kitchen at dawn, instant noodles and soldering iron behind, peach blinds. Keep the deck and coin directly above it close together low in the center. Tactile hot enamel product illustration for an irreverent 1989 electronics catalog, shiny airbrush highlights, dark turquoise shadows.",
+      "scene": "A red cyberdeck pops a single hot coin up for a waiting icebreaker.",
       "generation": {
         "method": "built-in image_gen",
         "status": "complete",
-        "generatedAt": "2026-12-12"
+        "generatedAt": "2026-12-30"
       },
-      "sha256": "4c294dcd895e31c5e91af1287926aa9c6059b511712681aeecb496a25d51422e",
+      "sha256": "e43ce4e6822095047ae53f19f19ce8a61c24c495a83721c7de607df25fd75d9a",
       "width": 1672,
       "height": 941
     },
@@ -695,14 +695,14 @@
         "en": "Sunburst Cranial Interface"
       },
       "file": "onr_proteus_151_sunburst-cranial-interface.png",
-      "artPrompt": "Original borderless image for a fictional 1996 Netrunner-era cyberpunk trading card, NETGRID. Vintage hard airbrush magazine illustration. Smooth synthetic gradient fields, startling juxtaposition, flat cast shadows, saturated vinyl and razor thin reflected light. An empty radial neural interface collar opens like a restrained sunburst around a translucent calibration shell, sheltering one memory wafer and one softly glowing reserve cell beneath sound-damping copper petals. No living body, warm gold, deep blue and quiet pearl light. Wide landscape 16:9 horizontal. Later cropped on both sides for a card. Cluster essential features completely in central 58 percent of width, BELOW upper 28%, centred at 60% height. Leave breathing room even above heads. Outer parts may bleed. A single clear idea, unmistakable even very small. Surroundings extend naturally to all edges, including top. No type, numbers, labels, logos, brands, signatures, modern devices, HUD, card frames or existing characters. No glossy game concept art.",
-      "scene": "An empty radial neural interface collar opens like a restrained sunburst around a translucent calibration shell, sheltering one memory wafer and one softly glowing reserve cell beneath sound-damping copper petals. No living body, warm gold, deep blue and quiet pearl light.",
+      "artPrompt": "Use case: illustration-story. One original full bleed illustration for NETGRID, a sardonic 1996 cyberpunk card game. Art only. Widescreen landscape 16:9. The illustration will be cropped on each side and covered by a title across its top fifth. Compose the focal action large and clearly inside the middle 60 percent of width, BELOW the top quarter, with generous surroundings. Continue the natural setting to all edges. No actual title, lettering, digits, symbols of brands, logos, signatures, watermarks, borders, panels, diagrams, card design, modern holographic UI or photographic gloss. Distinct bold shapes and strong contrast legible at thumbnail size. Sunburst Cranial Interface. A surreal visual pun on silent computing. Close up left profile of an adult Black woman runner in a dark server closet. A small golden rising SUN with long yellow rays inside a chrome jack embedded just above her ear, braids wired back, thin cable plugged in. On the lilac wall to the right a single large, clearly defined black shadow of her profile facing LEFT has its mouth wide open. Her gloved index finger reaches up to hush the shadow, covering its lips. Small one-eyed security probe floats past in background. Focus on the two profiles side by side in center. Expressive limited-color woodcut with mustard, purple, indigo and bright flame. Flat theatrical shadows, sharp shapes.",
+      "scene": "A runner with a sunrise in her temple shushes her own shadow.",
       "generation": {
         "method": "built-in image_gen",
         "status": "complete",
-        "generatedAt": "2026-12-12"
+        "generatedAt": "2026-12-30"
       },
-      "sha256": "2f50b6dfbb6ad0be40f1a55cdffdcba15e1f3ce37d82c9824eadd5bc64614cd9",
+      "sha256": "6a03191fea952da6156351729beeb6d03a7866749aafd50780209f2656db9401",
       "width": 1672,
       "height": 941
     },

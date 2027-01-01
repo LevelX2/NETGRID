@@ -472,23 +472,28 @@ export function applyPublicCardAbilityContext(
     revealedInstall?.cardImplementationEffectKind ===
     "install_faceup_heap_program"
   ) {
-    const {
-      sourceDefinitionId,
-      installedProgramDefinitionId,
-      installCostPaid,
-    } = revealedInstall;
-    if (
-      !isCardDefinitionId(sourceDefinitionId) ||
-      !isCardDefinitionId(installedProgramDefinitionId) ||
-      typeof installCostPaid !== "number"
-    )
-      throw Error("heap_install_public_result_missing");
-    Object.assign(context, {
-      sourceDefinitionId,
-      installedProgramDefinitionId,
-      installCostPaid,
-      heapProgramInstalled: true,
-    });
+    const receipt=legalAction.directStackInstallChronicle?.receipt;
+    if(receipt?.installCost!=="heap_discount")throw Error("heap_install_public_result_missing");
+    const {sourceDefinitionId,installedProgramDefinitionId,installedCardDefinitionId,installCostPaid}=revealedInstall;
+    if(!isCardDefinitionId(sourceDefinitionId)||!isCardDefinitionId(installedProgramDefinitionId)||installedCardDefinitionId!==installedProgramDefinitionId||typeof installCostPaid!=="number")throw Error("heap_install_public_result_missing");
+    for(const key of [
+      "sourceDefinitionId","sourceRemoved","removedCardDefinitionId","specialZone","specialZoneVisibility",
+      "installedProgramDefinitionId","installedCardDefinitionId","installedFromZone","installCostPaid",
+      "runnerInstallNormalCreditsPaid","runnerInstallHostedCreditsPaid","runnerInstallRecurringCreditsPaid","runnerInstallTemporaryCreditsPaid","runnerInstallPaymentSourceDefinitionIds",
+    ] as const){
+      const value=revealedInstall[key];if(value!==undefined)context[key]=value;
+    }
+    context.heapProgramInstalled=true;
+    if(receipt.target?.kind==="ice"){
+      context.selectedTargetServerId=receipt.target.serverId;
+      context.selectedTargetIcePosition=receipt.target.position;
+      if(receipt.target.definitionId!==undefined)context.selectedTargetDefinitionId=receipt.target.definitionId;
+    }else if(receipt.target?.kind==="subtype")context.installedProgramSubtype=receipt.target.subtype;
+    if(receipt.host){
+      context.hostDefinitionId=receipt.host.definitionId;
+      context.directStackInstallHostZone=receipt.host.zone;
+      context.directStackInstallHostPosition=receipt.host.position;
+    }
   }
   if (revealedInstall?.revealedStackInstallStatus !== undefined) {
     if (
@@ -1353,12 +1358,9 @@ export function applyPublicCardAbilityContext(
       context.specialZoneReason = legalAction.payload.specialZoneReason;
   }
   if (
-    typeof legalAction.payload?.v1915RunnerProgramAbility === "string" ||
     legalAction.payload?.hiddenZoneAction ===
-      "p3_38_look_top_stack_show_to_corp_then_install_matching"
+    "p3_38_look_top_stack_show_to_corp_then_install_matching"
   ) {
-    context.v1915RunnerProgramAbility =
-      legalAction.payload.v1915RunnerProgramAbility ?? "card_implementation";
     if (typeof legalAction.payload.revealCount === "number")
       context.revealCount = legalAction.payload.revealCount;
     if (typeof legalAction.payload.revealedCardDefinitionIds === "string")

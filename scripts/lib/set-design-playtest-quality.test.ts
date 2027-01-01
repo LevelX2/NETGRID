@@ -38,6 +38,7 @@ import {
   registryCommand,
   recordPlaytestPerformance,
   sameRegistryEvidence,
+  savePlaytestEvidence,
 } from "../run-set-design-playtest.ts";
 
 const root = resolve(import.meta.dirname, "../..");
@@ -628,7 +629,7 @@ test("a different valid actor card list and a wrong initial job deck are rejecte
   );
 });
 
-test("Registry registration/allocation/import is isolated and idempotent against explicit test database", () => {
+test("Registry registration/allocation/import is isolated and idempotent against explicit test database", async () => {
   const db = join(temporary, "registry/test.sqlite");
   const jobId = "isolated-set-playtest-contract";
   registryCommand(
@@ -736,6 +737,14 @@ test("Registry registration/allocation/import is isolated and idempotent against
     db,
   );
   assert.equal(registryCommand(root, ["check", "--json"], db).ok, true);
+  const proof = await savePlaytestEvidence(db, jobId, [allocated.id], exported);
+  assert.equal(proof.backup, db + ".isolated-backup.sqlite");
+  assert.equal(proof.backupSha256, sha256(readFileSync(proof.backup)));
+  await assert.rejects(
+    savePlaytestEvidence(db, jobId, [allocated.id], changedEvidence),
+    /REGISTRY_BACKUP_MISMATCH/,
+  );
+  assert.equal(proof.backupSha256, sha256(readFileSync(proof.backup)));
 });
 
 const runnerSpec =

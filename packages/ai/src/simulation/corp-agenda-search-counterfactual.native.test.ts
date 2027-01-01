@@ -135,10 +135,12 @@ function choose(
     );
     expect(native).toHaveLength(1);
     expect(native[0]!.expiresAtStateVersion).toBe(action.expiresAtStateVersion);
+    const choice = strategy.search?.strategicChoice;
     const after = play(state, native[0]!);
     verifyReplay(state, after);
     return {
       action: native[0]!,
+      effect: choice?.options[choice.selected]?.handEffect,
       owner: plan.selectedPlan!.moduleId,
       search,
       counts,
@@ -352,6 +354,21 @@ for (const player of ["Oldboy", "H"] as const) {
       expect(trial.action).toEqual(control.action);
       expect(trial.action.type).toBe("draw_card");
       expect(trial.owner).toBe("corp.defend_servers");
+      if (player === "H") {
+        expect(trial.effect).toEqual(control.effect);
+        expect(control.effect).toMatchObject({
+          before: { agendas: 1 },
+          draw: {
+            status: "observation",
+            count: 1,
+            centralReserve: 4,
+            fortReserve: 2,
+            supply: { nextScore: { budget: 1, copies: 0 } },
+            size: control.after.corp.hq.length,
+            left: control.after.corp.rd.length,
+          },
+        });
+      }
       expect(control.owner).toBe(trial.owner);
     },
   );

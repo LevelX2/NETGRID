@@ -1,3 +1,4 @@
+import { isPublicHeapInstallCard, reportDirectHeapInstall } from "../hidden-zone/direct-stack-install-chronicle";
 import { isPlayedRunnerPrepSource } from "../../mechanics/played-runner-prep-source";
 import { startCorpArchivesIceHostRez } from "../rez/corp-archives-ice-host-rez";
 import { startCorpIceRedistribution } from "../play/corp-ice-redistribution";
@@ -259,17 +260,24 @@ export function configureCardRuntimeBootstrap() {
       cards: { definitionFor },
       install: {
         heapProgramOffers: (state, id, discount) => {
+          if(!isPublicHeapInstallCard(state,id))return [];
           const paid = cloneGameStateForAction(state);
           runtimePorts.removeRunnerInstalledCardFromGame(paid, id);
-          return heapProgramInstallActionsForEffect(paid, discount);
+          return heapProgramInstallActionsForEffect(paid, discount).filter(action=>{
+            const host=action.payload?.hostOnCardId;
+            return host===undefined||typeof host==="string"&&isPublicHeapInstallCard(paid,host);
+          });
         },
-        installHeapProgram: (state, install, discount) =>
-          installCard(
-            runtimePorts.installCardHost(state),
+        installHeapProgram: (state, install, discount, activation, output) => {
+          const result=installCard(
+            runtimePorts.installCardHost(state, undefined, output),
             install,
             undefined,
             discount,
-          ),
+          );
+          if(result)reportDirectHeapInstall(state,activation.action,activation.sourceDefinitionId,result,activation.paid);
+          return result;
+        },
         canStartCorpHqInstallSequence,
         startCorpHqInstallSequence,
         canStartHqUpgradeInstall: (state, sourceId, effect) =>

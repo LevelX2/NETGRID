@@ -1,3 +1,4 @@
+import { runnerDrawTaxCreditsRequired, visibleRunnerDrawTaxSourceCosts } from "@netgrid/engine";
 import { installationRewardDevelopments } from "./installation-reward-development";
 import { planningCardByDefinitionId } from "@netgrid/cards/planning";
 import type { AiDecisionInput, LegalAction } from "@netgrid/shared";
@@ -130,8 +131,7 @@ export function normalMaintenanceDrawDevelopments(
     throw Error("runner_normal_maintenance_draw_semantics_missing");
   const draw =
     f.projection.projectedNetHandDelta > 0 &&
-    f.projection.projectedGrossDrawCount *
-      f.projection.visibleDrawTaxSourceCount <=
+    runnerDrawTaxCreditsRequired(f.projection.projectedGrossDrawCount, visibleRunnerDrawTaxSourceCosts(input.playerView.servers)) <=
       input.playerView.own.credits;
   return [
     {

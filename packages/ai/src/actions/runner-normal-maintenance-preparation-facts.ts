@@ -1,3 +1,4 @@
+import { runnerDrawTaxCreditsRequired, visibleRunnerDrawTaxSourceCosts } from "@netgrid/engine";
 import { hasNormalMaintenanceDiscount } from "./maintenance-discount-profile";
 import { validRunnerRunContinuationBoard } from "./runner-run-continuation-board";
 import { validPostPassDerezPreparationFacts } from "./post-pass-derez-quote";
@@ -415,7 +416,7 @@ export function currentNormalMaintenanceDrawPreparation(
         o.draw.projectedNetHandDelta > 0 &&
         o.handCountAfterPreparation + o.draw.projectedNetHandDelta <=
           o.handLimitAfterRepair &&
-        o.draw.projectedGrossDrawCount * o.draw.visibleDrawTaxSourceCount <=
+        runnerDrawTaxCreditsRequired(o.draw.projectedGrossDrawCount, visibleRunnerDrawTaxSourceCosts(input.playerView.servers)) <=
           o.creditsAfterRepair,
     )
     .sort(

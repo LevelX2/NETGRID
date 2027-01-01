@@ -13,7 +13,6 @@ import {
   buildCorpDuringRunCardImplementationActions,
   buildRunnerDuringRunCardImplementationActions,
 } from "./card-implementation-run-actions";
-import { buildRevealedStackProgramInstallRunActions } from "./encounter-actions";
 import {
   createRunFlowAdapters,
   type RunFlowAdapters,
@@ -214,11 +213,6 @@ export function createRunAccessLegalActionHostComposition(
         ...storedAccessTrashAbilities(state, buildLegalAction),
         ...hardwareTrashRunPreparationActions(state, buildLegalAction),
       ],
-      hiddenStackInstallRunActions: (state, activeRun) =>
-        buildRevealedStackProgramInstallRunActions(
-          runFlow.runnerEncounterActionHostForState(state),
-          activeRun,
-        ),
       startPostAccessInstalledProgramChoice:
         run.startPostAccessInstalledProgramChoice,
     },

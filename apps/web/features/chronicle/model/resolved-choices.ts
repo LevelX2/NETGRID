@@ -10,6 +10,9 @@ import {
   type PublicGameEvent,
   drawReplacementTrashEffect,
   readCorpArchivesRecoveryLocal,
+  readRunnerGripReturnLocal,
+  hasDirectHeapInstallPrimary,
+  readTemporaryProgramInstallLocal,
   type PublicEventPayload,
   type PublicResolvedGameEffect,
 } from "@netgrid/shared";
@@ -32,6 +35,26 @@ export function hasCorpArchivesRecoveryClaim(p:PublicEventPayload){
   return p.corpArchivesRecoveryPhase!==undefined||p.corpArchivesRecoveryLocal!==undefined||p.corpArchivesRecoveryReveal!==undefined||
     (Array.isArray(p.chronicleParts)&&p.chronicleParts.some(part=>part?.receipt?.kind==="corpArchivesRecovery"));
 }
+export function hasDirectStackInstallStackMarker(p:PublicEventPayload){
+  return p.hiddenZoneAction==="p3_38_search_stack_install"||
+    (Array.isArray(p.chronicleParts)&&p.chronicleParts.some(part=>part?.receipt?.kind==="directStackInstall"&&part.receipt.installCost!=="heap_discount"));
+}
+/** The existing native marker or atom Part owns its own diagnostic,
+ * even when its actor/version or receipt is invalid. This recognizes only
+ * ownership, not accepted facts; genuine competing markers/parts still
+ * quarantine their own evidence. A weak foreign Local cannot replace it. */
+export function hasDirectHeapInstallOwner(event: ChoiceEvent) {
+  const p=event.ownPayload??event.publicPayload;
+  return p.heapProgramInstalled===true||
+    (Array.isArray(p.chronicleParts)&&p.chronicleParts.some(part=>
+      part?.receipt?.kind==="directStackInstall"&&part.receipt.installCost==="heap_discount"));
+}
+export function hasCorpArchivesRecoveryEventClaim(event: ChoiceEvent) {
+  const p=event.ownPayload??event.publicPayload;
+  if(p.corpArchivesRecoveryPhase!==undefined||p.corpArchivesRecoveryReveal!==undefined||
+    (Array.isArray(p.chronicleParts)&&p.chronicleParts.some(part=>part?.receipt?.kind==="corpArchivesRecovery")))return true;
+  return p.corpArchivesRecoveryLocal!==undefined&&!hasDirectHeapInstallOwner(event);
+}
 /** Both already existing atomary sources share one current result scope.
  * The native marker alone cannot prove a movement or payment. */
 export function hasRunnerGripReturnClaim(event: ChoiceEvent) {
@@ -42,7 +65,21 @@ export function hasRunnerGripReturnClaim(event: ChoiceEvent) {
   // A stray Local cannot establish a second owner over a positively bound
   // Archives action. Genuine Runner markers/parts still quarantine malformed
   // evidence, including mismatched actor and action metadata.
-  return p.runnerGripReturnLocal !== undefined && !readCorpArchivesRecoveryLocal({ ...event, publicPayload:p });
+  return p.runnerGripReturnLocal !== undefined && !readCorpArchivesRecoveryLocal({ ...event, publicPayload:p }) && !hasDirectHeapInstallOwner(event);
+}
+/** The atomary Heap profile uses the existing direct-install owner. Its
+ * Local alone may not take over a genuinely bound foreign receipt. */
+export function hasDirectHeapInstallClaim(event: ChoiceEvent) {
+  const p = event.ownPayload ?? event.publicPayload;
+  if (!hasDirectHeapInstallPrimary(p)) return false;
+  if(hasDirectHeapInstallOwner(event))return true;
+  // A Stack-origin action is not reclassified by the incompatible Local.
+  if(hasDirectStackInstallStackMarker(p))return false;
+  const native = { ...event, publicPayload:p };
+  // Only a compatible activated Runner action can claim this profile from
+  // a bare Local; the genuine marker/Part above still diagnose any drift.
+  return event.type==="activated_card_ability"&&p.actor==="runner"&&p.actionType===event.type&&
+    !readCorpArchivesRecoveryLocal(native) && !readRunnerGripReturnLocal(native) && !readTemporaryProgramInstallLocal(native);
 }
 // Only the display copy carries facts from earlier steps. Keep the final event's
 // identity, grouping and effects, including reactions with a different source.
