@@ -52,6 +52,7 @@ function projectCurrentCorpDraw(
   | {
       cardsDrawn: number;
       quotedOperationDrawCount?: number;
+      visibleDrawReplacement?: true;
       netDeckConsumption: number;
       netHandDelta: number;
       selfContainedDispositionCount: number;
@@ -128,6 +129,9 @@ function projectCurrentCorpDraw(
             ? {
                 quotedOperationDrawCount:
                   zoneTransition.projection.grossDrawCount,
+                ...(zoneTransition.projection.visibleDrawReplacementSourceCount
+                  ? { visibleDrawReplacement: true as const }
+                  : {}),
               }
             : {}),
           mandatoryBaseDrawCount:

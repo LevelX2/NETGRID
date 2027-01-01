@@ -210,6 +210,57 @@ describe("selectedCorpDiscardChoiceOptionIds", () => {
     });
   });
 
+  it.each([5, 6])(
+    "keeps a funded placement through bounded discard pruning at %i credits",
+    (credits) => {
+      // Isolate the cut before the final batch comparison. Each of the
+      // cheapest batches by individual value would lose the only tool.
+      const input = discardInput(
+        [
+          {
+            ...agenda("target", 2),
+            definitionId: 406,
+            advancementRequirement: 3,
+          },
+          { ...operation("accelerate"), definitionId: 516 },
+          ...Array.from({ length: 10 }, (_, n) => ({
+            ...ice("spare-" + n),
+            definitionId: 456,
+          })),
+        ],
+        { count: 7 },
+      );
+      Object.assign(input.playerView.own, {
+        credits,
+        maxHandSize: 5,
+        agendaPoints: 6,
+        stackOrRdCount: 6,
+        corpFutureFlexibleClicks: [3, 3],
+      });
+      input.playerView.corpMandatoryGrossDrawCount = 1;
+      const choice = input.playerView.pendingChoice!;
+      for (const options of [choice.options, [...choice.options].reverse()]) {
+        const batch = selectedCorpDiscardChoiceOptionIds(
+          input,
+          choice,
+          options,
+          (_input, card) => ({
+            total: card.instanceId === "accelerate" ? -10000 : 0,
+            planDisposition: "redundant",
+          }),
+          { requiredCardIds: new Set(["target"]) },
+        )!;
+        expect(batch.evidenceCodes).toContain(
+          "corp_discard_group_search:bounded",
+        );
+        expect(batch.selectedOptionIds).toHaveLength(7);
+        expect(batch.selectedOptionIds.includes("option-accelerate")).toBe(
+          credits === 5,
+        );
+      }
+    },
+  );
+
   it("keeps the only safe batch in the bounded search regardless of option order", () => {
     const safe = Array.from({ length: 8 }, (_, index) =>
       operation(`safe-${index}`),

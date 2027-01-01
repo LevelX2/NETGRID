@@ -158,10 +158,22 @@ export function selectedCorpDiscardChoiceOptionIds(
         archivesAgendaPoints,
       )
     : undefined;
+  const placement = prepareMatchpointPlacement(input);
   const fullComparison = combinationCountWithinLimit(candidates.length, count);
   const width = fullComparison
     ? fullComparisonLimit
     : largeHandGroupsPerExposure;
+  // Protect one viable prefix for each distinct funded combination. The
+  // cheapest individual cards can include its sole tool. A single shared
+  // "still viable" bucket could later lose the last *other* combination.
+  const holds =
+    !fullComparison && placement
+      ? placement.combinations.map((ids) =>
+          candidates.flatMap(({ card }, i) =>
+            ids.includes(card.instanceId) ? [i] : [],
+          ),
+        )
+      : [];
   const groups = Array.from(
     { length: count + 1 },
     () => new Map<number, DiscardGroup[]>(),
@@ -231,7 +243,15 @@ export function selectedCorpDiscardChoiceOptionIds(
             bucket.push(group);
             if (bucket.length > width) {
               bucket.sort(compareDiscardGroups);
-              bucket.pop();
+              const extra = new Set<DiscardGroup>();
+              for (const hold of holds) {
+                const best = bucket.findIndex((g) =>
+                  hold.every((pick) => !g.picks.includes(pick)),
+                );
+                if (best >= width) extra.add(bucket[best]!);
+              }
+              bucket.length = width;
+              bucket.push(...extra);
             }
           }
         }
@@ -241,7 +261,6 @@ export function selectedCorpDiscardChoiceOptionIds(
 
   const punishRetention = prepareCorpPunishHandRetention(input);
   const scoreRetention = prepareCorpScoreHandRetention(input);
-  const preservesMatchpoint = prepareMatchpointPlacement(input);
   const complete = [...groups[count]!.values()].flat();
   const hasNonterminalBatch = complete.some((group) => !terminal(group));
   const eligible = complete.filter(
@@ -318,7 +337,7 @@ export function selectedCorpDiscardChoiceOptionIds(
         punish.value -
         score -
         (acuteDefense ? 580 : 0);
-      const matchpoint = preservesMatchpoint?.(discarded) === true;
+      const matchpoint = placement?.survives(discarded) === true;
       return { group, punish, score, acuteDefense, matchpoint, totalCost };
     })
     .sort(

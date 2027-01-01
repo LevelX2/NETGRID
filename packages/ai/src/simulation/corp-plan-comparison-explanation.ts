@@ -638,7 +638,7 @@ export function validateCompetitionPriceReceipt(c: Receipt) {
     const expected = c.options.map((option, index) => ({
       index,
       economy: economicOpportunityForOffer(option),
-      draw: option.hand?.drawOpportunity?.mixedEstimate,
+      draw: option.handEffect?.basic?.mixedEstimate,
       reason: option.campaign?.investmentAllocation
         ? "exact_allocation_not_in_action_only_forecast"
         : option.rootActivation === "unpriced"
@@ -699,13 +699,28 @@ export function validateCompetitionPriceReceipt(c: Receipt) {
       throw Error("corp_explanation:draw_review");
     for (const d of drawReview.draws) {
       const best = d.best;
+      const hand = c.options[d.index]?.handEffect;
+      const draw = hand?.draw;
       if (
+        draw?.status !== "observation" ||
+        !draw.preservesMandatory ||
+        draw.count !== d.count ||
+        draw.cost !== d.cost ||
+        draw.income !== (d.income ?? 0) ||
+        draw.delta !== d.delta ||
+        draw.supply?.agendas !== d.agendas ||
+        hand?.before.stock !== d.stock ||
         !hidden.includes(d.index) ||
         c.bindings[d.index]?.action !== d.action ||
         d.trials.some(
           (t) =>
             !rows.some((r) => r.index === t.anchor) ||
             t.terms.count !== d.count ||
+            t.terms.cost !== d.cost ||
+            t.terms.income !== d.income ||
+            t.terms.delta !== d.delta ||
+            t.terms.limit !== hand.before.limit ||
+            t.terms.startingHand !== hand.before.size ||
             t.terms.stock !== d.stock ||
             JSON.stringify(priceHandDraw(t.terms)) !==
               JSON.stringify(t.estimate),
@@ -745,7 +760,7 @@ export function validateCompetitionPriceReceipt(c: Receipt) {
     throw Error("corp_explanation:draw_order");
   if (order) {
     const base = rows?.find((r) => r.index === order.rd);
-    const opportunity = c.options[order.draw]?.hand?.drawOpportunity;
+    const opportunity = c.options[order.draw]?.handEffect?.basic;
     const estimate = priceDrawOrder(order.terms);
     if (
       !base ||

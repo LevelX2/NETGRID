@@ -4,6 +4,7 @@ import { corpGuaranteedOnPlayAdvancementCountersPerTarget } from "../../runtime/
 import { assessBestFundedCorpScoreProtection } from "../../runtime/corp-funded-score-protection";
 import { expectCurrentPlanBinding } from "../../test-fixtures/current-plan-binding.test-support";
 import { corpPlannedHqAccessCount } from "../defense/corp-central-defense-facts-adapter";
+import { handReleaseCapacity, heldPlacementCost } from "./hand-reserve";
 import { prepareMatchpointPlacement } from "../score/score-matchpoint-support";
 import { prepareDiscardAgendaExposure } from "../defense/discard-agenda-exposure";
 import { scoreProtectionRunnerFacts } from "../defense/score-protection-runner-facts";
@@ -73,10 +74,57 @@ it.each([
   },
 );
 
+it.each([5, 6])(
+  "reserves the unique usable tool before the final draw and checks its actual fate at %i credits",
+  (credits) => {
+    const f = placementRetentionFixture(credits, "blocked", 418, true);
+    const input = f.beforeDraw!;
+    const before = input.playerView.own.gripOrHq;
+    expect(before).toHaveLength(6);
+    const free = before.filter((card) => card.type !== "agenda").length;
+    const capacity = handReleaseCapacity(input, new Set());
+    expect(heldPlacementCost(input, input.playerView, credits)).toBe(
+      credits === 6 ? 6 : null,
+    );
+    const withoutTool = {
+      ...input.playerView,
+      own: {
+        ...input.playerView.own,
+        gripOrHq: before.filter((card) => card.instanceId !== f.operation),
+      },
+    };
+    expect(heldPlacementCost(input, withoutTool, 6)).toBeNull();
+    const reserve = Number(credits === 6);
+    expect(capacity()).toEqual({
+      available: free - reserve,
+      retained: !!reserve,
+      reserve,
+    });
+    expect(capacity(f.operation)).toEqual({
+      available: free - 1,
+      retained: false,
+      reserve: 0,
+    });
+    // The same card can already be claimed, or the payment can cross the deadline.
+    const claimed = handReleaseCapacity(input, new Set([f.operation]));
+    expect(claimed().available).toBe(free - 1);
+    expect(claimed(f.operation).available).toBe(free - 1);
+    expect(capacity(undefined, credits === 6 ? -1 : 1).reserve).toBe(
+      1 - reserve,
+    );
+    const decision = f.decide();
+    expect(decision.input.playerView.own.gripOrHq).toHaveLength(7);
+    f.applyDecision(decision);
+    expect(f.state.corp.hq.includes(f.operation)).toBe(!!reserve);
+    f.replay();
+    if (reserve) f.finishMatchpoint();
+  },
+);
+
 it("does not replace a retained win with an agenda blocked on the install turn", () => {
   const f = placementRetentionFixture(6, "blocked", 1110);
   const { input } = f.decide();
-  const preserve = prepareMatchpointPlacement(input);
+  const preserve = prepareMatchpointPlacement(input)?.survives;
   const cards = input.playerView.own.gripOrHq;
   const other = cards.find((card) => card.definitionId === 79)!.instanceId;
   const copy = cards.find((card) => card.definitionId === 65)!.instanceId;

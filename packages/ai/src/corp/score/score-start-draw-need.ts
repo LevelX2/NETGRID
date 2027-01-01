@@ -122,6 +122,22 @@ export function possibleRdScoreAfterSearch(
   creditsAfterDraw: number,
   matchpointOnly: boolean,
 ) {
+  const supply = rdScoreSupplyAfterSearch(
+    input,
+    clicksAfterDraw,
+    creditsAfterDraw,
+  );
+  if (!supply) return;
+  return (matchpointOnly ? supply.matchpoint : supply.copies) > 0;
+}
+
+// Count copies against one shared deadline. No order, future binding or
+// assumption about the card actually drawn enters this calculation.
+export function rdScoreSupplyAfterSearch(
+  input: AiDecisionInput,
+  clicksAfterDraw: number,
+  creditsAfterDraw: number,
+) {
   const { own, agendaPointsToWin } = input.playerView;
   const next = own.corpFutureFlexibleClicks?.[0];
   if (next === undefined || clicksAfterDraw < 1) return undefined;
@@ -131,6 +147,8 @@ export function possibleRdScoreAfterSearch(
     clicksAfterDraw - 1 + next,
     creditsAfterDraw - (own.corpEndTurnCreditObligation?.creditsDue ?? 0),
   );
+  let copies = 0,
+    matchpoint = 0;
   for (const [id, quantity] of remaining) {
     if (!quantity) continue;
     const card = planningCardFactsByDefinitionId(id);
@@ -141,13 +159,11 @@ export function possibleRdScoreAfterSearch(
       !card.agendaPoints
     )
       continue;
-    if (
-      !matchpointOnly ||
-      own.agendaPoints + card.agendaPoints >= agendaPointsToWin
-    )
-      return true;
+    copies += quantity;
+    if (own.agendaPoints + card.agendaPoints >= agendaPointsToWin)
+      matchpoint += quantity;
   }
-  return false;
+  return { copies, matchpoint, budget };
 }
 
 // Only a previously certified empty fort can be reused. Do not promise
@@ -173,7 +189,7 @@ export function corpStartDrawAgendaSearchServerId(
   return agendaSearchServers(input)[0]?.id;
 }
 
-function cheapestAgendaSearchStop(
+export function cheapestAgendaSearchStop(
   input: AiDecisionInput,
   centralReserve: number,
 ) {

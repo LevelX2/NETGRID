@@ -62,19 +62,18 @@ export function corpAffordableMatchpointAccelerationSupport(
   );
 }
 
-/** Price the surviving combination once per discard window. Installation,
- * play and scoring all happen on the next Corp turn, with no intermediate
- * Runner turn. The unknown mandatory card supplies neither money nor help. */
-export function prepareMatchpointPlacement(input: AiDecisionInput) {
+// A conditional next-turn placement, not a future LegalAction. The caller
+// supplies the remaining ordinary budget after payments and any stated reserve.
+export function matchpointPlacementRoutes(
+  input: AiDecisionInput,
+  credits: number,
+) {
   const view = input.playerView;
   const { own } = view;
   const clicks = own.corpFutureFlexibleClicks?.[0];
   const draws = scoringTurns(view);
-  if (view.pendingChoice?.source !== "discard_phase" || !clicks || !draws)
-    return;
-  const credits =
-    corpGeneralCredits(own) -
-    (own.corpEndTurnCreditObligation?.creditsDue ?? 0);
+  if (clicks === undefined || draws === undefined) return;
+  if (!clicks || !draws) return [];
   const placements = own.gripOrHq.flatMap((card) => {
     if (!card.known || !card.definitionId) return [];
     const amount = corpGuaranteedOnPlayAdvancementCountersPerTarget(
@@ -87,27 +86,50 @@ export function prepareMatchpointPlacement(input: AiDecisionInput) {
       ? [{ id: card.instanceId, amount, cost }]
       : [];
   });
-  if (!placements.length) return;
-  const routes = matchpointTargets(input).flatMap(
+  if (!placements.length) return [];
+  return matchpointTargets(input).flatMap(
     ({ id, install, advances, delayed }) => {
       if (delayed) return [];
       if (advances + install <= clicks && advances <= credits)
-        return [{ id, sources: [] as string[] }];
-      const sources = placements.flatMap((op) => {
+        return [{ id, credits: advances, sources: [] as string[] }];
+      const tools = placements.flatMap((op) => {
         const remaining = Math.max(0, advances - op.amount);
         return install + 1 + remaining <= clicks &&
           op.cost + remaining <= credits
-          ? [op.id]
+          ? [{ source: op.id, credits: op.cost + remaining }]
           : [];
       });
-      return sources.length ? [{ id, sources }] : [];
+      return tools.length
+        ? [
+            {
+              id,
+              sources: tools.map((tool) => tool.source),
+              credits: Math.min(...tools.map((tool) => tool.credits)),
+            },
+          ]
+        : [];
     },
   );
-  if (!routes.some((route) => route.sources.length)) return;
-  return (discarded: ReadonlySet<string>) =>
-    routes.some(
-      ({ id, sources }) =>
-        !discarded.has(id) &&
-        (!sources.length || sources.some((source) => !discarded.has(source))),
-    );
+}
+
+/** Price the surviving combination once per discard window. Installation,
+ * play and scoring all happen on the next Corp turn, with no intermediate
+ * Runner turn. The unknown mandatory card supplies neither money nor help. */
+export function prepareMatchpointPlacement(input: AiDecisionInput) {
+  if (input.playerView.pendingChoice?.source !== "discard_phase") return;
+  const { own } = input.playerView;
+  const routes = matchpointPlacementRoutes(
+    input,
+    corpGeneralCredits(own) -
+      (own.corpEndTurnCreditObligation?.creditsDue ?? 0),
+  );
+  if (!routes?.some((route) => route.sources.length)) return;
+  const combinations = routes.flatMap(({ id, sources }) =>
+    sources.length ? sources.map((source) => [id, source]) : [[id]],
+  );
+  return {
+    combinations,
+    survives: (discarded: ReadonlySet<string>) =>
+      combinations.some((cards) => cards.every((id) => !discarded.has(id))),
+  };
 }

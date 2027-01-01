@@ -125,7 +125,7 @@ export function compareDrawOrder(
       o.outlook?.stop === "information_boundary" &&
       legal(i)?.type === "draw_card",
   );
-  const request = offers[draw]?.hand?.drawOpportunity;
+  const request = offers[draw]?.handEffect?.basic;
   const stock = own.stackOrRdCount;
   if (
     !request?.stockKnown ||
