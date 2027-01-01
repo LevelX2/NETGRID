@@ -52,6 +52,7 @@ export const worker: Execute = (job, save, signal) =>
           }
           assert(acknowledged, "meister:missing_worker_handshake");
           save(message.arm, message.record);
+          child.send({ saved: message.arm, digest: message.record.digest });
         } catch (e) {
           failure = e;
           abort();
