@@ -723,6 +723,26 @@ Fehlende Entwicklungsklicks lassen sich so nicht kaufen. Bei mehreren
 installierten Projekten oder einem bereits erreichbaren Termin entfällt
 dieser Zusatzpreis. Mehr Geld als benötigt bringt keinen Zusatzwert.
 
+Die [Fristberechnung von Score](../../../packages/ai/src/corp/score/score-funding-windows.ts)
+liefert für die einzelne Agenda in HQ und im Fort denselben Maßstab.
+Score trennt den Arbeitsaufwand für Einbau und Marker von der Zahl der
+Geldklicks nach Einbehalt. Ein Einbau mit Wertungssperre braucht mindestens
+einen freien Klick im ersten und einen erreichbaren zweiten Zug.
+Die Abwehr und die bedingte Restreserve sind vor der Berechnung des
+verfügbaren Betrags zu berücksichtigen.
+
+Bei installierten Agenden gibt `shortfall` die fehlenden Klicks an.
+`creditShortfall` nennt den kleinsten zusätzlich benötigten Bestand an
+freien Credits für eine Wertung innerhalb der verfügbaren Frist. Null
+bedeutet finanzierbar, `null` bedeutet, dass auch beliebig viel Geld
+nicht ausreicht. Die Rechnung zieht nur das nach Einbehalt nutzbare
+Grundgeld der nach Einbau und Entwicklung freien Klicks ab. Der
+[gemeinsame Vergleich](../../../packages/ai/src/simulation/corp-linear-comparison.ts)
+verwendet bei genau einem unerreichbaren installierten Projekt nur
+einen positiven Fehlbetrag in Credits für den Liquiditätspreis. Dies
+gilt auch bei nur einer verbleibenden Pflichtziehung. Für HQ bleibt
+der Schutz eines benötigten Forts eine eigene Voraussetzung.
+
 #### Aktivierung durch die nächste Wertung
 
 Bei genau einer Agenda in HQ oder im Spiel ergänzt H die
@@ -1335,6 +1355,37 @@ Andere offene Risiken, ungeklärte Sonderzahlungen und mehr als sieben
 Quellen bleiben bei fehlender Gesamtdeckung offen. Eine Auswahl setzt
 keine Sperre für den tatsächlichen Run. H muss dann neu entscheiden.
 Oldboys Planauswahl und die Engine-Freigaben bleiben unverändert.
+
+#### Freier Nachzug gegen Grundgeld
+
+[Hand und Agenden](../../../packages/ai/src/corp/hand-management/independent-draw.ts)
+liefert für Maestro einen aktuell ausführbaren Grundnachzug mit verbleibenden
+Klicks, Handlimit, Pflichtziehreserve, bekanntem Restbestand, bezahlbaren
+Einnahmen und HQ-Risiko. Die Schätzung beschreibt zwei Klicks. Jede
+bezahlbare, unbedingt wirkende Soforteinnahme zählt netto. Für die
+übrigen Karten ist ein normaler Geldklick die bedingte Annahme. Der
+Plan liefert weder eine Präferenz noch einen Vorsprung gegenüber einem
+anderen Plan. Der Schritt gelangt über das unabhängige Angebot in die
+Auswahl. Oldboys Vorauswahl bleibt unverändert.
+
+Der [gemeinsame Vergleich](../../../packages/ai/src/simulation/corp-hand-outlook.ts)
+prüft diesen wirtschaftlichen Vorteil nur bei freien Angeboten mit
+gleichen Pflichten und einer vollständig gemessenen Folge aus mindestens
+zwei ungebundenen Geldklicks als Referenz. Auch wenn nur dieser Geldweg
+messbar ist, kann der geschätzte Nachzug mit ihm konkurrieren. Die
+zwei ersten tatsächlichen Geldeingänge bestimmen die Vergleichsgröße.
+Bei einem Fehltreffer müssen die finanzierte Abwehr und ein gemessener
+Bedarf gedeckt bleiben. Offenes HQ-Risiko, ein zusätzlicher Abwurf,
+eine bessere gemessene Stellung oder ein gleich bewerteter Weg mit
+geringerem Punkteverlust schließen diesen Geldvergleich aus.
+
+Maestro verlangt einen strikten Vorsprung vor Grundgeld zuzüglich des
+höchsten belegten bedingten Mehrertrags unter den gleich bewerteten
+Wegen. Bei Gleichstand bleibt die reguläre Wahl. Das ist eine
+wirtschaftliche Abwägung zwischen bedingten Erträgen mit unterschiedlichen
+Fristen. Eine Kampagne kann vorher verloren gehen. Die Rechnung schreibt
+weder eine Auszahlung noch eine künftige Kartenaktion fest. Nach dem
+Ziehen bindet die Planung die nächste Aktion aus der neuen Sicht.
 
 #### Handplatz und frühes Ziehen
 
@@ -7330,19 +7381,35 @@ Replay mit veralteten StateHashes nachzuladen.
 Die Implementierung liegt unter `packages/ai/src/corp/economy/`.
 
 Für eine [verdeckt eingebaute Kampagne](../../../packages/ai/src/corp/economy/deferred-start-campaign.ts)
-unterscheidet H den Verlust vor dem Rez, den Verlust nach dem Rez vor
-der ersten Auszahlung und den ersten bedingt positiven Rückfluss.
-Der ausgewählte Zugendpfad liefert das freie Geld nach Abwehr. Der
-Runner bezahlt den Trashpreis nur bei tatsächlicher Entsorgung.
+liefert Economy den Preis des späteren Rez, die erforderliche Reserve,
+die anfängliche Finanzierungslücke und die sichtbaren Kosten für Zugriff
+und Entsorgung. Die Rechnung unterscheidet den Verlust vor dem Rez, den
+Verlust nach dem Rez vor der ersten Auszahlung und den ersten bedingt
+positiven Rückfluss. Der Runner bezahlt nur bei tatsächlicher Entsorgung.
+Bei einer Investition durch umgeleitete Credits meldet Economy außerdem,
+welchen Schutz eine spätere Einzahlung braucht. Die reguläre Vorauswahl
+und die bezahlten Reaktionen prüfen ihre Zulassung getrennt von dieser
+Auskunft. Der freie Vergleich erhält keine Empfehlung des Moduls.
 
-Bei wirtschaftlichem Gleichstand ohne schlechteres Risiko darf H auch
-einen in weniger als einem Runner-Zug bezahlbaren Trash als aufwendig
+Bei wirtschaftlichem Gleichstand ohne schlechteres Risiko darf
+[Maestros Vergleich](../../../packages/ai/src/simulation/corp-plan-competition.ts)
+auch einen in weniger als einem Runner-Zug bezahlbaren Trash als aufwendig
 einordnen. Der Einbau muss ohne Creditausgabe möglich sein. Der sichtbare
 Weg für Zugriff und Trash muss mehr Klicks und Credits als der Einbau
-verlangen. Der Rez muss sowohl nach den aktuellen Reserven als auch am
-gemessenen Ende finanzierbar sein. Diese zusätzliche Heuristik gilt nur
-für den vollständig gemessenen inaktiven Einbau ohne Rez im Ausblick.
-Sie ändert weder die allgemeinen Gewichte noch die spätere Rez-Freigabe.
+verlangen. Für diesen Klickvorteil gilt Folgendes.
+
+- Der gewählte Weg endet vollständig gemessen, mit verdecktem Einbau
+  und ohne Rez. Eine anfängliche Lücke darf nur eine Folge nachgewiesener
+  Grundgeldaktionen im selben Zug schließen. Jede kostet einen Klick,
+  keine Credits und erhöht den Bestand um genau einen Credit.
+- Am Zugende müssen die allgemeinen Credits den Rez und die Reserve
+  decken. Auch nach der projizierten Abwehr muss der Rez bezahlbar sein.
+  Beide Prüfungen können dasselbe ICE betreffen. Die Beträge werden
+  deshalb getrennt geprüft.
+- Der Mehrertrag bleibt bedingt. Künftige Auszahlungen und Zahlschritte
+  anderer Wege finanzieren den Rez nicht. Das tatsächliche bezahlte
+  Fenster entscheidet erneut über die Freigabe. Die allgemeinen Gewichte
+  und die Kriterien für geschützte Kampagnen bleiben unverändert.
 
 Die [Geldaufträge](../../../packages/ai/src/plans/corp-funding-orders.ts)
 führen beim gemeinsamen Vergleich den garantierten Nettoertrag und

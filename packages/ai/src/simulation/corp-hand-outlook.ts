@@ -862,3 +862,92 @@ export function preferredHandDraw(
   );
   return leaders.length === 1 ? leaders[0]!.index : undefined;
 }
+
+// Conditional liquid income can separate otherwise equal economic lines.
+// It cannot buy a worse board, break a commitment, or count as cash on hand.
+export function compareStockIncome(
+  options: import("../plans/corp-strategy-choice").CorpStrategicInput["alternatives"],
+  reference: number,
+  rows:
+    | readonly Pick<
+        import("./corp-plan-ranking").Price,
+        "index" | "total" | "economicOpportunity" | "attack" | "demand"
+      >[]
+    | null,
+  review?: Frozen<ReturnType<typeof reviewHandDraws>>,
+) {
+  const cash = options[reference];
+  const path = cash?.outlook;
+  if (
+    cash?.funding?.kind !== "remaining_capacity" ||
+    cash.role !== "economy" ||
+    cash.provider !== "economy" ||
+    path?.stop !== "turn_complete" ||
+    path.limited ||
+    !path.after.attack ||
+    path.after.attack.terminal ||
+    path.after.overload ||
+    path.steps.length < 2 ||
+    path.steps.some(
+      (step, i) =>
+        step.type !== "gain_credit" ||
+        step.financed ||
+        step.credits ||
+        step.clicks !== 1 ||
+        step.cashAfter !== path.before.cash + i + 1,
+    )
+  )
+    return;
+  const prior = rows?.find((row) => row.index === reference);
+  if (rows && (!prior || rows.some((row) => row.total > prior.total))) return;
+  const candidates = options.flatMap((o, index) =>
+    o.freeDrawAgainstCredit &&
+    o.hand?.drawOpportunity &&
+    o.outlook?.stop === "information_boundary" &&
+    !o.outlook.steps.length
+      ? [{ index, facts: o.hand.drawOpportunity }]
+      : [],
+  );
+  if (candidates.length !== 1) return;
+  const { index, facts } = candidates[0]!;
+  const estimate = facts.mixedEstimate;
+  const net = estimate.expectedTwoActionNet;
+  const trial = review?.draws.find((draw) => draw.index === index)?.best;
+  // A miss still permits one ordinary credit. The endpoint has already
+  // paid for defense. Never charge the same reserve a second time.
+  const baseline = path.steps[1]!.cashAfter - path.before.cash;
+  const onMiss = path.after.free - baseline + estimate.fallbackCreditNet;
+  if (
+    estimate.status !== "conditional_estimate" ||
+    !net ||
+    facts.remainingClicksAfter + 1 !== path.steps.length ||
+    onMiss < 0 ||
+    (prior?.demand && onMiss < prior.demand.target) ||
+    (trial && prior && trial.estimate.value < prior.total - 1e-9)
+  )
+    return;
+  let competingGain = 0;
+  for (const row of rows ?? []) {
+    if (!prior || row.total !== prior.total) continue;
+    if (
+      row.attack.maximum < prior.attack.maximum ||
+      row.attack.exposure < prior.attack.exposure
+    )
+      return;
+    const opportunity = row.economicOpportunity;
+    if (opportunity?.status === "conditional") {
+      if (opportunity.netCreditAdvantage === undefined) return;
+      competingGain = Math.max(competingGain, opportunity.netCreditAdvantage);
+    }
+  }
+  // The strict test is on the integer sum over the unseen stock. A tie
+  // leaves the ordinary comparison intact, even when the draw beats cash.
+  return {
+    index,
+    reference,
+    expectedTwoActionNet: net,
+    baseline,
+    competingGain,
+    preferred: net.numerator > (baseline + competingGain) * net.denominator,
+  };
+}

@@ -1,3 +1,4 @@
+import { currentCorpCreditObligation } from "./corp-credit-obligation";
 import { currentLegalActionsById } from "../actions/current-legal-action";
 import { visibleOwnCardByInstanceId } from "../runtime/runner-action-source-facts";
 import {
@@ -57,6 +58,7 @@ export type CorpStrategicInput = Frozen<{
     abilities?: CorpAbilityEvidence;
     creditUse?: ReturnType<typeof creditUse>;
     firstClick?: import("../simulation/corp-first-click").CorpFirstClick;
+    freeDrawAgainstCredit?: true;
     outlook?: CorpPositionOutlook;
   })[];
 }>;
@@ -286,6 +288,7 @@ function reviewActions(
   drawReview?: ReturnType<
     typeof import("../simulation/corp-hand-outlook").reviewHandDraws
   >,
+  stockIncomeIndex?: number,
   iceSearch?: ReturnType<
     typeof import("../simulation/corp-ice-search").reviewIceSearch
   >,
@@ -368,6 +371,7 @@ function reviewActions(
       if (!outlook) return "admitted";
       if (priced.length) return "priced";
       if (
+        (stockIncomeIndex !== undefined && slots.includes(stockIncomeIndex)) ||
         draw?.best ||
         iceValue !== undefined ||
         (drawOrder && slots.includes(drawOrder.draw))
@@ -1156,6 +1160,15 @@ export function compareCorpStrategies(
       mid && (!block || guarded)
         ? {
             ...x.option,
+            ...(independent && free && !block && x.option.hand?.drawOpportunity &&
+            main.funding?.kind === "remaining_capacity" && !reference.binding.need &&
+            first.priorityClass === "P6" && !x.binding.need &&
+            selectedLines.get(x)!.steps.length === 1 &&
+            selectedLines.get(x)!.priorityClass === "P6" &&
+            samePlanObligations(first, selectedLines.get(x)!, true) &&
+            currentCorpCreditObligation(input) === undefined
+              ? { freeDrawAgainstCredit: true as const }
+              : {}),
             ...(outlooks ? { outlook: outlooks[index]! } : {}),
             ...(free && !block && request.clickQuote && outlooks
               ? {
@@ -1297,7 +1310,10 @@ export function compareCorpStrategies(
     competition && "drawReview" in competition
       ? competition.drawReview
       : undefined;
+  const stockIncome =
+    competition && "stockIncome" in competition ? competition.stockIncome : undefined;
   let selected =
+    (stockIncome?.preferred ? stockIncome.index : undefined) ??
     drawReview?.preferred ??
     (competition && "preferredIce" in competition
       ? competition.preferredIce
@@ -1463,6 +1479,7 @@ export function compareCorpStrategies(
               free ? followUp?.index : undefined,
               drawOrder,
               drawReview,
+              stockIncome?.index,
               competition && "iceSearch" in competition
                 ? competition.iceSearch
                 : undefined,

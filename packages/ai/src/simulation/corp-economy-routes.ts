@@ -1,3 +1,4 @@
+import { ordinaryCampaignProtection } from "../corp/economy/deferred-start-campaign";
 import type { CorpAgendaWindow } from "./corp-agenda-recorder";
 import type { CampaignCheck } from "../corp/economy/campaign-review";
 import type { CorpStrategyBatch } from "./corp-strategy-recorder";
@@ -83,7 +84,7 @@ function deferredInvestmentBound(check: CampaignCheck, clicks: number) {
   if (installation && !("rezCredits" in installation)) return false;
   const rez = installation ? installation.rezCredits : 0;
   return (
-    !!check.need && future.recommendable &&
+    !!check.need && !!ordinaryCampaignProtection(future.trashEffort) &&
     check.income.cadence === "automatic_start_of_turn" &&
     (result === "campaign_grouped" || result === "campaign_score_reserve" ||
       result === "campaign_agenda_custody_reserve" ||
