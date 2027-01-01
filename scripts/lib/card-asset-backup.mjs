@@ -293,12 +293,12 @@ export async function backupPublication({
     : path.resolve(planFile);
   const plan = read(source, planSha);
   checkPlan(plan);
-  if (typeof waitForSync !== "function") fail("sync_required");
+  if (verifyOnly && typeof waitForSync !== "function") fail("sync_required");
   if (verifyOnly || exists(base)) check(base, true);
   const list = verifyOnly ? read(listFile, manifestSha) : null;
   if (verifyOnly && !Array.isArray(list.files)) fail("manifest");
   const results = [];
-  const syncPaths = new Set();
+  const checkedPaths = new Set();
   const entries = [],
     pending = new Map();
   async function add(
@@ -318,7 +318,7 @@ export async function backupPublication({
         fail("missing:" + stored);
       return;
     }
-    syncPaths.add(target);
+    checkedPaths.add(target);
     if (exists(target)) {
       if (!(await matches(target, byteSize, sha256)))
         fail("existing_file:" + stored);
@@ -327,7 +327,7 @@ export async function backupPublication({
       if (!local || !(await matches(local, byteSize, sha256)))
         fail("source:" + logical);
       if (archive) archiveProof(local, archive, kind);
-      pending.set(stored, local);
+      pending.set(stored, { local, byteSize, sha256 });
     }
   }
   await add(
@@ -407,25 +407,28 @@ export async function backupPublication({
     const needsList = !exists(listFile);
     if (!needsList) read(listFile, sha);
     const requiredBytes = [...pending.values()].reduce(
-      (sum, file) => sum + check(file).size,
+      (sum, entry) => sum + entry.byteSize,
       needsList ? bytes.length : 0,
     );
     backupSize = checkBackupSize(base, requiredBytes);
-    for (const [stored, local] of pending) {
+    for (const [stored, { local, byteSize, sha256 }] of pending) {
       const file = path.join(base, stored);
       directory(path.dirname(file));
       copyFileSync(local, file, constants.COPYFILE_EXCL);
+      if (!(await matches(file, byteSize, sha256)))
+        fail("copied_file:" + stored);
     }
     if (needsList) {
       directory(dest);
       writeFileSync(listFile, bytes, { flag: "wx", flush: true });
+      read(listFile, sha);
       wroteList = true;
     }
   }
-  const paths = [...syncPaths, listFile];
-  await waitForSync(paths);
+  const paths = [...checkedPaths, listFile];
   let restored = null;
   if (verifyOnly) {
+    await waitForSync(paths);
     read(listFile, sha);
     restored = await restore({ root, base, entries, plan, inventory });
     await waitForSync(paths);
@@ -436,7 +439,8 @@ export async function backupPublication({
     planSha256: planSha,
     manifestSha256: sha,
     folder,
-    synchronizedFiles: paths.length,
+    locallyVerifiedFiles: paths.length,
+    synchronizedFiles: verifyOnly ? paths.length : null,
     copiedFiles: pending.size + Number(wroteList),
     copiedBytes: backupSize?.requiredBytes ?? 0,
     backupSize,

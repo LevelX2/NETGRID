@@ -368,7 +368,8 @@ Der lokale Nachweis enthält unter `backupSize` den bisherigen Umfang
 und die Grenze (`limitBytes`). Bei Überschreitung oder unlesbarem Bestand
 bricht der Lauf vor dem Kopieren ab. Eine reine Wiederherstellungsprobe
 mit `--verify-only` bleibt möglich und liefert `backupSize: null`.
-Nur eine bestätigte Synchronisierung erlaubt die Veröffentlichung.
+Für die Veröffentlichung genügt der geprüfte lokale Sicherungsstand
+im persönlichen OneDrive-Ordner. OneDrive übernimmt den Upload selbstständig.
 Bei einem Abbruch nach Behebung der Ursache denselben Plan wieder aufnehmen.
 
 Unter `NETGRID/Sicherungen/Bildbestand` liegt je Plan ein eigener Ordner
@@ -391,18 +392,24 @@ Beim Melden der Größe den Zuwachs dieser Runde getrennt vom Gesamtumfang
 des Sicherungsordners ausweisen.
 
 Der reguläre Lauf prüft die lokalen Quellen und kopiert nur fehlende Dateien.
-Für Plan, Indizes, zugehörige neue Archive und Sicherungsliste wartet er einmal
-bis zu 30 Minuten auf die Synchronisierung. Ältere Archive bleiben an Ort und
+Er gleicht Plan, Indizes, zugehörige neue Archive und Sicherungsliste am
+Ziel mit den erwarteten Größen und SHA-256-Werten ab. Er wartet nicht
+auf die Synchronisierung. Ältere Archive bleiben an Ort und
 Stelle. Der Lauf prüft deren Pfad und Größe und liest keine alten Bildbytes.
 Bei historischen Speicherorten hilft die frühere Sicherungsliste.
 
 Der lokale Nachweis unter `output/asset-backup/` nennt Plan- und Listenhash,
 Tags, Indexhashes, Bindungszahlen und Zeitpunkt. `copiedBytes` zählt neu
 abgelegte Dateien einschließlich der Liste. `restoredFrom` bleibt im
-Normalbetrieb leer. Die Synchronisationsbestätigung belegt keine Rücksicherung.
+Normalbetrieb leer. `locallyVerifiedFiles` zählt die am Ziel inhaltlich
+geprüften Dateien einschließlich der Liste. `synchronizedFiles` bleibt im
+Normalbetrieb `null`. Der Upload kann noch ausstehen oder fehlschlagen.
+Keinen abgeschlossenen Cloud-Upload aus der lokalen Prüfung ableiten.
 
 Nur bei ausdrücklich gewünschter Wiederherstellungsprobe prüft
 `assets:backup --verify-only` die vollständige Sicherung im leeren Speicher.
+Nur dieser Sonderlauf prüft den Synchronisierungsstatus der Dateien
+vor und nach der Rücksicherung.
 Für einen [erzwungenen Cloudbezug](netgrid-asset-migration.md#externe-bildsicherung)
 bleibt die ausdrückliche Freigabe der Änderung des Cachezustands nötig.
 
@@ -488,7 +495,7 @@ einem anderen Repository verwenden. Die NETGRID-Basis steht im Index.
 function Assert-NetgridAssetBackup {
   if (!$Backup -or $Backup.planSha256 -cne (Get-FileHash -LiteralPath $PlanFile -Algorithm SHA256 -ErrorAction Stop).Hash.ToLowerInvariant() -or
       $Backup.basisCommit -cne $Basis -or $Backup.manifestSha256 -cnotmatch '^[a-f0-9]{64}$' -or
-      $Backup.synchronizedFiles -lt 3 -or
+      $Backup.locallyVerifiedFiles -lt 3 -or
       $Release.releaseTag -cne $Tag -or
       @($Backup.results | Where-Object { $_.tag -ceq $Tag -and $_.kind -ceq $Release.kind -and $_.indexSha256 -ceq $Release.index.sha256 }).Count -ne 1) {
     throw 'Keine geprüfte private Sicherung für diesen Stand'
@@ -713,7 +720,7 @@ corepack pnpm assets:verify --kind production --root $TextRoot --basis $Basis --
 
 Je Bestand Plan- und Index-SHA, Bytezahlen, feste Tags und Tagziel,
 GitHub-Release samt Unveränderlichkeit und Attestierung, Dateiliste und
-bestätigte private Sicherung dokumentieren. Eine optionale Vollprüfung
+lokal geprüfte private Sicherung dokumentieren. Eine optionale Vollprüfung
 nur vermerken, wenn sie tatsächlich stattgefunden hat.
 
 Vor der Bereinigung die öffentlichen Release- und Indexdaten sowie das

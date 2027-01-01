@@ -401,6 +401,7 @@ test("private backup: both kinds, legacy ZIP reuse by digest, resume without a d
   const restored = await backupPublication(verify);
   assert.equal(restored.restoredFrom, "synchronized-folder");
   assert.equal(restored.backupSize, null);
+  assert.equal(restored.synchronizedFiles, list.files.length + 1);
   assert.deepEqual(restored.results, proof.results);
   await assert.rejects(
     backupPublication({ ...verify, manifestSha: "0".repeat(64) }),
@@ -447,28 +448,20 @@ test("private backup: a real publication delta retains prior ZIPs, adding only n
   const update = f.prepare("second", g);
   assert.ok(update.releases[0].reusedArchiveSources.length);
   const planFile = path.join(f.parent, "second", "publication-plan.json");
-  let calls = 0;
   const second = await backupPublication({
     ...options,
     planFile,
     planSha: hash(readFileSync(planFile)),
     inventory: { game: g.current },
     dirs: { game: old.dir },
-    waitForSync: (paths) => {
-      calls++;
-      assert.ok(!paths.includes(path.join(options.base, legacy)));
-      assert.equal(paths.length, update.releases[0].assets.length + 3);
-      assert.ok(paths.every(existsSync));
-      for (const a of update.releases[0].reusedArchiveSources) {
-        assert.ok(
-          !paths.includes(
-            path.join(options.base, "archives", a.sha256 + ".zip"),
-          ),
-        );
-      }
-    },
+    waitForSync: () =>
+      assert.fail("ordinary deltas do not wait for cloud sync"),
   });
-  assert.equal(calls, 1);
+  assert.equal(
+    second.locallyVerifiedFiles,
+    update.releases[0].assets.length + 3,
+  );
+  assert.equal(second.synchronizedFiles, null);
   const restored = await backupPublication({
     ...options,
     planSha: second.planSha256,
@@ -499,24 +492,34 @@ test("private backup: a real publication delta retains prior ZIPs, adding only n
   );
 });
 
-test("private backup: no success on failed sync, conflicting content or missing cloud files", async (t) => {
+test("private backup: local proof without cloud sync, explicit restore still requires sync and intact content", async (t) => {
   const { options, plan } = await backupFixture(t);
   await assert.rejects(
     backupPublication({ ...options, planSha: "0".repeat(64) }),
     /digest/,
   );
   assert.equal(existsSync(options.base), false);
+  const unavailable = () => {
+    throw Error("sync_timeout");
+  };
+  const first = await backupPublication({
+    ...options,
+    waitForSync: unavailable,
+  });
+  assert.equal(first.locallyVerifiedFiles, first.copiedFiles);
+  assert.equal(first.synchronizedFiles, null);
+  const proof = await backupPublication({ ...options, waitForSync: undefined });
+  assert.equal(proof.copiedFiles, 0);
+  assert.equal(proof.locallyVerifiedFiles, first.locallyVerifiedFiles);
   await assert.rejects(
     backupPublication({
       ...options,
-      waitForSync: () => {
-        throw Error("sync_timeout");
-      },
+      verifyOnly: true,
+      manifestSha: proof.manifestSha256,
+      waitForSync: unavailable,
     }),
     /sync_timeout/,
   );
-  const proof = await backupPublication(options);
-  assert.equal(proof.copiedFiles, 0);
   const archive = path.join(
     options.base,
     "archives",
@@ -1025,6 +1028,8 @@ test("7a: actual publication CLI uses both real synthetic manifest collectors, n
   };
   const verified = await runBackup(args, () => drive);
   assert.equal(verified.backupSize.totalBytes, verified.copiedBytes);
+  assert.equal(verified.locallyVerifiedFiles, verified.copiedFiles);
+  assert.equal(verified.synchronizedFiles, null);
   assert.equal(verified.backupSize.requiredBytes, verified.copiedBytes);
   assert.equal(
     verified.planSha256,

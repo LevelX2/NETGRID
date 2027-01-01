@@ -17,7 +17,7 @@ function personalDrive() {
   const user = process.env.OneDriveConsumer;
   if (realpathSync(user) !== user) throw Error("asset_backup_account_redirect");
   const base = path.join(user, "NETGRID", "Sicherungen", "Bildbestand");
-  const waitForSync = (files) =>
+  const checkPersonalDrive = (files) =>
     execFileSync(
       "pwsh.exe",
       [
@@ -32,8 +32,9 @@ function personalDrive() {
         timeout: 1850000,
       },
     );
-  waitForSync([]);
-  return { user, base, waitForSync };
+  // Empty input validates only the account and destination.
+  checkPersonalDrive([]);
+  return { user, base, waitForSync: checkPersonalDrive };
 }
 async function current(root) {
   const inventory = {};
