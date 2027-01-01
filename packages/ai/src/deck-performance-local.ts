@@ -10,6 +10,7 @@ import {
   refreshDeckSummaries,
 } from "./deck-performance-summaries";
 import { execFileSync } from "node:child_process";
+import { gzipSync, gunzipSync } from "node:zlib";
 import { createHash } from "node:crypto";
 import { existsSync, lstatSync, mkdirSync, readFileSync } from "node:fs";
 import { dirname, join, resolve } from "node:path";
@@ -50,12 +51,61 @@ export function registerPerformanceBuild(
   if (!result.changes) throw Error("performance_build_conflict");
 }
 
+// A job retains the measured counters for audit. Only replay-confirmed games
+// need them in the registry for the portable reference export.
+type LabStorage = "job" | "registry";
+export function readPerformanceTurns(text: string): PerformanceGame["turns"] {
+  const data = JSON.parse(text);
+  if (Array.isArray(data)) return data;
+  if (data?.storage !== "lab-gzip-1" || typeof data.payload !== "string")
+    throw Error("performance_turns_unavailable");
+  const turns = JSON.parse(
+    gunzipSync(Buffer.from(data.payload, "base64"), {
+      maxOutputLength: 16 * 1024 * 1024,
+    }).toString("utf8"),
+  );
+  if (!Array.isArray(turns)) throw Error("performance_turns_invalid");
+  return turns;
+}
+
+function labTurns(
+  game: PerformanceGame,
+  origin: PerformanceSource,
+  mode: LabStorage,
+  metrics: unknown,
+) {
+  const { players, turns, ...result } = game;
+  if (
+    origin.source !== "simulation" ||
+    game.status !== "finished" ||
+    !["selfplay", "reference"].includes(origin.purpose) ||
+    !(
+      game.replayOk === true ||
+      (origin.purpose === "selfplay" && game.replayOk === null)
+    )
+  )
+    throw Error("performance_lab_origin");
+  if (mode === "registry" && game.replayOk === null) {
+    const checksum = digest([result, players, turns]);
+    return {
+      storage: "lab-summary-1",
+      checksum,
+      binding: digest([result, players, metrics, checksum]),
+    };
+  }
+  return {
+    storage: "lab-gzip-1",
+    payload: gzipSync(JSON.stringify(turns)).toString("base64"),
+  };
+}
+
 // Single atomic append. The views distinguish repeats from independent samples.
 // No game state, decision trace, account, card list or command is serialized.
 function appendPerformance(
   db: DatabaseSync,
   game: PerformanceGame,
   origin: PerformanceSource,
+  storage?: LabStorage,
 ) {
   if (origin.buildNumber !== undefined)
     registerPerformanceBuild(db, origin.revision, origin.buildNumber);
@@ -97,7 +147,8 @@ function appendPerformance(
     runner: deckMetrics(game, "runner"),
     corp: deckMetrics(game, "corp"),
   };
-  const data = [result, players, turns, values].map((v) => JSON.stringify(v));
+  const stored = storage ? labTurns(game, origin, storage, values) : turns;
+  const data = [result, players, stored, values].map((v) => JSON.stringify(v));
   const inserted = db
     .prepare(
       `INSERT INTO deck_performance_games
@@ -119,8 +170,22 @@ function appendPerformance(
         "SELECT result,players,turns,metrics FROM deck_performance_games WHERE id=? AND source=? AND purpose=? AND revision=?",
       )
       .get(id, origin.source, origin.purpose, origin.revision);
-    if (!row || Object.values(row).some((v, i) => v !== data[i]))
+    if (
+      !row ||
+      row.result !== data[0] ||
+      row.players !== data[1] ||
+      row.metrics !== data[3]
+    )
       throw Error("performance_duplicate_conflict");
+    const prior = JSON.parse(String(row.turns));
+    const same =
+      prior?.storage === "lab-summary-1"
+        ? game.replayOk === null &&
+          JSON.stringify(labTurns(game, origin, "registry", values)) ===
+            row.turns
+        : JSON.stringify(readPerformanceTurns(String(row.turns))) ===
+          JSON.stringify(turns);
+    if (!same) throw Error("performance_duplicate_conflict");
   }
   return !!inserted.changes;
 }
@@ -175,6 +240,7 @@ export function ensurePerformanceSchema(db: DatabaseSync) {
 export type AppendPerformance = (
   game: PerformanceGame,
   origin: PerformanceSource,
+  storage?: LabStorage,
 ) => boolean;
 export function performanceBatch<T>(
   db: DatabaseSync,
@@ -185,7 +251,9 @@ export function performanceBatch<T>(
   try {
     ensurePerformanceSchema(db);
     if (deferSummaries) ensureSummaryTables(db);
-    const value = write((game, origin) => appendPerformance(db, game, origin));
+    const value = write((game, origin, storage) =>
+      appendPerformance(db, game, origin, storage),
+    );
     if (!deferSummaries) refreshDeckSummaries(db);
     db.exec("RELEASE performance_batch");
     return value;
@@ -199,8 +267,9 @@ export function storePerformance(
   db: DatabaseSync,
   game: PerformanceGame,
   origin: PerformanceSource,
+  storage?: LabStorage,
 ) {
-  return performanceBatch(db, (append) => append(game, origin));
+  return performanceBatch(db, (append) => append(game, origin, storage));
 }
 
 export function setBuildExcluded(

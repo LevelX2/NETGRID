@@ -13,6 +13,7 @@ import {
 } from "./deck-performance";
 import {
   performanceBatch,
+  readPerformanceTurns,
   registerPerformanceBuild,
   revisionPattern,
   type AppendPerformance,
@@ -245,6 +246,7 @@ export function exportPerformance(
     channel === "vps"
       ? "source='vps'"
       : `source IN ('simulation','match') AND purpose!='training'
+    AND coalesce(turns->>'$.storage','')!='lab-summary-1'
     AND players->>'$.runner.controller'!='human' AND players->>'$.corp.controller'!='human'`;
   const anchor =
     after === null
@@ -276,7 +278,7 @@ export function exportPerformance(
     const game: PerformanceGame = {
       ...JSON.parse(String(row.result)),
       players: JSON.parse(String(row.players)),
-      turns: JSON.parse(String(row.turns)),
+      turns: readPerformanceTurns(String(row.turns)),
     };
     const purpose =
       channel === "dot" && row.purpose === "play"

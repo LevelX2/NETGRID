@@ -8,6 +8,7 @@ import {
   job,
   run,
   stage,
+  storageMode,
   tx,
   now,
   home,
@@ -117,7 +118,8 @@ export function save(j, { x, id }, m) {
   const problem = errorInfo(m);
   const fatal =
     m.replayErrors > 0 ||
-    (!problem && (m.replayOk === false || m.errors || m.measurements?.length !== 1));
+    (!problem &&
+      (m.replayOk === false || m.errors || m.measurements?.length !== 1));
   const issue = fatal
     ? {
         error:
@@ -176,9 +178,19 @@ function finish(j) {
 }
 export async function execute(j, play = simulate) {
   const { p, dir, db } = j;
+  check(storageMode(db) !== "archived", "lab_already_archived");
   const file = join(dir, "game.mjs");
   let heartbeat, heartbeatError;
   try {
+    // A concurrent pause or stop may have won the race with first materialization.
+    if (storageMode(db) === "planned") {
+      tx(db, () => {
+        const { state } = run(j);
+        check(["paused", "stopping"].includes(state), "lab_runtime_not_bound");
+        if (state === "stopping") finish(j);
+      });
+      return;
+    }
     check(
       p.node === process.version && digest(readFileSync(file)) === j.package,
       "lab_runtime_changed",
@@ -321,7 +333,11 @@ export async function inspectFailures(j, play = simulate) {
       "lab_runtime_changed",
     );
     const x = slot(p, row.n);
-    const result = await play(file, { ...config(p, x), replayPolicy: "always" }, p.cfg.timeoutSeconds);
+    const result = await play(
+      file,
+      { ...config(p, x), replayPolicy: "always" },
+      p.cfg.timeoutSeconds,
+    );
     const after = errorInfo(result);
     if (!after) verify(p, x, result);
     const same =

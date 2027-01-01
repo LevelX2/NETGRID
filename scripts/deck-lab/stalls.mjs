@@ -27,12 +27,7 @@ export function intervals(turns, t = defaults) {
     let start,
       own = 0;
     function finish() {
-      if (start && start.length >= t.notice) {
-        const priority = Object.keys(t)
-          .filter((k) => start.length >= t[k])
-          .at(-1);
-        result.push({ ...start, priority });
-      }
+      if (start) result.push(start);
       start = undefined;
     }
     for (const turn of turns) {
@@ -60,6 +55,18 @@ export function intervals(turns, t = defaults) {
     }
     finish();
   }
+  return rank(result, t);
+}
+
+function rank(pauses, t) {
+  const result = pauses
+    .filter((a) => a.length >= t.notice)
+    .map((a) => ({
+      ...a,
+      priority: Object.keys(t)
+        .filter((k) => a.length >= t[k])
+        .at(-1),
+    }));
   for (const a of result)
     a.overlap = result.some(
       (b) => a.side !== b.side && a.first <= b.last && b.first <= a.last,
@@ -68,7 +75,7 @@ export function intervals(turns, t = defaults) {
 }
 export function flagGame(g, metrics, t = defaults) {
   return {
-    pauses: intervals(g.turns, t),
+    pauses: g.pauses ? rank(g.pauses, t) : intervals(g.turns, t),
     noStart: sides.filter((side) => metrics[side].tempo === null),
     alternateEnd: g.reason !== "agenda_points" ? g.reason : null,
   };
