@@ -16,7 +16,7 @@ bei vertretbarer Antwortzeit über verschiedene Decks und Spielweisen hinweg.
 Bei festen Enden änderten lokale Punkte und Ränge die Wahl von H nicht.
 Eine andere Reihenfolge der Fortsetzungen änderte dagegen alle 15 erreichten Folgen.
 In 004/22 sind die damalige Wahl und der abweichende Geldweg getrennt nachgeprüft.
-Die [Spielstärkegrenzen](#entscheidungen-vor-dem-spielvergleich) sind festgelegt. In der Entwicklung messen wir die Antwortzeiten ohne Zeitlimit. Verbindliche Grenzen folgen vor der Schlussprüfung.
+Die [Grenzen für Spielstärke und Antwortzeit](#entscheidungen-vor-dem-spielvergleich) sind festgelegt. In der Entwicklung messen wir die Antwortzeiten ohne Zeitlimit.
 **Etappe 2 ist umgesetzt.** Nach dem [Fortbeginn](#fortbau-und-freie-fortsetzung-in-etappe-2) erkennt H bei neun Startcredits den Nutzen von zweimal Grundgeld erneut.
 Die reguläre Suche beginnt in dieser Stellung weiterhin vor HQ.
 
@@ -68,16 +68,12 @@ Für die Reihenfolge der Suche und den Umgang mit bedingter ICE-Abwehr
 ergeben die Gegenproben keine allgemeine Änderung. H bleibt die reguläre
 Suche. Die Spielstärke ist offen.
 
-**Etappe 6 ist [vorbereitet](#vorbereitung-der-schlussprüfung-in-etappe-6).**
-Das heutige H soll gegen die frühere Auswahl vor Etappe 2 antreten.
-Die [Zeitmessung](#antwortzeiten-des-ausgewählten-h) verwendet
-128 Stellungen aus der Entwicklung. Die 1.280 geplanten Paare der
-Schlussgruppe sind ungespielt. Auf Entscheidung des Projektinhabers
-bleiben die Zeitgrenzen vorerst offen und die Serie gestoppt.
-Die [beiden Optimierungen](#warum-zwei-entscheidungen-besonders-lange-dauern)
-verkürzen die [längsten Antworten](#antwortzeiten-nach-beiden-optimierungen)
-um mehr als die Hälfte. Alle 128 Entscheidungen blieben in der
-Nachprüfung gleich.
+**Etappe 6 pausiert nach [Paar 53](#unterbrechungen-der-schlussprüfung).**
+Im Vergleich des heutigen H mit der Auswahl vor Etappe 2 sind
+51 von 1.280 Paaren vollständig geprüft. Die Korrektur der Runner-KI
+ist am Fehlerzustand bestätigt. Beim Fortsetzen zuerst die Paare 53
+und 50 mit den ursprünglichen Seeds und beiden Verfahren prüfen.
+Der Spielstärkenachweis steht aus.
 
 **Heute im Spiel.** Oldboy Bot bleibt [Standard](controller-contract.md#corporation-ki), [Maestro Bot H](../../../packages/ai/src/runtime/maestro.ts) ist wählbar.
 In `main` sind die Korrekturen der zehn Planmodule, die Erweiterungen bis S/T und die [Werkstattkorrektur](#eine-offene-entscheidung-des-runners) enthalten.
@@ -672,7 +668,7 @@ Erweiterungen mit der jeweiligen Etappe im [Fachvertrag](corp-plan-contracts.md)
 - Für Entscheidung 8 den gespielten HQ-Beginn auf Build 14224, die [Nachstellungen mit 45 und 46 Karten](#warum-der-vorteil-im-restzug-verloren-geht) und die nur im Speicher erprobten Änderungen trennen. Alle 17 Aktionen von der Zulassung bis zum Preis oder zum ersten Ausschluss zuordnen. In bestehenden Partien verlorene Vorteile und fehlende Aufzeichnungen getrennt zählen.
 - **[Punktegrenze](turn-campaign-planner.md#fachgrößen-im-freien-vergleich-von-maestro).** Bei festen Enden, Referenz, Bindungen und Fachgrößen allein Modulwerte, `CampaignValueClaim.amount` und Ränge variieren. Preis, Vergleichbarkeit, Rangfolge und Wahl müssen gleich bleiben. Separat zeigen, was eine andere Suchreihenfolge auslässt. Als Gegenprobe mit einem Credit eine reale Zahlungsgrenze überschreiten.
 - [Engine-Schritte je Pfad](../../../packages/ai/src/runtime/maestro-forecast.ts), Fachabfragen, [Nachrichten an den Server](../../../apps/server/src/ai-decision-worker.ts) und die gesamte Antwortzeit auf dem Zielrechner messen. Bei getrennten Abfragen der Tiefen eins bis vier können zehn Aktionsanwendungen anfallen. Das ist ein Rechenbeispiel. Die eingestellte Wartezeit getrennt ausweisen.
-- **Abnahme und Zuständigkeit.** Mit und ohne Diagnose stimmen Wahl, Bindung und Replay überein. Für Mindestgewinn und Abbruch gelten die [Entscheidungen des Projektinhabers](#entscheidungen-vor-dem-spielvergleich). Fallzahlen und [deterministische Arbeitsbudgets](turn-campaign-planner.md#113-performancebudget) vor dem Vergleich festhalten. Die Wanduhr steuert in der Entwicklung weder Abbruch noch Wahl. Verbindliche Antwortzeiten für Einzelbetrieb und parallele Last vor der Schlussprüfung festlegen.
+- **Abnahme und Zuständigkeit.** Mit und ohne Diagnose stimmen Wahl, Bindung und Replay überein. Für Mindestgewinn und Abbruch gelten die [Entscheidungen des Projektinhabers](#entscheidungen-vor-dem-spielvergleich). Fallzahlen und [deterministische Arbeitsbudgets](turn-campaign-planner.md#113-performancebudget) vor dem Vergleich festhalten. Die Wanduhr steuert in der Entwicklung weder Abbruch noch Wahl. Für Einzelbetrieb und parallele Last gilt die [Zeitabnahme](#zeitabnahme-am-integrierten-stand).
 
 **Dauerhafte Abnahme in den [regulären Paketprüfungen](../../../packages/ai/AGENTS.md).** An reproduzierbaren Stellungen die Punktegrenze und Zuordnung aller 17 Aktionen ab [Etappe 1](#vergleichsstand-und-messungen-für-maestro), die vertauschte Angebotsfolge in Etappe 2 und 3 sowie die Sichtgrenze vor F&E in Etappe 4 sichern.
 Nur die jeweils zulässige Corp-Sicht verwenden. [Veraltete und ungültige Befehle](../../runbooks/testing.md) müssen scheitern. Bei falscher Bindung, Sichtverletzung oder Abweichung im Replay einschließlich StateHash stoppen.
@@ -1530,8 +1526,9 @@ Die nächste Aufgabe ergibt sich aus der Nachzählung und der Wirkung der ersten
 
 [Vorbereitung und Fallzahlrechnung](#vorbereitung-der-schlussprüfung-in-etappe-6)
 legen die beiden Fassungen, die Auswahl der Familien und die
-Auswertung fest. Die [Servermessung nach der Optimierung](#antwortzeiten-nach-beiden-optimierungen)
-ist die Grundlage für die Entscheidung über die Antwortzeiten.
+Auswertung fest. Die [Zeitabnahme](#zeitabnahme-am-integrierten-stand)
+ist bestanden. Die [technische Vorbereitung](#technischer-stand-der-schlussprüfung)
+und der Start der Serie sind getrennte Schritte.
 
 **Eine Hauptfrage, ein vorab festgelegter Kandidat.** Auf zurückgehaltenen Deckfamilien beider Seiten mit mehreren Runner-Spielweisen frische Starts paaren. Pro Paar dieselben Listen, Seeds, Runner-Fassung und [gemeinsamen Grundlagen](#was-für-einen-vergleich-gleich-bleiben-muss) verwenden. Entwicklung, Zwischenvergleich und Schlussprüfung bleiben getrennt. Kandidat, Referenz, Zeitbudget, Fallzahlen insgesamt und je Familie sowie Auswertung vor dem ersten Start festlegen. Kein Nachjustieren an der Schlussgruppe.
 
@@ -3548,12 +3545,22 @@ und Zeiten im Simulator unter Last getrennt halten. Die Uhr steuert
 keine Aktion. Suchbudget, 600 Befehle je Partie und die genannten
 Abbruchkriterien bleiben bestehen. Die langen Fälle für die Optimierung
 sichern. Die [gemischte Servermessung](#antwortzeiten-des-ausgewählten-h) liegt vor.
-Die Zeitgrenzen bleiben auf Wunsch des Projektinhabers zunächst offen.
-Vor der Schlussprüfung legt der Projektinhaber die verbindlichen
-Antwortzeiten für Einzelbetrieb und zwei parallele Partien fest. Das
-gewählte Budget dann an einer gemischten Stichprobe am Server prüfen.
 Die Zeitregel für Entwicklungsserien ändert keine Frist im Spielbetrieb.
-Für Entscheidung 8 weiterhin 64 Suchbesuche als feste Grenze verwenden. Die 435 Anfragen und 193 Anwendungen beschreiben den damaligen Stand.
+
+**Verbindliche Antwortzeiten für Etappe 6.** Der Projektinhaber hat am
+01.01.2027 für den warmen Server ohne künstliche Wartezeit festgelegt,
+dass **mindestens 95 % der Antworten unter drei Sekunden und mindestens
+99 % unter fünf Sekunden** liegen müssen. Beide Bedingungen gelten
+getrennt für eine und zwei gleichzeitige Anfragen. Je Last die
+[128 Entwicklungsstellungen](#antwortzeiten-des-ausgewählten-h) einmal
+messen, nach Dauer sortieren und die Ränge 122 und 127 ungerundet
+mit 3.000 und 5.000 ms vergleichen. Gleichheit reicht nicht.
+Jede Antwort über zehn Sekunden mit Stellung und Dauer untersuchen.
+Sie löst keinen eigenen Abbruch aus. Die [Abnahme](#zeitabnahme-am-integrierten-stand)
+ändert weder die Suche noch eine Aktion. Für die spätere Spielstärkeauswertung
+die Simulatorzeiten unter Last gesondert berichten.
+
+**Entwicklungsprobe.** Für Entscheidung 8 weiterhin 64 Suchbesuche als feste Grenze verwenden. Die 435 Anfragen und 193 Anwendungen beschreiben den damaligen Stand.
 Die [Wiederverwendung erreichter Stellungen](#aufwand-der-drei-verfahren) senkt hier den Aufwand je Anfrage.
 Die späteren Suchbudgets auf Entwicklungsstellungen vor dem Paarvergleich festlegen.
 
@@ -4195,12 +4202,12 @@ und die benannten Archivkontrollen.
 
 ## Vorbereitung der Schlussprüfung in Etappe 6
 
-**Stand 01.01.2027 auf `b2cdd9329a`.** Für den Hauptvergleich ist das
-heute spielbare H ausgewählt. Die Schlussgruppe ist nur geplant.
-Noch kein Start daraus wurde gespielt. Der private Entwurf bindet
-Listen, Reihenfolge und Seeds. Erst vor dem Start die verbindlichen
-Antwortzeiten, den geprüften Ausführungsstand und den Versuchsplan
-zusammen festschreiben. Der Start benötigt einen eigenen Auftrag.
+**Stand 01.01.2027.** Die private Auswahl auf `b2cdd9329a` bindet
+Listen, Reihenfolge und Seeds. Der [geprüfte Lauf](#technischer-stand-der-schlussprüfung)
+übernimmt diesen Entwurf unverändert und verbindet ihn mit den
+Antwortzeitgrenzen, der Messung und den Quellständen.
+Die Serie wurde gesondert freigegeben. Den [Stand der Unterbrechungen](#unterbrechungen-der-schlussprüfung)
+bei der Fortsetzung beachten.
 
 ### Was die beiden Fassungen voneinander trennt
 
@@ -4294,12 +4301,10 @@ belegt daher keine Unbedenklichkeit.
 
 ### Auswertung und Wiederaufnahme
 
-1. Vor dem ersten Start die private Auswahl gegen ihren Prüfwert und
-   den [gemeinsamen Stand](#was-für-einen-vergleich-gleich-bleiben-muss)
-   prüfen. Den endgültigen Lauf an genau diese zwei Fassungen,
-   die Antwortzeitentscheidung und die zugehörigen Quellstände binden.
-   Der frühere Starter und Auswerter für 192 Paare sind fest auf
-   `uniform` ausgerichtet. Den Entwurf dort nicht als `compare` starten.
+1. Den [gebundenen Stand](#technischer-stand-der-schlussprüfung) mit
+   `check` prüfen. Er hält die [gemeinsame Grundlage](#was-für-einen-vergleich-gleich-bleiben-muss)
+   für beide Fassungen fest. Der frühere Starter und Auswerter für
+   192 Paare bleibt dem Vergleich mit `uniform` vorbehalten.
 2. Je Paar beide Journale und den Prüfbeleg sichern. Den ersten Unterschied
    in Befehl, Bindung oder Gedächtnis von der ersten Änderung des
    Zustands unterscheiden. Nur bei gleicher Vorgeschichte, Eingabe,
@@ -4371,11 +4376,9 @@ Stellung. Acht gleich gewichtete Verläufe belegen keine allgemeine
 Häufigkeit im Spielbetrieb. Die Grenzen betreffen die Abnahme am
 Server. Eine Stoppuhr verändert weder Suchbesuche noch Spielverlauf.
 
-**Entscheidung des Projektinhabers vom 01.01.2027.** Die verbindlichen
-Antwortzeiten bleiben vorerst offen. Die Schlussserie bleibt gestoppt.
-Die gemessenen Zeiten sind keine Grenzwerte. Vor einem späteren Start
-die Grenzen für beide Lasten mit dem Projektinhaber festlegen, das
-gewählte Budget daran prüfen und die Startfreigabe gesondert einholen.
+Die erste Messung ging den beiden Optimierungen voraus. Für die
+[verbindlichen Grenzen](#entscheidungen-vor-dem-spielvergleich) zählt die
+[Nachprüfung am integrierten Stand](#zeitabnahme-am-integrierten-stand).
 
 Der private Bericht zu Deckauswahl, Prüfwerten, Messdaten, langsamen
 Stellungen und Wiederholung liegt im Hauptcheckout
@@ -4448,8 +4451,117 @@ Die [Prüfung der Vorschau](../../../packages/ai/src/simulation/meister-opening-
 deckt den tatsächlichen Abruf, zwei Wege mit gleicher Zustandsversion
 sowie fehlende und fehlerhafte Auskünfte ab.
 
-Die Zeitgrenzen bleiben offen, die 1.280 Paare der Schlussgruppe
-ungespielt. Im Hauptcheckout liegen die private Ursachenanalyse und
-der Vergleich bis zur Entscheidung über die Zeitgrenzen unter
+Im Hauptcheckout liegen die private Ursachenanalyse und der
+Vergleich der Optimierungen unter
 `docs/Berichte/Projekt-Meister/Antwortzeiten-cee6dee92b/Analyse.md`
 und im Unterordner `Umsetzung/Bericht.md`.
+
+### Zeitabnahme am integrierten Stand
+
+Auf `7c5ccd5a6b` prüften der Simulator und der warme Server-Worker die
+128 archivierten Corp-Hauptentscheidungen erneut. Messbeginn,
+Lastfolge und Auswahl entsprechen der [ersten Messung](#antwortzeiten-des-ausgewählten-h).
+Die [Zeitprüfung](../../../scripts/meister-schluss/admission.mts) bindet auch
+die Zuordnung jeder Stellung zu Last und Reihenfolge. Zusammengefasste
+Werte in Sekunden, für die Anzeige gerundet.
+
+| Last | Median | 95. Perzentil | 99. Perzentil | Maximum | Unter 3 s | Unter 5 s |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: |
+| Einzeln | 0,306 | 2,423 | 4,586 | 10,417 | 123/128 | 127/128 |
+| Zwei parallel | 0,369 | 2,473 | 4,575 | 10,590 | 123/128 | 127/128 |
+
+**Beide Lasten bestehen.** Jeweils nur 008/481 lag über zehn Sekunden.
+In der [untersuchten Stellung](#warum-zwei-entscheidungen-besonders-lange-dauern)
+mit 37 Angeboten und 35 Bindungen dauerte der Eingabeaufbau 0,805 bzw.
+0,788 Sekunden. Der Großteil der Zeit entfällt weiterhin auf die
+Entscheidung nach der Eingabe. Über die Häufigkeit solcher Ausreißer
+außerhalb der Stichprobe ist damit nichts entschieden.
+
+**Aktueller Zustandsnachweis.** Bei 003/132 mit *Externe Sicherungen*
+wich der Zustand nach dem Befehl im ersten Messversuch vom Archiv ab.
+Die Engine hält nun die Herkunft der Archivwahl im Zustand und in der
+offenen Auswahl sowie den Fortschritt der Spielchronik fest. Eine
+getrennte Gegenprobe ohne diese drei zusätzlichen Felder ergibt den
+früheren Hash. Der Simulator hat den Klick vom selben Ausgangszustand
+aus mit der aktuellen Engine ausgeführt. Das Replay bestätigt den neuen
+Hash einschließlich aller Felder. Für die übrigen 127 Klicks gilt
+weiterhin der archivierte Hash. Die Archive blieben unverändert.
+
+In allen 128 Stellungen stimmten Eingabe, Plangedächtnis vor dem Klick,
+Wahl, Bindung und Folgegedächtnis mit dem Archiv überein. Alle 256
+Serverabrufe bestätigten den Simulator einschließlich der gültigen
+Folgezustände und des Replays. Die Zeitwerte stammen vollständig aus
+dem abgeschlossenen Messlauf. Der abgebrochene Versuch bleibt getrennt.
+
+### Technischer Stand der Schlussprüfung
+
+Der [Starter](../../../scripts/meister-schluss/run.mts) auf `831bec0ed1`
+bindet den privaten Entwurf, die vollständige Zeitmessung und die
+[Quellstände](../../../scripts/meister-schluss/admission.mts). Für den
+Ausführungsstand zählen die Git-Inhalte der beteiligten Pakete, des
+Servers, der Deckdaten, der Prüfskripte und ihrer Konfiguration sowie
+die Node-Version. Änderungen nur an der Projektdokumentation lassen die
+Bindung gültig. Für den Lauf den geprüften Worktree verwenden, auch
+wenn sich `main` inzwischen weiterentwickelt. Eine andere gemeinsame
+Grundlage erfordert eine neue Zuordnung und bei verändertem Laufzeitcode
+eine erneute Zeitabnahme. Der Abgleich des Entwurfs bestätigte alle acht Listen,
+80 Ähnlichkeitsprüfungen, 16 Kombinationen und 2.560 verschiedene Seeds
+ohne Überschneidung mit den 932 Seedwerten der Zwischenpläne.
+
+- `bind` hat den privaten Lauf einmal angelegt. `check` prüft die Bindung
+  und lädt den [Arbeitsprozess](../../../scripts/meister-schluss/worker.mts)
+  ohne Spielauftrag. `status` zeigt den technischen Fortschritt und
+  gestoppte Paare. Beide Prüfungen belassen die Serie im bisherigen Stand.
+- Erst nach gesondertem Auftrag startet `run` mit einem bis drei Prozessen.
+  Die [Paarsteuerung](../../../scripts/meister-schluss/runner.mts) hält die
+  vorgegebene Reihenfolge ein und meldet nur fertige Paare und Fehler.
+  Bei einem Fehler stoppt sie auch die anderen laufenden Arbeitsprozesse.
+  Die [Prüfung der Journale](../../../scripts/meister-schluss/evidence.mts)
+  unterscheidet bei einem Zufallsentscheid das gebundene Angebot von der
+  tatsächlich ausgeführten Aktion.
+- Die [private SQLite-Datei](../../../scripts/meister-schluss/ledger.mts)
+  sichert jedes geprüfte Journal und jeden Paarbeleg einzeln. Nach
+  gewöhnlicher Unterbrechung prüft `run` vorhandene Belege und ergänzt
+  fehlende Arbeit. Ein technischer Stopp sperrt Fortsetzung und Auswertung.
+  Nach Klärung dokumentiert `revise` Grund, bisherige und neue Fassung
+  sowie weitere konkret betroffene Paare. Es behält vollständige gültige
+  Paare samt Herkunft. Gestoppte, betroffene und nur teilweise vorliegende
+  Paare werden bei einem Wechsel der Fassung zuerst mit beiden Armen
+  und denselben Seeds geprüft. Es gibt keinen automatischen Gesamtneustart.
+- `evaluate` prüft die 1.280 Paarbelege und die 2.560 zugeordneten
+  Journale. Die [einmalige Auswertung](../../../scripts/meister-schluss/evaluate.mts)
+  nennt pro Paar den verwendeten Stand und zählt jeden Start einmal.
+  `export` schreibt den gespeicherten Bericht in eine neue private Datei.
+
+Der technische Durchlauf mit synthetischen Belegen prüfte unter anderem
+Fehler im zweiten Arm, Abbruch paralleler Arbeit, beschädigte Journale,
+Wechsel der Fassung, Verlustgrenzen, fehlende Familien und Mehrfachzählung.
+Der echte Arbeitsprozess bestätigte die Konfiguration ohne Spielauftrag.
+Die ursprüngliche Vorbereitung ließ alle 1.280 Paare ungespielt.
+
+Messwerte, Laufkennung und Bedienhinweise liegen privat im Hauptcheckout
+unter `docs/Berichte/Projekt-Meister/Etappe-6-Abnahme-7c5ccd5a6b/Bericht.md`.
+
+### Unterbrechungen der Schlussprüfung
+
+**Paar 16.** Nach 15 vollständigen Paaren fehlte trotz erfolgreichem
+Prozessende das zweite Journal. Der [Arbeitsprozess](../../../scripts/meister-schluss/delivery.mts)
+wartet seit `e09a759147` auf die Bestätigung des gespeicherten Journals.
+Die Fortsetzung übernahm alle 15 Paare und prüfte 16 und 18 erneut.
+
+**Paar 53.** In der zweiten Partie nahm die Corp *Marionette* nach
+der Passage ins HQ zurück. Die offene Gebühr von *Rasmin Bridger*
+blieb bestehen. In Zustand 227 verwarf der Runner beide legalen Angebote,
+weil er das passierte ICE noch außerhalb des nächsten ICE erwartete.
+Die [Runner-Korrektur](../../../packages/ai/src/runtime/runner-fort-pass-toll.ts)
+in `4169299f37` verwendet den öffentlichen Passagebeleg und prüft das
+aktuelle Ziel. Zahlungsbetrag, LegalActions und Bindung des passierten
+ICE bleiben bei der Engine. Die Wahl zwischen Zahlung und Abbruch
+bleibt bei `runner.convert_run_window`.
+
+Mit identischem Ausgangszustand und identischer Eingabe endete der Run
+regulär. Das Replay bestätigte Zustand 228. In zwei unabhängigen
+Teststellungen zahlte der Runner und setzte den Run fort.
+Die Korrektur ändert keine Bewertung einer bereits zugelassenen Wahl.
+Die 51 abgeschlossenen Paare bleiben erhalten. Die Nachstellung endete
+direkt nach der betroffenen Entscheidung und zählt nicht als Partie.

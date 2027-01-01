@@ -42,9 +42,6 @@ export function runnerFortPassTollWindow(input: AiDecisionInput) {
   );
   const first = actions[0]!;
   const amount = first.payload?.paymentAmount;
-  const passedIndex =
-    run?.position?.kind === "ice" ? run.position.iceIndex + 1 : 0;
-  const visiblePassedIce = server?.ice[passedIndex];
   const pay = actions.filter((a) => runnerFortPassTollDecision(a) === "pay");
   const end = actions.filter(
     (a) => runnerFortPassTollDecision(a) === "end_run",
@@ -60,7 +57,12 @@ export function runnerFortPassTollWindow(input: AiDecisionInput) {
     typeof amount !== "number" ||
     !Number.isSafeInteger(amount) ||
     amount <= 0 ||
-    !visiblePassedIce ||
+    // The passed ICE may already have returned to HQ. The position
+    // describes the remaining path, not the location of that card.
+    run.hasPassedIce !== true ||
+    (run.position.kind === "ice" &&
+      (!Number.isSafeInteger(run.position.iceIndex) ||
+        !server.ice[run.position.iceIndex])) ||
     pay.length > 1 ||
     end.length !== 1 ||
     pay.length + end.length !== actions.length ||

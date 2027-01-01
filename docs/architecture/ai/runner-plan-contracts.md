@@ -6403,7 +6403,15 @@ beendet ihn. Der DTO erhält dazu `fortRunWindowAbility`, Entscheidung und
 Zahlbetrag; interne IDs oder Definitionen des möglicherweise unrezzten
 passierten ICE werden dafür nicht zusätzlich durchgereicht. Der bestehende
 Run-Owner bindet die exakte Phase an aktuelle Action-Version, Server,
-Bewegungsposition und übereinstimmende Kosten. Vor einer bezahlten Fortsetzung
+Bewegungsposition und übereinstimmende Kosten. Die laufende Passagegebühr
+stammt aus dem aktuellen Angebot der Engine. Der öffentliche Beleg
+`hasPassedIce` bleibt gültig, wenn die Corp das passierte ICE vor der
+Gebührenwahl ins HQ zurücknimmt. Die Position bezeichnet das nächste ICE
+oder das Fort. Sie erlaubt keinen Rückschluss auf den heutigen Standort
+des passierten ICE. Bei einem ICE als nächstem Ziel muss dessen Position
+im angegriffenen Fort gültig sein. Die [native Gegenprobe](../../../packages/ai/src/runtime/runner-pass-toll-real-engine.test.ts)
+prüft *Marionette* und *Rasmin Bridger* mit und ohne weiteres ICE sowie
+fehlenden Passagebeleg und ungültige Position. Vor einer bezahlten Fortsetzung
 bewertet er den verbleibenden sichtbaren Breakerpfad und die Schadensreserve
 nach dieser Gebühr. Seine vorhandenen Sicherheitsabbrüche gelten auch für
 die angebotene Fort-Exit-Action. Bad-Publicity-/temporäre Run-Credits und

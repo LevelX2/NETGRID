@@ -260,6 +260,133 @@ it("uses real bad-publicity run credits for an offered payment", () => {
   expect(after.run).toBeDefined();
 });
 
+it.each([false, true])(
+  "honours the toll after the passed ICE returns to HQ (inner ICE: %s)",
+  (inner) => {
+    const runner = {
+      ...decks.runner!,
+      cards: [...decks.runner!.cards, { id: 235, quantity: 1 }],
+    };
+    const corp = {
+      ...decks.corp!,
+      cards: [...decks.corp!.cards, { id: 87, quantity: 1 }],
+    };
+    let s = createGameAfterSetup({
+      seed: "pass-toll-after-return",
+      corpDeck: corp,
+      runnerDeck: runner,
+      traceRulesProfile: "modern_open",
+    });
+    s = apply(
+      s,
+      "corp",
+      currentOffer(getLegalActions(s, "corp"), "mandatory_draw").actionId,
+    );
+    const f = RealEngineFixtureBuilder.forState(s)
+      .withCorpHqSize(0)
+      .withCorpCardInHq(62)
+      .withCorpCardInHq(63)
+      .withRunnerProgramInstalled(235)
+      .withRunnerCredits(18)
+      .withCorpRemoteRoot("hq", 128, 0, { rezzed: true, faceup: true });
+    if (inner) f.withCorpIceOnServer("hq", 75);
+    f.withRezzedCorpIceOnServer("hq", 87);
+    s.corp.clicks = 0;
+    s = apply(
+      s,
+      "corp",
+      currentOffer(getLegalActions(s, "corp"), "end_turn").actionId,
+    );
+    const initial = structuredClone(s);
+    s = apply(
+      s,
+      "runner",
+      currentOffer(getLegalActions(s, "runner"), "start_run", "hq").actionId,
+    );
+    for (let i = 0; s.run?.phase !== "encounter_ice" && i < 6; i++) {
+      const selection = selectAiDecisionSideForState(s);
+      if (selection.terminal || !selection.side)
+        throw Error("missing approach");
+      const action = selection.legalActions.find(
+        (a) => a.type === "decline_rez" || a.type === "continue_run",
+      );
+      s = apply(s, selection.side, action?.actionId);
+    }
+    for (const index of [0, 1]) {
+      const offer = getLegalActions(s, "runner").find(
+        (a) =>
+          a.type === "break_subroutine" && a.payload?.subroutineIndex === index,
+      );
+      s = apply(s, "runner", offer?.actionId);
+    }
+    s = apply(
+      s,
+      "runner",
+      currentOffer(getLegalActions(s, "runner"), "continue_run").actionId,
+    );
+    const passed = s.run!.postPassPayOrEndRun!.passedIceId;
+    s = apply(
+      s,
+      "corp",
+      getLegalActions(s, "corp").find(
+        (a) => a.payload?.decision === "return_to_hq",
+      )?.actionId,
+    );
+    expect(s.corp.hq).toContain(passed);
+    expect(s.run?.postPassPayOrEndRun?.passedIceId).toBe(passed);
+    const view = input(s, runner);
+    expect(view.playerView.run?.hasPassedIce).toBe(true);
+    expect(view.playerView.run?.position?.kind).toBe(inner ? "ice" : "server");
+    expect(
+      view.playerView.servers.find((x) => x.id === "hq")?.ice,
+    ).toHaveLength(inner ? 1 : 0);
+    const decision = chooseRunnerAction(view);
+    const trace = decision.decisionDebug?.planFirstDecision;
+    expect(trace?.selectedPlan?.moduleId).toBe("runner.convert_run_window");
+    expect(trace?.selectedStep?.stepId).toBeTruthy();
+    expect(trace?.selectedStep?.planInstanceId).toBe(
+      trace?.leafExecutorInstanceId,
+    );
+    expect(trace?.route).toMatchObject({
+      stepId: trace?.selectedStep?.stepId,
+      actionId: decision.actionId,
+      actionType: "continue_run",
+      stateVersion: s.stateVersion,
+    });
+    const offer = view.legalActions.find(
+      (a) => a.actionId === decision.actionId,
+    )!;
+    expect(offer.payload?.passedIceId).toBeUndefined();
+    expect(offer.payload?.decision).toBe("pay");
+    const before = s.runner.credits;
+    s = apply(s, "runner", offer.actionId);
+    expect(s.runner.credits).toBe(before - 1);
+    expect(s.run).toBeDefined();
+    expect(s.run?.postPassPayOrEndRun).toBeUndefined();
+    const replay = replayEvents(
+      initial,
+      s.eventLog.slice(initial.eventLog.length),
+    );
+    expect(replay.ok).toBe(true);
+    expect(hashState(replay.state)).toBe(hashState(s));
+  },
+);
+
+it("rejects a toll without passage evidence or with an invalid remaining position", () => {
+  const state = fixture(10);
+  const missing = input(state);
+  expect(missing.playerView.run?.hasPassedIce).toBe(true);
+  delete missing.playerView.run!.hasPassedIce;
+  expect(() => chooseRunnerAction(missing)).toThrow(/step_target_mismatch/);
+  const invalid = input(state);
+  invalid.playerView.run!.position = {
+    kind: "ice",
+    serverId: "hq",
+    iceIndex: 1,
+  };
+  expect(() => chooseRunnerAction(invalid)).toThrow(/step_target_mismatch/);
+});
+
 it("fails visibly for a current fort offer bound to a different server", () => {
   const projected = input(fixture(10));
   for (const action of projected.legalActions)
