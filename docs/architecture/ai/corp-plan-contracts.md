@@ -5393,6 +5393,23 @@ wahren Verlust von null gewinnt so derselbe Kandidat im zweiten Vergleich.
 Keine Wahrscheinlichkeit oder Sicherheit wird angenommen; fehlende Quote,
 Bestands- oder Zielbindung, unbekannte weitere oder positive Rivalen, gleiche
 oder höhere Rival-Ersparnis, Rez-Sperren und Zusatzkosten bleiben fail-closed.
+Daneben entscheidet ausschließlich der Gratis-Rez-Eigentümer in zwei
+eng begrenzten, separat bezeichneten Nutzenvergleichen bei weiterhin
+unbekanntem zentralem Zugriff: Eine zusätzliche äußerste, native
+Breaker-Sperrschicht vor einem bereits rezzten ETR kann gegenüber nominalen
+Rival-Ersparnissen an Servern mit exakt null Verlust vorgezogen werden.
+Sind dagegen die zentralen Schichten regulär für null Credits und ohne
+Zusatzkosten rezzbar, geben sie bei Rez belegte Einnahmen und stoppt der
+sichtbare direkte Pfad bereits bedingt ohne den unquotierten Installationsweg,
+kann der eindeutige feste positive Rival-Ersparnis-Kandidat gewählt werden.
+Dafür muss eine gebundene kostenlose Zugende-Transition bei null Klicks
+und ausreichender Liquidität für alle quotierten ICE vorliegen; keine
+noch offene Root-Rez-Ausgabe darf diese Annahme unterlaufen. In beiden
+Fällen bleiben unbekannte weitere oder positive Rival-Exposition,
+unvollständige Bindung, Sperren und nicht belegte Kosten strukturiert offen.
+Die bedingte Bewertung ersetzt nie die unbekannte tatsächliche
+Zugriffswahrscheinlichkeit; zusätzliche Agendapunktkosten bleiben eigene
+Kosten und werden nicht als Gratis-Credits verrechnet.
 Andere Nutzer der strikten Defense-Bedarfsbewertung bleiben unverändert.
 Eigene übrige
 Agenden und der öffentliche Runnerpfad liefern den Remote-/Archivesbedarf.
@@ -8277,6 +8294,20 @@ nur aggregierte Grenzen. Der bestehende Punish-Owner
 bewertet dieselbe Quote und bindet nach der tatsächlichen Antwort erneut.
 Kombinationen mit zusätzlichen Tagquellen, gekoppelten Präventions- oder
 Ersatzwirkungen behalten ihre ausdrückliche Quote-Grenze.
+
+Wenn die Engine bereits die Korp-Auswahl zum Durchlassen verhinderten
+Fleischschadens geöffnet hat, bleibt der einzelne aktuelle Resolve-Head im
+gebundenen `rules.window_resolution`-Fenster. Der spezialisierte
+[Schadensresolver](../../../packages/ai/src/corp/punish/meat-damage-buythrough.ts)
+verwendet ausschließlich die aktuelle typisierte `allow_meat_damage`-Menge
+und deren Engine-Preis, nicht Kartenname, private Hand oder neue Planwahl.
+Er wählt die kleinste angebotene Menge oberhalb der öffentlichen Handgröße;
+weitere Prävention oder Ersatz bleibt möglich, kein garantierter Flatline.
+Ohne solches Angebot und ohne gebundenen anderen Payoff ist die gültige
+Nullzahlung die bewusst konservative Entscheidung. Fehlende oder manipulierte
+Bindungen scheitern geschlossen. Die [native Regression](../../../packages/ai/src/corp/punish/meat-damage-buythrough.native.test.ts)
+prüft bezahlte und nicht bezahlte Originalmechanik, aktuelle Auswahl, Replay
+und ungültige Angebotsbindungen.
 
 Auch getaggtenabhängiger Meat-Schaden aus einer gescorten Agenda gehört in
 diese Quote-Anfragen. Die kanonische aktivierte Corp-Main-Fähigkeit liefert

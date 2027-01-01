@@ -8906,6 +8906,17 @@ Die Corp-Schutzbewertung verwendet dieselben Fakten mit dem vollständigen
 öffentlichen Rig, auch wenn nur ein Teil davon zum konkreten Bruch beiträgt.
 Die bestehenden Run-Window- und Defense-Owner bleiben verantwortlich.
 
+Bei hypothetischem Rigwechsel muss auch die native alternative Begegnungsquote
+`runnerFutureEncounterAugmentation` an dasselbe Rig gebunden sein. Die
+Engine-Projektion `projectVisibleConditionalStrengthForRig` übernimmt für
+nachweislich abgegangene Quellen keinen Beitrag. Bei unveränderter, gleichmäßig
+auf alle aktiven Brecher wirkender Quelle wird der im nativen Alternativangebot
+belegte Betrag auf die neu gebundenen aktiven Empfänger übertragen; nicht aus
+dem Counterstand der gewöhnlichen Begegnung abgeleitet. Unbelegte neue Quellen,
+fehlende gleichartige Empfängerbelege oder veränderte gequotete Programmzielzahl
+bleiben `unknown`. Die alternative Subroutine und ihre übrigen nativen Fakten
+werden weder unterdrückt noch überschrieben. Die Bindungsprüfung bleibt streng.
+
 `runnerDrawTaxQuote` beschreibt die gebundene aktuelle Geld-/Ziehaktion nach
 ihren echten Kosten in deklarierter Effektreihenfolge. Der gemeinsame
 Engine-Producer für Events und aktivierte Fähigkeiten verwendet die
