@@ -1,6 +1,6 @@
 # NETGRID-Decklabor
 
-**Führende Projektseite · Stand 30.12.2026 · im laufenden Betrieb**
+**Führende Projektseite · Stand 01.01.2027 · im laufenden Betrieb**
 
 Das Decklabor spielt lokale KI-Partien mit festgelegten Decks und Startwerten.
 Es soll technische Fehler vor dem Einsatz im Spiel finden, auffällige
@@ -45,7 +45,7 @@ Spiel nutzt, findet eine [englische Lesehilfe](../../wiki/Deck-building.md#read-
    Nach einer abgearbeiteten Etappe übernimmt der
    [Abgleich](../../../scripts/deck-lab/sync.mjs) auch gültige Spiele aus
    unvollständigen Blöcken. Die [Messdatenbank](../../runbooks/ai-selfplay-evidence-registry.md#automatische-deckmessung)
-   hält Partien, Zugdaten und die daraus berechneten Deckwertungen vor.
+   hält Ergebnisse und die daraus berechneten Deckwertungen dauerhaft vor.
    [Auswahl und Editor](README.md#deckleistung-in-auswahl-und-editor)
    lesen die vorberechneten Werte.
 
@@ -56,6 +56,30 @@ und `diagnostic` ist die Replaybestätigung erforderlich. Diagnosen bleiben
 außerhalb der Wertung. Für den [privaten Linux-Export](../../runbooks/deck-lab.md#automatischer-abgleich)
 kommen nur dafür ausgewählte, replaybestätigte Standarddeckpartien infrage.
 Eine lokale Wertung ist noch keine Auslieferung.
+
+## Was bleibt nach einer Serie erhalten?
+
+Für die Deckleistung zählen die bestätigten Ergebnisse und die berechneten
+Werte beider Seiten. Dauerhaft bleiben die Fallzuordnung mit Seed und
+Match-ID, der Plan mit beiden Decklisten und ihren Hashes, die Regeln,
+KI-Profile, Revision und Build, Zeitangaben, Spielausgang, Punkte, Endhash,
+Replaystatus und Messkennzahlen. Die Prüfsumme bindet die ursprüngliche
+Messung. Die Zuordnung schützt vor einer zweiten Wertung desselben Starts.
+
+Neue reguläre Aufträge im Hauptcheckout legen den Simulator erst bei der
+Startprüfung ab. Bis zur Übernahme bleiben die Zugmessungen im Auftrag
+verlustfrei komprimiert. Die zentrale Datenbank speichert bei Selbstspielen
+ohne Replay nur die Kennzahlen und den Prüfnachweis zum Ergebnis.
+Replaybestätigte Messungen behalten komprimierte Zugzähler für den
+Referenzexport. Diese Zähler sind kein vollständiger Aktionsverlauf.
+
+Nach [geprüfter Archivierung](../../runbooks/deck-lab.md#serien-archivieren)
+genügen auch im Auftrag die Kennzahlen und die zusammengefassten Pausen.
+Berichte und Vergleiche bleiben möglich. Wer später neue Kenngrößen aus
+den einzelnen Zügen berechnen will, braucht dafür noch vorhandene Zugdaten.
+Die Archivierung lässt offene Fehler, Diagnosen und die Referenzmatrix
+unangetastet. Weder die Replayprüfung beim Spiel noch die Bedingungen für
+gezielte Fehlernachläufe verlangen eine dauerhafte Kopie jedes Simulators.
 
 ## Betrieb und Fehlerbehebung
 

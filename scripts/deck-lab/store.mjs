@@ -197,6 +197,7 @@ export function status(j) {
   return {
     id,
     ...current,
+    storage: storageMode(db),
     stageTarget: total,
     verified,
     failed,

@@ -178,12 +178,13 @@ function finish(j) {
 }
 export async function execute(j, play = simulate) {
   const { p, dir, db } = j;
-  check(storageMode(db) !== "archived", "lab_already_archived");
+  const mode = storageMode(db);
+  check(mode !== "archived", "lab_already_archived");
   const file = join(dir, "game.mjs");
   let heartbeat, heartbeatError;
   try {
     // A concurrent pause or stop may have won the race with first materialization.
-    if (storageMode(db) === "planned") {
+    if (mode === "planned") {
       tx(db, () => {
         const { state } = run(j);
         check(["paused", "stopping"].includes(state), "lab_runtime_not_bound");
@@ -219,7 +220,11 @@ export async function execute(j, play = simulate) {
       check(digest(readFileSync(file)) === j.package, "lab_runtime_changed");
       const m = await play(file, config(p, work.x), p.cfg.timeoutSeconds);
       save(j, work, m);
-      if ((work.x.n + 1) % p.size === 0 && work.x.n + 1 < stage(j) * p.size)
+      if (
+        mode !== "slim" &&
+        (work.x.n + 1) % p.size === 0 &&
+        work.x.n + 1 < stage(j) * p.size
+      )
         tx(db, () => report(j));
     }
     tx(db, () => finish(j));

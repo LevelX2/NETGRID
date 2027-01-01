@@ -1,5 +1,6 @@
 import { existsSync, lstatSync, readFileSync, unlinkSync } from "node:fs";
-import { join } from "node:path";
+import { join, dirname, basename, resolve } from "node:path";
+import { workDirectories } from "../netgrid-work.mjs";
 import { DatabaseSync } from "node:sqlite";
 import { readPerformanceTurns } from "../../packages/ai/src/deck-performance-local.ts";
 import { check, digest, primary } from "./plan.mjs";
@@ -70,7 +71,7 @@ function runtime(j) {
 
 // Only newly materialized, error-free selfplay is eligible. A crash after
 // commit leaves a valid archive and at worst an extra, hash-bound worker.
-export function archive(j, registry, expect) {
+export function archive(j, registry, backup, expect) {
   const { db } = j;
   const preview = tx(db, () => {
     const s = status(j),
@@ -100,6 +101,7 @@ export function archive(j, registry, expect) {
     );
     const rows = audit(j);
     verifyRegistry(registry, j, rows);
+    verifyRegistry(backup, j, rows);
     const fingerprint = digest([
       j.id,
       j.dir,
@@ -144,6 +146,13 @@ export function archive(j, registry, expect) {
 
 export function archiveCommand(j, expect) {
   check(!process.env.NETGRID_LAB_TEST_DIR, "lab_test_no_central_access");
+  const dirs = workDirectories();
+  check(
+    dirname(resolve(j.dir)) === resolve(dirs.jobs.Selfplay) &&
+      /^job-[a-zA-Z0-9]+$/.test(basename(j.dir)) &&
+      !lstatSync(j.dir).isSymbolicLink(),
+    "lab_archive_directory",
+  );
   const db = new DatabaseSync(
     join(primary, "data/local/ai-selfplay-evidence.sqlite"),
     { readOnly: true, timeout: 15000 },
@@ -153,7 +162,16 @@ export function archiveCommand(j, expect) {
     try {
       lock.exec("BEGIN IMMEDIATE");
       db.exec("BEGIN");
-      return archive(j, db, expect);
+      const backup = new DatabaseSync(
+        join(dirs.backups.aiEvidence, "deck-lab-rolling.sqlite"),
+        { readOnly: true, timeout: 15000 },
+      );
+      try {
+        backup.exec("BEGIN");
+        return archive(j, db, backup, expect);
+      } finally {
+        backup.close();
+      }
     } finally {
       lock.close();
     }

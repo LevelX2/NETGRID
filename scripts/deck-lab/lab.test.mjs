@@ -681,13 +681,15 @@ test("slim storage defers workers, keeps metrics and release data and archives o
   const p = plan({
     ...base,
     id: "slim-a",
-    stages: [1],
+    corp: [base.corp[0]],
+    stages: [2],
     purpose: "selfplay",
     seedSet: "slim-seeds",
   });
   const bytes = Buffer.from("slim worker fixture");
   const initial = job(q, enqueue(q, p, bytes, true).id);
-  const registry = new DatabaseSync(":memory:");
+  const registry = new DatabaseSync(":memory:"),
+    backup = new DatabaseSync(":memory:");
   let j;
   try {
     assert.equal(storageMode(initial.db), "planned");
@@ -712,6 +714,7 @@ test("slim storage defers workers, keeps metrics and release data and archives o
       return m;
     });
     assert.equal(status(j).state, "completed", status(j).error);
+    assert.equal(status(j).sequence, 1);
     const before = audit(j),
       oldProfiles = profiles(before);
     const read = (db) =>
@@ -738,19 +741,31 @@ test("slim storage defers workers, keeps metrics and release data and archives o
     assert.equal(packet.count, 1);
     assert.equal(packet.skipped, 1);
     assert.equal(exportPerformance(registry, "dot").count, 1);
-    const preview = archive(j, registry);
-    assert.throws(() => archive(j, registry, "wrong"), /archive_changed/);
+    syncReviewed(backup, batches);
+    backup.exec(
+      "SAVEPOINT damage; UPDATE deck_performance_games SET metrics='{}'",
+    );
+    assert.throws(() => archive(j, registry, backup), /archive_registry/);
+    backup.exec("ROLLBACK TO damage; RELEASE damage");
+    const preview = archive(j, registry, backup);
+    assert.throws(
+      () => archive(j, registry, backup, "wrong"),
+      /archive_changed/,
+    );
     registry.exec(
       "SAVEPOINT damage; UPDATE deck_performance_games SET metrics='{}'",
     );
     assert.throws(
-      () => archive(j, registry, preview.fingerprint),
+      () => archive(j, registry, backup, preview.fingerprint),
       /archive_registry/,
     );
     assert.throws(() => releaseSelection(registry), /measurement_changed/);
     registry.exec("ROLLBACK TO damage; RELEASE damage");
     assert(existsSync(preview.file));
-    assert.equal(archive(j, registry, preview.fingerprint).archived, true);
+    assert.equal(
+      archive(j, registry, backup, preview.fingerprint).archived,
+      true,
+    );
     assert(!existsSync(preview.file));
     assert.equal(storageMode(j.db), "archived");
     const after = audit(j);
@@ -775,6 +790,7 @@ test("slim storage defers workers, keeps metrics and release data and archives o
     initial.db.close();
     j?.db.close();
     registry.close();
+    backup.close();
   }
 });
 
