@@ -60,7 +60,7 @@ export function decisionFromScheduler(
   );
   if (!action) throw new Error("plan_first_selected_action_not_legal");
   const pendingChoice = input.playerView.pendingChoice;
-  const boundTraceChoices =
+  const boundWindowChoices =
     result.lane === "engine_window"
       ? (boundRulesRunnerTraceStartChoices(input, action, result.origin) ??
         boundCorpSubroutineModeTraceChoices(
@@ -78,7 +78,7 @@ export function decisionFromScheduler(
         result.boundChoices)
       : undefined;
   const traceBidAssessment =
-    pendingChoice && !boundTraceChoices
+    pendingChoice && !boundWindowChoices
       ? assessTraceBidCandidates(
           input,
           pendingChoice,
@@ -91,7 +91,7 @@ export function decisionFromScheduler(
       : undefined) ?? traceBidAssessment;
   const selectedChoices = randomizedIceInstallNearTie
     ? undefined
-    : (boundTraceChoices ??
+    : (boundWindowChoices ??
       (randomizedBidAssessment
         ? randomizedBidAssessment.candidates.length === 1
           ? {

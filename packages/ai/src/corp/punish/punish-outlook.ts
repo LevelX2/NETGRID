@@ -12,7 +12,7 @@ import {
   corpTraceSupportTargetHasVisibleTraceSource,
 } from "./punish-preparation";
 import { corpGeneralCredits } from "../../plans/corp-credit-obligation";
-import { punishRouteOutcome } from "./punish-route-facts";
+import { punishRouteProjection } from "./punish-route-facts";
 import { structuredPunishComponentAdapter } from "./punish-capability-adapters";
 import type { CorpPunishCampaignSignal } from "./punish-types";
 
@@ -20,7 +20,10 @@ type Board = Omit<PlayerView, "legalActions" | "publicEvents">;
 
 // Keep the order and the physical sources with the private parent and child.
 // A projected step can never authorize a future action or target choice.
-export function punishOrder(route: CorpPunishRouteQuote) {
+export function punishOrder(
+  route: CorpPunishRouteQuote,
+  headTargets: string[] | undefined,
+) {
   return route.steps.map(
     ({ currentLegalAction: _head, hardwareTrashProjection, ...step }) => ({
       ...step,
@@ -29,6 +32,9 @@ export function punishOrder(route: CorpPunishRouteQuote) {
             hardware: {
               count: hardwareTrashProjection.selectedX,
               eligible: [...hardwareTrashProjection.eligibleTargetInstanceIds],
+              ...(headTargets && step.stepId === route.steps[0]!.stepId
+                ? { selected: headTargets }
+                : {}),
             },
           }
         : {}),
@@ -52,7 +58,7 @@ function terms(input: AiDecisionInput, route: CorpPunishRouteQuote) {
     damageEnvelope: damage,
     responsePaymentEnvelope: payment,
   } = route;
-  const outcome = punishRouteOutcome(input, route);
+  const outcome = punishRouteProjection(input, route)?.outcome;
   const clicks = input.playerView.own.clicks;
   const required = requiredPunishCredits(route);
   const shortfall = Math.max(0, required - payment.corpCreditsAvailable);

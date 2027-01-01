@@ -55,6 +55,7 @@ import {
   bindSelectedCorpLiquidGain,
 } from "../corp/economy/liquid-gain-continuation";
 import { bindSelectedCorpPunishRoute } from "../corp/punish/punish-selected-route";
+import { resolveCorpHardwareTrashWindow } from "./corp-hardware-trash-choice";
 import { resolveCorpPunishTraceWindow } from "../corp/punish/punish-trace-binding";
 import { resolveCorpSubroutineModeTraceWindow } from "../corp/defense/subroutine-mode-trace-binding";
 import { resolveCorpResourceTrashWindow } from "../corp/punish/resource-trash-choice";
@@ -236,6 +237,7 @@ export function choosePlanFirstLiveAction(
       resolveCorpPunishTraceWindow(schedulerContext, previous) ??
       resolveCorpSubroutineModeTraceWindow(schedulerContext, previous) ??
       resolveCorpPaidBreakCountertraceBid(schedulerContext, previous) ??
+      resolveCorpHardwareTrashWindow(schedulerContext.input, previous) ??
       resolveCorpResourceTrashWindow(schedulerContext, previous) ??
       resolvePlanBoundRunnerRunProgramSearchChoice(
         schedulerContext,

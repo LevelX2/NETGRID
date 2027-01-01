@@ -21,7 +21,8 @@ import type { AiDeckStrategyDeckSnapshot } from "../deck-strategy-snapshot";
 import { chooseCorpAction } from "../index";
 import { buildAiDecisionInput } from "./ai-decision-input";
 import { publicInstallationOf } from "../../../engine/src/game/state/public-installation";
-import { selectedCorpHardwareTrashChoiceOptionIds } from "./corp-hardware-trash-choice";
+import { residentPlanPortfolioSnapshot } from "../plans/resident-plan-portfolio-memory";
+import { resolveCorpHardwareTrashWindow } from "./corp-hardware-trash-choice";
 import {
   buildBoundedCorpPunishRouteRequests,
   withDecisionLocalCorpPunishRouteQuotes,
@@ -121,9 +122,19 @@ describe("Power Grid decision-local real-Engine punish quote", () => {
     expect(rawQuote.quote.steps[0]?.hardwareTrashProjection?.eligibleTargetInstanceIds?.slice().sort())
       .toEqual(eligibleRefs.slice().sort());
 
-    const playDecision = chooseCorpAction(input, {
-      quoteCorpPunishRoute: (request) => quoteCorpPunishRoute(state, request),
+    const quote = (request: Parameters<typeof quoteCorpPunishRoute>[1]) =>
+      quoteCorpPunishRoute(state, request);
+    const preview = chooseCorpAction(input, {
+      quoteCorpPunishRoute: quote,
       persistTacticalPlanMemory: false,
+    });
+    expect(preview.actionId).toBe(actions[1]!.actionId);
+    const unbound = decisionInput(applyDecision(state, preview));
+    expect(() =>
+      chooseCorpAction(unbound, { persistTacticalPlanMemory: false }),
+    ).toThrow("window_origin_missing");
+    const playDecision = chooseCorpAction(input, {
+      quoteCorpPunishRoute: quote,
     });
     expect(playDecision.actionId).toBe(actions[1]!.actionId);
     expect(
@@ -161,12 +172,74 @@ describe("Power Grid decision-local real-Engine punish quote", () => {
       (action) => action.type === "resolve_choice",
     );
     if (!choice || !choiceAction) throw new Error("Missing hardware choice.");
-    expect(
-      selectedCorpHardwareTrashChoiceOptionIds(choiceInput, choiceAction),
-    ).toEqual([expectedOptionId]);
+    const portfolio = residentPlanPortfolioSnapshot(choiceInput)!;
+    const window = resolveCorpHardwareTrashWindow(choiceInput, portfolio)!;
+    expect(window.actionId).toBe(choiceAction.actionId);
+    expect(window.boundChoices?.selectedOptionIds).toEqual([expectedOptionId]);
+    const permuted = structuredClone(choiceInput);
+    permuted.playerView.pendingChoice!.options.reverse();
+    permuted.legalActions[0]!.choiceRequirements![0]!.optionIds.reverse();
+    expect(resolveCorpHardwareTrashWindow(permuted, portfolio)).toEqual(window);
+    for (const invalid of [
+      "source",
+      "locked",
+      "replaced",
+      "count",
+      "version",
+      "order",
+      "action",
+      "need",
+      "lease",
+    ] as const) {
+      const altered = structuredClone(choiceInput);
+      const old = structuredClone(portfolio);
+      const current = altered.playerView.pendingChoice!;
+      const requirement = altered.legalActions.find(
+        (a) => a.type === "resolve_choice",
+      )!.choiceRequirements![0]!;
+      if (invalid === "source") current.sourceCardInstanceId = "other-copy";
+      if (invalid === "locked")
+        current.options.find((o) => o.id === expectedOptionId)!.selectable =
+          false;
+      if (invalid === "replaced") {
+        const other = current.options.find((o) => o.id !== expectedOptionId)!;
+        requirement.optionIds[requirement.optionIds.indexOf(other.id)] =
+          "target_other";
+        other.id = "target_other";
+        other.value = "other";
+      }
+      if (invalid === "count")
+        current.minSelections =
+          current.maxSelections =
+          requirement.minSelections =
+          requirement.maxSelections =
+            2;
+      if (invalid === "version") old.stateVersion--;
+      if (invalid === "order") delete current.selectionOrdering;
+      if (invalid === "action") requirement.choiceId = "different";
+      if (invalid === "need")
+        old.instances.find(
+          (p) => p.instanceId === old.rootForegroundInstanceId,
+        )!.openNeedIds = [];
+      if (invalid === "lease")
+        old.turnPlanExecutionLease!.currentBinding.actionId = "different";
+      expect(
+        () => resolveCorpHardwareTrashWindow(altered, old),
+        invalid,
+      ).toThrow("window_origin_missing");
+    }
 
     const choiceDecision = chooseCorpAction(decisionInput(state), {
       persistTacticalPlanMemory: false,
+    });
+    const head = playDecision.decisionDebug!.planFirstDecision!;
+    expect(choiceDecision.decisionDebug!.planFirstDecision!).toMatchObject({
+      rootPlanInstanceId: head.rootPlanInstanceId,
+      leafExecutorInstanceId: head.leafExecutorInstanceId,
+      engineWindowAction: {
+        actionId: choiceAction.actionId,
+        reasonCode: "corp_punish_hardware_trash_continuation",
+      },
     });
     expect(decisionActionType(state, choiceDecision)).toBe("resolve_choice");
     expect(choiceDecision.selectedChoices).toEqual({
@@ -227,6 +300,13 @@ describe("Power Grid decision-local real-Engine punish quote", () => {
         expect(offer.payload?.hardwareTrashByCounterTrashCount).toBe(2);
         expect(after.pendingChoice?.minSelections).toBe(2);
         const targets = chooseCorpAction(decisionInput(after));
+        const ordered = [RD_INTERFACE, SIMPLE_HARDWARE].map((definition) => {
+          const id = before.runner.rig.hardware.find(
+            (k) => before.cardInstances[k]!.definitionId === definition,
+          )!;
+          return `target_${publicInstallationOf(before, id)}`;
+        });
+        expect(targets.selectedChoices?.selectedOptionIds).toEqual(ordered);
         after = applyDecision(after, targets);
         expect(
           after.runner.rig.hardware.map(
@@ -311,7 +391,6 @@ describe("Power Grid decision-local real-Engine punish quote", () => {
     ).toEqual([0, 1]);
     const playDecision = chooseCorpAction(fundedInput, {
       quoteCorpPunishRoute: (request) => quoteCorpPunishRoute(state, request),
-      persistTacticalPlanMemory: false,
     });
     expect(playDecision.actionId).toBe(fundedActions[1]!.actionId);
     state = applyDecision(state, playDecision);

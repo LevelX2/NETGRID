@@ -13,6 +13,7 @@ import {
   quoteCorpPunishRoute,
   validateGameState,
 } from "@netgrid/engine";
+import type { GameState, LegalAction } from "@netgrid/shared";
 import { RUNTIME_CARDS } from "../ai-hints";
 import { chooseAiAction } from "../ai-runtime-public-entrypoints";
 import { sanitizeCorpPunishRouteQuoteSet } from "../input-dto";
@@ -129,6 +130,56 @@ function scene(
   state.corp.clicks = clicks;
   expect(validateGameState(state).ok).toBe(true);
   return { game: { state }, deck };
+}
+
+function playChoice(
+  state: GameState,
+  action: LegalAction,
+  selectedChoices: NonNullable<ReturnType<typeof decideCorp>["choices"]>,
+) {
+  expect(action.type).toBe("resolve_choice");
+  expect(action.expiresAtStateVersion).toBe(state.stateVersion);
+  expect(selectedChoices.choiceId).toBe(state.pendingChoice!.choiceId);
+  const r = applyAction(state, {
+    matchId,
+    side: action.side,
+    actionId: action.actionId,
+    clientKnownStateVersion: state.stateVersion,
+    selectedChoices,
+  });
+  if (!r.ok) throw Error(r.error.code);
+  expect(validateGameState(r.state).ok).toBe(true);
+  return r.state;
+}
+
+function giveDonor(state: GameState) {
+  const { grip, stack } = state.runner;
+  const index = stack.findIndex(
+    (k) => state.cardInstances[k]!.definitionId === 170,
+  );
+  const donor = stack[index]!,
+    other = grip[0]!;
+  stack[index] = other;
+  grip[0] = donor;
+  state.cardInstances[other]!.zone = { side: "runner", zone: "stack" };
+  state.cardInstances[donor]!.zone = { side: "runner", zone: "grip" };
+  expect(validateGameState(state).ok).toBe(true);
+}
+
+function answerDamage(state: GameState, replace: boolean) {
+  const reply = read(state, "runner", "resolve_choice");
+  const choice = state.pendingChoice!;
+  expect(choice.source).toBe("v121.replacement.damage");
+  const options = choice.options.filter((o) =>
+    replace
+      ? o.metadata?.optionKind === "play_identity_donor"
+      : o.id === "pass",
+  );
+  expect(options).toHaveLength(1);
+  return playChoice(state, reply, {
+    choiceId: choice.choiceId,
+    selectedOptionIds: [options[0]!.id],
+  });
 }
 
 function binding(
@@ -330,23 +381,28 @@ describe.each(["Oldboy", "H"] as const)(
         const before = s.game.state;
         const d = decideCorp(s, player);
         expect(d.action.payload?.hardwareTrashByCounterTrashCount).toBe(1);
+        const order = binding(d.input, d.action.actionId);
+        const target = d.input.playerView.opponent.rig!.find(
+          (card) => card.definitionId === expensive,
+        )!.instanceId;
+        expect(order.order![0]!.hardware?.selected).toEqual([target]);
         s.game.state = play(before, d.action);
-        const { action, choices, input } = decideCorp(s, player);
-        expect(buildBoundedCorpPunishRouteRequests(input)).toEqual([]);
-        const r = applyAction(s.game.state, {
-          matchId,
-          side: "corp",
-          actionId: action.actionId,
-          clientKnownStateVersion: s.game.state.stateVersion,
-          selectedChoices: choices!,
+        const { action, choices, input, plan } = decideCorp(s, player);
+        expect(plan.executionOrigin).toMatchObject({
+          rootPlanInstanceId: d.plan.rootPlanInstanceId,
+          leafPlanInstanceId: d.plan.leafExecutorInstanceId,
+          windowKind: "mandatory_choice",
+          windowId: input.playerView.pendingChoice!.choiceId,
         });
-        if (!r.ok) throw Error(r.error.code);
+        expect(choices?.selectedOptionIds).toEqual([`target_${target}`]);
+        expect(buildBoundedCorpPunishRouteRequests(input)).toEqual([]);
+        const after = playChoice(s.game.state, action, choices!);
         expect(
-          r.state.runner.rig.hardware.map(
-            (id) => r.state.cardInstances[id]!.definitionId,
+          after.runner.rig.hardware.map(
+            (id) => after.cardInstances[id]!.definitionId,
           ),
         ).toEqual([cheap, cybernetics]);
-        verifyReplay(before, r.state);
+        verifyReplay(before, after);
       },
     );
 
@@ -413,6 +469,80 @@ describe.each(["Oldboy", "H"] as const)(
         verifyReplay(before, s.game.state);
       },
     );
+
+    it("does not rank the income mode as an available hit before the tag and binds each real command after the bid", () => {
+      const s = scene([514, budget, 522], 6, 3, { runner: 0, tags: 0 });
+      const source = activeTrace(s);
+      const before = s.game.state;
+      const trace = decideCorp(s, player);
+      const [burn, last] = before.corp.hq;
+      const initial = binding(trace.input, trace.action.actionId);
+      expect(trace.action.source).toBe(source);
+      const offers = trace.input.legalActions.filter(
+        (a) => a.type === "play_operation",
+      );
+      expect(
+        offers.map((a) => [a.source, a.payload?.cardImplementationEffectKind]),
+      ).toEqual([[last, "gain_credits"]]);
+      expect(initial.order?.map((x) => x.sourceCardInstanceId)).toEqual([
+        source,
+        burn,
+        last,
+      ]);
+      expect(initial.order![2]!.sourceCapabilityId).not.toBe(
+        offers[0]!.abilityRef!.sourceAbilityId,
+      );
+      expect(initial.outcome).toMatchObject({ damage: 7, tags: 1 });
+      expect(initial.totalCorpCredits).toBe(5);
+      const pending = play(before, trace.action);
+      s.game.state = pending;
+      const bid = decideCorp(s, player);
+      expect(bid.plan.engineWindowAction?.reasonCode).toBe(
+        "corp_punish_priced_trace_continuation",
+      );
+      expect(bid.plan.rootPlanInstanceId).toBe(trace.plan.rootPlanInstanceId);
+      expect(bid.plan.leafExecutorInstanceId).toBe(
+        trace.plan.leafExecutorInstanceId,
+      );
+      expect(bid.choices?.selectedOptionIds).toEqual([
+        `bid_${initial.traceBidBinding!.amount}`,
+      ]);
+      const paid = playChoice(pending, bid.action, bid.choices!);
+      const reply = read(paid, "runner", "resolve_choice");
+      const choice = paid.pendingChoice!;
+      expect(choice.options.map((o) => o.id)).toEqual(["bid_0"]);
+      s.game.state = playChoice(paid, reply, {
+        choiceId: choice.choiceId,
+        selectedOptionIds: ["bid_0"],
+      });
+      expect(s.game.state.runner.tags).toBe(1);
+      for (const [index, step] of initial.order!.slice(1).entries()) {
+        const next = decideCorp(s, player);
+        expect(next.plan.rootPlanInstanceId).toBe(
+          trace.plan.rootPlanInstanceId,
+        );
+        expect(next.plan.leafExecutorInstanceId).not.toBe(
+          trace.plan.leafExecutorInstanceId,
+        );
+        const actual = binding(next.input, next.action.actionId);
+        expect(actual.traceBidBinding).toBeUndefined();
+        expect(actual.order?.map((x) => x.sourceCardInstanceId)).toEqual(
+          initial.order!.slice(index + 1).map((x) => x.sourceCardInstanceId),
+        );
+        expect(next.action.source).toBe(step.sourceCardInstanceId);
+        expect(next.action.abilityRef?.sourceAbilityId).toBe(
+          step.sourceCapabilityId,
+        );
+        const balance = s.game.state.corp.credits;
+        s.game.state = play(s.game.state, next.action);
+        expect(s.game.state.corp.credits).toBe(balance - step.credits);
+      }
+      expect(s.game.state.winner).toBe("corp");
+      expect(s.game.state.corp.credits).toBe(
+        before.corp.credits - initial.totalCorpCredits,
+      );
+      verifyReplay(before, s.game.state);
+    });
 
     it("does not pledge installation credits for a second hit", () => {
       const s = scene([514, budget, 117], 3, 3, { runner: 1 });
@@ -487,18 +617,11 @@ describe.each(["Oldboy", "H"] as const)(
       expect(s.game.state.corp.credits).toBe(3);
       expect(s.game.state.pendingChoice?.minSelections).toBe(1);
       const target = decideCorp(s, player);
-      const r = applyAction(s.game.state, {
-        matchId,
-        side: "corp",
-        actionId: target.action.actionId,
-        clientKnownStateVersion: s.game.state.stateVersion,
-        selectedChoices: target.choices!,
-      });
-      if (!r.ok) throw Error(r.error.code);
-      expect(r.state.runner.rig.hardware).toEqual([
+      const after = playChoice(s.game.state, target.action, target.choices!);
+      expect(after.runner.rig.hardware).toEqual([
         before.runner.rig.hardware[0],
       ]);
-      verifyReplay(before, r.state);
+      verifyReplay(before, after);
     });
 
     it.each([0, 1])(
@@ -534,23 +657,104 @@ describe.each(["Oldboy", "H"] as const)(
       },
     );
 
+    it.each([false, true])(
+      "re-quotes the remaining physical hit after a private damage decision, replace = %s",
+      (replace) => {
+        const s = scene([budget, budget], 4, 2, { score: true });
+        const before = s.game.state;
+        giveDonor(before);
+        const first = decideCorp(s, player);
+        const promised = binding(first.input, first.action.actionId);
+        expect(first.plan.priority?.effectiveClass).toBe("P1");
+        expect(promised).toMatchObject({
+          totalCorpCredits: 4,
+          totalClicks: 2,
+          outcome: { damage: 6 },
+          order: [
+            {
+              sourceCardInstanceId: first.action.source,
+              credits: 2,
+              clicks: 1,
+            },
+            { sourceCardDefinitionId: budget, credits: 2, clicks: 1 },
+          ],
+        });
+        const remaining = promised.order![1]!.sourceCardInstanceId;
+        expect(remaining).not.toBe(first.action.source);
+        const response = play(before, first.action);
+        const observed = answerDamage(response, replace);
+        s.game.state = observed;
+        expect(observed.corp.credits).toBe(2);
+        expect(observed.corp.clicks).toBe(1);
+        expect(observed.runner.grip).toHaveLength(replace ? 4 : 2);
+        const next = decideCorp(s, player);
+        const port = residentPlanPortfolioSnapshot(next.input)!;
+        const parent = port.instances.find(
+          (p) => p.instanceId === first.plan.rootPlanInstanceId,
+        )!;
+        const reassessed = (parent.moduleState as PunishState).signal;
+        const fresh = reassessed.routeContract!;
+        expect(port.transitions).toContainEqual(
+          expect.objectContaining({
+            instanceId: first.plan.leafExecutorInstanceId,
+            reason: "invalidated",
+            detailCode: "proposal_not_renewed",
+          }),
+        );
+        expect(parent.openNeedIds).not.toContain(promised.executionNeedId);
+        expect(parent.openNeedIds).toContain(fresh.executionNeedId);
+        expect(fresh).toMatchObject({
+          quoteStateVersion: observed.stateVersion,
+          totalCorpCredits: 2,
+          totalClicks: 1,
+          currentSourceInstanceId: remaining,
+          outcome: { damage: 3 },
+        });
+        expect(fresh.currentHeadActionId).not.toBe(first.action.actionId);
+        expect(next.input.legalActions).toContainEqual(
+          expect.objectContaining({
+            actionId: fresh.currentHeadActionId,
+            source: remaining,
+            expiresAtStateVersion: observed.stateVersion,
+          }),
+        );
+        expect(reassessed.visibleTerminalProjection).toBe(!replace);
+        if (replace) {
+          expect(reassessed.terminalCondition).toBeUndefined();
+          expect(next.plan.selectedPlan?.moduleId).toBe("corp.score_agenda");
+          expect(next.action.type).toBe("advance_card");
+          expect(next.action.actionId).not.toBe(fresh.currentHeadActionId);
+          const after = play(observed, next.action);
+          expect(after.winner).toBeNull();
+          expect(after.corp.hq).toContain(remaining);
+          expect(after.runner.grip).toHaveLength(4);
+          verifyReplay(before, after);
+        } else {
+          expect(next.plan.priority?.effectiveClass).toBe("P1");
+          expect(next.plan.rootPlanInstanceId).toBe(
+            first.plan.rootPlanInstanceId,
+          );
+          expect(next.action.actionId).toBe(fresh.currentHeadActionId);
+          expect(binding(next.input, next.action.actionId)).toEqual(fresh);
+          const hit = play(observed, next.action);
+          const after = hit.pendingChoice ? answerDamage(hit, false) : hit;
+          expect(after.corp.credits).toBe(0);
+          expect(after.winner).toBe("corp");
+          expect(after.eventLog.at(-1)?.publicPayload.gameEndReason).toBe(
+            "flatline",
+          );
+          verifyReplay(before, after);
+        }
+      },
+    );
+
     it.each([514, budget])(
       "keeps a private grip response invisible for %i until the damage action",
       (id) => {
         const a = scene([id, id], id === budget ? 4 : 6, 2, { score: true });
         const b = structuredClone(a);
         const state = b.game.state;
-        const { grip, stack } = state.runner;
-        const index = stack.findIndex(
-          (k) => state.cardInstances[k]!.definitionId === 170,
-        );
-        const donor = stack[index]!,
-          other = grip[0]!;
-        stack[index] = other;
-        grip[0] = donor;
-        state.cardInstances[other]!.zone = { side: "runner", zone: "stack" };
-        state.cardInstances[donor]!.zone = { side: "runner", zone: "grip" };
-        expect(validateGameState(state).ok).toBe(true);
+        giveDonor(state);
         expect(getPlayerView(state, "corp")).toEqual(
           getPlayerView(a.game.state, "corp"),
         );
@@ -625,8 +829,21 @@ it("persists only the quote selected by a free comparison, including the non-def
     (a) => a.actionId === decision.actionId,
   )!;
   expect(action.payload?.hardwareTrashByCounterTrashCount).toBe(1);
-  expect(binding(input, action.actionId).outcome?.hardwareLost).toBe(1);
-  expect(play(state, action).pendingChoice?.minSelections).toBe(1);
+  const order = binding(input, action.actionId);
+  expect(order.outcome?.hardwareLost).toBe(1);
+  const paid = play(state, action);
+  s.game.state = paid;
+  expect(paid.pendingChoice?.minSelections).toBe(1);
+  const t = decideCorp(s, "H");
+  expect(t.choices?.selectedOptionIds).toEqual(
+    order.order![0]!.hardware!.selected!.map((id) => `target_${id}`),
+  );
+  const after = playChoice(paid, t.action, t.choices!);
+  expect(
+    after.runner.rig.hardware.map((k) => after.cardInstances[k]!.definitionId),
+  ).toEqual([cheap, cybernetics]);
+  expect(after.corp.credits).toBe(state.corp.credits - 1);
+  verifyReplay(state, after);
 });
 
 it("keeps all four continuations on one trace, and loses the second hit after spending its source on income", () => {
