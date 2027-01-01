@@ -3333,6 +3333,31 @@ das [strategische Gedächtnis und die bisherigen Kampagnen](#wie-weit-die-planun
 bilden den Ausgangspunkt. Die folgende durchgängige Planung ist vorgesehen.
 Das frühere FB-13 gehört zur Corp-Planung und zu Meister, FB-12 zur Runner-Planung.
 
+### Was Kartenhinweise, Deckanalyse und Spielplanung entscheiden
+
+**KI-Hints enthalten ausschließlich allgemeine Eigenschaften der Karte.**
+Für dieselbe Kartenfassung bleiben sie beim Wechsel der Deckliste gleich.
+Das gemeinsame Vokabular beschreibt mögliche Beiträge, Abhängigkeiten
+und Risiken. Regeln, Kosten und legale Aktionen liefert die Engine.
+Erst die Deckanalyse darf daraus Empfehlungen für eine bestimmte Liste
+ableiten. Ob Maestro eine Karte behält, ein Fort reserviert oder Geld
+ausgibt, entscheidet sich in der Partie.
+
+| Ebene | Beispiel aus [TRQ 12](#trq-12-als-beispiel-für-die-siegplanung) |
+| --- | --- |
+| KI-Hints | *Projektberater* beschleunigt die Entwicklung. Der Hinweis gilt auch in einem Deck ohne *Weltherrschaft*. |
+| First Blood | Aus Siegziel, passenden Karten und Kopien ergeben sich mögliche Abschlüsse, Ersatz, Engpässe und Finanzierungsbedarf. Drei Berater können eine bereits installierte *Weltherrschaft* in drei Klicks für 36 Credits zur Wertung bringen. Das *Silberstreif-Protokoll* kann nach einem Diebstahl einen weiteren Versuch finanzieren. |
+| Maestro | Welche dieser Wege sind mit den bekannten Karten, dem verfügbaren Geld und der verbleibenden Zeit erreichbar? Vor einem Abwurf prüft Maestro, ob dadurch ein Abschluss verloren geht und welche Alternative bleibt. |
+| [Bewertungsmatrix](#bewertungsmatrix-nach-der-modulabnahme) | Wie ändern sich frühester Wertungstermin, Finanzierungslücke und Zahl der gegnerischen Reaktionsfenster? Den Zeitgewinn nur einmal zählen. Die Rollenbezeichnung gibt keinen festen Kartenbonus. |
+
+**Gegenprobe für die Übergabe.** Zuerst bei unveränderten Kartenhinweisen
+die unterstützten Agenden in der Liste austauschen. First Blood muss
+neu begründen, wofür und wie dringend die Berater gebraucht werden.
+Dann dieselbe Liste behalten und in der Partie nur das verfügbare Geld
+von 36 auf 35 Credits senken. Ohne weitere Geldquelle oder Rabatt
+entfällt der beschriebene Abschluss in drei Klicks. Die Deckstrategie
+bleibt eine mögliche Grundlage für einen späteren Versuch.
+
 ### Vom eigenen Deck zum nächsten Klick
 
 1. **Vor Spielbeginn** ermittelt [First Blood](../deck-library/first-blood/first-blood.md#zuständigkeiten)
