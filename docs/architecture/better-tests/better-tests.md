@@ -117,16 +117,14 @@ belegen für sich keine Zeitersparnis.
 Die Bestandsaufnahme vom 30.12.2026 trennt Aufträge, Dateien und ausgeführte
 Varianten. Diese Einheiten sind nicht gegeneinander austauschbar.
 
-Der Statusabgleich vom 01.01.2027 bestätigt **2 offene TQ-Fachpakete**.
-Hinzu kommt ausschließlich der zusätzliche Auftrag **BT-171**. Damit sind
-**drei Testqualitätspakete offen**: Linux-HTTP (TQ-24-F07), Windows-Updater
-(TQ-27-F44, nur 07/08) und die noch unvollständigen nativen ICE-Stellungen
-von BT-171. Alle **169** nach dem Wegfall von BT-141 verbliebenen ursprünglichen
-BT-Pakete sind lokal abgenommen und in `main` integriert. BT-102 blieb
-unverändert; auch die sieben Änderungen aus `9737fc97ae` sind in `main`.
-Mit 329 abgenommenen TQ-Aufträgen sind **498 Aufträge abgenommen**. F42 und F45 sind nach vollständiger
-Abnahme jeweils einmal im bestehenden Dot-Archiv. BT-141 entfällt nach der Entfernung seiner beiden
-Testdateien. Er zählt weder als Abnahme noch als ausführbarer Auftrag.
+Der Statusabgleich vom 01.01.2027 bestätigt **499 abgenommene Aufträge**:
+329 ursprüngliche TQ-Aufträge, alle 169 verbliebenen ursprünglichen BT-Pakete
+und zusätzlich **BT-171**. Offen bleiben **zwei Testqualitätspakete**:
+TQ-24-F07 mit zwei nativen Linux-HTTP-Varianten und TQ-27-F44 mit den
+Windows-Prüfungen 07/08. F07 ist mit gebundenen Buildmetadaten und vollständiger
+R4-Vorprüfung wieder für Dot bereit. BT-171 ist vollständig lokal abgenommen.
+F42 und F45 bleiben abgenommen und archiviert. BT-141 entfällt nach der
+Entfernung seiner Testdateien und zählt nicht als Abnahme.
 
 ### Lokale Prüfung der 122 blockierten BT-Pakete
 
@@ -273,17 +271,17 @@ Gegenproben und Rückbau- sowie Typnachweise liegen unter
 
 Die bestehenden TQ-Pakete verteilen sich wie folgt:
 
-| Gruppe                                                                                               | Stand und erforderlicher nächster Schritt                                                                                                                                                                                                  |
-| ---------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| Gruppe                                                                                               | Stand und erforderlicher nächster Schritt                                                                                                                                                                                                                                                                                                             |
+| ---------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | [F44 · Windows-Gast](https://chatgpt.com/space/page_35d9effa29b8819197531c6a7b87207c)                | Ursachenfix und MSI-Logbindung in main `00f9d9c3f8`. Sechs Etappen weiterhin abgenommen. Der Nachfolger für den echten Launcher-Handoff ist lokal vorbereitet und gezielt geprüft; für 07/08 fehlen weiterhin geeigneter veröffentlichter Programmkandidat und tatsächlicher Marker-/Rollbacklauf. Gesamt-F44 bleibt offen und außerhalb des Archivs. |
-| [F45 · Windows-Start und Update](https://chatgpt.com/space/page_4c69dc38e66481919722bd8eecec463e) | Abgenommen in main: vier Originalsmokes grün; Launcher-Handoff und Integrität geprüft, Rollback ausdrücklich nur als Vertrag. Code `38d7c65c5a`. |
-| [F34 · Linux-Pakete](https://chatgpt.com/space/page_3e9c3613a11081919cf7ccd70919f8e3)                | Abgenommen und archiviert: neun Etappen; bestehende DEB-/nginx- und Linux-Release-Nachweise plus lokale Browser-/Setup-Prüfungen gebunden. Historische Linux-Artefakte sind keine neue aktuelle Releaseabnahme.                            |
-| [F35 · Messwerte und Sicherung](https://chatgpt.com/space/page_f5e1e9467e948191a2910e4dfe49c9b1)     | Abgenommen und archiviert: 21/21 einschließlich der drei zuvor fehlenden Originalbindungen; keine neuen Partien.                                                                                                                           |
-| [F37 · Korp-Studien](https://chatgpt.com/space/page_e56306dbb80c81919634083bf43452dc)                | Abgenommen und archiviert: 75/75 einschließlich Laufzeit-Freeze und Experimentbindung; kein Training.                                                                                                                                      |
-| [F38 · Korp-Bewertung](https://chatgpt.com/space/page_cf66d7fe79408191884ed32c01f562e7)              | Abgenommen und archiviert: 120/120 einschließlich korrigiertem Dreiwegevergleich in ad77b963fd. Zwei betroffene Fälle erneut grün; fehlender Installationsvergleich wird rot, vollständiger Rückbau und gezielte Typprüfung ohne Diagnose. |
-| [F42 · Rahmen und Kartenproduktion](https://chatgpt.com/space/page_753233f54d508191aa83af5f0790ddb5) | Vollständig in main: Operationsregression und MW-R22-DE-Kostenfix einschließlich gesichertem, attestiertem Bildrelease und unabhängigem inkrementellem Bezug. FR-Originale bleiben unverändert.                                                                                                                        |
-| [F43 · Windows-Installation](https://chatgpt.com/space/page_b80186a1a3b081918a3457c200bc1078)        | Abgenommen und archiviert: alle fünf Etappen; 14 Node-Fälle, aktueller x64-Exportnachweis und Laufzeitprüfung sowie gebundene MSI-/CAB-/Programmdateien 12985. Kein Installer auf dem Host ausgeführt.                                     |
-| [TQ-24-F07 · Linux-HTTP](https://chatgpt.com/space/page_0d64648ad8e88191bceaadcb705d6fe8)            | Zwei native Linux-HTTP-Restfälle für Dot bereit; tatsächliche Linux-/OpenSSL-/Listener-Ausführbarkeit dort zuerst bestätigen.                                                                                                              |
+| [F45 · Windows-Start und Update](https://chatgpt.com/space/page_4c69dc38e66481919722bd8eecec463e)    | Abgenommen in main: vier Originalsmokes grün; Launcher-Handoff und Integrität geprüft, Rollback ausdrücklich nur als Vertrag. Code `38d7c65c5a`.                                                                                                                                                                                                      |
+| [F34 · Linux-Pakete](https://chatgpt.com/space/page_3e9c3613a11081919cf7ccd70919f8e3)                | Abgenommen und archiviert: neun Etappen; bestehende DEB-/nginx- und Linux-Release-Nachweise plus lokale Browser-/Setup-Prüfungen gebunden. Historische Linux-Artefakte sind keine neue aktuelle Releaseabnahme.                                                                                                                                       |
+| [F35 · Messwerte und Sicherung](https://chatgpt.com/space/page_f5e1e9467e948191a2910e4dfe49c9b1)     | Abgenommen und archiviert: 21/21 einschließlich der drei zuvor fehlenden Originalbindungen; keine neuen Partien.                                                                                                                                                                                                                                      |
+| [F37 · Korp-Studien](https://chatgpt.com/space/page_e56306dbb80c81919634083bf43452dc)                | Abgenommen und archiviert: 75/75 einschließlich Laufzeit-Freeze und Experimentbindung; kein Training.                                                                                                                                                                                                                                                 |
+| [F38 · Korp-Bewertung](https://chatgpt.com/space/page_cf66d7fe79408191884ed32c01f562e7)              | Abgenommen und archiviert: 120/120 einschließlich korrigiertem Dreiwegevergleich in ad77b963fd. Zwei betroffene Fälle erneut grün; fehlender Installationsvergleich wird rot, vollständiger Rückbau und gezielte Typprüfung ohne Diagnose.                                                                                                            |
+| [F42 · Rahmen und Kartenproduktion](https://chatgpt.com/space/page_753233f54d508191aa83af5f0790ddb5) | Vollständig in main: Operationsregression und MW-R22-DE-Kostenfix einschließlich gesichertem, attestiertem Bildrelease und unabhängigem inkrementellem Bezug. FR-Originale bleiben unverändert.                                                                                                                                                       |
+| [F43 · Windows-Installation](https://chatgpt.com/space/page_b80186a1a3b081918a3457c200bc1078)        | Abgenommen und archiviert: alle fünf Etappen; 14 Node-Fälle, aktueller x64-Exportnachweis und Laufzeitprüfung sowie gebundene MSI-/CAB-/Programmdateien 12985. Kein Installer auf dem Host ausgeführt.                                                                                                                                                |
+| [TQ-24-F07](https://chatgpt.com/space/page_0d64648ad8e88191bceaadcb705d6fe8)                         | R4 für Dot bereit; zwei native HTTP-Abschlüsse offen.                                                                                                                                                                                                                                                                                                 |
 
 Der ergänzende Statusabgleich vom 29.12.2026 hat das bestehende Archiv und
 alle 38 offenen alten Auftragsseiten erneut gelesen. Das Archiv enthielt dabei
@@ -583,13 +581,13 @@ BT-097, BT-096 und BT-095 sind auf aktuellem Stand lokal geprüft, in `main`
 und jeweils genau einmal im bestehenden Dot-Archiv. Das Register bindet
 ihre heutigen Dateien und Einzelbelege an die tatsächlichen Git-Blobs.
 
-| Auftrag | Deklarationen | Unterschiedliche lokale Varianten | Ergebnis |
-| --- | ---: | ---: | --- |
-| BT-003 | 1 | 1 | Private Maestro-/SQLite-Belege unverändert bestätigt. |
-| BT-093 | 2 | 2 | Gebundene native Protokoll-, Fort- und Parent-Prüfungen unverändert bestätigt. |
-| BT-097 | 6 | 10 | Heutige Datei `meister-campaign.native.test.ts` einschließlich jüngerer Vergleichskorrektur erhalten. |
-| BT-096 | 11 | 15 | Konsolidierter Restpatch übernommen; Choice-ID-Felder im Test vor Auswertung typgeprüft. |
-| BT-095 | 8 | 22 | Dots Teilpatch ergänzt und alle sieben Restdeklarationen geschlossen. |
+| Auftrag | Deklarationen | Unterschiedliche lokale Varianten | Ergebnis                                                                                              |
+| ------- | ------------: | --------------------------------: | ----------------------------------------------------------------------------------------------------- |
+| BT-003  |             1 |                                 1 | Private Maestro-/SQLite-Belege unverändert bestätigt.                                                 |
+| BT-093  |             2 |                                 2 | Gebundene native Protokoll-, Fort- und Parent-Prüfungen unverändert bestätigt.                        |
+| BT-097  |             6 |                                10 | Heutige Datei `meister-campaign.native.test.ts` einschließlich jüngerer Vergleichskorrektur erhalten. |
+| BT-096  |            11 |                                15 | Konsolidierter Restpatch übernommen; Choice-ID-Felder im Test vor Auswertung typgeprüft.              |
+| BT-095  |             8 |                                22 | Dots Teilpatch ergänzt und alle sieben Restdeklarationen geschlossen.                                 |
 
 Die **28 bestehenden Deklarationen mit 50 unterschiedlichen Varianten** sind
 grün. Die Änderungen betreffen ausschließlich zwei Testdateien. Feste Credit-,
@@ -616,20 +614,65 @@ auf jeder Auftragsseite vollständig privat zurückgelesen. Archiv und offene
 Liste sind abgeglichen; eine weitere lokale Gesamtabnahme ist dadurch nicht
 angeordnet.
 
-Der zusätzliche Auftrag [BT-171](https://chatgpt.com/space/page_e5bc7601565c8191820569ce15cd9d9e)
-ist blockiert: HQ-Vorbereitungsauftrag und jüngere HQ-Zugriffsvorgeschichte
-sind noch nicht als vollständige native Teststellungen gebunden. Die gelieferten
-Diagnosezweige sind keine Abnahme der zwei Originalvarianten und kein Patch.
+### BT-171: kontrollierte native ICE-Stellungen
 
-TQ-24-F07 bleibt nach Dots R3 offen: Quellen und Importkanten sind vollständig,
-aber ein ausgelöster GitHub-Zugriff verhinderte einen nachweisbaren Abschluss
-der zwei HTTP-Varianten. Ein Lazy-Fetch fehlender Git-Objekte beim Ermitteln
-der Buildmetadaten ist eine plausible, noch nicht prozessbezogen bewiesene
-Ursache. Vor einem gesondert freigegebenen erneuten Versuch die vollständige
-lokale Git-Objekt- und Metadatenverfügbarkeit belegen. Lokal ist WSL weiterhin
-nicht installiert; Docker ist im Host-Pfad nicht vorhanden. Für F44 bestätigt
-der lesende GitHub-Abgleich vom 01.01.2027 weiterhin nur die veröffentlichten
-Windows-Stände 1.0.13079 und 1.0.12913; der passende neue Kandidat fehlt.
+[BT-171](https://chatgpt.com/space/page_e5bc7601565c8191820569ce15cd9d9e) ist
+vollständig lokal abgenommen. Nur die vorhandene Testdatei
+`packages/ai/src/simulation/corp-ice-installation.native.test.ts` wurde geändert;
+eine Deklaration mit beiden Maestro-Varianten bleibt erhalten. Benannte
+Anfangsstellungen ersetzen lange freie Verläufe und feste Aktionsnummern.
+Nur der ausdrücklich synthetische Anfang wird als Fixture eingesetzt.
+Planung, legale Befehle, Kosten, tatsächlicher Einbau, Zufallsbeleg, Mitschnitt
+und Replay laufen nativ. Die kurze HQ-Vorgeschichte wird tatsächlich ausgeführt
+und mit wiedergegeben.
+
+Rock Is Strong wird nach F&E eingebaut; die HQ-Vorbereitung wird angeboten und
+danach ausgeschlossen. Zwei sichtbare F&E-Interfaces begründen die Auswahl.
+Ein echter HQ-Zugriff und ein besetztes geschütztes Fort erzeugen den Fall
+P3/hq_exposure/r1 mit ausgeführtem Geldgewinn für den Wertungsauftrag.
+Die reine F&E-Finanzierung mit Aktivierungslücke 3 bleibt ohne ICE-Einbau.
+Auch die bisherigen Prüfungen von Auslosung, Empfehlung, Rangfolge, neuem
+Fort, Kampagne, Einnahmen und veränderten Belegen bleiben erhalten.
+
+Beide Originalvarianten bestehen nach den parallelen main-Änderungen.
+Zuletzt 995/1.105 ms Testkörper, zusammen 2,10 s; Gesamtstart einschließlich
+Importen 29,63 s. Die gezielte strikte Typprüfung meldet keine Diagnose.
+Eine umgeordnete Hand bleibt 2/2 grün. Falscher Fort- und Finanzierungsbezug
+scheitern jeweils in beiden Varianten an `ice_remote_need` beziehungsweise
+`economy_receipt`. Temporäre Gegenproben sind vollständig zurückgebaut.
+Codecommits `ea8a6fa87d` und `3b94fd5d17`, endgültiger Test-Blob
+`fbf6809c31cb3bc928d13469e8ede71691c0de5f`, SHA-256
+`1d61d170d20cc8e31ab9dc34cd19f05b9c4736ff70612427f03308900784b5c8`.
+Eine projektweite CI-Beschleunigung ist daraus nicht abgeleitet.
+
+### F07: vorbereiteter Linux-Nachweis R4
+
+[TQ-24-F07](https://chatgpt.com/space/page_0d64648ad8e88191bceaadcb705d6fe8)
+bleibt insgesamt offen. R3 belegt bereits Linux/Node/OpenSSL, einen lokalen
+Listener, 12.285 Originalpfade und 20.439 aufgelöste Importkanten. Die Ursache
+des blockierten GitHub-Zugriffs beim letzten Start ist nicht prozessbezogen
+bewiesen.
+
+R4 liefert die vorhandene Produktionskonfiguration `NETGRID_SERVER_BUILD_INFO`.
+Damit wird im unveränderten Buildmodul der Git-Lesepfad nicht gewählt.
+Die Eingabe beschreibt R3: Basis `e0a91791bb0d75aa811fe02d6277f92474810523`,
+Buildnummer 13949, Commitdatum `2026-12-30T06:46:12+01:00`, `dirty:true` wegen
+des bereits bereitgestellten Patches. Der Originalbaum bleibt
+`f023efedae6b0847a8335ee13b67276116a245bc`. Das tatsächlich geladene Originalmodul
+mit eingebetteten Metadaten und die bestehende gezielte Metadaten-Unit sind
+lokal geprüft; dies sind keine Linux-HTTP-Abschlüsse.
+
+Die vollständige private Auftragsseite enthält die ausführbare Vorprüfung
+(3.814 Byte, SHA-256 `0796d137894022eb395b111dc43d6c15fe7b2986951fa476b3461804699786f5`)
+und den Shellablauf mit Abbruch bei jedem Fehler. Vor dem einen nativen
+Zweierfilter sind vollständige Originalquellen sowie Linux-/Node-/OpenSSL-/
+POSIX-/Listenerbedingungen nachzuweisen. Beide Originaldateihashes und der
+geladene Metadatenwert werden kontrolliert. Der lokale Modus
+`--metadata-only` meldet ausdrücklich ungeprüfte Linux-Bedingungen und null
+ausgeführte HTTP-Fälle. Originaltest und Plattformguard bleiben unverändert.
+Eine neue Plattformblockade beendet den Versuch. Erst zwei tatsächlich
+bestandene native Varianten erlauben die Gesamt-Abnahme und Archivierung.
+F44 und die dafür bewahrten Windows-Releaseartefakte bleiben erhalten.
 
 **BT-098 bis BT-105.** Die acht Aufträge decken 124 Varianten ab. Für 102
 lagen erfolgreiche Dot-Nachweise vor. Alle 22 verbliebenen Zeitüberschreitungen
@@ -692,11 +735,10 @@ bleibt unverändert. Spätere Änderungen auf main werden bei der lokalen
 Abnahme abgeglichen. Die Lieferung belegt Quellenverfügbarkeit, keine neue
 Testausführung oder Abnahme.
 
-TQ-24-F07 ist für Dot auf genau die zwei offenen nativen Linux-HTTP-Varianten
-begrenzt. Dot prüft zuerst seine tatsächliche Linux-/Node-/OpenSSL-Umgebung
-und verwendet den vorhandenen Vitest-Pfad. Ob die nativen Listener dort
-zulässig sind, ist noch nicht belegt. Bei einem Plattform- oder Importfehler
-bleibt diese Restetappe offen; der Windows-Host bietet weiterhin kein Linux.
+TQ-24-F07 verwendet für seine beiden offenen nativen Linux-HTTP-Varianten den
+oben beschriebenen R4-Auftrag. Windows-Metadatenprüfungen ersetzen die
+tatsächliche Linux-Ausführung nicht. Frühere Quellen- und Umgebungsnachweise
+gelten jeweils nur für ihren gebundenen Stand.
 
 Für F42 erhält Dot nur den unabhängigen Text-/Regelgleichheitsreview der
 vorhandenen französischen Entwürfe MW-C29/C32. Die neun gebundenen Quellen

@@ -55,10 +55,11 @@ package. The AI structure check still reports this cycle.
 
 ### Better Tests
 
-[Better Tests](architecture/better-tests/better-tests.md) aims to catch
-regressions with fewer fragile checks. Reviews continue, with some results
-still dependent on platform or asset checks. Match each remaining review
-to the current files and verify that the tests still detect real faults.
+[Better Tests](architecture/better-tests/better-tests.md) has 499 accepted
+orders. BT-171 now uses controlled native ICE positions; both existing variants,
+replay, counterchecks and the targeted typecheck pass. Two packages remain:
+F07 is ready for Dot's bound R4 preflight and its two native Linux HTTP cases;
+F44 still needs release checks 07/08 on the next suitable Windows release.
 
 ### Deck lab and evidence
 

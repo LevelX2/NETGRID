@@ -14056,7 +14056,7 @@
       "packages/engine/src/index-tests/mechanics/delayed-agenda-installation.test.ts",
       "packages/engine/src/index-tests/mechanics/territory-trash.test.ts"
     ],
-    "note": "Alle 169 nach BT-141 verbliebenen ursprünglichen BT-Pakete lokal abgenommen und in main. Letzte fünf: BT-003, BT-093, BT-097, BT-096, BT-095; 28 Deklarationen / 50 unterschiedliche Varianten grün, zwei Testdateien geändert, gezielte Typprüfung ohne Diagnose. Jeweils vollständig archiviert. Insgesamt 498 Aufträge abgenommen. Drei Gesamtaufträge bleiben offen: TQ-24-F07 (Linux-HTTP), TQ-27-F44 (nur 07/08) und der zusätzliche BT-171. Keine neuen dauerhaften Tests oder Originalpartien.",
+    "note": "499 Aufträge abgenommen: 329 ursprüngliche TQ, 169 ursprüngliche BT und zusätzlich BT-171. Zwei native BT-171-Varianten, Handumordnung, falscher Fort-/Finanzierungsbeleg und gezielte Typprüfung abgenommen. Keine neuen dauerhaften Tests oder Originalpartien. Offen bleiben TQ-24-F07 (R4 für Dot vorbereitet, zwei native HTTP-Abschlüsse fehlen) und TQ-27-F44 (nur 07/08 beim regulären Windows-Release).",
     "previousObservedMain": "ff44d27b8700a639576c650fbec8320af4db82c4",
     "sourceReconciliationPackets": 0,
     "observedAt": "2027-01-01",
@@ -14065,15 +14065,38 @@
     "lastAcceptanceCommit": "18201a1aed627a778bd0e5259ecd376c6a9fd2f4",
     "lastIntegrationCommit": "1238fbacbed902228c22791a5ba27771f2bac2ff",
     "acceptedOriginalTQPackets": 329,
-    "acceptedTestQualityPackets": 498,
+    "acceptedTestQualityPackets": 499,
     "partialReturns": 0,
     "deliveredPendingLocalReview": 0,
     "additionalPacketsOutsideOriginal170": [
       {
         "code": "BT-171",
-        "currentStatus": "BLOCKIERT",
+        "currentStatus": "ABGENOMMEN",
         "url": "https://chatgpt.com/space/page_e5bc7601565c8191820569ce15cd9d9e",
-        "reason": "HQ-Vorbereitungsauftrag und jüngere HQ-Zugriffsvorgeschichte noch nicht als vollständige native Teststellungen gebunden."
+        "localAcceptance": {
+          "date": "2027-01-01",
+          "file": "packages/ai/src/simulation/corp-ice-installation.native.test.ts",
+          "codeCommits": [
+            "ea8a6fa87d",
+            "3b94fd5d17e124e4c31da8f947ef955a7577440f"
+          ],
+          "validatedCommit": "d007f99a5114d81c5dc08ccef6ef795fda649fbe",
+          "sourceSha256": "276d722186d5ac091494e5434d4b6c7ee7c4f3e2fd31228329391947328271e3",
+          "finalBlob": "fbf6809c31cb3bc928d13469e8ede71691c0de5f",
+          "finalSha256": "1d61d170d20cc8e31ab9dc34cd19f05b9c4736ff70612427f03308900784b5c8",
+          "declarations": 1,
+          "variants": 2,
+          "testsPassed": 2,
+          "typecheck": "targeted entrypoint and imports: zero diagnostics",
+          "counterprobes": {
+            "harmlessHandOrder": "2 passed",
+            "foreignFort": "2 rejected: ice_remote_need",
+            "wrongFunding": "2 rejected: economy_receipt",
+            "temporaryChangesRemoved": true
+          },
+          "integratedMain": true,
+          "overallAcceptance": true
+        }
       }
     ]
   },
@@ -14505,8 +14528,21 @@
         "title": "TQ-24-F07 · Server · Diagnosedaten und Einwilligung",
         "category": "teilabnahme_rest_offen",
         "dotSubstepReady": {
-          "date": "2026-12-30",
-          "scope": "zwei native Linux-HTTP-Varianten; Umgebung zunächst bestätigen",
+          "date": "2027-01-01",
+          "scope": "R4: bound metadata/Linux preflight, then one original HTTP two-case filter",
+          "status": "BEREIT",
+          "sourceTree": "f023efedae6b0847a8335ee13b67276116a245bc",
+          "buildMetadata": {
+            "buildNumber": "13949",
+            "commit": "e0a91791bb0d75aa811fe02d6277f92474810523",
+            "sourceDate": "2026-12-30T06:46:12+01:00",
+            "dirty": true
+          },
+          "preflightBytes": 3814,
+          "preflightSha256": "0796d137894022eb395b111dc43d6c15fe7b2986951fa476b3461804699786f5",
+          "localMetadataProbe": "passed, Windows only; Linux prerequisites not checked",
+          "existingMetadataUnit": "1 passed",
+          "nativeHttpVariantsAccepted": 0,
           "overallAcceptance": false
         }
       },
