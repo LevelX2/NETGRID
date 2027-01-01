@@ -8,7 +8,7 @@ import { runnerRigForView, runnerRigCardInstanceMarker } from "./breakers";
 import { isConcealedRunnerResourceCard } from "./zones";
 import { displayedHand, displayedRig } from "../../lib/card-order";
 import { actionPresentationText } from "../../i18n/action-presentation";
-import { localizedServerDisplayLabel } from "./servers";
+import { localizedServerDisplayLabel, serverTargetIdForAction } from "./servers";
 import { visibleActionCards } from "./references";
 import { viewRezActionLabel } from "./rez";
 
@@ -243,6 +243,7 @@ export function installedIceActionTargetDetail(
   locale: AppLocale,
   label: string,
 ): string | null {
+  const runLock = action.type === "play_event" && action.payload?.runRezLockTargetPosition !== undefined;
   const installTarget =
     action.type === "install_card" &&
     action.payload?.selectedCardId !== undefined;
@@ -268,16 +269,16 @@ export function installedIceActionTargetDetail(
     targetCardId === undefined &&
     action.payload?.targetIceIndex !== undefined
   ) {
-    const server = view.servers.find(
-      (s) => s.id === action.payload?.targetServerId,
-    );
+    const serverId = runLock ? serverTargetIdForAction(action) : action.payload.targetServerId;
+    const server = view.servers.find((s) => s.id === serverId);
     const index = action.payload.targetIceIndex;
     if (
       !server ||
       typeof index !== "number" ||
       !Number.isSafeInteger(index) ||
       index < 0 ||
-      !server.ice[index]
+      !server.ice[index] ||
+      (runLock && action.payload.runRezLockTargetPosition !== index + 1)
     )
       throw Error("card_action_bound_ice_position_missing");
     targetCardId = server.ice[index]!.instanceId;
@@ -295,6 +296,8 @@ export function installedIceActionTargetDetail(
       : undefined;
     if (ice.known && !title)
       throw new Error("card_action_ice_target_title_missing");
+    // The run-lock label already names the fort and the bound ICE position.
+    if (runLock) return title ?? null;
     const hasRezVariant =
       action.payload?.variableRezKind !== undefined ||
       action.payload?.iceRezDerezDonorIceId !== undefined ||
