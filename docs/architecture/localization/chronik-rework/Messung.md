@@ -667,3 +667,116 @@ und Dokumentationsänderungen bleiben getrennt. Keine Gesamtreduktion.
 Tatsächliche spätere Übernahme und Upstreambestätigung sind im privaten
 Integrationsnachweis geführt; daraus folgt keine Browser-, Undo-, CI-,
 Transportlast-, Performance- oder Gesamtabnahme.
+
+### Atomare öffentliche Heap→Rig-Programminstallation – CHR-06b.16
+
+Feste Cloudbasis `221d1738d99a5a1350407ab6072027d2293d132e`, Baum
+`45480841192744c4e351285e3d98eab4ffccdc7d`. Die ursprünglich tatsächlich
+ausgeführte Afterimage→Cloak-Aktivierung (5 Credits, eine Aktion, zugehöriger
+separater OnInstall-Gewinn) belegt die fehlende typisierte gemeinsame
+Quittung: eine native Originalprobe sowie drei Web-Sprachvarianten rot.
+Der vorherige öffentliche Payload meldete nur den emittierten
+`installedProgramDefinitionId`-Spiegel; der interne zweite Alias ist
+kein öffentlicher Beleg. Kein vorbestehender falscher Kostenbetrag behauptet.
+
+Die atomare Quittung stammt aus echter Quellen-RFG/Aktivierung und dem
+tatsächlichen inneren Installationszahler; Placement wird vor OnInstall
+erfasst. Native 40/40 gezielte Endfassungsfälle in sieben Dateien
+(12 neue atomare Fälle, fünf bestehende Afterimage-, fünf Stack-/Reserve-,
+16 Grip-N1- und zwei Pflicht-Run-/gewöhnliche Installationsfälle;
+136 andere nicht ausgewählt). Zwei tatsächliche Nutzungen 5/0 Credits,
+gleiche Definition/verschiedene physische Kopien, vier Host×ICE-
+Varianten (auch verdecktes ICE), 18 Subtype×Host/Rig×Zahlungsvarianten,
+Hardwarehost und echte Nullzahlung trotz eigenständigem +1 Creditgewinn,
+echte Pflicht-Run-Fortsetzung. JSON/Replay, Sichten und
+Zufallsjournal, native Neuversion und Eingabeabweichungen, tatsächliche
+Kosten und atomare Ablehnungen geprüft. In vorbereitetem kontrolliertem
+Alt-Quote-Versuch weist der echte Resolver 5 gegen 6 vor Zahlung zurück;
+kein regulär möglicher gleicher Versionsstand mit geändertem
+eingefrorenem Katalogpreis behauptet. Action-IDs bleiben unverändert.
+Die öffentliche Installationskennung bindet die physische Installation
+und wird bei Abgang gelöscht, nicht aus einem neuen Listenindex erraten.
+
+Bei kontrolliertem künstlichem verdecktem Heap-Gegenziel bleiben die
+neuen öffentlichen Ereignisse exakt gleich. Die bestehende allgemeine
+Raw-Heap-Abwurfprojektion zeigt den bereits vorher abweichenden Eintrag
+in dieser unzulässigen Stellung; keine Korrektur dieser anderen
+Projektion und kein Nachweis eines legalen verdeckten Heap-Zustands.
+Gezielte beschädigte Public-Wire-Zeugen, echte Widersprüche, null vs.
+fehlendes/illtypisiertes inneres Feld, eigene und fremde Aliase,
+Phasen-/Schritt- und Quellenwiderspruch ohne Primärsynthese.
+
+Web 41/41 selektierte Fälle an unverändertem finalem Web-Quellstand
+(25 direkt, darunter 19 Heap, sechs Stack; ein alter Maintenance-Fall
+mit fachlich konkreter statt bloßer Titelprüfung, zehn Grip-N1,
+drei Archives, zwei Temporary; 108 nicht ausgewählt).
+Tatsächliche native/replaybasierte geordnete unabhängige RowDTO-Solls,
+Überschrift/Zeilen, Diagnose, Referenzen, Aktionsbadge, DE/EN/FR,
+Runner/Korp/serverprojizierter Beobachter und simple/medium/full.
+Die 18 angebotenen Subtype×Host×Zahlungsvarianten, vier Host×ICE-Fälle,
+Hardwarehost und null plus unabhängiger Gewinn sind in den gebundenen
+Testschleifen enthalten, nicht zusätzliche eigenständige Testfälle.
+Kontrollierte synthetische beschädigte eigene/fremde Local-/Part-
+Zeugen zeigen Diagnose statt Primärrekonstruktion und erhalten
+unabhängige Folgebelege. Der Reviewer-Grenzfall starker atomarer Marker
+mit beschädigtem Actor/Version und bloßem Fremd-Local war vor der
+letzten Claim-Korrektur rot und ist grün; kein fremder Badge oder
+ungebundene Identität. Die bisherigen Stack-/Grip-/Archives-/Temporary-
+Verträge bleiben bestehen.
+
+An unabhängigen Etappenreviews bestätigte Befunde ursächlich behoben.
+Die tatsächliche Layer-Prüfung war zunächst wegen zweier Ability→Game-
+Importe rot; korrigiert über bestehenden typisierten
+Installationsport/Bootstrap, danach Engine-Struktur 1105/0 und
+ChoiceSource 276/21 grün. Unabhängiger abschließender Native-
+Architekturreview PASS. Exakt wieder ausgeführtes ursprüngliches
+5-Credit-Ereignis in beiden Sichten vor/nach der Portkorrektur
+byteidentisch, SHA-256
+`aeb088c6c2ff4715635174f7cdc489402164aeee5862742189465e206177eb7a`.
+Nach der Portkorrektur 16/16 ausgewählte tatsächlich native Web-
+Positivfälle frisch grün (61 nicht ausgewählt). Die übrigen unverändert
+gebundenen Web-Fehlerbelege stammen aus dem 41er Lauf; kein doppeltes
+Zählen. Unabhängiger finaler Web-Review PASS. Native strikte 17 explizite
+Einstiege/2459 einbezogene Dateien ohne Diagnose. Der erste gerichtete
+Web-Typecheck zeigte sechs konkrete Typfehler im eigenen Union-Test
+und an der generischen Payload-Kopie; ohne fachliche Erwartungsänderung
+behoben, abschließend 12 explizite Web-Einstiege/2736 eingebundene
+Dateien ohne Diagnose. Frisch unabhängig lesend bestätigt; die zehn
+durch die reine Typkorrektur betroffenen Prüfungen sind erneut grün
+(Teilmenge der 41). Paketgrenzen 4964 erneut und I18n 5994/3/74 grün. [Auftrag und vollständige Cloud-Nachweise](https://chatgpt.com/space/page_fc882ae143008191a6106c35dc64306d).
+Zum Zeitpunkt der Cloud-Rückgabe war die lokale Codex-Produktabnahme offen;
+der nachfolgende Abschnitt führt die aktuelle lokale Nachprüfung. Keine
+Browser-/Undo-/CI-/Last-, Performance- oder Gesamtabnahme, keine andere
+Kartenfamilie oder Regeländerung.
+
+Modell: 138 Dateien/28219 → 138/28298 physische Zeilen; +79 eigenes
+B16, +2621 gegenüber ursprünglicher Basis 25677. Produkt 26 Pfade
++587/−130, Tests/Fixtures 4 Pfade +844/−6, Dokumentation separat.
+Keine Gesamtreduktion.
+
+### Lokale Codex-Nachprüfung von CHR-06b.16 A
+
+Drei vollständige UTF-8-Originale, 34 Pfade/97 Hunks und 121 vollständige
+Rohabschnitte wurden unabhängig authentifiziert. Der isolierte Ergebnisbaum
+8152c2f067c72d5138a384197892bf83dd503dd5 und die Reverseprobe auf den
+Basisbaum stimmen. Vor der genau einmaligen realen Anwendung wurden der
+vollständige aktuelle Index und sämtliche 34 Basisarbeitsdateien frisch
+gesichert. Alle 19 geschützten Stashes und Originalrückgaben bleiben erhalten.
+
+Lokal frisch ausgeführt: 40 Native-/Sharedfälle in sieben Dateien und
+41 Webfälle in fünf Dateien; alle 81 grün. Die 136 beziehungsweise 108
+nicht ausgewählten Fälle wurden nicht ausgeführt. Die Cloud-Teilmengen
+16 und zehn werden nicht zusätzlich gezählt. Strikte 17 Native-/Shared-
+Einstiege mit 2459 tatsächlichen Programmdateien sowie zwölf Web-Einstiege
+mit 2736 Dateien: jeweils Exit 0, keine Diagnose. Die vollständigen
+Konfigurationen, Befehle, Logs und Quellbindungen sind privat gesichert.
+
+Frische lokale Gates: Engine-Struktur 1105 Produktionsdateien/0 Zyklen,
+ChoiceSource 276 Kinds, Paketgrenzen 4966 lokale Dateien und I18n
+5994 Meldungen/3 Sprachen/74 Oberflächen. Der Cloud-Paketgrenzenwert
+4964 bleibt ein getrennter Beleg; der frühere Cloud-Choice-Selbsttest
+21 ist kein neuer lokaler Lauf. Drei getrennte frische unabhängige
+Native-, Shared- und Web-Produktreviews sind bestanden. Abschließendes
+Paketreview und Integration bleiben offen. Die oben dokumentierte
+Modellbilanz 138/28298 (+79 eigen) und alle fachlichen Grenzen bleiben
+unverändert; keine Browser-, Undo-, CI-, Last-, Performance- oder Gesamtabnahme.

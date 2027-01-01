@@ -4,6 +4,10 @@ import type {
 } from "./definition-types";
 import type {
   CardDefinition,
+  CardDefinitionId,
+  DirectHeapInstallPayment,
+  DirectStackInstallHost,
+  DirectStackInstallTarget,
   CardInstanceId,
   CounterType,
   GameState,
@@ -25,6 +29,16 @@ import type {
   CardEffectTrashSourceResult,
 } from "./effect-execution-types";
 
+/** Actual result of the bound inner installation, captured before OnInstall. */
+export type HeapProgramInstallResult = {
+  definitionId:CardDefinitionId;
+  creditsPaid:number;
+  payment:DirectHeapInstallPayment;
+  paymentPublicPayload:NonNullable<LegalAction["payload"]>;
+  target?:DirectStackInstallTarget;
+  host?:DirectStackInstallHost;
+};
+
 export type CardImplementationRuntimeExtendedDependencies = {
   resolveInstalledCostCleanup?: (
     state: GameState,
@@ -40,7 +54,9 @@ export type CardImplementationRuntimeExtendedDependencies = {
     state: GameState,
     install: LegalAction,
     discount: number,
-  ) => void;
+    activation:{action:LegalAction;sourceDefinitionId:CardDefinitionId;paid:Record<string,string|number|boolean>},
+    output?: import("../mechanics/chronicle-output-context").ChronicleOutputContext,
+  ) => HeapProgramInstallResult|undefined;
   startNegotiatedExchange?: (
     state: GameState,
     action: LegalAction,

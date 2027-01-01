@@ -1,5 +1,6 @@
+import type { HeapProgramInstallResult } from "../../ability-engine/card-implementation-runtime-extended-deps";
 import { assertRestrictedInstallOffer } from "../state/restricted-action-grants";
-import { assertProgramInstallSelection } from "./runner-program-install-targets";
+import { assertProgramInstallSelection, publicProgramInstallTarget } from "./runner-program-install-targets";
 import { runnerInstallAgendaPayment } from "./runner-install-agenda-cost";
 import { assertRunnerHeapTopPlay } from "../play/runner-heap-top-play";
 import {
@@ -65,6 +66,7 @@ import {
   type CardInstance,
   type CardInstanceId,
   type CorpServer,
+  type DirectStackInstallHost,
   type GameState,
   type LegalAction,
   type PurgeableRunnerVirusCounterType,
@@ -241,6 +243,7 @@ export type InstallCardHost = {
       legalAction: LegalAction,
       definition: CardDefinition,
       cardId: CardInstanceId,
+      insideOtherAction?:boolean,
     ) => void;
   };
 };
@@ -250,7 +253,7 @@ export function installCard(
   legalAction: LegalAction,
   paidOrigin?: RunnerInstallationOrigin,
   heapDiscount?: number,
-): void {
+): HeapProgramInstallResult|undefined {
   const cardId = String(legalAction.payload?.cardId) as CardInstanceId;
   if (legalAction.payload?.runnerProgramTrashBeforeInstallCostsPrepaid !== true)
     assertRunnerHeapTopPlay(host.state, legalAction, cardId);
@@ -405,7 +408,7 @@ export function installCard(
   }
   if (!noAdditionalAction) host.payment.spendInstallClick(legalAction);
   if (legalAction.side === "runner") {
-    installRunnerCard(
+    const result=installRunnerCard(
       host,
       legalAction,
       cardId,
@@ -414,6 +417,8 @@ export function installCard(
       reinstall
         ? runnerInstallCreditCost(host.state, cardId, definition)
         : (heapDiscount ?? 0) + hardwareBundleDiscount + preEncounterDiscount,
+      undefined,
+      heapDiscount!==undefined,
     );
     // Installation has completed even if its normal lifecycle immediately moves the card again.
     if (programSwapInstall) delete host.state.pendingRunnerProgramSwap;
@@ -430,7 +435,7 @@ export function installCard(
       consumeRunnerHardwareInstallAction(host.state, legalAction);
     if (grantedGripInstall) finishGrantedGripInstall(host.state, legalAction);
     if (grantedTradeInstall) finishReserveTradeInstall(host.state, legalAction);
-    return;
+    return result;
   }
   installCorpCard(host, legalAction, cardId, definition, corpIceInstallQuote);
 }
@@ -536,7 +541,8 @@ function installRunnerCard(
   paidOrigin?: RunnerInstallationOrigin,
   heapDiscount = 0,
   freeInstall?: () => void,
-): void {
+  captureHeapInstall=false,
+): HeapProgramInstallResult|undefined {
   const { state } = host;
   const requestedDeckHost =
     typeof legalAction.payload?.deckHostId === "string"
@@ -672,6 +678,8 @@ function installRunnerCard(
       spentAgendaCardId: agendaPointSourceCardId,
     };
   }
+  let actualPayment:RunnerInstallCreditSpendResult|undefined;
+  let actualPaymentPayload:NonNullable<LegalAction["payload"]>|undefined;
   if (
     legalAction.payload?.runnerProgramTrashBeforeInstallCostsPrepaid !== true
   ) {
@@ -695,9 +703,17 @@ function installRunnerCard(
       definition.type,
       legalAction.payload,
     );
+    const paidPayload=runnerInstallPaymentPublicPayload(paymentResult);
+    if(captureHeapInstall){
+      actualPayment=paymentResult;
+      // The balance snapshot is not the price of this action, and OnInstall
+      // may subsequently change the pool. Reuse the payer's other exact fields.
+      const {runnerCreditsAfter:_payerBalance,...payment}=paidPayload;
+      actualPaymentPayload=payment;
+    }
     legalAction.payload = {
       ...(legalAction.payload ?? {}),
-      ...runnerInstallPaymentPublicPayload(paymentResult),
+      ...paidPayload,
       ...(resourceSurcharge && resourceSurcharge.amount > 0
         ? {
             runnerResourceInstallSurchargeAmount: resourceSurcharge.amount,
@@ -828,9 +844,33 @@ function installRunnerCard(
     if (legalAction.payload?.deckHostPaidSwitchInstall === true)
       delete state.pendingRunnerDeckHostSwitch;
   }
-  host.lifecycle.executeOnInstall(legalAction, definition, cardId);
+  // Capture the completed installation before any lifecycle may move it again.
+  let heapResult:HeapProgramInstallResult|undefined;
+  if(captureHeapInstall){
+    if(!actualPayment||!actualPaymentPayload||!runnerRigInstallFinalized)throw Error("heap_install_result_missing");
+    const installed=host.cards.mustInstance(cardId);
+    const target=publicProgramInstallTarget(state,{
+      ...(installTargetBinding?.kind==="choose_installed_ice_on_install"&&installed.selectedCardId&&{selectedCardId:installed.selectedCardId}),
+      ...(installTargetBinding?.kind==="choose_icebreaker_subtype_on_install"&&installed.selectedSubtype&&{selectedSubtype:installed.selectedSubtype}),
+    });
+    let placement:DirectStackInstallHost|undefined;
+    if(installed.hostedOn){
+      const hostCard=host.cards.mustInstance(installed.hostedOn);
+      const zone=state.runner.rig.programs.includes(installed.hostedOn)?"programs":"hardware";
+      const position=state.runner.rig[zone].indexOf(installed.hostedOn)+1;
+      if(!position||!hostCard.faceup||hostCard.owner!=="runner"||hostCard.controller!=="runner")throw Error("heap_install_host_not_public");
+      placement={definitionId:hostCard.definitionId,zone,position};
+    }
+    heapResult={
+      definitionId:definition.id,creditsPaid:actualPayment.amount,paymentPublicPayload:actualPaymentPayload,
+      payment:{normal:actualPayment.normalCreditsSpent,hosted:actualPayment.hostedCreditsSpent,recurring:actualPayment.recurringCreditsSpent,temporary:actualPayment.temporaryCreditsSpent,sourceDefinitionIds:actualPayment.sourceDefinitionIds},
+      ...(target&&{target}),...(placement&&{host:placement}),
+    };
+  }
+  host.lifecycle.executeOnInstall(legalAction, definition, cardId, captureHeapInstall);
   if (deckInstallHost && !state.pendingChoice && !state.winner)
     enforceDeckHostMemory(state);
+  return heapResult;
 }
 
 function validateRunnerInstallCapabilities(

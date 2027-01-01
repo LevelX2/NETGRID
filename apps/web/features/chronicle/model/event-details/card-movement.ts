@@ -208,14 +208,6 @@ export function heapInstallationAndProgramSwapDetail(
   facts: EventDetailContext,
 ): ChronicleDetail | undefined {
   const { n, s, d, b, sourceId, name, say, detail } = facts;
-  if (b("heapProgramInstalled")) {
-    const program = name(d("installedProgramDefinitionId")),
-      cost = n("installCostPaid");
-    if (!sourceId || !program || cost === undefined)
-      throw Error("heap_install_chronicle_incomplete");
-    return paidProgramInstall(facts,
-      say("heapProgramInstalled", { program: installedProgramLabel(facts, program), cost }), cost);
-  }
   const status = s("programSwapStatus");
   if (!status) return;
   const returned = name(d("returnedProgramDefinitionId"));

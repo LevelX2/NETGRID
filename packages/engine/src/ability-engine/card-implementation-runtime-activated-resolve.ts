@@ -248,6 +248,7 @@ export function resolveActivatedCardImplementationAbility(
         initialMatch.ability.effects.length !== 1
       )
         throw Error("heap_install_owner_missing");
+      if(legalAction.side!=="runner"||legalAction.expiresAtStateVersion!==state.stateVersion)throw Error("heap_install_source_drift");
       const install = deps
         .heapProgramOffers(state, initialMatch.cardId, heap.installDiscount)
         .find(
@@ -257,6 +258,8 @@ export function resolveActivatedCardImplementationAbility(
         );
       if (
         !install ||
+        install.source===initialMatch.cardId||state.cardInstances[install.source]?.definitionId!==legalAction.payload?.targetDefinitionId||
+        legalAction.payload?.installCostPaid!==install.costs.reduce((sum,c)=>sum+(c.credits??0),0)||
         JSON.stringify(legalAction.costs.slice(1)) !==
           JSON.stringify(install.costs)
       )
@@ -279,18 +282,24 @@ export function resolveActivatedCardImplementationAbility(
         initialMatch.cardId,
         initialMatch.ability,
       );
-      deps.installHeapProgram(state, install, heap.installDiscount);
+      const installed=deps.installHeapProgram(state, install, heap.installDiscount,{action:legalAction,sourceDefinitionId:initialMatch.definition.id,paid:payment},output);
+      if(!installed)throw Error("heap_install_actual_result_missing");
       legalAction.payload = {
-        ...legalAction.payload,
+        ...paymentAction.payload,
         ...payment,
+        ...installed.paymentPublicPayload,
         sourceDefinitionId: initialMatch.definition.id,
-        installedCardDefinitionId: deps.definitionFor(state, install.source).id,
-        installedProgramDefinitionId: deps.definitionFor(state, install.source)
-          .id,
+        installedCardDefinitionId: installed.definitionId,
+        installedProgramDefinitionId: installed.definitionId,
         installedFromZone: "runner_heap",
       };
-      if (install.resolvedEffects)
-        legalAction.resolvedEffects = install.resolvedEffects;
+      // The cost action began as a shallow copy. It owns any source OnLeave
+      // effects (including an array newly assigned by the lifecycle); the
+      // internal installation owns its distinct effects. Keep both in order.
+      const effects=[...(paymentAction.resolvedEffects??[]),...(install.resolvedEffects??[])];
+      if(effects.length)legalAction.resolvedEffects=effects;
+      const visibility=[...(paymentAction.publicVisibilityTransitions??[]),...(install.publicVisibilityTransitions??[])];
+      if(visibility.length)legalAction.publicVisibilityTransitions=visibility;
       return true;
     }
     const installEffect = initialMatch.ability.effects.find(

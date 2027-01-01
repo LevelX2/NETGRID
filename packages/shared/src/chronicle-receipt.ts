@@ -19,6 +19,14 @@ import {
   readCorpArchivesRecoveryShape,
   readRunnerGripReturnShape,
   type RunnerGripReturnMovement,
+  type DirectHeapInstallPayment,
+  type DirectStackInstallTarget,
+  type DirectStackInstallHost,
+  type DirectHeapInstallLocalFacts,
+  readDirectHeapInstallShape,
+  readDirectHeapInstallPayment,
+  readDirectStackInstallTarget,
+  readDirectStackInstallHost,
 } from "./chronicle-sequence";
 
 const rollBindingKeys = ["originStateVersion", "sourceDefinitionId", "turnSerial", "sourceOrdinal", "runAttempts", "dieFaces", "tagOn"];
@@ -451,7 +459,7 @@ function directStackLocal(event: PublicGameEvent) {
   if(!exactKeys(raw,["sourceDefinitionId","originStateVersion","turnSerial","step","installCost","phase",...(opening?["paidCredits","paidClicks"]:[]),
     ...(reserved&&phase==="selection"?["uninstalledDefinitionIds","preShuffled"]:[]),
     ...(phase==="installed"?["installCredits"]:[]),...(reserved&&completed?["reserveSpent","reserveReturned"]:[])]))return;
-  return raw as PublicEventPayload["directStackInstallLocal"];
+  return raw as Exclude<PublicEventPayload["directStackInstallLocal"],DirectHeapInstallLocalFacts|undefined>;
 }
 
 function sameDirectMirror(p:PublicEventPayload,key:keyof PublicEventPayload):boolean {
@@ -668,15 +676,15 @@ function gripReturnLocalCore(event:PublicGameEvent){
   return local&&exactKeys(local,gripReturnLocalKeys)?local:undefined;
 }
 
-type GripReturnWitness={sourceDefinitionId:import("./identifiers").CardDefinitionId;receipt:Record<string,unknown>;establishes:boolean};
+type AtomicReceiptWitness={sourceDefinitionId:import("./identifiers").CardDefinitionId;receipt:Record<string,unknown>;establishes:boolean};
 /** Independently bind each carrier to this exact atomary event. An invalid
  * clock/owner/phase has no claim here. A carrier with extra outer fields
  * cannot establish a fact on its own, but a separately well-bound, typed
  * value can still dispute the same fact (even when its other fields fail).
  * The strict primary readers below still require both complete receipts. */
-function gripReturnWitnesses(event:PublicGameEvent):GripReturnWitness[]{
+function gripReturnWitnesses(event:PublicGameEvent):AtomicReceiptWitness[]{
   if(!gripReturnEventBound(event))return [];
-  const witnesses:GripReturnWitness[]=[];
+  const witnesses:AtomicReceiptWitness[]=[];
   const local=gripReturnLocalBinding(event);
   if(local)witnesses.push({sourceDefinitionId:local.sourceDefinitionId,receipt:local.receipt,establishes:exactKeys(local,gripReturnLocalKeys)});
   const parts:unknown=event.publicPayload.chronicleParts;
@@ -692,7 +700,7 @@ function gripReturnWitnesses(event:PublicGameEvent):GripReturnWitness[]{
 /** Missing/ill-typed values are not contradictory evidence. At least one
  * bound carrier must establish this specific fact, and every independently
  * valid witness of it must agree. No complete primary is synthesized. */
-function gripReturnAgreedFact<T>(witnesses:readonly GripReturnWitness[],read:(w:GripReturnWitness)=>T|undefined,equal:(a:T,b:T)=>boolean=(a,b)=>a===b):T|undefined{
+function agreedAtomicReceiptFact<T>(witnesses:readonly AtomicReceiptWitness[],read:(w:AtomicReceiptWitness)=>T|undefined,equal:(a:T,b:T)=>boolean=(a,b)=>a===b):T|undefined{
   let established:T|undefined;
   const values:{value:T;establishes:boolean}[]=[];
   for(const witness of witnesses){
@@ -706,16 +714,16 @@ function gripReturnAgreedFact<T>(witnesses:readonly GripReturnWitness[],read:(w:
   return established!==undefined&&values.every(entry=>equal(entry.value,established!))?established:undefined;
 }
 const gripReturnZone=(value:unknown)=>value==="heap"||value==="hosted_on_source"?value:undefined;
-function gripReturnMovementWitness({receipt:r}:GripReturnWitness):RunnerGripReturnMovement|undefined{
+function gripReturnMovementWitness({receipt:r}:AtomicReceiptWitness):RunnerGripReturnMovement|undefined{
   if(!isCardDefinitionId(r.returnedDefinitionId))return;
   if(r.sourceZone==="heap"&&r.hostedProgramCountAfter===undefined)return {sourceZone:"heap",returnedDefinitionId:r.returnedDefinitionId};
   if(r.sourceZone==="hosted_on_source"&&integer(r.hostedProgramCountAfter))return {sourceZone:"hosted_on_source",returnedDefinitionId:r.returnedDefinitionId,hostedProgramCountAfter:r.hostedProgramCountAfter};
 }
-function gripReturnMovementFact(witnesses:readonly GripReturnWitness[]):RunnerGripReturnMovement|undefined{
+function gripReturnMovementFact(witnesses:readonly AtomicReceiptWitness[]):RunnerGripReturnMovement|undefined{
   // Movement must be positively supplied together by one carrier. A present,
   // well-bound typed field can contradict that movement even if the rest
   // of its receipt is damaged; an absent field is not a second result.
-  const movement=gripReturnAgreedFact(witnesses,gripReturnMovementWitness,(a,b)=>
+  const movement=agreedAtomicReceiptFact(witnesses,gripReturnMovementWitness,(a,b)=>
     a.sourceZone===b.sourceZone&&a.returnedDefinitionId===b.returnedDefinitionId&&a.hostedProgramCountAfter===b.hostedProgramCountAfter);
   if(!movement)return;
   for(const {receipt:r} of witnesses){
@@ -738,12 +746,12 @@ function gripReturnAmountMirror(p:PublicEventPayload,key:"returnedCount"|"movedC
 export function readRunnerGripReturnIndependentFacts(event:PublicGameEvent){
   const witnesses=gripReturnWitnesses(event),p=event.publicPayload;
   const facts:{sourceDefinitionId?:import("./identifiers").CardDefinitionId;paidCredits?:number;paidClicks?:number;actionUse?:{clicks:number;start:number;end:number};movement?:RunnerGripReturnMovement;payment?:{credits:number;clicks:number}}={};
-  const sourceDefinitionId=gripReturnAgreedFact(witnesses,w=>w.sourceDefinitionId);
+  const sourceDefinitionId=agreedAtomicReceiptFact(witnesses,w=>w.sourceDefinitionId);
   if(sourceDefinitionId!==undefined&&p.sourceDefinitionId===sourceDefinitionId&&p.cardDefinitionId===sourceDefinitionId&&
      gripReturnTargetMirror(p,"sourceDefinitionId")&&recoveryFlatOnly(p,["cardDefinitionId"]))facts.sourceDefinitionId=sourceDefinitionId;
-  const paidCredits=gripReturnAgreedFact(witnesses,w=>integer(w.receipt.paidCredits)?w.receipt.paidCredits:undefined);
+  const paidCredits=agreedAtomicReceiptFact(witnesses,w=>integer(w.receipt.paidCredits)?w.receipt.paidCredits:undefined);
   if(paidCredits!==undefined&&p.normalCreditsSpent===paidCredits&&recoveryFlatOnly(p,["normalCreditsSpent"]))facts.paidCredits=paidCredits;
-  const paidClicks=gripReturnAgreedFact(witnesses,w=>positiveInteger(w.receipt.paidClicks)?w.receipt.paidClicks:undefined);
+  const paidClicks=agreedAtomicReceiptFact(witnesses,w=>positiveInteger(w.receipt.paidClicks)?w.receipt.paidClicks:undefined);
   if(paidClicks!==undefined&&p.actionCostClicks===paidClicks&&recoveryFlatOnly(p,["actionCostClicks"])){
     facts.paidClicks=paidClicks;
     const start=p.turnActionOrdinalStart,end=p.turnActionOrdinalEnd;
@@ -842,10 +850,160 @@ export function readTemporaryProgramInstallReceipt(event:PublicGameEvent,input:P
   return {...part.receipt,sourceDefinitionId};
 }
 
+/** Only the atom owns these raw receipt mirrors and aliases. Independent
+ * effects, counters, credits, and other families' Local carriers stay intact. */
+const heapInstallAliases=[
+  "targetCardId","targetDefinitionId","targetCardDefinitionId","targetCardDefinitionIds","targetCardInstanceId","targetIceDefinitionId",
+  "installedDefinitionId","installedDefinitionIds","installedProgramDefinitionIds","installedCardDefinitionIds",
+  "installedCardInstanceId","installedProgramInstanceId","hostCardId","hostOnCardId","hostCardInstanceId","hostCardDefinitionId",
+  "removedDefinitionId","removedCardDefinitionIds","sourceTitle","selectedTargetLabel","selectedTargetServerLabel",
+  "selectedCardId","selectedSubtype","runnerInstallPaymentSourceIds","runnerInstallPaymentSourceAmounts","runnerInstallPaymentLabel",
+  "choiceKind","hiddenZoneAction","searchedZone","searchDestination","selectedCount","shufflePerformed","shuffled","publicRevealDefinitionId",
+  "publicRevealDefinitionIds","publicRevealTitles","publicRevealKind","revealKind","revealedCardInstanceIds","sourceTrashed","trashedCardDefinitionId",
+  "directStackInstallTargetPending","installedProgramCount","installed","installDeferredForMemory",
+] as const;
+const heapInstallTargets=["sourceDefinitionId","installedProgramDefinitionId","hostDefinitionId"] as const;
+const heapInstallFlatOnly=[
+  "directStackInstallLocal","directStackInstallPhase","directStackInstallPaidCredits","directStackInstallPaidClicks","heapProgramInstalled",
+  "cardDefinitionId","sourceCardInstanceId","title","label","cardImplementationAbility","cardImplementationAbilityTiming",
+  "sourceRemoved","removedCardDefinitionId","specialZone","specialZoneVisibility","installedCardDefinitionId","installedFromZone","installCostPaid",
+  "runnerInstallNormalCreditsPaid","runnerInstallHostedCreditsPaid","runnerInstallRecurringCreditsPaid","runnerInstallTemporaryCreditsPaid","runnerInstallPaymentSourceDefinitionIds",
+  "selectedTargetServerId","selectedTargetIcePosition","selectedTargetDefinitionId","installedProgramSubtype","directStackInstallHostZone","directStackInstallHostPosition",
+  "actionCostClicks","turnActionOrdinalStart","turnActionOrdinalEnd",
+] as const;
+export function hasDirectHeapInstallPrimary(p:PublicEventPayload):boolean {
+  return p.heapProgramInstalled===true||p.directStackInstallLocal?.installCost==="heap_discount"||
+    (Array.isArray(p.chronicleParts)&&p.chronicleParts.some(part=>part?.receipt?.kind==="directStackInstall"&&part.receipt.installCost==="heap_discount"));
+}
+export function stripDirectStackInstallPrimary(payload:PublicEventPayload):PublicEventPayload {
+  const clean:PublicEventPayload={...payload,...(payload.targets&&{targets:{...payload.targets}}),...(payload.amounts&&{amounts:{...payload.amounts}})};
+  for(const key of [...heapInstallAliases,...heapInstallTargets,...heapInstallFlatOnly]){
+    delete clean[key];
+    if(clean.targets)delete clean.targets[key];
+    if(clean.amounts)delete clean.amounts[key];
+  }
+  return clean;
+}
+const heapInstallLocalKeys=["sourceDefinitionId","originStateVersion","turnSerial","step","installCost","phase","receipt"] as const;
+function heapInstallEventBound(event:PublicGameEvent){
+  const p=event.publicPayload;
+  return event.type==="activated_card_ability"&&p.actionType===event.type&&p.actor==="runner"&&p.heapProgramInstalled===true&&
+    positiveInteger(event.stateVersionAfter)&&event.stateVersionBefore+1===event.stateVersionAfter&&integer(event.turnSerial)&&
+    event.visibilityClass==="public"&&p.visibility?.class==="public"&&
+    p.cardImplementationAbility==="activated"&&p.cardImplementationAbilityTiming==="runner_main"&&
+    recoveryFlatOnly(p,["actor","actionType","heapProgramInstalled","cardImplementationAbility","cardImplementationAbilityTiming"]);
+}
+function heapInstallLocalBinding(event:PublicGameEvent){
+  const local=event.publicPayload.directStackInstallLocal;
+  if(!heapInstallEventBound(event)||!record(local)||local.installCost!=="heap_discount"||local.phase!=="installed"||
+     !isCardDefinitionId(local.sourceDefinitionId)||local.originStateVersion!==event.stateVersionAfter||local.step!==0||local.turnSerial!==event.turnSerial||
+     !record(local.receipt)||local.receipt.kind!=="directStackInstall"||local.receipt.installCost!=="heap_discount"||local.receipt.phase!=="installed")return;
+  return local;
+}
+function heapInstallWitnesses(event:PublicGameEvent):AtomicReceiptWitness[]{
+  if(!heapInstallEventBound(event))return [];
+  const witnesses:AtomicReceiptWitness[]=[];
+  const local=heapInstallLocalBinding(event);
+  if(local)witnesses.push({sourceDefinitionId:local.sourceDefinitionId,receipt:local.receipt,establishes:exactKeys(local,heapInstallLocalKeys)});
+  const parts:unknown=event.publicPayload.chronicleParts;
+  if(Array.isArray(parts))for(const raw of parts){
+    if(!record(raw)||raw.owner!=="runner"||raw.step!==0||raw.status!=="completed"||raw.startId!==CHRONICLE_START_SLOTS.directStackInstall||
+       raw.originStateVersion!==event.stateVersionAfter||!isCardDefinitionId(raw.sourceDefinitionId)||!record(raw.receipt)||
+       raw.receipt.kind!=="directStackInstall"||raw.receipt.installCost!=="heap_discount"||raw.receipt.phase!=="installed")continue;
+    witnesses.push({sourceDefinitionId:raw.sourceDefinitionId,receipt:raw.receipt,establishes:exactKeys(raw,gripReturnPartKeys)});
+  }
+  return witnesses;
+}
+function heapTargetMirror(p:PublicEventPayload,key:typeof heapInstallTargets[number]){
+  return p.targets?.[key]===p[key]&&p.targets?.[key]!==undefined&&p.amounts?.[key]===undefined;
+}
+const heapPaymentKeys=["runnerInstallNormalCreditsPaid","runnerInstallHostedCreditsPaid","runnerInstallRecurringCreditsPaid","runnerInstallTemporaryCreditsPaid","runnerInstallPaymentSourceDefinitionIds"] as const;
+const heapTargetKeys=["selectedTargetServerId","selectedTargetIcePosition","selectedTargetDefinitionId","installedProgramSubtype"] as const;
+const heapHostKeys=["directStackInstallHostZone","directStackInstallHostPosition"] as const;
+function heapTargetMatches(p:PublicEventPayload,target:DirectStackInstallTarget|null|undefined){
+  return recoveryFlatOnly(p,heapTargetKeys)&&
+    (target?.kind==="ice"?p.selectedTargetServerId===target.serverId&&p.selectedTargetIcePosition===target.position&&p.selectedTargetDefinitionId===target.definitionId&&p.installedProgramSubtype===undefined:
+      target?.kind==="subtype"?p.installedProgramSubtype===target.subtype&&p.selectedTargetServerId===undefined&&p.selectedTargetIcePosition===undefined&&p.selectedTargetDefinitionId===undefined:
+      heapTargetKeys.every(k=>p[k]===undefined));
+}
+function heapHostMatches(p:PublicEventPayload,host:DirectStackInstallHost|null|undefined){
+  return recoveryFlatOnly(p,heapHostKeys)&&(host?p.hostDefinitionId===host.definitionId&&heapTargetMirror(p,"hostDefinitionId")&&p.directStackInstallHostZone===host.zone&&p.directStackInstallHostPosition===host.position:
+    p.hostDefinitionId===undefined&&mirrorsMatch(p,["hostDefinitionId"])&&heapHostKeys.every(k=>p[k]===undefined));
+}
+function heapPaymentMatches(p:PublicEventPayload,payment:DirectHeapInstallPayment,credits:number){
+  return payment.normal+payment.hosted+payment.temporary===credits&&recoveryFlatOnly(p,heapPaymentKeys)&&
+    p.runnerInstallNormalCreditsPaid===payment.normal&&p.runnerInstallHostedCreditsPaid===payment.hosted&&p.runnerInstallRecurringCreditsPaid===payment.recurring&&p.runnerInstallTemporaryCreditsPaid===payment.temporary&&
+    p.runnerInstallPaymentSourceDefinitionIds===(payment.sourceDefinitionIds.length?payment.sourceDefinitionIds.join(","):undefined);
+}
+function heapTargetDisputed(witnesses:readonly AtomicReceiptWitness[],target:DirectStackInstallTarget){
+  return witnesses.some(({receipt:r})=>{
+    if(!record(r.target))return false;
+    const t=r.target;
+    if((t.kind==="ice"||t.kind==="subtype")&&t.kind!==target.kind)return true;
+    if(t.kind==="subtype"&&target.kind==="subtype")return typeof t.subtype==="string"&&t.subtype.length>0&&t.subtype!==target.subtype;
+    return t.kind==="ice"&&target.kind==="ice"&&((t.serverId==="hq"||t.serverId==="rd"||t.serverId==="archives"||isRemoteServerId(t.serverId))&&t.serverId!==target.serverId||
+      positiveInteger(t.position)&&t.position!==target.position||isCardDefinitionId(t.definitionId)&&t.definitionId!==target.definitionId);
+  });
+}
+function heapHostDisputed(witnesses:readonly AtomicReceiptWitness[],host:DirectStackInstallHost){
+  return witnesses.some(({receipt:r})=>record(r.host)&&(isCardDefinitionId(r.host.definitionId)&&r.host.definitionId!==host.definitionId||
+    (r.host.zone==="programs"||r.host.zone==="hardware")&&r.host.zone!==host.zone||positiveInteger(r.host.position)&&r.host.position!==host.position));
+}
+function heapPaymentDisputed(witnesses:readonly AtomicReceiptWitness[],payment:DirectHeapInstallPayment){
+  return witnesses.some(({receipt:r})=>{
+    const p=r.payment;if(!record(p))return false;
+    return (["normal","hosted","recurring","temporary"] as const).some(k=>integer(p[k])&&p[k]!==payment[k])||
+      Array.isArray(p.sourceDefinitionIds)&&p.sourceDefinitionIds.every(isCardDefinitionId)&&p.sourceDefinitionIds.join(",")!==payment.sourceDefinitionIds.join(",");
+  });
+}
+export function readDirectStackInstallIndependentFacts(event:PublicGameEvent){
+  const p=event.publicPayload,witnesses=heapInstallWitnesses(event);
+  const facts:{sourceDefinitionId?:import("./identifiers").CardDefinitionId;sourceRemoved?:true;paidCredits?:number;paidClicks?:number;actionUse?:{clicks:number;start:number;end:number};installCredits?:number;installationPayment?:DirectHeapInstallPayment;movement?:{definitionId:import("./identifiers").CardDefinitionId;target?:DirectStackInstallTarget;host?:DirectStackInstallHost}}={};
+  const sourceDefinitionId=agreedAtomicReceiptFact(witnesses,w=>w.sourceDefinitionId);
+  if(sourceDefinitionId!==undefined&&p.sourceDefinitionId===sourceDefinitionId&&heapTargetMirror(p,"sourceDefinitionId")&&p.cardDefinitionId===sourceDefinitionId&&recoveryFlatOnly(p,["cardDefinitionId"]))facts.sourceDefinitionId=sourceDefinitionId;
+  const removed=agreedAtomicReceiptFact(witnesses,w=>typeof w.receipt.sourceRemoved==="boolean"?w.receipt.sourceRemoved:undefined);
+  if(removed===true&&facts.sourceDefinitionId!==undefined&&p.sourceRemoved===true&&p.removedCardDefinitionId===facts.sourceDefinitionId&&p.specialZone==="removed_from_game"&&p.specialZoneVisibility==="public"&&recoveryFlatOnly(p,["sourceRemoved","removedCardDefinitionId","specialZone","specialZoneVisibility"]))facts.sourceRemoved=true;
+  const paidCredits=agreedAtomicReceiptFact(witnesses,w=>integer(w.receipt.paidCredits)?w.receipt.paidCredits:undefined);
+  if(paidCredits!==undefined&&p.directStackInstallPaidCredits===paidCredits&&recoveryFlatOnly(p,["directStackInstallPaidCredits"]))facts.paidCredits=paidCredits;
+  const paidClicks=agreedAtomicReceiptFact(witnesses,w=>integer(w.receipt.paidClicks)?w.receipt.paidClicks:undefined);
+  if(paidClicks!==undefined&&paidClicks>0&&p.directStackInstallPaidClicks===paidClicks&&p.actionCostClicks===paidClicks&&recoveryFlatOnly(p,["directStackInstallPaidClicks","actionCostClicks"])){
+    facts.paidClicks=paidClicks;
+    const start=p.turnActionOrdinalStart,end=p.turnActionOrdinalEnd;
+    if(positiveInteger(start)&&positiveInteger(end)&&end-start+1===paidClicks&&recoveryFlatOnly(p,["turnActionOrdinalStart","turnActionOrdinalEnd"]))facts.actionUse={clicks:paidClicks,start,end};
+  }
+  const installCredits=agreedAtomicReceiptFact(witnesses,w=>integer(w.receipt.creditsPaid)?w.receipt.creditsPaid:undefined);
+  if(installCredits!==undefined&&p.installCostPaid===installCredits&&recoveryFlatOnly(p,["installCostPaid"])){
+    facts.installCredits=installCredits;
+    const payment=agreedAtomicReceiptFact(witnesses,w=>readDirectHeapInstallPayment(w.receipt.payment),(a,b)=>JSON.stringify(a)===JSON.stringify(b));
+    if(payment&&!heapPaymentDisputed(witnesses,payment)&&heapPaymentMatches(p,payment,installCredits))facts.installationPayment=payment;
+  }
+  const definitionId=agreedAtomicReceiptFact(witnesses,w=>isCardDefinitionId(w.receipt.definitionId)?w.receipt.definitionId:undefined);
+  if(definitionId!==undefined&&p.installedFromZone==="runner_heap"&&p.installedProgramDefinitionId===definitionId&&heapTargetMirror(p,"installedProgramDefinitionId")&&p.installedCardDefinitionId===definitionId&&recoveryFlatOnly(p,["installedCardDefinitionId","installedFromZone"])){
+    const target=agreedAtomicReceiptFact(witnesses,w=>w.receipt.target===null?null:readDirectStackInstallTarget(w.receipt.target),(a,b)=>JSON.stringify(a)===JSON.stringify(b));
+    const host=agreedAtomicReceiptFact(witnesses,w=>w.receipt.host===null?null:readDirectStackInstallHost(w.receipt.host),(a,b)=>JSON.stringify(a)===JSON.stringify(b));
+    facts.movement={definitionId,...(target&&!heapTargetDisputed(witnesses,target)&&heapTargetMatches(p,target)&&{target}),...(host&&!heapHostDisputed(witnesses,host)&&heapHostMatches(p,host)&&{host})};
+  }
+  return facts;
+}
+function readDirectHeapInstallReceipt(event:PublicGameEvent,part:PublicChroniclePart){
+  const p=event.publicPayload,local=heapInstallLocalBinding(event),receipt=part.receipt;
+  if(receipt.kind!=="directStackInstall"||receipt.installCost!=="heap_discount"||!local||!exactKeys(local,heapInstallLocalKeys)||
+     part.owner!=="runner"||part.startId!==CHRONICLE_START_SLOTS.directStackInstall||part.step!==0||part.status!=="completed"||part.originStateVersion!==local.originStateVersion||part.sourceDefinitionId!==local.sourceDefinitionId)return;
+  const typed=readDirectHeapInstallShape(local.receipt),facts=readDirectStackInstallIndependentFacts(event);
+  if(!typed||JSON.stringify(typed)!==JSON.stringify(receipt)||p.directStackInstallPhase!=="installed"||!recoveryFlatOnly(p,heapInstallFlatOnly)||
+     heapInstallAliases.some(key=>p[key]!==undefined||!recoveryFlatOnly(p,[key]))||
+     facts.sourceDefinitionId!==part.sourceDefinitionId||!facts.sourceRemoved||facts.paidCredits!==receipt.paidCredits||facts.paidClicks!==receipt.paidClicks||!facts.actionUse||
+     facts.installCredits!==receipt.creditsPaid||!facts.installationPayment||facts.movement?.definitionId!==receipt.definitionId||
+     JSON.stringify(facts.movement.target??null)!==JSON.stringify(receipt.target)||JSON.stringify(facts.movement.host??null)!==JSON.stringify(receipt.host)||
+     !heapTargetMatches(p,receipt.target)||!heapHostMatches(p,receipt.host))return;
+  return {...receipt,sourceDefinitionId:local.sourceDefinitionId};
+}
+
 /** Validate the direct native search receipt against the independently emitted local facts. */
 export function readDirectStackInstallReceipt(event: PublicGameEvent, input: PublicChroniclePart) {
   const part=readPublicChroniclePart(input);
   if (!part || part.receipt.kind!=="directStackInstall") return;
+  if(part.receipt.installCost==="heap_discount")return readDirectHeapInstallReceipt(event,part);
   const {receipt,owner,sourceDefinitionId,step,status,startId,originStateVersion}=part;
   const p=event.publicPayload, local=directStackLocal(event), type=event.type;
   if (!local || owner!=="runner" || startId!==CHRONICLE_START_SLOTS.directStackInstall ||
