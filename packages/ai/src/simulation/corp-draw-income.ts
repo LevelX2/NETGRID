@@ -152,7 +152,10 @@ export function drawnIncome(
       (a) =>
         a.kind === "on_play" &&
         a.effects.some(
-          (e) => e.kind === "gain_credits" && e.recipient !== "runner",
+          (e) =>
+            e.kind === "gain_credits" &&
+            e.per === undefined &&
+            e.recipient !== "runner",
         ),
     ) &&
     !offers.some(

@@ -235,7 +235,9 @@ function immediateCash(entry: Entry): number {
         (a) =>
           sum(
             (a.effects ?? []).map((e) =>
-              e.kind === "gain_credits" && own(entry, e.recipient)
+              e.kind === "gain_credits" &&
+              e.per === undefined &&
+              own(entry, e.recipient)
                 ? e.amount
                 : 0,
             ),
@@ -295,7 +297,10 @@ function economy(entry: Entry, entries: readonly Entry[]): number {
   const hasOwnGain = (engine.abilities ?? []).some((a) =>
     a.effects?.some(
       (e) =>
-        e.kind === "gain_credits" && own(entry, e.recipient) && e.amount > 0,
+        e.kind === "gain_credits" &&
+        e.per === undefined &&
+        own(entry, e.recipient) &&
+        e.amount > 0,
     ),
   );
   if (

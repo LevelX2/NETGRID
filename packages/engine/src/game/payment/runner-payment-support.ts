@@ -44,7 +44,7 @@ function supportOptions(
       .reduce((sum, cost) => sum + cost.amount, 0);
     const creditGain = ability.effects.reduce((sum, effect) => {
       if (
-        effect.kind !== "gain_credits" ||
+        effect.kind !== "gain_credits" || effect.per !== undefined ||
         (effect.recipient !== "runner" && effect.recipient !== "controller")
       )
         return sum;

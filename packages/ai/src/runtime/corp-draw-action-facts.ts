@@ -180,6 +180,7 @@ export function currentCorpSearchDrawIncome(
       else fixedCards += effect.amount;
     } else if (
       effect.kind === "gain_credits" &&
+      effect.per === undefined &&
       !effect.condition &&
       (effect.recipient === "controller" || effect.recipient === "corp")
     )

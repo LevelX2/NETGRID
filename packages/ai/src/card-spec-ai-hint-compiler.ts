@@ -71,7 +71,6 @@ const CARD_SPEC_HINT_ENGINE_FIELDS = new Set([
   "rezRestriction",
   "runnerStartAdvancementDebit",
   "runnerCentralRunCreditBanks",
-  "runnerStartBoardIncome",
   "runnerStartPrivateInspection",
   "runnerConnectionRunProgramme",
   "runnerDiscardPriceRootTrash",

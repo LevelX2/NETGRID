@@ -58,8 +58,10 @@ export const cardSpec = {
     scoredAgenda: {
       capabilityKey: capabilityKey("scored_agenda_gain_credits_per_scored_agenda_point_on_score"),
       addressability: ["plan", "action", "quote", "debug"],
-      kind: "gain_credits_per_scored_agenda_point_on_score",
-      creditPerPoint: 2,
+      kind: "gain_credits_on_score",
+      recipient: "corp",
+      amount: 2,
+      per: { of: "corp_score_area_agenda_points" },
       visibility: "public",
     },
   },

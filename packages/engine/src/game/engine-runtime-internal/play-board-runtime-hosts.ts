@@ -170,8 +170,6 @@ export function createPlayBoardRuntimeHosts(
           drawCorpCards(state, amount, continuation),
         ensureTurnFlags: () => ensureCorpTurnFlags(state),
         runnerStoleAgendaLastTurn: () => deps.runnerStoleAgendaLastTurn(state),
-        runnerStolenAgendaAdvancementCountersLastTurn: () =>
-          deps.runnerStolenAgendaAdvancementCountersLastTurn(state),
         swapCorpHqAndRdTop: () => deps.swapCorpHqAndRdTop(state),
       },
       runner: {

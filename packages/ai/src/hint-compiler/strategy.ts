@@ -1361,12 +1361,9 @@ export function derivedStrategyEvidence(
       corpStartCreditProfile(engine) !== undefined ||
       engine.lifecycle?.on_runner_start_corp_fort_income_bank !== undefined ||
       abilityEffects.some((effect) =>
-        [
-          "add_hosted_credits",
-          "take_hosted_credits",
-          "gain_credits",
-          "gain_credits_per_advancement_counter_on_source",
-        ].includes(effect.kind),
+        ["add_hosted_credits", "take_hosted_credits", "gain_credits"].includes(
+          effect.kind,
+        ),
       ) ||
       engine.lifecycle?.on_rez?.some(
         (effect) => effect.kind === "add_hosted_credits",

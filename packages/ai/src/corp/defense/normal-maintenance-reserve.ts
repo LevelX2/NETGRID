@@ -189,7 +189,12 @@ export function normalMaintenanceSupportSignal(
             a.costs.length === 1 &&
             a.costs[0]?.kind === "action" &&
             a.costs[0].amount === 1 &&
-            a.effects.some((e) => e.kind === "gain_credits" && e.amount >= 2),
+            a.effects.some(
+              (e) =>
+                e.kind === "gain_credits" &&
+                e.per === undefined &&
+                e.amount >= 2,
+            ),
         );
         if (!earns) continue;
       }

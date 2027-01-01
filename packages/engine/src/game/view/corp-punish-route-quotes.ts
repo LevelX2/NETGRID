@@ -1832,7 +1832,7 @@ function supportedEffects(
     const supportedAuxiliaryEffects = effects.every(
       (effect) =>
         effect === tagEffects[0] ||
-        (effect.kind === "gain_credits" &&
+        (effect.kind === "gain_credits" && effect.per === undefined &&
           effect.recipient === "controller" &&
           Number.isSafeInteger(effect.amount) &&
           effect.amount > 0),
@@ -1849,7 +1849,7 @@ function supportedEffects(
         .slice(0, -1)
         .some(
           (e) =>
-            e.kind !== "gain_credits" ||
+            e.kind !== "gain_credits" || e.per !== undefined ||
             e.recipient !== "controller" ||
             e.condition !== undefined ||
             !Number.isSafeInteger(e.amount) ||

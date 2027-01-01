@@ -300,8 +300,7 @@ describe("joint rez proof for the actual EFA215 background variants", () => {
           return {
             ...value,
             runnerUtilityLongtail: {
-              kind: "field_reporter_end_turn_rezzed_ice_payout",
-              amountPerRezzedIce: 1,
+              kind: "trace_attempts_auto_success_add_tag",
               visibility: "public",
             },
           };

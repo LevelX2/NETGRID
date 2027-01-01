@@ -410,7 +410,7 @@ export function deterministicOnInstallResourcePayload(
     [];
   const gainCreditsAmount = effects.reduce((sum, effect) => {
     if (
-      effect.kind !== "gain_credits" ||
+      effect.kind !== "gain_credits" || effect.per !== undefined ||
       effect.condition !== undefined ||
       (effect.recipient !== "controller" && effect.recipient !== controller) ||
       !Number.isSafeInteger(effect.amount) ||
@@ -523,6 +523,8 @@ export function cardImplementationConditionMet(
         deps.runnerRunAttemptsThisGame(state) >=
         Math.max(0, condition.minimumRuns)
       );
+    case "runner_stole_agenda_last_turn":
+      return state.runnerTurnFlags?.stoleAgendaLastTurn === true;
     case "runner_trashed_node_last_turn":
       return deps.runnerTrashedNodeLastTurn(state);
     case "runner_trashed_advertisement_this_turn":

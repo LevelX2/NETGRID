@@ -75,7 +75,6 @@ export function hasAdditionalRunnerStartOfTurnPath(
   );
   if (
     connectionProgrammeRule(state, sourceId) ||
-    implementation?.runnerStartBoardIncome ||
     runnerStartInspectionRepresentative(state, sourceId)
   )
     return true;

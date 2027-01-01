@@ -1,3 +1,4 @@
+import { countedCreditEffect } from "@netgrid/cards/planning";
 import type { ResidentPlanPortfolio } from "../../plans/resident-plan-portfolio";
 import { previousNormalAdvanceExecutor } from "../normal-advance-choice";
 import type { AiDecisionInput } from "@netgrid/shared";
@@ -51,8 +52,9 @@ export function economyNormalAdvanceChoiceSignals(
       0,
     );
     for (const e of ability.effects) {
-      if (e.kind === "gain_credits_per_advancement_counter_on_source") {
-        value = Math.max(value, f.reward.amount * e.amountPerCounter);
+      const counted = countedCreditEffect(e, "source_advancement_counters");
+      if (counted) {
+        value = Math.max(value, f.reward.amount * counted.amount);
         activationCredits = Math.max(activationCredits, credits);
       }
       if (

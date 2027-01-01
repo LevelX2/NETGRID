@@ -99,6 +99,7 @@ export function runnerPaymentInstallSetups(
           !Number.isSafeInteger(credit.amount) ||
           credit.amount < 0 ||
           gain?.kind !== "gain_credits" ||
+          gain.per !== undefined ||
           gain.recipient !== "runner" ||
           !Number.isSafeInteger(gain.amount) ||
           gain.amount <= credit.amount

@@ -53,6 +53,7 @@ export function currentSelfDamageEconomyQuote(action: LegalAction) {
       .some(
         (e) =>
           e.kind !== "gain_credits" ||
+          e.per !== undefined ||
           e.recipient !== "controller" ||
           e.condition !== undefined,
       ) ||

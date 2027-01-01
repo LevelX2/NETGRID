@@ -18,6 +18,7 @@ import type {
 import { executeCardImplementationEffects } from "./effect-interpreter";
 import type { CardImplementationRuntimeDependencies } from "./card-implementation-runtime-dependency-types";
 import { assertOnPlayCardImplementationAbilityCanResolve } from "./card-implementation-runtime-legality";
+import { onPlayTurnLimitReached } from "./on-play-turn-limit";
 import { selectedOnPlayBinding } from "./on-play-ability-selection";
 import {
   printedCostOnPlayImplementation,
@@ -57,6 +58,8 @@ export function executeOnPlayCardImplementationAbility(
       `Kein On-Play-Implementation-Resolver fuer ${definition.id}.`,
     );
   if (!continuation) {
+    if (onPlayTurnLimitReached(state, definition.id, ability))
+      throw Error("on_play_turn_limit_reached");
     assertOnPlayCardImplementationAbilityCanResolve(deps, state, ability);
     const paidDamage = payOnPlayDamageCost(
       deps,

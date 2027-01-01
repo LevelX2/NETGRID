@@ -32,28 +32,28 @@ export function scoredAgendaCreditRequest(
   };
 }
 
+/** A quote asks before the source agenda has moved into the score area. */
+function corpScoreAreaAgendaPoints(
+  state: Pick<GameState, "cardInstances" | "corp">,
+  sourceAgendaId: CardInstanceId,
+): number {
+  const scored = new Set(state.corp.scoreArea);
+  if (sourceAgendaId) scored.add(sourceAgendaId);
+  return [...scored].reduce(
+    (sum, id) => sum + agendaPointsForScoredCard(state, id),
+    0,
+  );
+}
+
 /** Shared with execution before/after moving the source into the score area. */
 export function directScoreCreditGain(
   state: Pick<GameState, "corp" | "cardInstances">,
   sourceId: CardInstanceId,
   profile: CardScoredAgendaImplementation | undefined,
 ): number | undefined {
-  let amount: number;
-  if (profile?.kind === "gain_credits_on_score") amount = profile.amount;
-  else if (profile?.kind === "gain_credits_per_scored_agenda_point_on_score") {
-    if (
-      !Number.isSafeInteger(profile.creditPerPoint) ||
-      profile.creditPerPoint < 0
-    )
-      throw Error("score_credit_per_point_invalid");
-    const scoredIds = new Set([...state.corp.scoreArea, sourceId]);
-    amount =
-      profile.creditPerPoint *
-      [...scoredIds].reduce(
-        (sum, id) => sum + agendaPointsForScoredCard(state, id),
-        0,
-      );
-  } else return undefined;
+  if (profile?.kind !== "gain_credits_on_score") return undefined;
+  const count = profile.per ? corpScoreAreaAgendaPoints(state, sourceId) : 1;
+  const amount = profile.amount * count;
   if (!Number.isSafeInteger(amount) || amount < 0)
     throw Error("score_credit_gain_invalid");
   return amount;

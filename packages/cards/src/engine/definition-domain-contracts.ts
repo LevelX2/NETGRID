@@ -218,11 +218,6 @@ export type CardCorpUtilityImplementation = (
       visibility: Extract<EventVisibilityClass, "public">;
     }
   | {
-      kind: "gain_credits_from_stolen_agenda_advancement_history";
-      multiplierPerAdvancementCounter: 3;
-      visibility: Extract<EventVisibilityClass, "public">;
-    }
-  | {
       kind: "trash_runner_resources_if_tagged";
       min: 0;
       max: 2;
@@ -597,11 +592,6 @@ export type CardRunnerUtilityLongtailImplementation =
         credits: number;
         amount: number;
       };
-      visibility: Extract<EventVisibilityClass, "public">;
-    }
-  | {
-      kind: "field_reporter_end_turn_rezzed_ice_payout";
-      amountPerRezzedIce: 1;
       visibility: Extract<EventVisibilityClass, "public">;
     }
   | {
@@ -1632,11 +1622,8 @@ export type CardScoredAgendaImplementation =
       kind: "gain_credits_on_score";
       recipient: "corp";
       amount: number;
-      visibility: Extract<EventVisibilityClass, "public">;
-    }
-  | {
-      kind: "gain_credits_per_scored_agenda_point_on_score";
-      creditPerPoint: number;
+      /** Counted after this agenda has been scored, including itself. */
+      per?: { of: "corp_score_area_agenda_points" };
       visibility: Extract<EventVisibilityClass, "public">;
     }
   | {

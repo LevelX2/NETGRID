@@ -39,7 +39,7 @@ export function incomeAbilities(state: GameState, sourceId: string) {
       a.costs[0]?.kind !== "action" ||
       a.costs[0].amount !== 1 ||
       a.effects.length !== 1 ||
-      effect?.kind !== "gain_credits" ||
+      effect?.kind !== "gain_credits" || effect.per !== undefined ||
       !["controller", source.controller].includes(effect.recipient) ||
       effect.visibility !== "public"
     )

@@ -43,7 +43,10 @@ function uses({ engine, side }: PlanningCardView) {
         case "gain_credits":
           if (
             (effect.recipient === "controller" || effect.recipient === side) &&
-            !(effect.kind === "gain_credits" && effect.condition)
+            !(
+              effect.kind === "gain_credits" &&
+              (effect.condition || effect.per)
+            )
           )
             result.push({ window, effect });
           break;

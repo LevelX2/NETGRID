@@ -30,6 +30,7 @@ export function prepaidRunEffect(ability: ActivatedCardAbilityImplementation) {
       .some(
         (effect) =>
           effect.kind !== "gain_credits" ||
+          effect.per !== undefined ||
           !["controller", "runner"].includes(effect.recipient) ||
           effect.visibility !== "public" ||
           !Number.isSafeInteger(effect.amount) ||

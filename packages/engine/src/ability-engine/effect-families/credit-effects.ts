@@ -1,8 +1,4 @@
 import {
-  lastCorpTurnScoring,
-  runnerAgendaScorePayoutUses,
-} from "../../mechanics/recent-corp-agenda-score";
-import {
   quoteRunnerStartCreditRefresh,
   applyRunnerStartCreditRefresh,
 } from "../../mechanics/runner-start-credit-refresh";
@@ -10,7 +6,12 @@ import { publicCounterMutation } from "../../mechanics/public-counter-mutations"
 import { executeCreditLoss } from "../credit-loss";
 import type { CardEffectFamilyInput } from "./family-runtime";
 import { projectedCreditGain } from "../installed-unrezzed-ice-condition";
-import { stateDependentCreditEffect } from "@netgrid/cards/engine";
+import {
+  countedCreditEffect,
+  stateDependentCreditEffect,
+} from "@netgrid/cards/engine";
+import { creditGainCount } from "../credit-gain-count";
+import { countedCreditReceipt } from "../counted-credit-receipt";
 
 export function executeCreditEffect(input: CardEffectFamilyInput): boolean {
   const {
@@ -64,39 +65,23 @@ export function executeCreditEffect(input: CardEffectFamilyInput): boolean {
       }
       return true;
     }
-    case "gain_runner_credits_per_last_corp_score": {
-      runtime.assertPublicVisibility(effect.kind, effect.visibility);
-      const score = lastCorpTurnScoring(state);
-      if (
-        context.controller !== "runner" ||
-        !score.scoredAsset ||
-        runnerAgendaScorePayoutUses(state) >= effect.maxPerRunnerTurn
-      )
-        throw Error("last_corp_score_payout_not_legal");
-      const gain = runtime.gainCredits(
-        state,
-        "runner",
-        score.points * effect.amountPerAgendaPoint,
-      );
-      runtime.mergePublicPayload(publicPayload, gain.publicPayload);
-      // The play counts toward the limit. The calculation belongs only to its own credit effect.
-      publicPayload.runnerLastCorpScorePayout = true;
-      resolvedEffects.push({
-        effectId: runtime.publicEffectId(context, index, effect.kind),
-        kind: "gain_credits",
-        visibility: "public",
-        side: "runner",
-        amount: gain.creditedAmount,
-        lastCorpScoredPoints: score.points,
-        reason: runtime.effectReason(context),
-        ...(context.sourceDefinitionId
-          ? { sourceDefinitionId: context.sourceDefinitionId }
-          : {}),
-      });
-      return true;
-    }
     case "gain_credits": {
-      const amount = projectedCreditGain(state, context.controller, effect);
+      const amount = projectedCreditGain(
+        state,
+        context.controller,
+        effect,
+        context,
+      );
+      const counted = countedCreditEffect(effect);
+      // Automatic income without anything to count is no public occurrence.
+      if (counted && amount === 0 && context.reason === "start_of_turn")
+        return true;
+      const receipt =
+        counted &&
+        countedCreditReceipt(
+          counted.per,
+          creditGainCount(state, context.controller, counted.per, context),
+        );
       if (
         amount === 0 &&
         effect.condition?.kind === "controller_has_installed_unrezzed_ice"
@@ -107,6 +92,7 @@ export function executeCreditEffect(input: CardEffectFamilyInput): boolean {
       const side = runtime.recipientSide(context, effect.recipient);
       const gain = runtime.gainCredits(state, side, amount);
       runtime.mergePublicPayload(publicPayload, gain.publicPayload);
+      Object.assign(publicPayload, receipt?.payload);
       if (state.pendingCorpCreditGainReplacement) return true;
       resolvedEffects.push({
         effectId: runtime.publicEffectId(context, index, "gain_credits"),
@@ -114,6 +100,7 @@ export function executeCreditEffect(input: CardEffectFamilyInput): boolean {
         visibility: effect.visibility,
         side,
         amount: gain.creditedAmount,
+        ...receipt?.effect,
         reason: runtime.effectReason(context),
         ...(context.sourceDefinitionId
           ? { sourceDefinitionId: context.sourceDefinitionId }
@@ -144,46 +131,6 @@ export function executeCreditEffect(input: CardEffectFamilyInput): boolean {
         kind: "gain_credits",
         visibility: effect.visibility,
         side: context.controller,
-        amount: gain.creditedAmount,
-        reason: runtime.effectReason(context),
-        ...(context.sourceDefinitionId
-          ? { sourceDefinitionId: context.sourceDefinitionId }
-          : {}),
-        ...(context.sourceTitle ? { sourceTitle: context.sourceTitle } : {}),
-      });
-      return true;
-    }
-    case "gain_credits_per_advancement_counter_on_source": {
-      runtime.assertPositiveIntegerAmount(
-        "gain_credits_per_advancement_counter_on_source",
-        effect.amountPerCounter,
-      );
-      runtime.assertPublicVisibility(
-        "gain_credits_per_advancement_counter_on_source",
-        effect.visibility,
-      );
-      const source = state.cardInstances[context.sourceCardId];
-      if (!source)
-        throw new Error(
-          "gain_credits_per_advancement_counter_on_source source is missing.",
-        );
-      const advancementCounterCount =
-        context.sourceAdvancementCountersBeforeCosts ??
-        Math.max(0, Math.floor(source.advancementCounters));
-      const amount = advancementCounterCount * effect.amountPerCounter;
-      const side = runtime.recipientSide(context, effect.recipient);
-      const gain = runtime.gainCredits(state, side, amount);
-      runtime.mergePublicPayload(publicPayload, gain.publicPayload);
-      publicPayload.advancementCounterCount = advancementCounterCount;
-      resolvedEffects.push({
-        effectId: runtime.publicEffectId(
-          context,
-          index,
-          "gain_credits_per_advancement_counter_on_source",
-        ),
-        kind: "gain_credits",
-        visibility: effect.visibility,
-        side,
         amount: gain.creditedAmount,
         reason: runtime.effectReason(context),
         ...(context.sourceDefinitionId

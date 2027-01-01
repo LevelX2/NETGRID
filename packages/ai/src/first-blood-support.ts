@@ -138,6 +138,7 @@ export function runnerSupport({ engine }: PlanningCardView): Support[] {
     !due.condition &&
     due.effects.length === 1 &&
     turnEffect?.kind === "gain_credits" &&
+    turnEffect.per === undefined &&
     !turnEffect.condition &&
     (turnEffect.recipient === "controller" ||
       turnEffect.recipient === "runner") &&
@@ -156,6 +157,7 @@ export function runnerSupport({ engine }: PlanningCardView): Support[] {
   if (
     lifecycle?.on_install?.length === 1 &&
     gain?.kind === "gain_credits" &&
+    gain.per === undefined &&
     !gain.condition &&
     gain.recipient === "controller" &&
     lifecycle.start_of_runner_turn?.length === 1 &&

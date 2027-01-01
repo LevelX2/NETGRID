@@ -43,6 +43,7 @@ export function fixedIncomeOpportunity(id: number) {
   const effect = ability.effects[0];
   if (
     effect?.kind !== "gain_credits" ||
+    effect.per !== undefined ||
     effect.condition !== undefined ||
     effect.recipient !== "controller" ||
     effect.visibility !== "public" ||

@@ -143,13 +143,6 @@ export function applyPublicCardAbilityContext(
     context.corpScoredAssetAgenda = legalAction.payload.corpScoredAssetAgenda;
   }
   if (
-    legalAction.type === "play_event" &&
-    legalAction.side === "runner" &&
-    legalAction.payload?.runnerLastCorpScorePayout === true
-  )
-    context.runnerLastCorpScorePayout = true;
-
-  if (
     isCardDefinitionId(legalAction.payload?.runnerRecombinedSourceDefinitionId)
   ) {
     for (const key of [

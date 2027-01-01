@@ -1,3 +1,4 @@
+import { countedCreditEffect } from "@netgrid/cards/planning";
 import { additionalClickAmount } from "./values";
 import type { PlanningEntry } from "./types";
 import type { AiCardHint } from "../ai-hint-contracts";
@@ -212,9 +213,6 @@ export function corpFunctions(
     case "install_hq_ice_innermost_without_install_costs":
       add("ice.install_from_hq", "setup.install_discount");
       break;
-    case "gain_credits_from_stolen_agenda_advancement_history":
-      add("economy.stolen_agenda_recovery");
-      break;
     case "trash_up_to_from_rd_gain_credits":
       add("economy.rd_liquidation", "risk.rd_depletion");
       break;
@@ -406,6 +404,8 @@ export function corpFunctions(
     )
       add("tag.follow_up");
     for (const f of a.effects) {
+      if (countedCreditEffect(f, "stolen_agenda_advancement_last_runner_turn"))
+        add("economy.stolen_agenda_recovery");
       if (f.kind === "gain_credits" && f.recipient !== "runner") {
         if (a.kind === "on_play" && entry.facts.type === "operation")
           add(
@@ -427,7 +427,7 @@ export function corpFunctions(
             add("economy.repeatable_action_income");
         }
       }
-      if (f.kind === "gain_credits_per_advancement_counter_on_source" && asset)
+      if (countedCreditEffect(f, "source_advancement_counters") && asset)
         add("economy.asset_income");
       if (f.kind === "take_hosted_credits" && asset)
         add("economy.asset_income", "economy.hosted_action_payout");

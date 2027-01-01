@@ -531,7 +531,7 @@ function visibleRunnerPaymentSupportAbilities(
       );
       const gainCredits = ability.effects.reduce(
         (sum, effect) =>
-          effect.kind === "gain_credits" &&
+          effect.kind === "gain_credits" && effect.per === undefined &&
           (effect.recipient === "runner" || effect.recipient === "controller")
             ? sum + Math.max(0, effect.amount)
             : sum,

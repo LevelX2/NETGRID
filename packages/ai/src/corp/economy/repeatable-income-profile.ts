@@ -47,6 +47,7 @@ function corpActionIncomeProfile(
       return [];
     const e = a.effects[0];
     return e?.kind === "gain_credits" &&
+      e.per === undefined &&
       e.recipient === "controller" &&
       e.visibility === "public" &&
       Number.isSafeInteger(e.amount) &&

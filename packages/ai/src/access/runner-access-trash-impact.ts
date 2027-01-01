@@ -700,7 +700,7 @@ function canonicalVisibleImpactFacts(
         ability.effects.length === 0 ||
         !ability.effects.every(
           (effect) =>
-            effect.kind === "gain_credits" && effect.recipient === "controller",
+            effect.kind === "gain_credits" && effect.per === undefined && effect.recipient === "controller",
         )
       )
         return 0;

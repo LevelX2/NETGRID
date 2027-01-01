@@ -1,5 +1,9 @@
 import { hostedCreditAdditionAmount } from "./hosted-credit-amount";
-import { stateDependentCreditEffect } from "@netgrid/cards/engine";
+import {
+  countedCreditEffect,
+  stateDependentCreditEffect,
+  type CountedCreditEffect,
+} from "@netgrid/cards/engine";
 import {
   advancementSourceContext,
   quoteAdvancementDistribution,
@@ -73,7 +77,7 @@ export function activatedAbilityPayload(
   offeredTiming: ActivatedCardAbilityImplementation["timing"] = ability.timing,
 ): Record<string, string | number | boolean> {
   const advancementCounterCreditPayout =
-    gainCreditsPerAdvancementCounterOnSourceEffect(ability);
+    sourceAdvancementCreditEffect(ability);
   const visibleAdvancementCounterCount =
     state?.cardInstances[cardId]?.advancementCounters;
   const advancementCost = advancementCounterCostForActivatedAbility(ability);
@@ -94,10 +98,10 @@ export function activatedAbilityPayload(
     (visibleAdvancementCounterCount as number) >= 0 &&
     Number.isSafeInteger(
       (visibleAdvancementCounterCount as number) *
-        advancementCounterCreditPayout.amountPerCounter,
+        advancementCounterCreditPayout.amount,
     )
       ? (visibleAdvancementCounterCount as number) *
-        advancementCounterCreditPayout.amountPerCounter
+        advancementCounterCreditPayout.amount
       : undefined;
   const poolLoad = ability.effects
     .filter((e) => e.kind === "add_hosted_credits")
@@ -128,10 +132,13 @@ export function activatedAbilityPayload(
     availableHostedCredits,
   );
   const orderedCreditFormula = ability.effects.some(
-    (effect) => stateDependentCreditEffect(effect) !== undefined,
+    (effect) =>
+      effect !== advancementCounterCreditPayout &&
+      stateDependentCreditEffect(effect) !== undefined,
   );
   const directCreditGain = ability.effects.reduce(
     (sum, effect) =>
+      effect !== advancementCounterCreditPayout &&
       effect.kind === "gain_credits" &&
       (effect.recipient === "runner" || effect.recipient === "controller")
         ? sum + effect.amount
@@ -222,7 +229,7 @@ export function activatedAbilityPayload(
     ability.effects.length === 3 &&
     ability.effects[0]?.kind === "draw_cards" &&
     discardEffect?.kind === "discard_from_grip" &&
-    ability.effects[2]?.kind === "gain_credits" &&
+    ability.effects[2]?.kind === "gain_credits" && ability.effects[2].per === undefined &&
     ability.effects[0].recipient === "controller" &&
     ability.effects[2].recipient === "controller" &&
     ability.effects[2].condition === undefined &&
@@ -262,6 +269,7 @@ export function activatedAbilityPayload(
       : {}),
     ...(!orderedCreditFormula &&
     ability.effects.length === 1 &&
+    advancementCounterCreditPayout === undefined &&
     ability.effects[0]?.kind === "gain_credits" &&
     ability.effects[0].visibility === "public" &&
     (ability.effects[0].recipient === "controller" ||
@@ -364,7 +372,7 @@ export function activatedAbilityPayload(
           cardImplementationEconomyKind:
             "gain_credits_per_advancement_counter_on_source",
           cardImplementationAmountPerAdvancementCounter:
-            advancementCounterCreditPayout.amountPerCounter,
+            advancementCounterCreditPayout.amount,
           ...(advancementCounterCreditGain !== undefined
             ? {
                 advancementCounterCount:
@@ -520,7 +528,7 @@ function advancementCashOutMaxUses(
     counters === undefined ||
     !Number.isSafeInteger(counters) ||
     ability.effects.length !== 1 ||
-    effect?.kind !== "gain_credits" ||
+    effect?.kind !== "gain_credits" || effect.per !== undefined ||
     effect.condition !== undefined ||
     effect.recipient !== "controller" ||
     effect.visibility !== "public" ||
@@ -723,24 +731,15 @@ export function scoreConversionCapabilityPayloadForEffects(
     : {};
 }
 
-export function gainCreditsPerAdvancementCounterOnSourceEffect(
+/** The source's own counters are public, so this count needs no ordered quote. */
+function sourceAdvancementCreditEffect(
   ability: ActivatedCardAbilityImplementation,
-):
-  | Extract<
-      CardEffectImplementation,
-      { kind: "gain_credits_per_advancement_counter_on_source" }
-    >
-  | undefined {
-  return ability.effects.find(
-    (effect) =>
-      effect.kind === "gain_credits_per_advancement_counter_on_source" &&
-      (effect.recipient === "controller" || effect.recipient === "corp"),
-  ) as
-    | Extract<
-        CardEffectImplementation,
-        { kind: "gain_credits_per_advancement_counter_on_source" }
-      >
-    | undefined;
+): CountedCreditEffect | undefined {
+  for (const effect of ability.effects) {
+    const counted = countedCreditEffect(effect, "source_advancement_counters");
+    if (counted) return counted;
+  }
+  return undefined;
 }
 
 export function hostedCreditTakeAmountForActivatedAbility(
