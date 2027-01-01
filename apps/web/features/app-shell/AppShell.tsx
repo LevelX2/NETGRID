@@ -11,6 +11,7 @@ import {
 } from "lucide-react";
 import { useEffect, useRef, type ReactNode } from "react";
 import { useTranslations } from "use-intl/react";
+import { InformationButton, type InformationAccess } from "./InformationDialog";
 import { ReportIssue, type ReportOptions } from "./ReportIssue";
 import { PlayerPortrait } from "../account/PlayerPortrait";
 import { useProfilePortrait } from "../settings/ProfilePreferences";
@@ -56,15 +57,16 @@ export function ConnectionStatus({
   text,
   state,
   reportOptions,
+  information,
 }: {
   text: string;
   state: ConnectionState | "interrupted";
   reportOptions: ReportOptions;
+  information: InformationAccess;
 }) {
-  if (!text && !reportOptions.csrf) return null;
   return (
     <div className="topbarConnection">
-      {text && <span className={`connection ${state}`}>{text}</span>}
+      <InformationButton text={text} state={state} access={information} />
       {reportOptions.csrf && (
         <ReportIssue {...reportOptions} csrf={reportOptions.csrf} />
       )}

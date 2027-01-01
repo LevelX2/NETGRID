@@ -45,6 +45,8 @@ type PersonalDeckLibraryOptions = {
   deckTemplates: DeckTemplate[];
   setNotice: (message: string) => void;
   confirmNotice: (message: string) => void;
+  onLoadNotice?: (result: "failed" | "loaded", text: string) => void;
+  onMutationNotice?: (result: "failed" | "resolved", cause: string, text?: string) => void;
   onLoadedDecks: (decks: EditableDeck[]) => void;
   onDraftChanged: () => void;
 };
@@ -58,6 +60,8 @@ export function usePersonalDeckLibrary({
   setNotice,
   confirmNotice,
   onLoadedDecks,
+  onLoadNotice,
+  onMutationNotice,
   onDraftChanged,
 }: PersonalDeckLibraryOptions) {
   const noticeT = useTranslations("Notices");
@@ -86,6 +90,8 @@ export function usePersonalDeckLibrary({
   const [localDecks, setLocalDecks] = useState<EditableDeck[]>([]);
   const [localDecksLoaded, setLocalDecksLoaded] = useState(false);
   const [localDecksLoadError, setLocalDecksLoadError] = useState(false);
+  const [loadVersion, setLoadVersion] = useState(0);
+  const reloadPersonalDecks = () => setLoadVersion((value) => value + 1);
   const deckLibraryWrites = useRef<Promise<void>>(Promise.resolve());
 
   const [accountDeckWriteStatus, setAccountDeckWriteStatus] = useState<{
@@ -152,11 +158,14 @@ export function usePersonalDeckLibrary({
           accountDeckWrites.loadRecords(data.decks);
           setDeckLibraryStoragePath(noticeT("personalStorage"));
           applyLoadedDecks(data.decks.map((record) => record.deck));
+          onLoadNotice?.("loaded", "");
         } catch (error) {
           if (!cancelled && accountDeckWrites.isCurrent()) {
             setLocalDecks([]);
             setLocalDecksLoadError(true);
-            setNotice(noticeT("personalDecksLoadFailed"));
+            const text = noticeT("personalDecksLoadFailed");
+            if (onLoadNotice) onLoadNotice("failed", text);
+            else setNotice(text);
           }
         } finally {
           if (!cancelled && accountDeckWrites.isCurrent())
@@ -176,6 +185,7 @@ export function usePersonalDeckLibrary({
           return;
         setDeckLibraryStoragePath(data.storagePath ?? "");
         applyLoadedDecks(visibleGuestDecks(decks));
+        onLoadNotice?.("loaded", "");
       } catch (error) {
         if (
           !cancelled &&
@@ -183,7 +193,9 @@ export function usePersonalDeckLibrary({
         ) {
           applyLoadedDecks([]);
           setLocalDecksLoadError(true);
-          setNotice(noticeT("fileDeckLibraryUnavailable"));
+          const text = noticeT("fileDeckLibraryUnavailable");
+          if (onLoadNotice) onLoadNotice("failed", text);
+          else setNotice(text);
         }
       } finally {
         if (!cancelled && deckLibraryContextRef.current === deckLibraryContext)
@@ -194,7 +206,7 @@ export function usePersonalDeckLibrary({
     return () => {
       cancelled = true;
     };
-  }, [accountSession.status, accountDeckWrites]);
+  }, [accountSession.status, accountDeckWrites, loadVersion]);
 
   useEffect(() => {
     if (
@@ -214,6 +226,12 @@ export function usePersonalDeckLibrary({
     selectedLocalDeckId,
     selectionStorageKey,
   ]);
+
+  const mutationFailed = (cause: string, text: string) => {
+    if (onMutationNotice) onMutationNotice("failed", cause, text);
+    else setNotice(text);
+  };
+  const mutationResolved = (cause: string) => onMutationNotice?.("resolved", cause);
 
   const copyStandardToAccount = async (
     standard: StandardDeck,
@@ -244,10 +262,10 @@ export function usePersonalDeckLibrary({
       updatedAt: now,
     };
     try {
-      return await createPersonalDeck(copy, noticeT("standardCopied"));
+      return await createPersonalDeck(copy, noticeT("standardCopied"), `standard_copy:${standard.standardDeckId}`);
     } catch {
       if (accountDeckWrites.isCurrent())
-        setNotice(noticeT("standardCopyFailed"));
+        mutationFailed(`standard_copy:${standard.standardDeckId}`, noticeT("standardCopyFailed"));
       return false;
     }
   };
@@ -280,10 +298,10 @@ export function usePersonalDeckLibrary({
       updatedAt: now,
     };
     if (accountSession.account) {
-      void createPersonalDeck(deck, noticeT("personalDeckCreated")).catch(
+      void createPersonalDeck(deck, noticeT("personalDeckCreated"), `create:${side}`).catch(
         () => {
           if (accountDeckWrites.isCurrent())
-            setNotice(noticeT("deckCreateFailed"));
+            mutationFailed(`create:${side}`, noticeT("deckCreateFailed"));
         },
       );
       callbacks.current.onDraftChanged();
@@ -364,8 +382,8 @@ export function usePersonalDeckLibrary({
       updatedAt: now,
     };
     if (accountSession.account) {
-      void createPersonalDeck(copy, noticeT("personalCopySaved")).catch(() => {
-        if (accountDeckWrites.isCurrent()) setNotice(noticeT("deckCopyFailed"));
+      void createPersonalDeck(copy, noticeT("personalCopySaved"), `copy:${selectedLocalDeck.deckId}`).catch(() => {
+        if (accountDeckWrites.isCurrent()) mutationFailed(`copy:${selectedLocalDeck.deckId}`, noticeT("deckCopyFailed"));
       });
       callbacks.current.onDraftChanged();
       return;
@@ -389,11 +407,12 @@ export function usePersonalDeckLibrary({
                 null)
               : current,
           );
+          mutationResolved(`delete:${deckId}`);
           confirmNotice(noticeT("personalDeckDeleted"));
         })
         .catch(() => {
           if (accountDeckWrites.isCurrent())
-            setNotice(noticeT("deckDeleteFailed"));
+            mutationFailed(`delete:${selectedLocalDeck.deckId}`, noticeT("deckDeleteFailed"));
         });
       callbacks.current.onDraftChanged();
       return;
@@ -415,9 +434,10 @@ export function usePersonalDeckLibrary({
   const importLocalDeck = () => {
     const result = importDeck(deckImportText);
     if (!result.ok) {
-      setNotice(noticeT("deckImportUnreadable"));
+      mutationFailed("import_read", noticeT("deckImportUnreadable"));
       return;
     }
+    mutationResolved("import_read");
     const { tableLayout, ...draft } = result.deck;
     const imported: EditableDeck = {
       ...draft,
@@ -435,10 +455,10 @@ export function usePersonalDeckLibrary({
         : {}),
     };
     if (accountSession.account) {
-      void createPersonalDeck(imported, noticeT("serverDeckImported")).catch(
+      void createPersonalDeck(imported, noticeT("serverDeckImported"), `import_save:${imported.deckId}`).catch(
         () => {
           if (accountDeckWrites.isCurrent())
-            setNotice(noticeT("deckImportSaveFailed"));
+            mutationFailed(`import_save:${imported.deckId}`, noticeT("deckImportSaveFailed"));
         },
       );
       callbacks.current.onDraftChanged();
@@ -456,11 +476,13 @@ export function usePersonalDeckLibrary({
   async function createPersonalDeck(
     deck: EditableDeck,
     successNotice: string,
+    cause: string,
   ): Promise<boolean> {
     const saved = await accountDeckWrites.create(deck);
     if (!saved || !accountDeckWrites.isCurrent()) return false;
     setSelectedLocalDeckId(saved.deckId);
     callbacks.current.onDraftChanged();
+    mutationResolved(cause);
     confirmNotice(successNotice);
     return true;
   }
@@ -472,11 +494,13 @@ export function usePersonalDeckLibrary({
     try {
       const saved = await accountDeckWrites.save(deck);
       if (!saved || !accountDeckWrites.isCurrent()) return false;
+      mutationResolved(`save:${deck.deckId}`);
       if (successNotice) confirmNotice(successNotice);
       return true;
     } catch (error) {
       if (!accountDeckWrites.isCurrent()) return false;
-      setNotice(
+      mutationFailed(
+        `save:${deck.deckId}`,
         noticeT(
           error instanceof AccountDeckWriteError &&
             error.code === "deck_not_found"
@@ -546,11 +570,13 @@ export function usePersonalDeckLibrary({
           );
         }
         setDeckLibraryStoragePath(result.storagePath);
+        mutationResolved("deck" in change ? `save:${change.deck.deckId}` : `delete:${change.deckId}`);
         confirmNotice(successNotice);
         return true;
       } catch {
         if (deckLibraryContextRef.current === deckLibraryContext)
-          setNotice(
+          mutationFailed(
+            "deck" in change ? `save:${change.deck.deckId}` : `delete:${change.deckId}`,
             noticeT(
               "deck" in change ? "localDeckSaveFailed" : "deckDeleteFailed",
             ),
@@ -585,6 +611,7 @@ export function usePersonalDeckLibrary({
     localDecks,
     localDecksLoaded,
     localDecksLoadError,
+    reloadPersonalDecks,
     accountDeckBusy,
     deckLibraryStoragePath,
     savedDeckFingerprints,

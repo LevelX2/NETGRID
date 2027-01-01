@@ -81,7 +81,7 @@ export function usePaymentSupport({
     ) {
       setPaymentSupportPreselection(null);
       paymentSupportSubmittedKeyRef.current = null;
-      setNotice(noticeT("paymentUnmarked", { ability: ability.label }));
+      setNotice(noticeT("paymentUnmarked", { ability: ability.label }), "success");
       return;
     }
     const next = createHiddenResourcePaymentPreselection({
@@ -93,7 +93,7 @@ export function usePaymentSupport({
     if (!next) return;
     setPaymentSupportPreselection(next);
     paymentSupportSubmittedKeyRef.current = null;
-    setNotice(noticeT("paymentMarked", { ability: ability.label }));
+    setNotice(noticeT("paymentMarked", { ability: ability.label }), "success");
   };
   useEffect(() => {
     if (!paymentSupportPreselection) return;
@@ -151,7 +151,7 @@ export function usePaymentSupport({
     if (submitAction(resolution.action, { confirmationAudio: false })) {
       paymentSupportSubmittedKeyRef.current = submitKey;
 
-      setNotice(noticeT("paymentUsing", { action: resolution.action.label }));
+      setNotice(noticeT("paymentUsing", { action: resolution.action.label }), "success");
     }
   }, [paymentSupportPreselection, session, payload, connection, submitAction]);
 
@@ -177,7 +177,7 @@ export function usePaymentSupport({
     if (resolution.kind === "waiting") return;
     if (resolution.kind === "invalid") {
       clearContinuation();
-      setNotice(noticeT("paymentNeedsDecision"));
+      setNotice(noticeT("paymentNeedsDecision"), "warning");
       return;
     }
     const submitKey = paymentSupportSubmitKey(
@@ -195,7 +195,7 @@ export function usePaymentSupport({
     if (submitAction(resolution.action, { confirmationAudio: false })) {
       paymentSupportContinuationSubmittedKeyRef.current = submitKey;
       setPaymentSupportContinuation(null);
-      setNotice(noticeT("paymentContinued"));
+      setNotice(noticeT("paymentContinued"), "success");
     }
   }, [paymentSupportContinuation, session, payload, connection, submitAction]);
   return {

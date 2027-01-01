@@ -1,78 +1,42 @@
-import type { ApiServerMessage } from "@netgrid/shared";
+import type { Side } from "@netgrid/shared";
 
-type ActionReceipt = Extract<
-  ApiServerMessage,
-  { type: "action_receipt" }
->["payload"];
-
-export type MatchNotice = {
-  text: string;
-  ephemeralArea?: string;
-  /** A completed user action; expires without a follow-up. */
-  confirmation?: true;
-  actionFailure?: ActionReceipt;
-  staleRecovery?: {
-    matchId: string;
-    side: "corp" | "runner";
-    stateVersion: number;
-  };
+/** The exact public binding of an action rejection or stale-state error. */
+export type ActionNoticeBinding = {
+  matchId?: string;
+  side?: Side;
+  actionFailure?: true;
+  failureVersion?: number;
+  minVersion?: number;
 };
 
-export function noticeAfterStateUpdate(
-  notice: MatchNotice,
-  state: NonNullable<MatchNotice["staleRecovery"]>,
-): MatchNotice {
-  const recovery = notice.staleRecovery;
-  return recovery &&
-    recovery.matchId === state.matchId &&
-    recovery.side === state.side &&
-    state.stateVersion >= recovery.stateVersion
-    ? { text: "" }
-    : notice;
+export type ConfirmedActionObservation = {
+  matchId?: string;
+  side?: Side;
+  stateVersion: number;
+  /** A non-accepted receipt and a state update cannot resolve an ordinary rejection. */
+  acceptedAction: boolean;
+};
+
+export function isStaleNoticeCode(code: string): boolean {
+  return code === "stale_state" || code === "ERR_STALE_STATE";
 }
 
-export function noticeAfterActionReceipt(
-  notice: MatchNotice,
-  receipt: ActionReceipt,
-): MatchNotice {
-  if (!receipt.accepted) return { ...notice, actionFailure: receipt };
+export function actionNoticeCanResolve(
+  notice: ActionNoticeBinding,
+  observed: ConfirmedActionObservation,
+): boolean {
   if (
-    receipt.matchId !== undefined &&
-    receipt.side !== undefined &&
-    noticeAfterStateUpdate(notice, {
-      matchId: receipt.matchId,
-      side: receipt.side,
-      stateVersion: receipt.stateVersionAfter,
-    }) !== notice
-  )
-    return { text: "" };
-  const failure = notice.actionFailure;
-  if (
-    failure &&
-    receipt.matchId !== undefined &&
-    receipt.side !== undefined &&
-    receipt.matchId === failure.matchId &&
-    receipt.side === failure.side
-  ) {
-    return { text: "" };
-  }
-  return notice;
+    observed.matchId === undefined || observed.side === undefined ||
+    observed.matchId !== notice.matchId || observed.side !== notice.side
+  ) return false;
+  return notice.minVersion !== undefined
+    ? observed.stateVersion >= notice.minVersion
+    : observed.acceptedAction && notice.actionFailure === true &&
+      observed.stateVersion >= (notice.failureVersion ?? 0);
 }
 
-export function noticeAfterServerError(
-  notice: MatchNotice,
-  errorCode: string,
-  text: string,
-  recovery?: MatchNotice["staleRecovery"],
-): MatchNotice {
-  if (
-    (errorCode === "stale_state" || errorCode === "ERR_STALE_STATE") &&
-    recovery
-  )
-    return { text, staleRecovery: recovery };
-  // The server sends the rejected receipt before its localized error.
-  // Other errors and ordinary notices do not belong to that action.
-  return notice.actionFailure?.errorCode === errorCode
-    ? { text, actionFailure: notice.actionFailure }
-    : { text };
-}
+export type MatchNoticeEvent =
+  | { kind: "receipt"; matchId: string; side: Side; accepted: boolean; stateVersion: number; code?: string }
+  | { kind: "state"; matchId: string; side: Side; stateVersion: number }
+  | { kind: "error"; matchId: string; side: Side; code: string; text: string; area: "game" | "lobby"; minVersion?: number }
+  | { kind: "cardOrderRejected"; matchId: string; side: Side; code: string; text: string };

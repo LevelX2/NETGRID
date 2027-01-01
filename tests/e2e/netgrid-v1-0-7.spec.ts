@@ -527,12 +527,12 @@ test.describe("V1.0.7 Browser-E2E und Visual QA", () => {
   }) => {
     await loginStatisticsAdmin(page);
     await createHumanVsAiGame(page, "active-match-profile");
-    const status = page.locator(".matchDetailsToggle");
+    const status = page.getByRole("button", { name: /Partie und Meldungen öffnen/ });
     await status.click();
-    const id = page.locator("#match-details-strip dd").nth(1);
+    const id = page.locator(".informationMatchId code");
     await expect(id).toHaveText(/\S+/);
     const matchId = await id.innerText();
-    await status.click();
+    await page.keyboard.press("Escape");
 
     const nav = page.locator(".activeWorkspaceNav");
     const profile = nav.getByRole("button", { name: "Profil öffnen" });
@@ -565,6 +565,7 @@ test.describe("V1.0.7 Browser-E2E und Visual QA", () => {
     await expect(page.getByTestId("active-board")).toBeVisible();
     await status.click();
     await expect(id).toHaveText(matchId);
+    await page.keyboard.press("Escape");
     await expect(page.getByTestId("server-run-action").first()).toBeEnabled();
   });
 

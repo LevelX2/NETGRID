@@ -1,5 +1,5 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import { createTranslator } from "use-intl/core";
+import { createTranslator, type Messages } from "use-intl/core";
 import {
   buildMatchPlayerOffer,
   createGameAfterSetup,
@@ -75,7 +75,7 @@ function viewBinding(value: ApiLobbyPayload | ApiSidePayload) {
     } } : {}) };
 }
 
-const noticeT = createTranslator({
+const noticeT = createTranslator<Messages, "Notices">({
   locale: "de",
   messages: de,
   namespace: "Notices",
@@ -246,7 +246,7 @@ function setup(initial: SessionInfo | null = null) {
         sessionState,
         storage,
         source: sessionState.captureSession(),
-        setMatchNotice: vi.fn(),
+        onMatchNotice: vi.fn(),
         presentMatchStartLogo,
         setRecentSession,
         setUndoNotice: vi.fn(),
@@ -714,7 +714,7 @@ describe("live session and recovery storage outcomes", () => {
     expect(ui.setEntryTab).toHaveBeenLastCalledWith("play");
     expect(ui.closeSocket).toHaveBeenCalledOnce();
     expect(ui.setConnection).toHaveBeenLastCalledWith("offline");
-    expect(ui.setNotice).toHaveBeenLastCalledWith(de.Notices.lobbyCancelled);
+    expect(ui.setNotice).toHaveBeenLastCalledWith(de.Notices.lobbyCancelled, "information");
     expect(ui.storage.getSnapshot().issues.length).toBeGreaterThan(0);
     browser.unblock();
     ui.storage.retry();
@@ -736,7 +736,7 @@ describe("live session and recovery storage outcomes", () => {
     expect(ui.sessionState.getSnapshot().view).toBeNull();
     expect(ui.closeSocket).toHaveBeenCalledOnce();
     expect(ui.setEntryTab).toHaveBeenLastCalledWith("play");
-    expect(ui.setNotice).toHaveBeenLastCalledWith(de.Notices.lobbyLeftInactive);
+    expect(ui.setNotice).toHaveBeenLastCalledWith(de.Notices.lobbyLeftInactive, "information");
     expect(ui.storage.getSnapshot().issues.length).toBeGreaterThan(0);
     browser.unblock();
     ui.storage.retry();

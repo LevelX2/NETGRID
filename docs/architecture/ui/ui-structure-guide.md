@@ -96,11 +96,19 @@ Tabwechsel erhalten bleiben muss, liegt oberhalb der nachgeladenen Panels.
   Ob ein gewähltes Deck fehlt oder nicht spielbar ist, leitet das jeweilige
   Deckfeld aus der aktuellen Auswahl ab. Laden und Speichern der Vorbelegungen
   erzeugen dafür keine eigene Meldung; der Matchstart prüft weiterhin am Server.
-- `features/match-session/useMatchNotice.ts` besitzt die gemeinsame Meldungszeile.
-  `confirmNotice` zeigt Erfolgsmeldungen im Deckeditor, beim Kopieren von Links
-  und beim Löschschutz für acht Sekunden mit Schließen-Knopf. Über `setNotice`
-  gesetzte Fehler und Statusmeldungen bleiben bis zur nächsten Meldung stehen,
-  ausgenommen der allgemeine Fehler für ungültige Anfragen auf der Startseite.
+- `features/match-session/useMatchNotice.ts` besitzt den tab- und
+  anmeldegebundenen Meldungsverlauf. `notice-history.ts` erfasst je Ursache
+  Quelle, Gültigkeitsbereich, Art, Zeit, Wiederholungen und gegebenenfalls
+  Match-, Seiten- und Versionsbindung. Gelesen, eingeklappt, geschlossen
+  und fachlich behoben bleiben getrennt. Nur passende fachliche Bestätigung
+  löst ein offenes Problem. Bestätigungen werden nach vier Sekunden ausgeblendet,
+  einmalige Startinformationen stehen nur im Verlauf. Die laufende Anmeldung
+  wird anhand der öffentlichen Konto-/Sitzungskennung gebunden; keine
+  Authentifizierungs-, Seat- oder CSRF-Tokens, keine Rohfehler oder Debugdaten.
+  Die Historie wird in sessionStorage je Tab gesichert, bei neuem Login
+  verworfen; ein neuer Tab übernimmt auch bei einem kopierten Opener-Speicher
+  keine Historie. Unzugänglicher Speicher bleibt ein verständlicher Hinweis;
+  die im Speicher gehaltenen Meldungen bleiben nutzbar.
 - `features/match-session/useMatchPresentation.ts` besitzt Zugriffs- und
   Schadensanzeigen, Ergebnisbestätigungen und deren Reihenfolge. Derselbe
   Zustand liefert die Sperren für automatische Spielaktionen. Er arbeitet
@@ -631,8 +639,8 @@ zugewiesenen Namen aus `PlayerView.deckMetadata.own.deckName`. Das gilt
 auch nach einer Zufallsauswahl. Bei menschlichen Gegnern und bei
 [ausgeblendetem gegnerischem Deck](options-defaults.md#ki-bei-spielstart) zeigt
 `OpponentPanel` das allgemeine Seitensymbol. Decksymbol und Namenshinweis
-entfallen. Auch die Startmeldung und die Partiedetails nennen dann nur
-das eigene Deck. Die [Deckprojektion](../deck-library/local-file-deck-library-2026-05-07.md#decksymbole)
+entfallen. Die Startmeldung enthält keine Decknamen. Die Partiedetails nennen nur
+das eigene Deck und, falls ausdrücklich sichtbar, das KI-Gegnerdeck. Die [Deckprojektion](../deck-library/local-file-deck-library-2026-05-07.md#decksymbole)
 steuert die Sichtbarkeit bereits in der Serverantwort.
 
 Jede Ansicht zeigt die gegnerische Leiste unter der Kopfzeile und die
@@ -1292,9 +1300,35 @@ gesperrt. Normale Aktionsablehnungen nach bestätigtem Beitritt beenden die
 Verbindung nicht. Der React-Hook hält nur die aktuelle Verbindung und
 verweist auf diese testbare Transportlogik.
 
-Der aufklappbare Matchstatus ordnet Bezeichnung und Wert als Feld an. Bei
-wenig Platz wechseln ganze Felder in die nächste Zeile. Werte, die für eine
-volle Zeile zu lang sind, dürfen innerhalb ihres Felds umbrechen.
+Der gemeinsame Zugang in der Kopfzeile verbindet Status und Informationssymbol.
+In der Partie öffnet sich ein überlagernder Dialog mit Partie und Meldungen,
+außerhalb des Spielfelds zuerst der Verlauf. Gäste und eine eingeklappte
+Kopfzeile behalten den Zugang. Der Partiereiter zeigt nur aktuelle öffentliche
+und side-sichere Angaben: Status, Modus, Format, Teilnehmer, erlaubte Decknamen
+und vollständige kopierbare Match-ID. Technische Versionen sind eingeklappt.
+Die bisher erlaubte Verlassen-Funktion bleibt mit Hinweis und Sperren erhalten.
+`InformationDialog` verwendet `useModalFocus` und `DialogCloseButton`.
+Im Spiel erscheint der aktuell wichtigste Hinweis vor der Kopfzeile.
+Ohne Meldung entfällt die Fläche. Auch ein zweizeiliger Hinweis ändert
+die Position von Brett und Aktionsfenster nicht. „Meldungen“ und die
+Schalter zum Ein- und Ausklappen bleiben bei unterbrochener Verbindung
+bedienbar. Sie starten keine Wiederverbindung. Die Aktion „Wieder verbinden“
+gehört zum offenen Ausfall der aktuellen Spielseite. Sobald der Server die
+Rückkehr bestätigt, zeigt der Verlauf den Abschluss und die Dauer.
+
+Firefox kann beim Neuladen den WebSocket vor dem Ereignis `pagehide`
+schließen. Nur ein sauberer Abschied mit Code 1001 während eines
+angekündigten, nicht abgebrochenen Seitenwechsels bleibt ohne Fehlereintrag.
+Derselbe Code während der Partie meldet weiterhin den Ausfall.
+Spielentscheidungen, Undo, KI-Fehlerdialoge, Serverankündigungen mit
+Fristen, Chat und Chronik behalten ihre eigenen Anzeigen.
+
+Der Deck-Editor führt Lade-/Schreib- und Sealed-Serverprobleme anhand der
+jeweiligen Operation und des betroffenen Decks bzw. der Vorbereitung; erfolgreiche
+Antworten lösen allein ihren Vorgang auf. Feldvalidierungen bleiben dort, wo sie
+korrigiert werden. Speicher-/Kataloghinweise behalten ihre geprüften Wiederholungswege.
+Die Historie übernimmt deren sichere Texte und bestätigte Behebungen, nicht
+Anmeldegeheimnisse, private Links, Fehlerspeicherobjekte oder KI-Diagnosen.
 
 ## Helle Endstandanzeige und Cyberspace-Hintergrund
 
@@ -1640,13 +1674,13 @@ Die zusätzliche WebSocket-Nachricht `legal_actions` darf die Aktionsliste
 nur bei derselben expliziten `stateVersion` aktualisieren. Dadurch kombiniert
 die Oberfläche keine neuen Klickzahlen mit Aktionen eines früheren Zustands;
 ein autoritativer Undo-PlayerView darf weiterhin eine frühere Version liefern.
-Aktionsfehlermeldungen bleiben bis zur nächsten erfolgreichen
-`action_receipt` derselben Match-/Spielerseite sichtbar. Neuere allgemeine
+Aktionsfehlermeldungen bleiben als offene Vorgänge bis zur nächsten erfolgreichen
+`action_receipt` derselben Match-/Spielerseite mit ausreichender Version erhalten. Schließen ändert nur die Darstellung. Neuere allgemeine
 Hinweise sowie Verbindungs- und KI-Fehler werden dadurch nicht gelöscht.
 Ein Stale-State-Hinweis mit mitgelieferter aktueller Spieleransicht bindet
 seine Auflösung unabhängig von einer Aktionsquittung an Match, Spielerseite
 und StateVersion. Das nächste bestätigte State-Update oder erfolgreiche
-Receipt derselben Bindung ab dieser Version entfernt ihn. Ältere Ansichten,
+Receipt derselben Bindung ab dieser Version markiert ihn im Verlauf als behoben. Ältere Ansichten,
 fremde Bindungen und neuere unabhängige Fehler werden dadurch nicht gelöscht.
 
 Rez-Schaltflächen verwenden einen gemeinsamen Formatter für die Standardaktion
@@ -2157,11 +2191,10 @@ Die Strategiehinweise nennen Deck, Bot und Unterstützungsstand. Erläuterungen
 sind aufklappbar, Einschränkungen und Warnungen bleiben sichtbar.
 
 Die Steuerung der Partie liegt unter `apps/web/features/match-session/`.
-Die Startbestätigung für eine neue Partie gegen die KI oder eine Simulation
-steht nach dem Startlogo acht Sekunden unter der Kopfzeile. Der Pfeil für
-die Partiedetails zeigt die Bestätigung auch danach an. Wer die Details
-wieder schließt, beendet die Vorschau sofort. Andere Meldungen haben auf
-dem Spielfeld Vorrang und behalten ihre eigene Anzeigedauer.
+Der Spielbeginn erscheint einmal je Partie im Meldungsverlauf. Beim
+erneuten Öffnen der Partiedetails oder beim Neuladen desselben Tabs
+bleibt es bei diesem Eintrag. Der Informationsdialog
+zeigt den aktuellen Stand.
 
 Die Hauptseite bindet die Eingaben, die aktuelle Sitzung und die sichtbaren
 Meldungen an die folgenden Module.

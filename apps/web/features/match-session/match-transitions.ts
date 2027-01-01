@@ -15,7 +15,7 @@ import type { MatchSessionStorage } from "./match-session-storage";
 export type { MatchView } from "./match-session-state";
 export type MatchFeedback = {
   noticeT: ReturnType<typeof useTranslations<"Notices">>;
-  setNotice: (message: string) => void;
+  setNotice: (message: string, kind?: import("./notice-history").NoticeKind) => void;
   confirmNotice: (message: string) => void;
   localizedUserError: (error: { code: string }) => string;
 };

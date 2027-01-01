@@ -99,15 +99,16 @@ export function matchLifecycle({
         noticeT(
           reason === "match_aborted" ? "matchAborted" : "matchOfflineTimeout",
         ),
+        "information",
       );
       return view;
     }
     if (reason === "ai_failure") {
-      setNotice(noticeT("aiFailureEnded"));
+      setNotice(noticeT("aiFailureEnded"), "information");
       return view;
     }
     if (reason === "series_abandoned") {
-      setNotice(noticeT("seriesAbandoned"));
+      setNotice(noticeT("seriesAbandoned"), "information");
       return view;
     }
     if (reason === "series_timeout" || reason === "series_forfeit") {
@@ -119,6 +120,7 @@ export function matchLifecycle({
               ? "seriesForfeited"
               : "seriesWonByForfeit",
         ),
+        "information",
       );
       return view;
     }
@@ -130,6 +132,7 @@ export function matchLifecycle({
             ? "hostCancelledLobby"
             : "lobbyCancelled",
       ),
+      "information",
     );
     return view;
   }
@@ -217,6 +220,7 @@ export function matchLifecycle({
                 ? "nextSeriesCreatedShare"
                 : "nextSeriesCreated",
           ),
+          "information",
         );
     } catch {
       if (isCurrentSession()) setNotice(noticeT("nextSeriesFailed"));
@@ -267,7 +271,7 @@ export function matchLifecycle({
     try {
       const actor = await finish("ai-void", "aiFailureEndFailed");
       // An observed simulation keeps its board; every other game is closed.
-      if (actor && "playerView" in actor) setNotice(noticeT("aiFailureEnded"));
+      if (actor && "playerView" in actor) setNotice(noticeT("aiFailureEnded"), "information");
     } finally {
       if (isCurrentSession()) setSeriesTransitioning(false);
     }
@@ -334,6 +338,7 @@ export function matchLifecycle({
     if (!actor || !("playerView" in actor)) return;
     setNotice(
       noticeT(isAiVsAiMatch ? "simulationCancelled" : "matchCancelled"),
+      "information",
     );
   };
 
@@ -366,10 +371,10 @@ export function matchLifecycle({
     if (actor.matchStatus === "pending") {
       leaveMatch();
       setEntryTab("play");
-      setNotice(noticeT("lobbyLeftInactive"));
+      setNotice(noticeT("lobbyLeftInactive"), "information");
       return;
     }
-    setNotice(noticeT("lobbyLeftTerminal"));
+    setNotice(noticeT("lobbyLeftTerminal"), "information");
   };
 
   const forfeitMatch = async (scope: "game" | "series") => {
@@ -385,7 +390,7 @@ export function matchLifecycle({
     const conceded =
       "playerView" in result &&
       result.resultSummary?.series?.seriesDecision === "forfeit";
-    setNotice(noticeT(conceded ? "seriesForfeited" : "forfeited"));
+    setNotice(noticeT(conceded ? "seriesForfeited" : "forfeited"), "information");
   };
 
   const matchInterruptionAction = async (
@@ -621,6 +626,7 @@ export function matchLifecycle({
       "playerView" in view
         ? noticeT(recreated.joinUrl ? "recreatedShare" : "recreated")
         : "",
+      "information",
     );
   };
 

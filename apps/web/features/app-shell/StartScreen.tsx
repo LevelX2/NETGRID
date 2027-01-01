@@ -57,14 +57,16 @@ export function StartScreen({
   releaseChannel,
   seatBlocked,
   overviewSummary,
+  onAnnouncement,
   accessPanel,
   badgeState,
   statusText,
   connection,
   audioLab,
   lobbyProps,
-  notice,
-  onDismissNotice,
+  information,
+  informationDialog,
+  noticeSurface,
   panels,
   deckSwitchDialog,
 }: {
@@ -90,18 +92,19 @@ export function StartScreen({
   releaseChannel?: ReleaseChannel | null | undefined;
   seatBlocked?: boolean;
   overviewSummary?: OverviewSummary | undefined;
+  onAnnouncement?: React.ComponentProps<typeof ServerOverview>["onAnnouncement"];
   accessPanel?: ReactNode;
   badgeState?: ConnectionState | "interrupted";
   statusText: string;
   connection: ConnectionState;
   audioLab?: ReactNode;
   lobbyProps: Omit<LobbyScreenProps, "connection"> | null;
-  notice: ReactNode;
-  onDismissNotice?: (() => void) | undefined;
+  information: import("./InformationDialog").InformationAccess;
+  informationDialog?: ReactNode;
+  noticeSurface?: ReactNode;
   panels: Record<EntryTab, ReactNode>;
   deckSwitchDialog?: ReactNode;
 }) {
-  const serverT = useTranslations("ServerOverview");
   const navigationT = useTranslations("AppShell.navigation");
   const accountT = useTranslations("Account.panel");
   const logoutPending = useRef(false);
@@ -138,6 +141,7 @@ export function StartScreen({
       style={backgroundStyle}
     >
       {audioLab}
+      {informationDialog}
       <header className="topbar" ref={topbarRef}>
         <div className="topbarStatusGroup">
           <AppBrand {...brand} />
@@ -153,6 +157,7 @@ export function StartScreen({
         <ConnectionStatus
           text={statusText}
           state={badgeState ?? connection}
+          information={information}
           reportOptions={{
             csrf: reportCsrf,
             publicReporting,
@@ -164,6 +169,7 @@ export function StartScreen({
         <ServerOverview
           beta={privateInternetBeta}
           betaSummary={overviewSummary}
+        onAnnouncement={onAnnouncement}
           playersTarget={!blocked && entryTab === "games" ? playersTarget : null}
           historyTarget={!blocked && entryTab === "games" ? historyTarget : null}
           csrf={publicReporting === false ? undefined : reportCsrf}
@@ -234,17 +240,12 @@ export function StartScreen({
             connection={connection}
           />
         ) : null}
-        {(!blocked || notice) && (
+        {noticeSurface}
+        {!blocked && (
           <div
             className={`entryContent workspaceSurface ${entryTab === "decks" ? "deckEntryContent" : ""}`}
           >
-            {notice ? <div className="notice entryNotice" role="status">
-              {notice}
-              {onDismissNotice ? <button className="button" type="button" onClick={onDismissNotice}>
-                {serverT("close")}
-              </button> : null}
-            </div> : null}
-            {blocked ? null : entryTab === "games" ? (
+            {entryTab === "games" ? (
               <div className="serverOverviewGamesLayout">
                 <div ref={setPlayersTarget} className="serverOverviewPlayersSlot" />
                 <div ref={setHistoryTarget} className="serverOverviewHistorySlot" />

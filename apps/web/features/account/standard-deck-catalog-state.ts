@@ -305,3 +305,12 @@ export function standardDeckCatalogStatusView(
     showRecoveryHint: error !== undefined && state.attempt >= 2,
   };
 }
+
+/** History must distinguish an actual successful refresh from a usable cached
+ * catalogue whose refresh failed. Starting a request does not settle it. */
+export function standardDeckCatalogNotice(state: StandardDeckCatalogState) {
+  if (state.refreshing) return "pending";
+  if (state.lastError) return state.hasUsableCatalog ? "cachedFailure" : "failure";
+  if (state.phase === "ready" && state.loadedAt) return "loaded";
+  return "pending";
+}

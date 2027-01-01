@@ -153,3 +153,136 @@
     bottom: calc(144px + env(safe-area-inset-bottom));
   }
 }
+
+/* The common information window overlays the board without changing its layout. */
+.informationDialogOverlay {
+  z-index: 225;
+}
+.informationDialogPanel {
+  width: min(520px, 100%);
+}
+.informationDialogHeader {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 8px 12px;
+  border-bottom: 1px solid var(--line);
+}
+.informationTab {
+  min-width: 0;
+  white-space: normal;
+  border-color: transparent;
+  border-radius: 0;
+  background: transparent;
+  color: var(--muted);
+}
+.informationTab[aria-pressed="true"] {
+  border-bottom: 3px solid var(--ok);
+  color: var(--text);
+}
+.informationDialogClose {
+  margin-left: auto;
+  flex-shrink: 0;
+}
+.informationDialogBody {
+  padding: 16px;
+  display: grid;
+  gap: 12px;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+.informationSummary {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+.informationSummary span, .informationPlayer small {
+  color: var(--muted);
+}
+.informationPlayers {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px;
+}
+.informationPlayer {
+  min-width: 0;
+  overflow-wrap: anywhere;
+  display: grid;
+  gap: 5px;
+  padding: 12px;
+  border: 1px solid var(--line);
+  border-left: 3px solid var(--line);
+  background: var(--panel-soft);
+  border-radius: 6px;
+}
+.informationPlayer.side-corp { border-left-color: var(--corp-status-accent); }
+.informationPlayer.side-runner { border-left-color: var(--runner-zone-accent); }
+.informationMatchId {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+}
+.informationMatchId code {
+  flex: 1 1 160px;
+  min-width: 0;
+  overflow-wrap: anywhere;
+  user-select: all;
+}
+.informationTechnical { display: grid; gap: 6px; }
+.informationTechnical > div { display: flex; gap: 8px; }
+.informationTechnical dd { margin: 0; }
+.informationDialogBody > details {
+  padding-top: 12px;
+  border-top: 1px solid var(--line);
+}
+.informationDialogBody > details summary { cursor: pointer; }
+@media (max-width: 480px) {
+  .informationDialogOverlay { padding: 6px; }
+  .informationDialogPanel { max-height: calc(100dvh - 12px); }
+  .informationDialogBody { padding: 12px; }
+  .informationPlayer { padding: 8px; }
+}
+@media (pointer: coarse) {
+  .informationDialogHeader .button, .informationDialogBody .button {
+    min-height: 44px;
+    min-width: 44px;
+  }
+}
+
+.informationFilters {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+.informationFilters .button { white-space: normal; }
+.informationFilters [aria-pressed="true"] { border-color: var(--ok); }
+.informationDialogBody h3, .informationDialogBody h4 { margin: 8px 0; }
+.informationHistoryItem {
+  display: grid;
+  grid-template-columns: minmax(0, 112px) minmax(0, 1fr);
+  gap: 8px;
+  padding: 10px 0;
+  border-top: 1px solid var(--line);
+}
+.informationHistoryItem > div { display: grid; gap: 4px; justify-items: start; min-width: 0; }
+.informationHistoryItem time, .informationHistoryItem small { color: var(--muted); font-size: 12px; }
+.noticeHistoryText { display: flex; align-items: flex-start; gap: 6px; }
+.noticeHistoryText svg { flex-shrink: 0; }
+.informationHistoryItem.error svg, .informationHistoryItem.critical svg { color: var(--danger); }
+.informationHistoryItem.warning svg { color: var(--credit); }
+.informationHistoryItem.success svg { color: var(--ok); }
+.informationProblemState { font-size: 13px; }
+@media (max-width: 480px) {
+  .informationHistoryItem { grid-template-columns: minmax(0, 72px) minmax(0, 1fr); }
+}
+@media (max-width: 480px), (pointer: coarse) and (max-width: 736px) {
+  .informationDialogOverlay { padding: 6px; }
+  .informationDialogPanel {
+    width: 100%;
+    height: calc(100dvh - 12px);
+    max-height: calc(100dvh - 12px);
+  }
+}

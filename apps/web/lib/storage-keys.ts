@@ -33,3 +33,5 @@ export const PROFILE_SECTIONS_STORAGE_KEY = "netgrid.profileSections.v1";
 
 export const SEALED_PENDING_REQUEST_STORAGE_KEY =
   "netgrid.sealedPendingRequest.v1";
+
+export const NOTICE_HISTORY_STORAGE_KEY = "netgrid.tab-notice-history.v1";

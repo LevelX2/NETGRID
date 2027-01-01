@@ -1,5 +1,6 @@
 "use client";
 
+import { useEffect } from "react";
 import { useTranslations } from "use-intl/react";
 import { AI_DETAIL_INFORMATION_STORAGE_KEY } from "./ai-detail-information-setting";
 import * as keys from "../../lib/storage-keys";
@@ -33,30 +34,39 @@ const areas: Record<string, keyof typeof messages.Settings.storage.areas> = {
 
 export function PreferenceStorageNotice({
   issues,
+  onObserve,
+  onResolved,
 }: {
   issues: readonly PreferenceStorageIssue[];
+  onObserve?(cause: string, text: string): void;
+  onResolved?(cause: string): void;
 }) {
   const t = useTranslations("Settings.storage");
+  const descriptions = issues.map((issue) => ({
+    issue, cause: `preference:${issue.key}:${issue.operation}`,
+    text: t(`${issue.operation}Failed`, { setting: t(`areas.${areas[issue.key] ?? "other"}`) }),
+  }));
+  const descriptionKey = JSON.stringify(descriptions.map(({cause,text}) => [cause,text]));
+  useEffect(() => {
+    for (const { cause, text } of descriptions) onObserve?.(cause, text);
+  }, [descriptionKey, onObserve]);
   if (!issues.length) return null;
   return (
     <section className="notice" role="alert" aria-label={t("title")}>
       <strong>{t("title")}</strong>
-      {issues.map((issue) => {
-        const area = areas[issue.key] ?? "other";
+      {descriptions.map(({ issue, cause, text }) => {
         return (
           <div key={issue.key}>
             <p>
-              {t(`${issue.operation}Failed`, {
-                setting: t(`areas.${area}`),
-              })}
+              {text}
             </p>
-            <button type="button" className="button" onClick={issue.retry}>
+            <button type="button" className="button" onClick={() => { if (issue.retry()) onResolved?.(cause); }}>
               {t("retry")}
             </button>
             {issue.operation === "parse" && issue.reset ? (
               <>
                 <p className="meta">{t("resetHint")}</p>
-                <button type="button" className="button" onClick={issue.reset}>
+                <button type="button" className="button" onClick={() => { if (issue.reset?.()) onResolved?.(cause); }}>
                   {t("reset")}
                 </button>
               </>
