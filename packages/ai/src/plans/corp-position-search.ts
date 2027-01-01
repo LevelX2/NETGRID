@@ -342,6 +342,7 @@ export function positionOutlooks(
       : undefined,
     collection === "competition",
     fairComparison ? forecast.compareDefense : undefined,
+    fairComparison && collection === "competition",
   );
   forecast.windows?.set(before, wait);
   const heads = entries.map((e) => {
@@ -465,7 +466,9 @@ export function positionOutlooks(
   // existing leaf merely because its parent was visited earlier.
   const pendingProjects = reviewProject ? new Map<number, Node>() : undefined;
   const laterProjects: Node[] = [];
-  const holdEnds = new Map<number, HoldAlternative[]>();
+  // Siblings share the exact same prefix object. Two payments under
+  // one root can lead to different hands and different defense bills.
+  const holdEnds = new WeakMap<Move[], HoldAlternative[]>();
   const queues: Node[][] = entries.map((e, root) => [
     {
       root,
@@ -518,8 +521,8 @@ export function positionOutlooks(
     const q: CorpTurnStep = n.move.project();
     // The ordinary queue runs first. Reuse its exact native endings
     // instead of spending more transitions outside the shared budget.
-    if (!n.installReview && n.path.length === 1)
-      holdEnds.get(n.root)?.push({ step: n.path[0]!, end: q });
+    if (!n.installReview && n.path.length)
+      holdEnds.get(n.steps)?.push({ step: n.path.at(-1)!, end: q });
     let comparison:
       | { incomeComparison: InstallComparison }
       | { fortComparison: InstallComparison }
@@ -528,7 +531,7 @@ export function positionOutlooks(
       n.installReview && q.known
         ? n.installReview(
             q,
-            holdEnds.get(n.root)!,
+            holdEnds.get(n.steps)!,
             observation
               ? (record) => {
                   comparison =
@@ -643,6 +646,7 @@ export function positionOutlooks(
         : undefined,
       collection === "competition",
       fairComparison ? forecast.compareDefense : undefined,
+      fairComparison && collection === "competition",
     );
     // Spend the shared branch on the still exposed central first. Only the
     // projected owner review can admit the move. Its own endpoint prices
@@ -704,6 +708,29 @@ export function positionOutlooks(
       !entries[n.root]!.binding.need &&
       (emptyFort || head.type === "gain_credit") &&
       steps.slice(1).every((step) => step.type === "gain_credit");
+    // Require a genuine increase of unrestricted cash at every step.
+    // A delegated payment or a preparation has its own beneficiary.
+    const receiptPath =
+      fairComparison &&
+      collection === "competition" &&
+      view.own.clicks === 1 &&
+      !entries[n.root]!.operation &&
+      !entries[n.root]!.recipient &&
+      rootOffer.economyEffect?.kind === "receipt" &&
+      rootOffer.economyEffect.timing === "immediate" &&
+      rootOffer.economyEffect.net > 0 &&
+      steps.every((step, i) => {
+        const prior = steps[i - 1];
+        return (
+          (step.type === "gain_credit" ||
+            step.type === "play_operation" ||
+            step.activation === "payout") &&
+          step.cashAfter - (step.restrictedAfter ?? 0) >
+            (prior
+              ? prior.cashAfter - (prior.restrictedAfter ?? 0)
+              : before.cash)
+        );
+      });
     const options = (noContinuationValue ? [] : continuations)
       .flatMap((move) => {
         const { source, type, server } = move;
@@ -1001,15 +1028,10 @@ export function positionOutlooks(
         // financing. Its original approval does not carry over.
         const afterFreeIncome =
           collection === "competition" &&
-          !n.path.length &&
           (fairComparison
-            ? rootOffer.economyEffect?.kind === "receipt" &&
-              rootOffer.economyEffect.timing === "immediate" &&
-              rootOffer.economyEffect.net > 0 &&
-              (head.type === "gain_credit" ||
-                head.type === "play_operation" ||
-                q.activation === "payout")
-            : (head.type === "gain_credit" || head.type === "play_operation") &&
+            ? receiptPath
+            : !n.path.length &&
+              (head.type === "gain_credit" || head.type === "play_operation") &&
               rootOffer.role === "economy" &&
               rootOffer.provider === "economy") &&
           entries[n.root]!.binding.need === null &&
@@ -1062,7 +1084,7 @@ export function positionOutlooks(
             newAgenda
               ? (review) => {
                   installReview = review;
-                  if (!holdEnds.has(n.root)) holdEnds.set(n.root, []);
+                  if (!holdEnds.has(steps)) holdEnds.set(steps, []);
                 }
               : undefined,
           );
@@ -1075,7 +1097,7 @@ export function positionOutlooks(
           if (refusal !== null) {
             b.review.refused.push({
               type,
-              depth: 2,
+              depth: steps.length + 1,
               provider: "score",
               reason: refusal,
             });
@@ -1089,6 +1111,7 @@ export function positionOutlooks(
               move,
               financed,
               path: [
+                ...n.path,
                 { source, server, matches: move.matches, provider: "score" },
               ],
             };

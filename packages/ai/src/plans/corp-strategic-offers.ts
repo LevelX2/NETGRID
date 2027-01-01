@@ -10,6 +10,7 @@ import { currentLegalActionsById } from "../actions/current-legal-action";
 import { hasCorpActionRiskProjection, readCorpActionRiskProjection } from "../corp/defense/corp-action-risk-projection";
 import { currentIceSaleConsequences } from "../corp/defense/corp-ice-liquidation";
 import { isCorpOpeningTurnSerial } from "../runtime/corp-opening-rush";
+import { scoreObjective } from "../corp/score/score-alternatives";
 import { economyAlternative } from "../corp/economy/economy-alternatives";
 import { actionClickCost, actionCreditCost } from "../runtime/action-cost";
 import type { CorpFundingOrder } from "./corp-funding-orders";
@@ -146,6 +147,7 @@ function details(
   source: CorpStrategySources,
   h: TurnPlanningHeadCandidate,
   order: CorpFundingOrder | undefined,
+  independent: boolean,
 ) {
   const { domain: d, input } = source;
   const root = strategicRole(h.rootPlanModuleId);
@@ -267,6 +269,7 @@ function details(
       score: score
         ? {
             phase: score.phase,
+            ...(independent ? { objective: scoreObjective(score) } : {}),
             points: score.agendaPoints,
             closeout: score.sameTurnCloseout,
             advances: score.conversion?.remainingAdvancementClicks ?? null,
@@ -506,7 +509,7 @@ function rootActivation(
 export function describeStrategyLine(
   s: CorpStrategySources,
   line: TurnRemainderSearchLine,
-  compareEconomy = false,
+  independent = false,
 ) {
   const steps = line.steps.map((step) => {
     const o = s.offers.find((x) => x.head.candidateId === step.candidateId);
@@ -525,7 +528,12 @@ export function describeStrategyLine(
   const a = currentStep(s, h);
   const iceSale = currentIceSaleConsequences(s.input, a);
   const order = s.funding.get(h.candidateId);
-  const { target, facts, recipient, remoteSlots } = details(s, h, order);
+  const { target, facts, recipient, remoteSlots } = details(
+    s,
+    h,
+    order,
+    independent,
+  );
   const server =
     target ??
     (typeof a.payload?.serverId === "string" ? a.payload.serverId : null);
@@ -538,7 +546,7 @@ export function describeStrategyLine(
           ? server
           : "remote";
   const service =
-    compareEconomy && h.moduleId === "corp.economy" && h.executorParentNeedId
+    independent && h.moduleId === "corp.economy" && h.executorParentNeedId
       ? s.domain.economyNeeds.find(
           (n) =>
             n.kind === "parent_funding" &&
@@ -594,7 +602,7 @@ export function describeStrategyLine(
       provider,
       site: kind,
       investment: order?.kind ?? a.type,
-      ...(compareEconomy
+      ...(independent
         ? {
             economyEffect: economyAlternative(
               s.input.playerView,

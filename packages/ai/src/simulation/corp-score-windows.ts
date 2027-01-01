@@ -10,12 +10,8 @@ import {
 import { singleRdCombination } from "../corp/defense/rd-point-window";
 import { forecastScoreRez } from "../corp/defense/score-rez-outlook";
 import { visibleInstalledRoot } from "../runtime/visible-server-cards";
-import { agendaTerms, restrictedRezSource } from "./corp-draw-runner-window";
-import {
-  scoreSchedule,
-  scoringTurns,
-  type ScoreSchedule,
-} from "./corp-score-schedule";
+import { agendaTerms, scoreBudget } from "../corp/score/score-alternatives";
+import { scoreSchedule, type ScoreSchedule } from "./corp-score-schedule";
 
 // Requote only a completed Engine endpoint. This routine has no access to
 // actual subsequent actions, hidden cards or even the identities of draws.
@@ -30,23 +26,9 @@ export function forecastScoreWindows(
 ): ScoreSchedule[] | null {
   if (!window?.complete) return null;
   const view = window.projectedView;
-  if (
-    view.activeSide !== "runner" ||
-    view.timingPoint !== "runner_action.main" ||
-    view.stateVersion <= input.playerView.stateVersion ||
-    view.own.corpEndTurnCreditObligation?.creditsDue ||
-    restrictedRezSource(view)
-  )
-    return null;
-  const turns = view.own.corpFutureFlexibleClicks;
-  const draws = scoringTurns(view);
-  if (!turns || draws === undefined) return null;
-  const current: AiDecisionInput = {
-    ...input,
-    playerView: { ...view, legalActions: [], publicEvents: [] },
-    legalActions: [],
-    eventTail: [],
-  };
+  const budget = scoreBudget(input, view);
+  if (budget.status === "open") return null;
+  const { current, turns, draws, gainDebt } = budget;
   const ledger: AgendaRezLedger = new WeakMap();
   const notes: AgendaRiskNotes | undefined = reviewOffense
     ? new WeakMap()
@@ -74,7 +56,7 @@ export function forecastScoreWindows(
         free,
         turns,
         draws,
-        view.own.corpCreditGainDebt ?? 0,
+        gainDebt,
       );
       const first = risk.servers.find(
         (s) => s.serverId === site.id,

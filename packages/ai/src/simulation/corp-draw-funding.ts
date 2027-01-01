@@ -3,7 +3,7 @@ import {
   compareDrawWindows,
   type DrawComparison,
 } from "./corp-draw-comparison";
-import { restrictedRezSource } from "./corp-draw-runner-window";
+import { restrictedRezSource } from "../corp/score/score-alternatives";
 import type { AiDecisionInput, GameState, LegalAction } from "@netgrid/shared";
 import { agendaOfferBehindIce } from "../plans/corp-agenda-after-ice";
 import { scoreProtectionRunnerFacts } from "../corp/defense/score-protection-runner-facts";
