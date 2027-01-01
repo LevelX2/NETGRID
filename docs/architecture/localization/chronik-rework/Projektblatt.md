@@ -41,8 +41,8 @@ Journal bleibt vollständig; es wird nicht durch die sichtbare Chronik ersetzt.
 | Gesamtgoal | Das persistente Gesamtgoal wurde vom Nutzer gelöscht. Die weitere Umsetzung erfolgt über den ausdrücklich neu beauftragten Dot-Paketzyklus; kein paralleles lokales Umsetzungsgoal |
 | Gesonderter Paketzyklus | Wiederaufnahme über den bestehenden 30-Minuten-Zyklus. Genau eine P2-Einheit für Dot, lokale Gegenprüfung und Rückintegration durch Codex. [Kernziel und Reihenfolge](#vorrang-für-gemeinsame-ergebnisbausteine-und-rückbau) führen vor dem weiteren Familienausbau. |
 | Letzte vollständig abgenommene sichtbare Chronikfunktion | CHR-06b.16 A: atomare öffentliche Heap→Rig-Installation im bestehenden direkten Installationsbeleg. Tatsächliche Quell-RFG, Aktivierung, Installationszahlung einschließlich Null, Host- und Zielplatzierung stehen einmal im gemeinsamen Ergebnislistenpfad; unabhängige Folgen bleiben erhalten. Drei Produktreviews und Paketabschluss unabhängig bestanden. Nach den aktuellen main-Abgleichen dieselben 40 Native-/Shared- und 41 Webfälle erneut grün; strikte 17/12 Einstiege mit 2462/2739 Dateien ohne Diagnose. [Nachweise und Grenzen](Messung.md). |
-| Aktuelles Arbeitspaket | CHR-05a.3 führt die Ausgabe von Installation, Preis und Ziel zusammen und baut die ersetzten Sonderzweige ab. Letzter abgenommener Produktstand ist [CHR-06b.16](https://chatgpt.com/space/page_fc882ae143008191a6106c35dc64306d), mit ae5d873 integriert und gesichert. |
-| Produktumfang | Nach main-Abgleich: 138 Modell-TS/TSX-Dateien ohne Tests, 28298 physische Zeilen. Seit 28.219: +79 eigenes CHR-06b.16 und 0 fremder Main-Anteil; +2621 gegenüber Ursprung 25.677. Eigenes Produkt: 26 Pfade +587/−130; Tests/Fixtures: vier Pfade +844/−6. Dokumentation getrennt. Keine Gesamtreduktion; [Messung](Messung.md). |
+| Aktuelles Arbeitspaket | [CHR-05a.3](https://chatgpt.com/space/page_803eb82dcb5081919fbe2d9513f8fb32) bündelt Karte und tatsächlichen Installationspreis für drei Verbraucher und ICE-/Untertyp-Ausgabe für zwei. Heap-Aktivierung und Installationszahlung bleiben getrennt. 51 gezielte Webtests bei Dot und lokal grün, darunter die bezahlte Stack-Installation auf verdecktes ICE an Remote-Position 2 ohne öffentliche Kartenidentität. Die gezielte strikte Typprüfung meldet auf Basis und Lieferung dieselben zehn Sprachtypfehler außerhalb der Änderung. Als Nächstes folgen Zahlungszweck und Mischen in CHR-05a.4. |
+| Produktumfang | Seit `ae5d873` entfielen drei doppelte Ausgabekörper. Das Webmodell wächst durch Hilfsfunktionen und Aufrufe um vier physische Zeilen (+12/−8) auf 28.302 in 138 TS/TSX-Dateien ohne Tests, +2.625 gegenüber dem Ursprung. Andere Produktschichten, Hilfen und Kataloge unverändert, Tests +52/−2. Paket 1 von 3 bis zur regulären Architekturprüfung. Die geforderte Gesamtreduktion steht aus. [Messung](Messung.md). |
 | Gesamtabdeckung | Offen; zusätzliche Familien, Pilot-Gesamtabnahmen, Bediennachweise, Modusrückbau und Abschlussaudit dürfen nicht aus Einzelpaketen abgeleitet werden |
 
 
@@ -760,7 +760,9 @@ weniger übertragene Daten noch kürzere Laufzeit.
   Folgeauftragsrechte. Ein Nutzerstopp hat Vorrang.
 
 Das gelöschte Gesamtgoal wird nicht als lokaler Direktauftrag fortgeführt.
-Dot erhält nur die jeweils ausdrücklich eingegrenzte Einheit.
+Die Pause ist aufgehoben. Dot bearbeitet jede von Codex auf Auftragsseite und
+Liste als BEREIT/P2 freigegebene Chronik-Einheit selbstständig. Erst nach
+lokaler Abnahme und Sicherung gibt Codex die nächste Einheit frei.
 PRs und Veröffentlichungen außerhalb der ausdrücklich beauftragten normalen
 GitHub-Sicherung bleiben ausgeschlossen. Worktree- und Reviewregeln gelten weiter.
 

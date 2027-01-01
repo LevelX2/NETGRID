@@ -307,7 +307,9 @@ it.each(["de", "en", "fr"] as const)(
       expect(fullResult.actionUse).toBeDefined();
       expect(lines.filter(line=>line.text===translate("resultList.paid",{amount:1}))).toHaveLength(1);
       expect(lines.some(line=>line.cardDefinitionIds.includes(351)&&line.cardDefinitionIds.includes(1236))).toBe(true);
-      expect(lines.some(line=>line.text.includes(translate("details.searchInstalled",{credits:0})))).toBe(true);
+      const priceIndex=lines.findIndex(line=>line.key==="search:progress");
+      expect(lines[priceIndex]).toEqual({key:"search:progress",text:`${titles[1236]!.title} ${translate("details.searchInstalled",{credits:0})}`,cardDefinitionIds:[1236]});
+      expect(lines.slice(0,priceIndex).some(line=>line.key==="search:found")).toBe(true);
       expect(lines.some(line=>line.pending)).toBe(false);
       const twinPlan=chronicleSequencePresentation(eventsAtPilot(twinInstalled,side),titles,locale);
       const twinList=[...twinPlan.resultLists.listsByAnchor.values()].flat().find(p=>p.startId===7)!;
@@ -432,6 +434,15 @@ it.each(["de", "en", "fr"] as const)(
               fr: "pile mélangée",
             }[locale],
           );
+        }
+        if (state === installed || state === secondInstalled) {
+          const id=state===secondInstalled?668:351, credits=state===secondInstalled?2:4;
+          const searchPlan=chronicleSequencePresentation(events,titles,locale);
+          const result=[...searchPlan.resultLists.listsByAnchor.values()].flat().find(plan=>plan.steps[0]?.step.part.receipt.kind==="revealedSearchInstall")!;
+          const rows=formatChronicleResultList(result,titles,translate).resultLines!;
+          const priceIndex=rows.findIndex(line=>line.key==="search:progress");
+          expect(rows[priceIndex]).toEqual({key:"search:progress",text:`${titles[id]!.title} ${translate("details.searchInstalled",{credits})}`,cardDefinitionIds:[id]});
+          expect(rows.slice(0,priceIndex).some(line=>line.key==="search:found")).toBe(true);
         }
         if ([both, secondInstalled, bothKept, neither].includes(state)) {
           for (const id of [351, 668])

@@ -6,6 +6,7 @@ import {
   stripRunnerGripReturnPrimary,
   hasDirectHeapInstallPrimary, readDirectStackInstallIndependentFacts, stripDirectStackInstallPrimary,
   type CardDefinitionId,
+  type DirectStackInstallTarget,
   type ChronicleSequence,
   type ChronicleStep,
   type MatchEventId,
@@ -342,6 +343,10 @@ export function directStackInstallLocalActionUse(event:ChoiceEvent,t?:ChronicleT
   if(!hasDirectStackInstallClaim(event)||p.actor!=="runner"||(p.actionType!==undefined&&p.actionType!==event.type))return;
   return actionUseFromPayload(p,t);
 }
+function addDirectInstallTarget(add:(key:string,text:string,ids?:CardDefinitionId[])=>void,target:DirectStackInstallTarget|null|undefined,t:ChronicleTranslate,cards?:PublicCardPresentationsById) {
+  if(target?.kind==="ice")add("direct:target",t("resultList.directTargetAt",{target:exposedInstalledPosition(target.serverId,"ice",target.position-1,t)+(target.definitionId===undefined?"":` (${cardName(target.definitionId,cards,t)})`)}),target.definitionId===undefined?[]:[target.definitionId]);
+  else if(target?.kind==="subtype")add("direct:target",t("details.installedProgramSubtype",{subtype:t(`details.subtype_${target.subtype}`)}));
+}
 function directHeapRows(event:ChoiceEvent,t:ChronicleTranslate,cards?:PublicCardPresentationsById):ChronicleResultLine[]{
   const facts=directHeapFacts(event),rows:ChronicleResultLine[]=[];
   const add=(key:string,text:string,cardDefinitionIds:CardDefinitionId[]=[])=>rows.push({key,text,cardDefinitionIds});
@@ -362,8 +367,7 @@ function directHeapRows(event:ChoiceEvent,t:ChronicleTranslate,cards?:PublicCard
     const {definitionId,host,target}=facts.movement;
     add("direct:installed",t("resultList.directHeapInstalled",{program:cardName(definitionId,cards,t)}),[definitionId]);
     if(host)add("direct:host",t("resultList.directHostedAt",{host:cardName(host.definitionId,cards,t),zone:host.zone,position:host.position}),[host.definitionId]);
-    if(target?.kind==="ice")add("direct:target",t("resultList.directTargetAt",{target:exposedInstalledPosition(target.serverId,"ice",target.position-1,t)+(target.definitionId===undefined?"":` (${cardName(target.definitionId,cards,t)})`)}),target.definitionId===undefined?[]:[target.definitionId]);
-    else if(target?.kind==="subtype")add("direct:target",t("details.installedProgramSubtype",{subtype:t(`details.subtype_${target.subtype}`)}));
+    addDirectInstallTarget(add,target,t,cards);
   }
   return rows;
 }
@@ -986,6 +990,8 @@ export function formatChronicleResultList(plan: ResultListPlan, cards: PublicCar
   const rows = new Map<string, ChronicleResultLine>();
   const add = (key: string, text: string, ids: CardDefinitionId[] = [], pending = false) =>
     rows.set(key, { key, text, cardDefinitionIds: ids, ...(pending && { pending:true }) });
+  const addInstalledPrice = (key: string, id: CardDefinitionId, credits: number) =>
+    add(key, `${cardName(id,cards,t)} ${t("details.searchInstalled",{credits})}`,[id]);
   for (const {step, event} of plan.steps) {
     const receipt=step.part.receipt, p=event.publicPayload;
     const prefix = `${step.event.historyRevision}:${step.event.eventId}`;
@@ -1039,10 +1045,8 @@ export function formatChronicleResultList(plan: ResultListPlan, cards: PublicCar
       else if(facts.phase==="target")add("direct:progress",t("resultList.directTarget"),[],true);
       else if(facts.phase==="installed"||facts.phase==="unavailable"){
         if(facts.phase==="installed"){
-          add("direct:progress",`${cardName(facts.definitionId,cards,t)} ${t("details.searchInstalled",{credits:facts.creditsPaid})}`,[facts.definitionId]);
-          const target=facts.target;
-          if(target?.kind==="ice")add("direct:target",t("resultList.directTargetAt",{target:exposedInstalledPosition(target.serverId,"ice",target.position-1,t)+(target.definitionId===undefined?"":` (${cardName(target.definitionId,cards,t)})`)}),target.definitionId===undefined?[]:[target.definitionId]);
-          else if(target?.kind==="subtype")add("direct:target",t("details.installedProgramSubtype",{subtype:t(`details.subtype_${target.subtype}`)}));
+          addInstalledPrice("direct:progress",facts.definitionId,facts.creditsPaid);
+          addDirectInstallTarget(add,facts.target,t,cards);
         }else add("direct:progress",t("resultList.directUnavailable"));
         if(facts.reserveSpent!==undefined&&facts.reserveReturned!==undefined)add("direct:reserve",t("resultList.directReserve",{spent:facts.reserveSpent,returned:facts.reserveReturned}));
         add("direct:shuffle",t("details.searchShuffled"));
@@ -1071,7 +1075,7 @@ export function formatChronicleResultList(plan: ResultListPlan, cards: PublicCar
         else if (phase === "declined") add("search:progress",t("details.searchKept"));
         else if (phase === "installed" && "targetDefinitionId" in facts && isCardDefinitionId(facts.targetDefinitionId) && "installCredits" in facts && typeof facts.installCredits === "number") {
           const id = facts.targetDefinitionId;
-          add("search:progress",`${cardName(id,cards,t)} ${t("details.searchInstalled",{credits:facts.installCredits})}`,[id]);
+          addInstalledPrice("search:progress",id,facts.installCredits);
         } else if (phase === "empty" || phase === "searched") rows.delete("search:progress");
       }
     }
@@ -1094,7 +1098,7 @@ export function formatChronicleResultList(plan: ResultListPlan, cards: PublicCar
         if (facts.phase === "trash_prevention") add("stackReveal:progress",t("resultList.stackRevealProtection",{card:cardName(id,cards,t)}),[id],true);
         else if (facts.phase === "memory") add("stackReveal:progress",t("resultList.stackRevealMemory",{card:cardName(id,cards,t)}),[id],true);
         else if (facts.phase === "installed") {
-          add("stackReveal:progress",`${cardName(id,cards,t)} ${t("details.searchInstalled",{credits:facts.installCredits})}`,[id]);
+          addInstalledPrice("stackReveal:progress",id,facts.installCredits);
           add("stackReveal:shuffle",t("details.searchShuffled"));
           if (facts.backupDefinitionId !== undefined) add("stackReveal:disposition",t("resultList.stackRevealSourceBackup",{backup:cardName(facts.backupDefinitionId,cards,t)}),[facts.backupDefinitionId]);
           else add("stackReveal:disposition",t(facts.selfTrashed?"resultList.stackRevealSourceTrashed":"resultList.stackRevealSourceRemains"));

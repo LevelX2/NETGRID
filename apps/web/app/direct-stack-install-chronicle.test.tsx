@@ -1,6 +1,6 @@
 import {listPublicCardViews} from "@netgrid/cards/server";
 import {getLegalActions,getPlayerView,replayEvents,hashState} from "@netgrid/engine";
-import {publicEventIdentity,type GameState,type PublicGameEvent} from "@netgrid/shared";
+import {publicEventIdentity,readDirectStackInstallReceipt,type GameState,type PublicGameEvent} from "@netgrid/shared";
 import {createTranslator} from "use-intl/core";
 import {IntlProvider} from "use-intl/react";
 import {renderToStaticMarkup} from "react-dom/server";
@@ -13,6 +13,7 @@ import {corpArchivesRecoveryFixture} from "../../../packages/engine/src/test-fix
 import {publicChronicleCardDefinitionIds} from "../features/chronicle/chronicle-public-card-ids";
 import {directHeapRequiredRunFixture,directHeapInstallFixture,directHeapHostTargetPosition,directHeapSubtypePaymentPosition,heapActivationOffers,heapOfferMatches,heapActivationApply} from "../../../packages/engine/src/test-fixtures/direct-heap-install-fixtures";
 import {directNormalInstallFixture} from "../../../packages/engine/src/test-fixtures/direct-stack-install-fixtures";
+import {putCorpRootInRemote,putCorpIceOnServer} from "../../../packages/engine/src/test-fixtures/mechanic-smoke-fixtures";
 import {apply,offer,paid,pick,ready,search} from "../../../tests/chrysalid-matrix/recombinant-source-code/fixture";
 import {ChroniclePanel} from "../features/chronicle/ChroniclePanel";
 import {chronicleDeliveries} from "../features/chronicle/model/chronicle-deliveries";
@@ -159,6 +160,44 @@ it.each(["de","en","fr"] as const)("direct Stack: full independent native phases
   const cut=[events[1]!,events[3]!],diags:D[]=[{event:cut[0]!,code:"missing_start"},{event:cut[1]!,code:"step_gap"}];
   u.structured(cut,[{title:source,rows:u.result(226,2)},{title:source,rows:u.result(266,1)}],diags);
   u.panel(cut,side,[...u.result(266,1),...u.result(226,2)],[source,source],[],diags);
+ }
+},30_000);
+
+// Synthetically prepared position, then native LegalActions/Choice, public receipts and replay.
+it.each(["de","en","fr"] as const)("direct Stack: actual paid remote position 2 without concealed ICE identity (%s)",locale=>{
+ const prepared=ready({credits:20,targetProgram:138});
+ putCorpRootInRemote(prepared.s,594);
+ putCorpIceOnServer(prepared.s,"r1",590);
+ const hidden=putCorpIceOnServer(prepared.s,"r1",589);
+ expect(prepared.s.corp.servers.find(s=>s.id==="r1")?.ice[1]).toBe(hidden);
+ expect(prepared.s.cardInstances[hidden]!.rezzed).toBe(false);
+ const f=search(prepared),opened=pick(f.searched,[f.expensive]);
+ const option=opened.pendingChoice!.options.find(o=>o.installIceId===hidden)!;
+ expect(option).toBeDefined();
+ const after=apply(opened,offer(opened,"runner",a=>a.type==="resolve_choice"),{choiceId:opened.pendingChoice!.choiceId,selectedOptionIds:[option.id]});
+ expect(after.runner.rig.programs).toContain(f.expensive);
+ const replay=replayEvents(f.s,after.eventLog.slice(f.s.eventLog.length));
+ expect(replay.ok).toBe(true);expect(replay.actualFinalStateHash).toBe(hashState(after));
+ const u=ui(locale),head=u.heading(1068,"played"),source=u.heading(1068,"source");
+ const target=row("direct:target",u.t("resultList.directTargetAt",{target:u.t("details.installedPosition",{server:`${u.t("server.remote")} 1`,area:"ice",position:2})}));
+ const final=u.result(138,7,[2,0]);final.splice(1,0,target);
+ for(const side of sides){
+  const events=project(after,f.s,side),last=events.at(-1)!;
+  const part=last.publicPayload.chronicleParts!.find(p=>p.receipt.kind==="directStackInstall")!;
+  const receipt=readDirectStackInstallReceipt(last,part);
+  expect(receipt).toMatchObject({phase:"installed",definitionId:138,creditsPaid:7,target:{kind:"ice",serverId:"r1",position:2}});
+  const binding=receipt?.phase==="installed"?receipt.target:undefined;
+  expect(binding).toEqual({kind:"ice",serverId:"r1",position:2});
+  expect(publicChronicleCardDefinitionIds(last)).not.toContain(589);
+  const rows=[...u.returned,...final];
+  u.structured(events,[{title:head,rows,ordinal:1}],[]);
+  u.direct(last,side,{title:source,rows:final});
+  u.panel(events,side,rows,[head],[1],[],undefined,project(replay.state,f.s,side));
+  for(const mode of modes){
+   const html=u.render(events,side,mode);
+   expect(html).not.toContain(u.card(589));
+   expect(html).not.toContain(hidden);
+  }
  }
 },30_000);
 
