@@ -316,7 +316,7 @@ $PlanFile = Join-Path $PlanDir 'publication-plan.json'
 $Plan = Get-Content -Raw $PlanFile | ConvertFrom-Json
 $PlanSha = (Get-FileHash -LiteralPath $PlanFile -Algorithm SHA256).Hash.ToLowerInvariant()
 if ($Backup.planSha256 -cne $PlanSha) { throw 'Falscher Sicherungsnachweis' }
-$Backup | Select-Object report, planSha256, manifestSha256, copiedFiles, copiedBytes, cloudSpace, results
+$Backup | Select-Object report, planSha256, manifestSha256, copiedFiles, copiedBytes, backupSize, results
 ```
 
 Der lokale Plan (`status: local-only`) bindet je Bestand den neuen festen
@@ -346,28 +346,30 @@ der Index zählt ebenfalls.
 
 ### Inkrementelle Paketsicherung
 
-Voraussetzungen sind Windows 11 mit der Windows-Schnittstelle
-[StorageProviderQuotaUI](https://learn.microsoft.com/en-us/uwp/api/windows.storage.provider.storageproviderquotaui?view=winrt-26100),
-der angemeldete persönliche OneDrive-Client, PowerShell 7 und die
-integrierte Windows PowerShell 5.1 für den Zugriff auf Windows Runtime.
-Für die optional beauftragte Wiederherstellung muss Platz für die vollständigen Archive,
-entpackten Inhalte und beide Ansichten vorhanden sein.
+Die Sicherung benötigt Windows 11, PowerShell 7 und den angemeldeten
+persönlichen OneDrive-Client. Der registrierte persönliche Ordner,
+`OneDriveConsumer` und die Zuordnung zum aktuellen Windows-Benutzer müssen
+übereinstimmen. Für eine gesondert beauftragte Wiederherstellungsprobe
+muss lokal Platz für die Archive, die entpackten Inhalte und beide
+Ansichten vorhanden sein.
 
-Vor der ersten Änderung in OneDrive prüfen `assets:stage-publication` und
-`assets:backup` automatisch den freien Cloudspeicher. Der registrierte
-persönliche Ordner, `OneDriveConsumer` und die Zuordnung zum aktuellen
-Windows-Benutzer müssen übereinstimmen. Das Skript liest Gesamtbelegung
-und Kontingent direkt beim Speicheranbieter aus. Es benötigt weder
-Computer Use noch eine zusätzliche Anmeldung.
+Vor dem Kopieren prüfen `assets:stage-publication` und `assets:backup`,
+ob der gesamte Ordner `NETGRID/Sicherungen/Bildbestand` nach der Sicherung
+höchstens **100 GB (100.000.000.000 Byte)** umfasst. Es zählen die
+logischen Dateigrößen aller Unterordner einschließlich älterer Sicherungen
+und die zusätzlich benötigten Dateien einschließlich Plan, Indizes und
+Sicherungsliste. Ein vorhandenes Archiv zählt einmal, auch wenn mehrere
+Pläne darauf verweisen. Separate Dateikopien zählen jeweils mit ihrer Größe.
+Die Prüfung liest für die Größenberechnung nur Dateimetadaten. Eine
+Kontingentabfrage bei OneDrive entfällt.
 
-Der lokale Nachweis enthält unter `cloudSpace` den Bedarf in Byte
-(`requiredBytes`) und den gemeldeten freien Platz (`availableBytes`).
-Es zählen nur fehlende Dateien einschließlich Plan, Indizes und Liste.
-Bei `--verify-only` oder ohne neue Dateien entfällt die Abfrage und
-`cloudSpace` ist `null`. Bei fehlenden oder ungültigen Werten, inaktivem
-Anbieter oder zu wenig Platz bricht der Lauf vor dem Kopieren ab.
-Nach Behebung den vorhandenen Plan wie unten beschrieben wiederaufnehmen.
-Die Abfrage reserviert keinen Platz. Die Synchronisierung muss vor der Veröffentlichung bestätigt sein.
+Der lokale Nachweis enthält unter `backupSize` den bisherigen Umfang
+(`existingBytes`), den Zuwachs (`requiredBytes`), die Summe (`totalBytes`)
+und die Grenze (`limitBytes`). Bei Überschreitung oder unlesbarem Bestand
+bricht der Lauf vor dem Kopieren ab. Eine reine Wiederherstellungsprobe
+mit `--verify-only` bleibt möglich und liefert `backupSize: null`.
+Nur eine bestätigte Synchronisierung erlaubt die Veröffentlichung.
+Bei einem Abbruch nach Behebung der Ursache denselben Plan wieder aufnehmen.
 
 Unter `NETGRID/Sicherungen/Bildbestand` liegt je Plan ein eigener Ordner
 `paket-<Plan-SHA-256>` mit Plan, Indizes und `sicherungsumfang.json`.

@@ -16,7 +16,10 @@ import {
 import os from "node:os";
 import path from "node:path";
 import { test } from "node:test";
-import { backupPublication } from "./lib/card-asset-backup.mjs";
+import {
+  backupPublication,
+  checkBackupSize,
+} from "./lib/card-asset-backup.mjs";
 import { prepareCardAssetPublication } from "./prepare-card-asset-publication.mjs";
 import {
   bindingsSchema,
@@ -265,10 +268,6 @@ function fixture(t) {
   return { parent, root, dirs, pack, entry, prepare, snapshot, stage };
 }
 
-function testQuota() {
-  return { totalBytes: 1_000_000_000, usedBytes: 100, providerState: "InSync" };
-}
-
 async function backupFixture(t) {
   const f = fixture(t);
   const game = await f.pack("game", "g0", gameCard(f.root, "alpha", colors));
@@ -285,7 +284,6 @@ async function backupFixture(t) {
     planFile,
     planSha: hash(readFileSync(planFile)),
     inventory: { game: g.current, production: p.current },
-    readCloudQuota: testQuota,
     waitForSync: async (paths) => {
       assert.ok(paths.length >= 3);
       assert.ok(paths.every(existsSync));
@@ -294,85 +292,56 @@ async function backupFixture(t) {
   return { f, plan, options };
 }
 
-test("private backup: check incremental cloud space before writing, including a missing manifest on resume", async (t) => {
-  const { options, f } = await backupFixture(t);
-  const measured = await backupPublication({
-    ...options,
-    base: path.join(f.parent, "measured"),
+test("private backup: allow exactly 100 GB across all folders, reject one byte more", async (t) => {
+  const { options } = await backupFixture(t);
+  const { base } = options;
+  put(base, "archives/older.zip", Buffer.alloc(17));
+  put(base, "prior/game/index.json", Buffer.alloc(3));
+  const requiredBytes = 100_000_000_000 - 20;
+  assert.deepEqual(checkBackupSize(base, requiredBytes), {
+    existingBytes: 20,
+    requiredBytes,
+    totalBytes: 100_000_000_000,
+    limitBytes: 100_000_000_000,
   });
-  const required = measured.copiedBytes;
-  const withFree = (free) => ({
-    ...options,
-    readCloudQuota: () => ({
-      totalBytes: required + 50,
-      usedBytes: required + 50 - free,
-      providerState: "Syncing",
-    }),
-  });
-  await assert.rejects(backupPublication(withFree(required - 1)), {
+  assert.throws(() => checkBackupSize(base, requiredBytes + 1), {
     message:
-      "card_asset_backup_invalid:quota_insufficient:required=" +
-      required +
-      ":available=" +
-      (required - 1),
+      "card_asset_backup_invalid:size_limit:existing=20:required=99999999981:limit=100000000000",
   });
-  assert.equal(existsSync(options.base), false);
-  const exact = await backupPublication(withFree(required));
-  assert.deepEqual(exact.cloudSpace, {
-    requiredBytes: required,
-    availableBytes: required,
-  });
+});
+
+test("private backup: count only the missing manifest on resume", async (t) => {
+  const { options } = await backupFixture(t);
+  const first = await backupPublication(options);
+  assert.equal(first.backupSize.existingBytes, 0);
+  assert.equal(first.backupSize.totalBytes, first.copiedBytes);
   const manifest = path.join(
     options.base,
-    exact.folder,
+    first.folder,
     "sicherungsumfang.json",
   );
   const size = readFileSync(manifest).length;
   rmSync(manifest);
-  await assert.rejects(
-    backupPublication(withFree(size - 1)),
-    /quota_insufficient/,
-  );
-  assert.equal(existsSync(manifest), false);
-  const resumed = await backupPublication(withFree(size));
+  const resumed = await backupPublication(options);
   assert.equal(resumed.copiedFiles, 1);
   assert.equal(resumed.copiedBytes, size);
-  assert.equal(resumed.manifestSha256, exact.manifestSha256);
+  assert.equal(resumed.backupSize.existingBytes, first.copiedBytes - size);
+  assert.equal(resumed.backupSize.totalBytes, first.copiedBytes);
+  assert.equal(resumed.manifestSha256, first.manifestSha256);
+  const unchanged = await backupPublication(options);
+  assert.equal(unchanged.backupSize.requiredBytes, 0);
+  assert.equal(unchanged.backupSize.totalBytes, first.copiedBytes);
 });
 
-test("private backup: unavailable, invalid or offline quota leaves OneDrive untouched", async (t) => {
-  const { options } = await backupFixture(t);
-  for (const [readCloudQuota, reason] of [
-    [undefined, /quota_required/],
-    [
-      () => {
-        throw Error("quota_unavailable");
-      },
-      /quota_unavailable/,
-    ],
-    [() => null, /quota_invalid/],
-    [() => ({ ...testQuota(), totalBytes: 0 }), /quota_invalid/],
-    [() => ({ ...testQuota(), usedBytes: -1 }), /quota_invalid/],
-    [() => ({ ...testQuota(), usedBytes: "0" }), /quota_invalid/],
-    [
-      () => ({ ...testQuota(), totalBytes: Number.MAX_SAFE_INTEGER + 1 }),
-      /quota_invalid/,
-    ],
-    [
-      () => ({ ...testQuota(), providerState: "Offline" }),
-      /quota_provider_not_ready/,
-    ],
-    [
-      () => ({ ...testQuota(), usedBytes: 1_000_000_001 }),
-      /quota_insufficient/,
-    ],
-  ]) {
-    await assert.rejects(
-      backupPublication({ ...options, readCloudQuota }),
-      reason,
-    );
-    assert.equal(existsSync(options.base), false);
-  }
+test("private backup: refuse redirected nested folders before writing", async (t) => {
+  const { options, f } = await backupFixture(t);
+  const other = path.join(f.parent, "other");
+  mkdirSync(other);
+  mkdirSync(options.base);
+  symlinkSync(other, path.join(options.base, "redirect"), "junction");
+  await assert.rejects(backupPublication(options), /redirect/);
+  assert.deepEqual(readdirSync(options.base), ["redirect"]);
+  assert.deepEqual(readdirSync(other), []);
 });
 
 test("private backup: both kinds, legacy ZIP reuse by digest, resume without a draft and cold verification", async (t) => {
@@ -388,9 +357,8 @@ test("private backup: both kinds, legacy ZIP reuse by digest, resume without a d
   );
   put(f.dirs.game, "private.txt", Buffer.from("do not copy"));
   const proof = await backupPublication(options);
-  assert.equal(proof.cloudSpace.requiredBytes, proof.copiedBytes);
-  options.readCloudQuota = () =>
-    assert.fail("read-only runs must not request quota");
+  assert.equal(proof.backupSize.requiredBytes, proof.copiedBytes);
+  assert.equal(proof.backupSize.existingBytes, a.byteSize);
   assert.deepEqual(
     proof.results.map((r) => [r.kind, r.bindings]),
     [
@@ -432,6 +400,7 @@ test("private backup: both kinds, legacy ZIP reuse by digest, resume without a d
   assert.equal(proof.restoredFrom, null);
   const restored = await backupPublication(verify);
   assert.equal(restored.restoredFrom, "synchronized-folder");
+  assert.equal(restored.backupSize, null);
   assert.deepEqual(restored.results, proof.results);
   await assert.rejects(
     backupPublication({ ...verify, manifestSha: "0".repeat(64) }),
@@ -511,7 +480,7 @@ test("private backup: a real publication delta retains prior ZIPs, adding only n
   assert.equal(restored.restoredFrom, "synchronized-folder");
   assert.equal(second.restoredFrom, null);
   assert.equal(second.results[0].bindings, 3);
-  assert.equal(second.cloudSpace.requiredBytes, second.copiedBytes);
+  assert.equal(second.backupSize.requiredBytes, second.copiedBytes);
   assert.equal(
     second.copiedBytes,
     update.releases[0].uploadByteSize +
@@ -1052,23 +1021,11 @@ test("7a: actual publication CLI uses both real synthetic manifest collectors, n
   const drive = {
     user: base,
     base,
-    readCloudQuota: testQuota,
     waitForSync: (files) => assert.ok(files.every(existsSync)),
   };
-  await assert.rejects(
-    runBackup(
-      [...args.slice(0, -1), path.join(f.parent, "full-drive")],
-      () => ({
-        ...drive,
-        readCloudQuota: () => ({ ...testQuota(), usedBytes: 1_000_000_000 }),
-      }),
-    ),
-    /quota_insufficient/,
-  );
-  assert.equal(existsSync(base), false);
   const verified = await runBackup(args, () => drive);
-  assert.equal(verified.cloudSpace.availableBytes, 999_999_900);
-  assert.equal(verified.cloudSpace.requiredBytes, verified.copiedBytes);
+  assert.equal(verified.backupSize.totalBytes, verified.copiedBytes);
+  assert.equal(verified.backupSize.requiredBytes, verified.copiedBytes);
   assert.equal(
     verified.planSha256,
     hash(readFileSync(path.join(out, "publication-plan.json"))),

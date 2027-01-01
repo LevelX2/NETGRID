@@ -101,8 +101,9 @@ Pressemeldung kann die sichtbare Schnittkante einer Fotomontage mehr erzählen.
    Freigabe abgleichen.
 5. **Sichern und veröffentlichen.** Nach dem
    [Veröffentlichungsablauf](../../runbooks/card-asset-publication.md)
-   den konkreten Plan freigeben lassen. Freien Cloudspeicher prüfen,
-   nur fehlende Dateien sichern und die Synchronisierung bestätigen.
+   den konkreten Plan freigeben lassen. Der gesamte Sicherungsordner darf
+   einschließlich der neuen Dateien höchstens 100 GB umfassen. Nur fehlende
+   Dateien sichern und die Synchronisierung bestätigen.
    Die neuen Uploads mit dem Plan abgleichen, veröffentlichen und die
    GitHub-Attestierung prüfen. Nur auf ausdrücklichen Auftrag eine
    Rücksicherung oder einen vollständigen Erstbezug durchführen.
