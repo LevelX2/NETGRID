@@ -1,3 +1,4 @@
+import { actionCreditCost } from "../../mechanics/action-cost";
 import { isPublicHeapInstallCard, reportDirectHeapInstall } from "../hidden-zone/direct-stack-install-chronicle";
 import { isPlayedRunnerPrepSource } from "../../mechanics/played-runner-prep-source";
 import { startCorpArchivesIceHostRez } from "../rez/corp-archives-ice-host-rez";
@@ -125,7 +126,7 @@ export function configureCardRuntimeBootstrap() {
       legalAction.payload?.targetDefinitionId !==
         definitionFor(state, target).id ||
       legalAction.payload.operationRezCreditCost !==
-        candidate.costs.reduce((sum, cost) => sum + (cost.credits ?? 0), 0)
+        actionCreditCost(candidate)
     )
       throw new Error("OPERATION_REZ_TARGET_QUOTE_INVALID");
     executeRezCard(runtimePorts.rezCardHost(state), target, false, candidate, {
@@ -406,10 +407,7 @@ export function configureCardRuntimeBootstrap() {
         0,
         Math.floor(Number(legalAction.payload?.xValue ?? 0)),
       );
-      const paidCredits = legalAction.costs.reduce(
-        (sum, cost) => sum + Math.max(0, Math.floor(cost.credits ?? 0)),
-        0,
-      );
+      const paidCredits = actionCreditCost(legalAction);
       const creditsBeforePayment = state.corp.credits + paidCredits;
       const upperBound =
         input.amountKind === "bounded_x_by_rez_cost_min_one"

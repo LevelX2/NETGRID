@@ -1,3 +1,4 @@
+import { actionClickCost, actionCreditCost } from "../../mechanics/action-cost";
 import { maintenanceDiscountPreparations } from "./maintenance-discount-preparation";
 import {
   runnerMaintenancePayment,
@@ -136,14 +137,8 @@ export function visibleRunnerNormalMaintenancePreparationQuote(
             rewardSourceDefinitionId: reward.sourceDefinitionId,
             amount: reward.amount,
             repairCost: {
-              clicks: repair.costs.reduce(
-                (sum, cost) => sum + (cost.clicks ?? 0),
-                0,
-              ),
-              credits: repair.costs.reduce(
-                (sum, cost) => sum + (cost.credits ?? 0),
-                0,
-              ),
+              clicks: actionClickCost(repair),
+              credits: actionCreditCost(repair),
             },
             fundingSourceCredits,
             creditsAfterRepair: paid.runner.credits,

@@ -1,3 +1,4 @@
+import { actionClickCost, actionCreditCost } from "../mechanics/action-cost";
 import { CORP_MAINTENANCE_PAIR_STRAIN_REPAIR } from "./play/corp-maintenance-pair-strain-repair";
 import { corpOperationOrigin } from "../mechanics/corp-operation-origin";
 import type { GameState, LegalAction, PlayerAction } from "@netgrid/shared";
@@ -56,8 +57,8 @@ export function currentCorpRepairOperationBinding(
         )
       : undefined;
   const cost = {
-    clicks: action.costs.reduce((n, c) => n + (c.clicks ?? 0), 0),
-    credits: action.costs.reduce((n, c) => n + (c.credits ?? 0), 0),
+    clicks: actionClickCost(action),
+    credits: actionCreditCost(action),
   };
   if (
     definition.type !== "operation" ||

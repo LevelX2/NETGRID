@@ -1,3 +1,4 @@
+import { actionCreditCost } from "../../mechanics/action-cost";
 import {
   isForcedGripRevealEffect,
   privateForcedGripRevealReceipt,
@@ -234,10 +235,7 @@ export function buildEventWithHost(
       actionContext.programSwapInstallCredits =
         legalAction.runnerProgramSwapQuote
           ? legalAction.runnerProgramSwapQuote.installCredits
-          : previousState.pendingRunnerProgramSwap!.installAction.costs.reduce(
-              (sum, cost) => sum + (cost.credits ?? 0),
-              0,
-            );
+          : actionCreditCost(previousState.pendingRunnerProgramSwap!.installAction);
     }
   }
   const approachDiscountChanges = publicNextApproachRezDiscountChanges(

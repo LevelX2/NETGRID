@@ -1,3 +1,4 @@
+import { actionClickCost } from "../../mechanics/action-cost";
 import { corpOperationOrigin } from "../../mechanics/corp-operation-origin";
 import type {
   GameState,
@@ -112,7 +113,7 @@ export function visibleMaintenanceIncomeRepairQuote(
   if (!operation && !executeMaintenanceAction(prepared, action))
     throw Error("income_repair_execution_unbound");
   const currentCost = {
-    clicks: action.costs.reduce((n, c) => n + (c.clicks ?? 0), 0),
+    clicks: actionClickCost(action),
     credits: state[side].credits - prepared[side].credits,
   };
   if (

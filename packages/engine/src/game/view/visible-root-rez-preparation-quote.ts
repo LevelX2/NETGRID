@@ -1,3 +1,4 @@
+import { actionClickCost, actionCreditCost } from "../../mechanics/action-cost";
 import { quoteRootRunStartMovement } from "./root-run-start-movement-preparation";
 import type {
   CorpRootRezPreparationQuote,
@@ -173,8 +174,8 @@ export function visibleRootRezPreparationQuote(
   if (installing && !projectInstallation)
     throw Error("root_rez_preparation_installation_owner_missing");
   const installCost = installation?.cost ?? {
-    clicks: action.costs.reduce((n, c) => n + (c.clicks ?? 0), 0),
-    credits: action.costs.reduce((n, c) => n + (c.credits ?? 0), 0),
+    clicks: actionClickCost(action),
+    credits: actionCreditCost(action),
   };
   const unsupportedInstallCosts =
     installing && action.costs.some((c) => !closed(c, ["credits", "clicks"]));
@@ -230,7 +231,7 @@ export function visibleRootRezPreparationQuote(
       )) ||
     (!installing &&
       quote.finalCredits !==
-        action.costs.reduce((sum, c) => sum + (c.credits ?? 0), 0))
+        actionCreditCost(action))
   )
     throw Error("root_rez_preparation_current_cost_unbound");
   const base = { ...binding, sourceRezCredits: quote.finalCredits };
@@ -515,7 +516,7 @@ export function visibleEconomyRootInstallationPrice(
     complete: true,
     payable,
     rezCredits,
-    installCredits: action.costs.reduce((sum, c) => sum + (c.credits ?? 0), 0),
+    installCredits: actionCreditCost(action),
     ...(payable
       ? { generalCreditsAfterSetup: corpGeneralCreditAvailability(projected) }
       : {}),

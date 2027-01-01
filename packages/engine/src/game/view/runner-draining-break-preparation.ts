@@ -1,3 +1,4 @@
+import { actionCreditCost } from "../../mechanics/action-cost";
 import { cardImplementationForDefinitionId } from "../../card-implementations/registry";
 import { STRENGTH_BOUND_STEALTH_TRASH } from "../run/strength-bound-stealth-trash";
 import type { GameState, LegalAction } from "@netgrid/shared";
@@ -44,7 +45,7 @@ export function runnerDrainingBreakPreparation(
     total = 0;
   // Player still gets ordinary legal offers with no quote beyond this bound.
   for (let count = 1; count <= 12; count++) {
-    total += pump.costs.reduce((sum, c) => sum + (c.credits ?? 0), 0);
+    total += actionCreditCost(pump);
     const after = projectLegalActionTransitionForQuote(current, pump).state;
     if (
       after.activeSide !== "runner" ||

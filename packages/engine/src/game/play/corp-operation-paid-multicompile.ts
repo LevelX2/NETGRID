@@ -1,3 +1,4 @@
+import { actionCreditCost } from "../../mechanics/action-cost";
 import { corpOperationOrigin, scoredAgendaHostedOperationIds } from "../../mechanics/corp-operation-origin";
 import {
   corpIceRezPaymentBalance,
@@ -66,8 +67,6 @@ type Installed = {
   installCredits: number;
   rezzedOnInstall: boolean;
 };
-const credits = (action: LegalAction) =>
-  action.costs.reduce((sum, c) => sum + (c.credits ?? 0), 0);
 const validMain = (state: GameState) =>
   state.activeSide === "corp" &&
   state.timingPoint === "corp_action.main" &&
@@ -406,7 +405,7 @@ function stepChoices(
               placedServerId: row.server.id,
               definitionId: definition.id,
               installCredits: row.installCredits,
-              rezCredits: credits(action),
+              rezCredits: actionCreditCost(action),
               rezSignature: rezSignature(action),
               ...(funding ? { funding } : {}),
             });
@@ -460,7 +459,7 @@ function applyStep(
     const root = definitionFor(state, step.cardId).type !== "ice";
     const action = availableRez(state, hosts, step.cardId, root, sourceId).find(
       (a) =>
-        rezSignature(a) === step.rezSignature && credits(a) === step.rezCredits,
+        rezSignature(a) === step.rezSignature && actionCreditCost(a) === step.rezCredits,
     );
     if (!action) throw Error("multicompile_rez_price_changed");
     executeRez(state, hosts, action, root, step.funding);

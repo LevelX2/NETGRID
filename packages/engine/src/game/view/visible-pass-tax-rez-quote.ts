@@ -1,3 +1,4 @@
+import { actionCreditCost } from "../../mechanics/action-cost";
 import type {
   CardInstanceId,
   GameState,
@@ -84,7 +85,7 @@ export function visibleCorpPassTaxRezQuote(
     targetServerId: server.id,
     stateVersion: state.stateVersion,
     runId: run.runId,
-    rezCredits: action.costs.reduce((n, c) => n + (c.credits ?? 0), 0),
+    rezCredits: actionCreditCost(action),
     creditsPerPass: amount,
     remainingPasses,
     remainingPassCredits: remainingPasses * amount,

@@ -1,3 +1,4 @@
+import { actionCreditCost } from "../../mechanics/action-cost";
 import type {
   CardDefinitionId,
   CardInstanceId,
@@ -123,7 +124,7 @@ export function resumeSwappedIceRez(state: GameState, build: RezOffers): void {
           metadata: {
             targetCardInstanceId: rez.source,
             targetDefinitionId: definitionFor(state, rez.source).id,
-            creditCost: rez.costs.reduce((sum, c) => sum + (c.credits ?? 0), 0),
+            creditCost: actionCreditCost(rez),
             optionKind: "rez",
           },
         }),

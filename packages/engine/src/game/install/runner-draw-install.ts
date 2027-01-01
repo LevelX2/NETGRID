@@ -1,3 +1,4 @@
+import { actionCreditCost } from "../../mechanics/action-cost";
 import { engineCardByDefinitionId } from "@netgrid/cards/engine";
 import { CHRONICLE_START_SLOTS } from "@netgrid/shared";
 import { createChronicleFlowCursor } from "../../mechanics/chronicle-flow-cursor";
@@ -147,7 +148,7 @@ export function resumeRunnerDrawInstall(
         targetCardInstanceId: String(install.payload?.cardId),
         targetDefinitionId:
           state.cardInstances[String(install.payload?.cardId)]!.definitionId,
-        creditCost: install.costs.reduce((n, c) => n + (c.credits ?? 0), 0),
+        creditCost: actionCreditCost(install),
         installPoolCreditCost: quotePoolCost(state, install),
         optionKind:
           install.payload?.runnerProgramTrashBeforeInstall === true

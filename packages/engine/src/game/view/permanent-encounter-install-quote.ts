@@ -1,3 +1,4 @@
+import { actionCreditCost } from "../../mechanics/action-cost";
 import {
   CORP_FORT_RUN_REZ_SUPPORT_KIND,
   readCorpSuccessfulRunInterventionSource,
@@ -119,7 +120,7 @@ export function permanentEncounterInstallQuote(
   if (!exchange?.complete)
     return unknown(exchange?.reason ?? "rez_exchange_unavailable");
   const rezzed = projectLegalActionTransitionForQuote(installed, rez).state;
-  const rezCredits = rez.costs.reduce((sum, c) => sum + (c.credits ?? 0), 0);
+  const rezCredits = actionCreditCost(rez);
   if (
     installationQuotePrivateBoundaryCrossed(installed, rezzed, cardId) ||
     rezzed.pendingChoice ||

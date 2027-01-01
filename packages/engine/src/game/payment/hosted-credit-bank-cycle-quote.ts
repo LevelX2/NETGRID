@@ -1,3 +1,4 @@
+import { actionClickCost, actionCreditCost } from "../../mechanics/action-cost";
 import {
   corpCreditGainDebtRemaining,
   settleCorpCreditGainDebt,
@@ -124,14 +125,8 @@ export function quoteCorpHostedCreditBankCycle(
     )
   )
     return undefined;
-  const setupCreditCost = action.costs.reduce(
-    (sum, cost) => sum + (cost.credits ?? 0),
-    0,
-  );
-  const headClicks = action.costs.reduce(
-    (sum, cost) => sum + (cost.clicks ?? 0),
-    0,
-  );
+  const setupCreditCost = actionCreditCost(action);
+  const headClicks = actionClickCost(action);
   if (
     headKind === "rez"
       ? headClicks !== 0

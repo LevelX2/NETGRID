@@ -1,3 +1,4 @@
+import { actionCreditCost } from "../../mechanics/action-cost";
 import { printedDefinitionFor as definitionFor } from "../state/printed-card-definition";
 import { runnerInstalledCardIds } from "../../mechanics/runner-installed-cards";
 import { totalPublicRunnerIcebreakerCounters } from "../../ability-engine/public-runner-icebreaker-counters";
@@ -755,11 +756,7 @@ export function payRunStartTaxCredits(
 ): RunTaxPaymentResult {
   if (typeof legalAction.payload?.runStartTaxCredits !== "number")
     return { handled: false, paid: false, amount: 0 };
-  const taxCredits = legalAction.costs.reduce(
-    (sum, cost) =>
-      sum + (Number.isInteger(cost.credits) ? (cost.credits ?? 0) : 0),
-    0,
-  );
+  const taxCredits = actionCreditCost(legalAction);
   const payment =
     taxCredits > 0
       ? payRunnerRunStartCreditAmount(host, taxCredits, legalAction)
@@ -791,10 +788,7 @@ export function payJackOutAdditionalCost(
   legalAction: LegalAction,
   payload: NonNullable<LegalAction["payload"]>,
 ): JackOutCostPaymentResult {
-  const jackOutAdditionalCost = legalAction.costs.reduce(
-    (sum, cost) => sum + (cost.credits ?? 0),
-    0,
-  );
+  const jackOutAdditionalCost = actionCreditCost(legalAction);
   if (jackOutAdditionalCost > 0) {
     const payment = spendRunnerRunCredits(
       host,
@@ -916,10 +910,7 @@ export function payEncounterSubroutineRunCost(
   const declaredCost = Math.max(
     0,
     Math.floor(
-      (legalAction?.costs ?? []).reduce(
-        (sum, cost) => sum + (cost.credits ?? 0),
-        0,
-      ),
+      legalAction ? actionCreditCost(legalAction) : 0,
     ),
   );
   if (declaredPayment !== expectedPayment || declaredCost !== expectedPayment)

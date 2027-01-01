@@ -1,3 +1,4 @@
+import { actionCreditCost } from "../../mechanics/action-cost";
 import { conditionalIcebreakerStrengthSourceIds } from "../../ability-engine/icebreaker-strength-modifiers";
 import { corpOperationOrigin } from "../../mechanics/corp-operation-origin";
 import {
@@ -808,10 +809,7 @@ export function operationFreeRezRunQuotePayload(
     effect.counterType === "kludge"
       ? action.payload?.xValue
       : action.payload?.targetRezCost;
-  const creditCost = action.costs.reduce(
-    (sum, cost) => sum + (cost.credits ?? 0),
-    0,
-  );
+  const creditCost = actionCreditCost(action);
   if (
     !target ||
     target.rezzed ||
@@ -1250,7 +1248,7 @@ function postInstallFortProjectionContext(
   };
   const installCredits = choicePlacement
     ? choicePlacement.installCredits
-    : action.costs.reduce((sum, cost) => sum + (cost.credits ?? 0), 0);
+    : actionCreditCost(action);
   return { projected, server, binding, installCredits, choicePlacement };
 }
 

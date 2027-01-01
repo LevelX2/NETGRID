@@ -1,3 +1,4 @@
+import { actionCreditCost } from "../../mechanics/action-cost";
 import { cardImplementationForDefinitionId } from "../../card-implementations/registry";
 import {
   runnerMaintenancePayment,
@@ -18,7 +19,7 @@ export function expandRunnerMaintenancePayments(
   state: GameState,
   action: LegalAction,
 ): LegalAction[] {
-  const total = action.costs.reduce((sum, c) => sum + (c.credits ?? 0), 0);
+  const total = actionCreditCost(action);
   const sources = restrictedHostedCreditSourceIds(state, "normal_maintenance");
   if (sources.length === 0 || total === 0)
     return state.runner.credits >= total ? [action] : [];

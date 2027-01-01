@@ -1,3 +1,4 @@
+import { actionCreditCost } from "../../mechanics/action-cost";
 import { runnerTagAvoidanceRemaining } from "../damage/runner-tag-avoidance";
 import type {
   CardDefinition,
@@ -196,10 +197,7 @@ export function buildRunnerProgramSwapActions(
               ],
               memoryUsedAfterReturn: afterCost.runner.memoryUsed,
               memoryLimitAfterReturn: host.memory.runnerMemoryLimit(afterCost),
-              installCredits: install.costs.reduce(
-                (sum, c) => sum + (c.credits ?? 0),
-                0,
-              ),
+              installCredits: actionCreditCost(install),
             };
             return action;
           }),

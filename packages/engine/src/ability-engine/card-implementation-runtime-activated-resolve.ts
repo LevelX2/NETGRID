@@ -1,3 +1,4 @@
+import { actionCreditCost } from "../mechanics/action-cost";
 import type { ChronicleOutputContext } from "../mechanics/chronicle-output-context";
 
 import { discloseConcealedRunnerResource } from "../mechanics/concealed-runner-resource-exposure";
@@ -259,7 +260,7 @@ export function resolveActivatedCardImplementationAbility(
       if (
         !install ||
         install.source===initialMatch.cardId||state.cardInstances[install.source]?.definitionId!==legalAction.payload?.targetDefinitionId||
-        legalAction.payload?.installCostPaid!==install.costs.reduce((sum,c)=>sum+(c.credits??0),0)||
+        legalAction.payload?.installCostPaid!==actionCreditCost(install)||
         JSON.stringify(legalAction.costs.slice(1)) !==
           JSON.stringify(install.costs)
       )

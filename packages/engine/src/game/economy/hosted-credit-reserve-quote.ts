@@ -1,3 +1,4 @@
+import { actionCreditCost } from "../../mechanics/action-cost";
 import type { GameState, LegalAction } from "@netgrid/shared";
 import { cardImplementationForDefinitionId } from "../../card-implementations/registry";
 import { hostedCreditAdditionAmount } from "../../ability-engine/hosted-credit-amount";
@@ -103,7 +104,7 @@ export function withHostedCreditReservePreparation(
       )
     )
       return unknown();
-    installCredits = action.costs.reduce((n, c) => n + (c.credits ?? 0), 0);
+    installCredits = actionCreditCost(action);
     if (installCredits > projected.corp.credits) return unknown();
     spendCredits(projected, "corp", installCredits);
     removeFromAllZones(projected, id);

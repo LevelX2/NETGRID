@@ -1,3 +1,4 @@
+import { actionClickCost, actionCreditCost } from "../mechanics/action-cost";
 import type {
   GameState,
   LegalAction,
@@ -124,8 +125,8 @@ function quoteOrderedResourceEffects(
   )
     throw Error("runner_draw_tax_quote_action_unbound");
   const cost = {
-    clicks: action.costs.reduce((n, c) => n + (c.clicks ?? 0), 0),
-    credits: action.costs.reduce((n, c) => n + (c.credits ?? 0), 0),
+    clicks: actionClickCost(action),
+    credits: actionCreditCost(action),
   };
   const base = {
     schemaVersion: 1 as const,

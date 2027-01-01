@@ -1,3 +1,4 @@
+import { actionCreditCost } from "../../mechanics/action-cost";
 import { quoteCorpRootRezCost } from "../payment/corp-rez-cost";
 import { cardDefinitionForInstance } from "../../ability-engine/card-implementation-modifiers";
 import { placeAdvancementCounters } from "../counters/place-advancement-counters";
@@ -270,7 +271,7 @@ function targetRezProjection(
     return { targetRezQuoteComplete: false };
   return {
     targetRezQuoteComplete: true,
-    targetRezCredits: quote.costs.reduce((sum, c) => sum + c.credits!, 0),
+    targetRezCredits: actionCreditCost(quote),
   };
 }
 

@@ -1,3 +1,4 @@
+import { actionCreditCost } from "../../mechanics/action-cost";
 import type { ChronicleOutputContext } from "../../mechanics/chronicle-output-context";
 import { reportChronicleFlowCursor } from "../../mechanics/chronicle-flow-cursor";
 import { boundTurnStartTagRollOffer } from "../events/public-choice-context";
@@ -1420,7 +1421,7 @@ export function createPendingChoiceRuntimeHosts(
             execute: (iceId, candidate, origin) => {
               rezCard(deps.rezCardHost(state), iceId, false, candidate, { runContinuation: "none", originAction: origin });
               origin.payload = { ...origin.payload, iceRedistributionRezDefinitionId: deps.definitionFor(state, iceId).id,
-                iceRedistributionRezCredits: candidate.costs.reduce((sum, cost) => sum + (cost.credits ?? 0), 0) };
+                iceRedistributionRezCredits: actionCreditCost(candidate) };
               (origin.resolvedEffects ??= []).push(...(candidate.resolvedEffects ?? []));
             },
           });

@@ -1,3 +1,4 @@
+import { actionClickCost, actionCreditCost } from "../../mechanics/action-cost";
 import {
   engineCardByDefinitionId,
   runnerTrashCostReduction,
@@ -115,8 +116,8 @@ export function visibleRunnerTrashCostReductionQuote(
     ...binding,
     complete: true,
     sourceCost: {
-      clicks: action.costs.reduce((sum, cost) => sum + (cost.clicks ?? 0), 0),
-      credits: action.costs.reduce((sum, cost) => sum + (cost.credits ?? 0), 0),
+      clicks: actionClickCost(action),
+      credits: actionCreditCost(action),
     },
     creditsAfterInstall: prepared.runner.credits,
     clicksAfterInstall: prepared.runner.clicks,
