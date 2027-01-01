@@ -14514,7 +14514,17 @@
         "code": "TQ-27-F44",
         "url": "https://chatgpt.com/space/page_35d9effa29b8819197531c6a7b87207c",
         "title": "TQ-27-F44 · Werkzeuge und Root-Tests · Windows-Gast und Wiederherstellung",
-        "category": "release_cli_performance_bindung_fehlt"
+        "category": "teilabnahme_rest_offen",
+        "localPreparation": {
+          "date": "2027-01-01",
+          "branch": "codex/better-tests-f44-handoff-0101",
+          "helper": "scripts/test-windows-updater-rollback-sandbox.ps1",
+          "runbook": "docs/runbooks/windows-release-output.md#f44-marker-und-automatischer-rollback-über-den-echten-launcher",
+          "checks": "12 gezielte Helferfälle grün; echte Basis-/Zielmetadaten 1.0.14117/1.0.14118 lesend gebunden",
+          "remaining": "07/08: geeigneter veröffentlichter GitHub-Kandidat und tatsächlicher Launcher-/Marker-/Rollbacklauf einschließlich Rückbau",
+          "integratedMain": false,
+          "overallAcceptance": false
+        }
       }
     ],
     "evidence": "docs/Berichte/Better-Tests-Abgleich311/Altauftraege-Abgleich-3012/",
