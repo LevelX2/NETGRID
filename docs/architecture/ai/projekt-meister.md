@@ -838,7 +838,7 @@ ging. Deshalb beginnt die Prüfung bei der Entstehung der Alternativen.
 | --- | --- |
 | 1. [Alle zehn Module umstellen](#umstellung-aller-zehn-planmodule) | Für jedes Modul sind Oldboys Vorauswahl und Maestros Fachauskünfte in den tatsächlich benutzten Wegen getrennt und einzeln belegt. |
 | 2. [Vollständigkeit und Zusammenspiel prüfen](#gemeinsame-abnahme-aller-zehn-module) | Alle zehn Einzelabnahmen gelten auf demselben Stand. Auch bei konkurrierenden Plänen, über einen Zugwechsel und nach neuer Information stimmen die Auskünfte. |
-| 3. [Bewertung weiterentwickeln](#strategische-bewertung-an-gegenfällen-prüfen) | Erst jetzt prüfen, wie der [gemeinsame Vergleich](#wie-der-gemeinsame-vergleich-entscheidet) belegte Unterschiede in Zeit, Schutz, Ertrag und Risiko gewichtet. An gleichen Wegen die Wirkung der Bewertung isolieren. |
+| 3. [Bewertung weiterentwickeln](#bewertungsmatrix-nach-der-modulabnahme) | Die wesentlichen Stellungsunterschiede erfassen und neue Merkmale zunächst mit Gewicht null prüfen. Danach moderate Ausgangsgewichte an [Gegenfällen](#strategische-bewertung-an-gegenfällen-prüfen) vergleichen und schrittweise verfeinern. |
 | 4. Suche und Ausführung optimieren | Bei gleicher Bewertung zeigen, welche spielbaren Wege die Suche erreicht und welche Folge tatsächlich ausgeführt wird. Suchgrenze, neue Information, zulässige Neuplanung und verlorene Bindung auseinanderhalten. Antwortzeiten am neuen Stand prüfen. |
 | 5. Spielstärke messen | Erst bei belegter Wirkung in Entwicklungsstellungen über [Umfang und Zweck eines Spielvergleichs](#wann-lohnt-sich-eine-größere-serie) entscheiden. Eine große Serie setzt einen eigenen Auftrag voraus. |
 
@@ -1798,7 +1798,7 @@ Bewertung muss sich erklären lassen, unter welchen Bedingungen die
 bevorzugte Strategie ihren Vorteil verliert. Die
 [Prüfstellungen aus Manhunt Pressure Bureau gegen R&D Express](#manhunt-pressure-bureau-gegen-rd-express)
 dienen schon bei der gemeinsamen Modulabnahme dazu, fehlende Auskünfte
-zu finden. Erst danach folgt der Vergleich der Gewichte.
+zu finden. Danach zeigt die [Bewertungsmatrix](#bewertungsmatrix-nach-der-modulabnahme), welche Unterschiede Maestro bereits erkennt.
 
 1. **Die erste Abweichung finden.** Vom legalen Einstieg bis zum
    ausgeführten Schritt verfolgen, welche Fortsetzungen das Modul
@@ -1842,6 +1842,109 @@ die Fälle interessant, in denen vollständig beschriebene Alternativen
 wiederholt falsch eingeordnet werden. Dafür zählt, was die andere Wahl
 aus derselben Stellung bewirkt. Der spätere Sieger allein verrät das
 nicht.
+
+#### Bewertungsmatrix nach der Modulabnahme
+
+**Zuerst soll Maestro die spielerisch wichtigen Unterschiede erkennen.
+Danach stimmen wir ab, wie stark sie seine Wahl beeinflussen.** Die
+[gemeinsame Abnahme aller zehn Module](#gemeinsame-abnahme-aller-zehn-module)
+liefert dafür ausführbare Alternativen und Gegenfälle auf demselben Stand.
+Diesen Stand mit seinen bisherigen Gewichten als Referenz behalten.
+Die folgenden Schritte sind geplant.
+
+**1. Bestand und Lücken erfassen.** Die zwölf Bereiche des
+[Gesamtkatalogs](#strategischer-gesamtkatalog-als-zentrales-arbeitsprinzip)
+in beobachtbare Merkmale übersetzen. Für jede erreichbare Folgestellung
+zum gleichen Zeitpunkt eine Spalte vorsehen, für jedes Merkmal eine Zeile.
+Für jede Zeile vier Fragen beantworten.
+
+| Frage | Festzuhalten |
+| --- | --- |
+| Welchen Unterschied erfasst das Merkmal? | Spielzweck, Geltungsbereich, Frist und ein Gegenfall, in dem der Vorteil entfällt oder sich umkehrt |
+| Woher stammt der Wert? | Damalige Sicht, Quelle, zuständiges Modul, Berechnung und verbleibende Unsicherheit |
+| Wie groß ist der Unterschied? | Einheit, Wertebereich, Richtung, sinnvolle Grenzen und beobachtete Differenz zwischen den Alternativen |
+| Wo wirkt er bereits? | Einfluss auf Vorauswahl, Suche, Bewertung und Gleichstand, bisheriges Gewicht, tatsächlicher Punktebeitrag und Überschneidungen |
+
+Beim frühen Fortbau etwa die fehlende Brecherart, die billigste sichtbare
+Vorbereitung des Runners, die danach verbleibenden Klicks und den frühesten
+finanzierbaren Wertungszug nebeneinanderstellen. Dazu gehört, welcher
+Schutz vor HQ oder F&E beim Einsatz desselben ICE im Fort entfällt. Ein neues
+Fort, der Schutz einer Agenda und die dadurch frühere Wertung können
+dieselbe Wirkung beschreiben. Diese Wirkung nur einmal anrechnen.
+
+**2. Fehlende Merkmale zunächst mit Gewicht null erfassen.** Neue Werte
+für alle vergleichbaren Wege berechnen und in der privaten Diagnose
+gegenüberstellen. Vorteil, Nachteil und Gleichwertigkeit beziehen sich
+auf bekannte Werte. *Unbekannt* und *nicht anwendbar* getrennt ausweisen.
+Ein Gewicht von null bedeutet nur, dass ein gemessener Unterschied noch
+keine Punkte beiträgt. Bei fehlendem Wissen die offene Voraussetzung nennen.
+
+Mit und ohne Erfassung müssen bei gleicher Ausgangslage dieselben Wege
+zur Wahl stehen und Rangfolge, Gleichstände, Befehl und Zufallsverbrauch
+übereinstimmen. Gemeinsame Fakten pro Stellung wiederverwenden und den
+Mehraufwand in der Suche messen. An den
+[fünf Prüfstellungen aus TRQ 12](#fünf-prüfstellungen-aus-trq-12) und
+weiteren Deckfamilien prüfen, ob sich die erwarteten Unterschiede und
+Gegenfälle in den Werten zeigen. Bleiben spielerisch verschiedene Wege
+ununterscheidbar, zuerst die fehlende Auskunft oder Vorschau klären.
+Für den nächsten Schritt genügt eine belastbare Abdeckung der wesentlichen
+Entscheidungen. Verbleibende Lücken mit ihrer möglichen Wirkung benennen.
+
+**3. Eine ausgewogene Ausgangsgewichtung erproben.** Ein eingetretenes
+Spielende steht fest. Für einen als unvermeidbar bewerteten Ausgang
+müssen die möglichen Antworten geprüft sein. Bei bedingten Chancen
+getrennt ausweisen, ob ein Angriff bezahlbar ist, was er bei Erfolg
+einbringen kann und was über die Angriffswahl bekannt ist. Ein sicherer
+Siegzugriff im Archiv, eine bestimmte Karte unter fünf in HQ und mehrere
+benötigte Treffer in F&E verlangen unterschiedliche Annahmen. Die
+[bestehende Rechnung für F&E](#verhältnismäßigkeit-des-fe-schutzes)
+gilt nur unter den dort belegten Bedingungen.
+
+Für strategische Vorteile zunächst moderate, für kleine Fortschritte
+geringe Beiträge erproben. Maßstab ist die Punktedifferenz über den
+relevanten Wertebereich. Für jede Variante angeben, wie viele Klicks oder
+Credits einen Nachteil ausgleichen würden oder wie viel früher die Corp
+dafür werten müsste.
+Ein kleines Gewicht kann bei großen Messwerten oder vielen gleichgerichteten
+Merkmalen trotzdem die Wahl bestimmen.
+
+**Erste Gegenprobe zur Sieggefahr.** Die
+[Ausgangsskala](corp-linear-evaluation.md#wie-sich-die-gewichte-prüfen-lassen)
+setzt für einen möglichen gegnerischen Siegzugriff im Grundfall einmal
+−238 an. Zugleich kann der Beitrag eines eigenen möglichen Siegs im
+nächsten Zug von 52 auf 13 sinken. Beide Wirkungen einzeln und zusammen
+prüfen. Bei [TRQ 12, Entscheidung 40](#kristallwall-vor-dem-ersten-fort)
+ergibt allein die Änderung des ersten Betrags bei festgehaltenen Wegen
+und sonst gleichen Beiträgen folgende Nachrechnung.
+
+| Betrag des Abzugs | Kristallwall vor F&E | Vor HQ | Vor neuem Fort |
+| ---: | ---: | ---: | ---: |
+| 238 | 219,4 | 42,7 | −18,6 |
+| 100 | 81,4 | 42,7 | −18,6 |
+| 50 | 31,4 | 42,7 | −18,6 |
+| 0 | −18,6 | 42,7 | −18,6 |
+
+Sinkt der Betrag unter rund 61,3, führt unter diesen drei Orten HQ
+vor F&E. Selbst ohne Abzug bleibt das neue Fort hinter HQ. Daher zusätzlich
+prüfen, welchen Zeitgewinn das Fort ermöglicht, wie lange er anhält und
+ob er die eigene Wertung vorzieht. Die Tabelle zeigt die Empfindlichkeit
+der historischen Rangfolge. Sie legt kein neues Gewicht fest und sagt
+keine freie Entscheidung nach erneuter Suche voraus.
+
+**4. Gewichte schrittweise verfeinern.** Für jede fragliche Gewichtung
+den Umschlagpunkt und vorab festgelegte Gegenfälle vergleichen. Nach der
+Rechnung an festen Wegen die [beiden Einsatzstellen](corp-linear-evaluation.md#dasselbe-gewicht-kann-an-zwei-stellen-entscheiden)
+getrennt prüfen. Referenz, Änderung nur in der Suche, nur im gemeinsamen
+Vergleich und an beiden Stellen aus derselben Stellung ausführen.
+Festhalten, welche Fortsetzung zuerst wechselt, welche Aktion tatsächlich
+folgt und wo die Änderung schadet. Eine allgemeine Anpassung braucht
+denselben Befund in unabhängigen Deckfamilien.
+
+Erst danach kommen [größere Spielvergleiche](#voraussetzungen-für-einen-neuen-spielvergleich)
+und gegebenenfalls eine [automatisierte Optimierung](#phase-e--lernen)
+in Betracht. Entwicklungsfälle und ihre Varianten zusammenhalten.
+Die unabhängigen Kontrollpartien bleiben auch bei automatischer
+Feinjustierung von der Auswahl der Gewichte ausgeschlossen.
 
 ### Voraussetzungen für einen neuen Spielvergleich
 
