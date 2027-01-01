@@ -85,3 +85,38 @@ test("Portrait phones keep the tall view and offer no button", async ({
   await expect(page.locator(".boardViewToggle")).toHaveCount(0);
   await expect(page.locator("[data-wide]")).toHaveCount(0);
 });
+
+test("fort labels stay in place when Run becomes available", async ({
+  page,
+}) => {
+  await openCyberDeck(page);
+  const runs = page.getByTestId("server-run-action");
+  const positions = () =>
+    page
+      .locator(
+        ".fortHeader > :is(.zoneIdentityIcon, .fortNumber, .fortName, .fortDetail)",
+      )
+      .evaluateAll((labels) =>
+        labels.map((label) => {
+          const { x, y } = label.getBoundingClientRect();
+          return [label.className, x, y];
+        }),
+      );
+  for (const width of [1920, 1024, 768]) {
+    await page.setViewportSize({ width, height: 900 });
+    const state: DeckState = { side: "runner", boardView: "wide" };
+    await showDeck(page, state);
+    await expect(runs).toHaveCount(0);
+    await expect(
+      page.locator(".fortColumns[data-wide] .fortNumber"),
+    ).toHaveCount(2);
+    await expect(page.locator(".fortHeader .zoneIdentityIcon")).toHaveCount(3);
+    const before = await positions();
+    await showDeck(page, { ...state, runAvailable: true });
+    await expect(runs).toHaveCount(5);
+    expect(await positions()).toEqual(before);
+    await showDeck(page, state);
+    await expect(runs).toHaveCount(0);
+    expect(await positions()).toEqual(before);
+  }
+});
