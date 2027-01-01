@@ -17,7 +17,11 @@ import { RealEngineFixtureBuilder } from "../../evaluation/real-engine-fixture-b
 import { residentPlanPortfolioSnapshot } from "../../plans/resident-plan-portfolio-memory";
 import { buildAiDecisionInput } from "../../runtime/ai-decision-input";
 import { releaseAiMatchRuntime } from "../../runtime/match-runtime-memory";
-import { buildBoundedCorpPunishRouteRequests } from "./punish-route-quote-input";
+import { punishForAction } from "./punish-outlook";
+import {
+  withDecisionLocalCorpPunishRouteQuotes,
+  buildBoundedCorpPunishRouteRequests,
+} from "./punish-route-quote-input";
 import type { PunishState } from "./punish-types";
 
 const SCORCHED = 514;
@@ -40,13 +44,17 @@ function position(options: {
   cat?: "active" | "inactive";
   leland?: number;
   debt?: number;
+  grant?: boolean;
 }) {
   const corpDeck: DeckDefinition = {
     id: "punish-current-turn",
     name: "Current turn",
     identity: ORIGINALSET_DEFAULT_DECKS.corp.identity,
     side: "corp",
-    cards: [SCORCHED, BLOOD_CAT, BIOWEAPONS, WALL, HUNTER, 404].map((id) => ({
+    cards: [
+      SCORCHED, BLOOD_CAT, BIOWEAPONS, WALL, HUNTER, 404,
+      ...(options.grant ? [117] : []),
+    ].map((id) => ({
       id,
       quantity: id === 404 ? 8 : 1,
     })),
@@ -97,8 +105,25 @@ function position(options: {
       corpCreditForfeitDebt: { remaining: options.debt },
     };
   }
+  if (options.grant)
+    builder.withCorpRemoteRoot("r3", 117, 1, { rezzed: true, faceup: true });
   expect(validateGameState(initial).ok).toBe(true);
   let state = initial;
+  if (options.grant) {
+    const source = initial.corp.servers.find((s) => s.id === "r3")!.root[0]!;
+    const grant = getLegalActions(initial, "corp").find(
+      (a) => a.source === source && a.type === "activated_card_ability",
+    )!;
+    const r = applyAction(initial, {
+      matchId: initial.matchId,
+      side: "corp",
+      actionId: grant.actionId,
+      clientKnownStateVersion: initial.stateVersion,
+    });
+    if (!r.ok) throw Error(r.error.code);
+    state = r.state;
+    expect(state.corpTemporaryInstallRezCredits?.remaining).toBe(3);
+  }
   const input = () =>
     buildAiDecisionInput(state, "corp", {
       difficulty: "hard",
@@ -132,7 +157,7 @@ function position(options: {
     state = r.state;
     return { action, plan, root, d };
   }
-  function respond(option: "bid_0" | "prevent") {
+  function respond(option: "bid_0" | "prevent" | "pass") {
     const reply = getLegalActions(state, "runner").find(
       (a) => a.type === "resolve_choice",
     )!;
@@ -146,7 +171,10 @@ function position(options: {
       side: "runner",
       actionId: reply.actionId,
       clientKnownStateVersion: state.stateVersion,
-      selectedChoices: { choiceId: choice.choiceId, selectedOptionIds: active },
+      selectedChoices: {
+        choiceId: choice.choiceId,
+        selectedOptionIds: option === "pass" ? ["pass"] : active,
+      },
     });
     if (!r.ok) throw Error(r.error.message);
     state = r.state;
@@ -255,6 +283,33 @@ it.each([0, 1])(
   },
 );
 
+it.each(["prevent", "pass"] as const)(
+  "gives the same damage bounds before the visible prevention decision, then resolves %s",
+  (answer) => {
+    const game = position({ clicks: 1, credits: 3, leland: 1 });
+    const input = withDecisionLocalCorpPunishRouteQuotes(
+      game.input(),
+      playerRuleQueries(game.current(), "corp").quoteCorpPunishRoute,
+    );
+    const operation = input.legalActions.find(
+      (a) => a.type === "play_operation",
+    )!;
+    const order = punishForAction(input, operation.actionId)!.orders[0]!;
+    expect(order.damageAgainstGrip).toBe("response");
+    expect(order.damage.effectiveDamage).toMatchObject({
+      minimum: 3,
+      maximum: 4,
+    });
+    expect(game.act().action.actionId).toBe(operation.actionId);
+    game.respond(answer);
+    if (answer === "pass") game.finish();
+    else {
+      expect(game.current().winner).toBeNull();
+      game.checkReplay();
+    }
+  },
+);
+
 it("binds a rezzed trace asset to the exact bid, then re-quotes damage after the runner answer", () => {
   const game = position({ clicks: 2, credits: 4, cat: "active" });
   const { action, plan, root } = game.act();
@@ -265,6 +320,10 @@ it("binds a rezzed trace asset to the exact bid, then re-quotes damage after the
   expect(route).toMatchObject({
     currentHeadActionId: action.actionId,
     totalCorpCredits: 4,
+    order: [
+      { sourceCardInstanceId: action.source, kind: "trace_tag" },
+      { sourceCardDefinitionId: SCORCHED, kind: "meat_damage" },
+    ],
     traceBidBinding: {
       sourceCardInstanceId: action.source,
       sourceDefinitionId: BLOOD_CAT,
@@ -278,6 +337,43 @@ it("binds a rezzed trace asset to the exact bid, then re-quotes damage after the
   expect(hit.root?.instanceId).toBe(root?.instanceId);
   expect(hit.plan?.selectedPlan?.parentNeedId).not.toBe(route.executionNeedId);
   expect(hit.action.type).toBe("play_operation");
+  expect(hit.action.source).toBe(route.order![1]!.sourceCardInstanceId);
+  game.finish();
+});
+
+it.each([
+  { credits: 3, clicks: 2, win: false },
+  { credits: 3, clicks: 3, win: true },
+  { credits: 4, clicks: 2, win: true },
+  { credits: 0, clicks: 2, win: false },
+])("reserves a real trace bid before the hit with $credits free credits and $clicks clicks", ({ credits, clicks, win }) => {
+  const game = position({ clicks, credits, cat: "active", grant: true });
+  const first = game.act();
+  if (!win) {
+    expect(first.plan?.priority?.effectiveClass).not.toBe("P1");
+    expect(first.root?.moduleId).toBe("corp.defend_servers");
+    expect(game.current().winner).toBeNull();
+    game.checkReplay();
+    return;
+  }
+  expect(first.plan?.priority?.effectiveClass).toBe("P1");
+  const route = (first.root!.moduleState as PunishState).signal.routeContract!;
+  expect(route).toMatchObject({
+    totalCorpCredits: 4, corpResponseCredits: 1, fundingGap: 4 - credits,
+  });
+  if (credits < 4) {
+    expect(first.action.type).toBe("gain_credit");
+    expect(route.traceBidBinding).toBeUndefined();
+    expect(route.currentHeadActionId).toBeUndefined();
+  }
+  const trace = credits < 4 ? game.act() : first;
+  expect(trace.action.source).toBe(route.order![0]!.sourceCardInstanceId);
+  expect(trace.action.type).toBe("activated_card_ability");
+  expect(game.act().d.selectedChoices?.selectedOptionIds).toEqual(["bid_1"]);
+  game.respond("bid_0");
+  expect(game.current().runner.tags).toBe(1);
+  expect(game.act().action.source).toBe(route.order![1]!.sourceCardInstanceId);
+  expect(game.current().corp.credits).toBe(3);
   game.finish();
 });
 

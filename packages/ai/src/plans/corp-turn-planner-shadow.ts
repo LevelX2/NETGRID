@@ -187,6 +187,7 @@ type StrategicFrame = {
     | "corp.defend_servers"
     | "corp.economy"
     | "corp.hand_and_agenda_management"
+    | "corp.execute_punish_sequence"
     | "corp.maestro_action";
   strategy: NonNullable<CorpAgendaProbe["strategy"]>;
 };

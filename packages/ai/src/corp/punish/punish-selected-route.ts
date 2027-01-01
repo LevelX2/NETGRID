@@ -17,7 +17,7 @@ export function bindSelectedCorpPunishRoute(
   );
   if (leaf?.moduleId !== "corp.execute_punish_sequence") return;
   const { signal } = leaf.moduleState as PunishState;
-  if (!signal.executionAlternatives) return;
+  if (!signal.executionAlternatives && !signal.displacedActionIds) return;
   const root = portfolio.instances.find(
     (p) => p.instanceId === leaf.parentInstanceId,
   );

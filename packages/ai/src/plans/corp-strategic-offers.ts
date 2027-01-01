@@ -10,6 +10,7 @@ import {
   preparesAmbush,
 } from "../corp/ambush/ambush-outlook";
 import { remoteCapacity } from "../corp/scoring-remote/scoring-remote-sites";
+import { punishForAction } from "../corp/punish/punish-outlook";
 import { punishExecutionForAction } from "../corp/punish/punish-route-facts";
 import { currentLegalActionsById } from "../actions/current-legal-action";
 import { hasCorpActionRiskProjection, readCorpActionRiskProjection } from "../corp/defense/corp-action-risk-projection";
@@ -151,6 +152,7 @@ function currentStep(
 function details(
   source: CorpStrategySources,
   h: TurnPlanningHeadCandidate,
+  candidate: TurnRemainderSearchOffer["candidate"],
   order: CorpFundingOrder | undefined,
   independent: boolean,
 ) {
@@ -224,6 +226,20 @@ function details(
       ? punishExecutionForAction(campaign, id, input.playerView.stateVersion)
       : undefined;
   const punish = execution ?? campaign;
+  const punishment = independent
+    ? punishForAction(
+        input,
+        id,
+        punish ??
+          d.punishCampaigns.find(
+            (p) =>
+              p.developmentDrawNeed?.actionId === id ||
+              p.routeContract?.fundingActionIds.includes(id) ||
+              p.actionIds?.includes(id),
+          ),
+        candidate,
+      )
+    : undefined;
   const route = provider ? execution?.routeContract : campaign?.routeContract;
   const freeExecution =
     !!execution &&
@@ -467,6 +483,7 @@ function details(
             drawRescue: !!(virus.removesMandatoryDrawShortfall || virus.drawRoute),
           }
         : null,
+      ...(punishment ? { punishment } : {}),
       punish: punish
         ? {
             phase: punish.phase,
@@ -552,6 +569,7 @@ export function describeStrategyLine(
   const { target, facts, recipient, remoteSlots } = details(
     s,
     h,
+    entry.candidate,
     order,
     independent,
   );

@@ -1,3 +1,4 @@
+import { hasPunishSource, punishWindow } from "../corp/punish/punish-outlook";
 import {
   prepareAmbushReview,
   preparesAmbush,
@@ -59,9 +60,15 @@ type Move = Pick<
   clicksAfter: number;
   inactiveRoot?: true;
   ambushSetup?: true;
+  punishment?:
+    | { status: "game_over" | "out_of_time" | "source_lost" | "unknown" }
+    | { status: "reviewed"; window: ReturnType<typeof punishWindow> };
   financed: boolean;
 };
-type ReviewStep = Pick<CorpTurnOption, "matches"> & { openingScore?: true; acceleration?: true };
+type ReviewStep = Pick<CorpTurnOption, "matches"> & {
+  openingScore?: true;
+  acceleration?: true;
+};
 type HoldAlternative = { step: ReviewStep; end: CorpTurnStep };
 type InstallComparison = NonNullable<
   import("./corp-decision-observation").CorpDecisionObservation["previews"][number]["incomeComparison"]
@@ -71,7 +78,7 @@ type InstallReview = (
   alternatives: readonly HoldAlternative[],
   observe?: (comparison: InstallComparison) => void,
 ) => string | null;
-export type PlanCheck = (
+type InspectPosition = (
   head: string,
   path: readonly ReviewStep[],
   view: Extract<CorpTurnStep, { known: true }>["view"],
@@ -85,6 +92,11 @@ export type PlanCheck = (
   ) => void,
   compareWithHold?: (review: InstallReview) => void,
 ) => string | null;
+export type PlanCheck = InspectPosition & {
+  punish?: (
+    ...position: Parameters<InspectPosition>
+  ) => ReturnType<typeof punishWindow>;
+};
 export type CorpPositionOutlook = {
   // Private index of the actual Engine projection, not a plan or action ID.
   endVisit?: number;
@@ -334,6 +346,8 @@ export function positionOutlooks(
     delete observation.waitWindow;
   }
   const opening = earlyDefense && c.position.turnSerial <= 4;
+  const trackPunish = fairComparison && collection === "competition";
+  const hadPunish = trackPunish && !!input.playerView.corpPunishRouteQuoteSet;
   const reviewAmbush =
     fairComparison && collection === "competition"
       ? prepareAmbushReview(input, s.domain.ambushes)
@@ -612,12 +626,34 @@ export function positionOutlooks(
       fairComparison && collection === "competition",
       reviewAmbush,
     );
+    // The effect of another owner's action is checked at its real prefix,
+    // before spending the next click. Never promise a command after game end.
+    const source = trackPunish && hasPunishSource(view);
+    const punishment: Move["punishment"] =
+      !source && !hadPunish
+        ? undefined
+        : q.terminal
+          ? { status: "game_over" }
+          : !source
+            ? { status: "source_lost" }
+            : !view.own.clicks
+              ? { status: "out_of_time" }
+              : planCheck?.punish &&
+                  view.timingPoint === "corp_action.main" &&
+                  view.activeSide === "corp" &&
+                  !view.pendingChoice
+                ? {
+                    status: "reviewed",
+                    window: planCheck.punish(head.actionId, n.path, view),
+                  }
+                : { status: "unknown" };
     const balance = economyBalance(view.own);
     const steps: Move[] = [
       ...n.steps,
       {
         type: n.move.type,
         ...(inactiveRoot ? { inactiveRoot: true as const } : {}),
+        ...(punishment ? { punishment } : {}),
         // Keep the first setup step even if a later agenda displaces it.
         ...(preparesAmbush(after) && !n.steps.some((s) => s.ambushSetup)
           ? { ambushSetup: true }

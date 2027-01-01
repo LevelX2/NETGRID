@@ -32,6 +32,11 @@ import {
 } from "../../ability-engine/card-capability-binding";
 import { cardImplementationForDefinitionId } from "../../card-implementations/registry";
 import { projectLegalActionTransitionForQuote } from "../action-quote-projection";
+import { corpGeneralCreditAvailability } from "../payment/corp-general-credit-availability";
+import {
+  corpOperationCreditAvailability,
+  corpOperationSurcharge,
+} from "../payment/corp-operation-surcharge";
 import { quoteDamagePacketSequence } from "../damage/damage-packet-quote";
 import { tagDamageReactionEvent } from "../damage/tag-damage-reactions";
 import {
@@ -157,6 +162,7 @@ export function quoteCorpPunishRoute(
   const requestFingerprint = corpPunishRouteRequestFingerprint(request);
   const base = quoteBase(state, requestEcho, requestFingerprint);
   const certifiedSteps: CertifiedStep[] = [];
+  const surcharge = corpOperationSurcharge(state).amount;
 
   for (const step of request.steps) {
     const certification = certifyStep(state, step);
@@ -165,6 +171,16 @@ export function quoteCorpPunishRoute(
         ok: true,
         quote: incompleteQuote(base, certification.reason),
       };
+    }
+    // Only the operations in HQ pay the public surcharge. Activations of
+    // installed sources and scored agendas keep their own quoted prices.
+    const { quote } = certification.step;
+    if (
+      surcharge &&
+      state.cardInstances[quote.sourceCardInstanceId]!.zone.zone === "hq"
+    ) {
+      quote.operationSurcharge = surcharge;
+      quote.credits += surcharge;
     }
     certifiedSteps.push(certification.step);
   }
@@ -575,7 +591,7 @@ export function quoteCorpPunishRoute(
                   ? "bounded_public"
                   : "exact_public"
               : "exact_public",
-        corpCreditsAvailable: state.corp.credits,
+        corpCreditsAvailable: corpGeneralCreditAvailability(state),
         runnerCreditsVisible: state.runner.credits,
         corpResponseCredits: {
           minimum: 0,
@@ -835,7 +851,10 @@ function certifyExactTraceTagResponse(
       ...simulationState,
       corp: {
         ...simulationState.corp,
-        credits: traceStep.quote.credits + requiredCorpBid,
+        credits: poolWithGeneralCredits(
+          simulationState,
+          traceStep.quote.credits + requiredCorpBid,
+        ),
       },
     };
     const fundedHeadAction = exactCurrentHeadAction(
@@ -1146,6 +1165,12 @@ function exactChoiceProjector(state: GameState, side: "corp" | "runner") {
     });
 }
 
+// Funding probes change the spendable part only. Keep the restricted
+// balance and the corresponding pool record intact on every transition.
+function poolWithGeneralCredits(state: GameState, general: number) {
+  return general + (state.corpTemporaryInstallRezCredits?.remaining ?? 0);
+}
+
 /** Rebind on the public simulation, where concealed responses are absent.
  * Only the funding-only branch adjusts the simulation's own credit pool. */
 function bindSimulatedHead(
@@ -1155,7 +1180,7 @@ function bindSimulatedHead(
 ): LegalAction | undefined {
   if (current)
     return findCurrentLegalAction(simulation, "corp", current.actionId);
-  simulation.corp.credits = step.credits;
+  simulation.corp.credits = poolWithGeneralCredits(simulation, step.credits);
   return exactCurrentHeadAction(simulation, step);
 }
 
@@ -1776,7 +1801,7 @@ function exactRequestedHardwareTrashAction(
   const selectedX = Number(action.payload?.hardwareTrashByCounterTrashCount);
   const legalMaximumX = Math.min(
     eligibleTargetCount,
-    Math.floor(state.corp.credits / playCost.creditsPerX),
+    Math.floor(corpOperationCreditAvailability(state) / playCost.creditsPerX),
   );
   const credits = selectedX * playCost.creditsPerX;
   if (
@@ -1786,7 +1811,8 @@ function exactRequestedHardwareTrashAction(
     !Number.isSafeInteger(credits) ||
     credits < 1 ||
     sumActionCost(action, "clicks") !== 1 ||
-    sumActionCost(action, "credits") !== credits ||
+    sumActionCost(action, "credits") !==
+      credits + corpOperationSurcharge(state).amount ||
     action.payload?.eligibleHardwareCount !== eligibleTargetCount ||
     action.payload?.xValue !== selectedX ||
     action.payload?.xMinimum !== playCost.minimumX ||
@@ -1989,7 +2015,7 @@ function exactFundingOnlyHeadAvailable(
   step: CorpPunishRouteStepQuote,
 ): boolean {
   if (
-    step.credits <= state.corp.credits ||
+    step.credits <= corpGeneralCreditAvailability(state) ||
     step.clicks > state.corp.clicks ||
     step.credits < 1
   ) {
@@ -1997,7 +2023,10 @@ function exactFundingOnlyHeadAvailable(
   }
   const fundedProbe = {
     ...state,
-    corp: { ...state.corp, credits: step.credits },
+    corp: {
+      ...state.corp,
+      credits: poolWithGeneralCredits(state, step.credits),
+    },
   };
   return exactCurrentHeadAction(fundedProbe, step) !== undefined;
 }
