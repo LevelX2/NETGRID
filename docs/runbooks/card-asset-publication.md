@@ -344,7 +344,7 @@ $PlanFile = Join-Path $PlanDir 'publication-plan.json'
 $Plan = Get-Content -Raw $PlanFile | ConvertFrom-Json
 $PlanSha = (Get-FileHash -LiteralPath $PlanFile -Algorithm SHA256).Hash.ToLowerInvariant()
 if ($Backup.planSha256 -cne $PlanSha) { throw 'Falscher Sicherungsnachweis' }
-$Backup | Select-Object report, planSha256, manifestSha256, copiedFiles, copiedBytes, cloudSpace, results
+$Backup | Select-Object report, planSha256, manifestSha256, copiedFiles, copiedBytes, backupSize, results
 ```
 
 Der lokale Plan (`status: local-only`) bindet je Bestand den neuen festen
@@ -374,28 +374,31 @@ der Index zählt ebenfalls.
 
 ### Inkrementelle Paketsicherung
 
-Voraussetzungen sind Windows 11 mit der Windows-Schnittstelle
-[StorageProviderQuotaUI](https://learn.microsoft.com/en-us/uwp/api/windows.storage.provider.storageproviderquotaui?view=winrt-26100),
-der angemeldete persönliche OneDrive-Client, PowerShell 7 und die
-integrierte Windows PowerShell 5.1 für den Zugriff auf Windows Runtime.
-Für die optional beauftragte Wiederherstellung muss Platz für die vollständigen Archive,
-entpackten Inhalte und beide Ansichten vorhanden sein.
+Die Sicherung benötigt Windows 11, PowerShell 7 und den angemeldeten
+persönlichen OneDrive-Client. Der registrierte persönliche Ordner,
+`OneDriveConsumer` und die Zuordnung zum aktuellen Windows-Benutzer müssen
+übereinstimmen. Für eine gesondert beauftragte Wiederherstellungsprobe
+muss lokal Platz für die Archive, die entpackten Inhalte und beide
+Ansichten vorhanden sein.
 
-Vor der ersten Änderung in OneDrive prüfen `assets:stage-publication` und
-`assets:backup` automatisch den freien Cloudspeicher. Der registrierte
-persönliche Ordner, `OneDriveConsumer` und die Zuordnung zum aktuellen
-Windows-Benutzer müssen übereinstimmen. Das Skript liest Gesamtbelegung
-und Kontingent direkt beim Speicheranbieter aus. Es benötigt weder
-Computer Use noch eine zusätzliche Anmeldung.
+Vor dem Kopieren prüfen `assets:stage-publication` und `assets:backup`,
+ob der gesamte Ordner `NETGRID/Sicherungen/Bildbestand` nach der Sicherung
+höchstens **100 GB (100.000.000.000 Byte)** umfasst. Es zählen die
+logischen Dateigrößen aller Unterordner einschließlich älterer Sicherungen
+und die zusätzlich benötigten Dateien einschließlich Plan, Indizes und
+Sicherungsliste. Ein vorhandenes Archiv zählt einmal, auch wenn mehrere
+Pläne darauf verweisen. Separate Dateikopien zählen jeweils mit ihrer Größe.
+Die Prüfung liest für die Größenberechnung nur Dateimetadaten. Eine
+Kontingentabfrage bei OneDrive entfällt.
 
-Der lokale Nachweis enthält unter `cloudSpace` den Bedarf in Byte
-(`requiredBytes`) und den gemeldeten freien Platz (`availableBytes`).
-Es zählen nur fehlende Dateien einschließlich Plan, Indizes und Liste.
-Bei `--verify-only` oder ohne neue Dateien entfällt die Abfrage und
-`cloudSpace` ist `null`. Bei fehlenden oder ungültigen Werten, inaktivem
-Anbieter oder zu wenig Platz bricht der Lauf vor dem Kopieren ab.
-Nach Behebung den vorhandenen Plan wie unten beschrieben wiederaufnehmen.
-Die Abfrage reserviert keinen Platz. Die Synchronisierung muss vor der Veröffentlichung bestätigt sein.
+Der lokale Nachweis enthält unter `backupSize` den bisherigen Umfang
+(`existingBytes`), den Zuwachs (`requiredBytes`), die Summe (`totalBytes`)
+und die Grenze (`limitBytes`). Bei Überschreitung oder unlesbarem Bestand
+bricht der Lauf vor dem Kopieren ab. Eine reine Wiederherstellungsprobe
+mit `--verify-only` bleibt möglich und liefert `backupSize: null`.
+Für die Veröffentlichung genügt der geprüfte lokale Sicherungsstand
+im persönlichen OneDrive-Ordner. OneDrive übernimmt den Upload selbstständig.
+Bei einem Abbruch nach Behebung der Ursache denselben Plan wieder aufnehmen.
 
 Unter `NETGRID/Sicherungen/Bildbestand` liegt je Plan ein eigener Ordner
 `paket-<Plan-SHA-256>` mit Plan, Indizes und `sicherungsumfang.json`.
@@ -405,19 +408,36 @@ Bildbestand), Größen und SHA-256. Neue ZIPs liegen einmal unter
 Produktionssicherungen bleiben an ihrem bisherigen Ort. Auch diese Ordner
 aufbewahren. Ein neuer Paketstand kann ältere Archive benötigen.
 
+Bei einer typischen Picasso-Runde mit beiden Beständen entstehen sechs
+neue Sicherungsdateien. Ein ZIP enthält die neuen Spielbilder in DE, EN
+und FR, das zweite die neuen Produktionsoriginale. Jeder Bestand hat
+einen eigenen vollständigen Index. GitHub erhält diese vier Dateien.
+Freigabeplan und Sicherungsliste bleiben privat. Die Zahl der ZIPs hängt
+von den geänderten Beständen und der Aufteilung großer Archive ab. Die
+Zuordnung eines Pakets je Set gilt für den
+[persönlichen Browserimport](../architecture/card-images/personal-card-image-import.md).
+Beim Melden der Größe den Zuwachs dieser Runde getrennt vom Gesamtumfang
+des Sicherungsordners ausweisen.
+
 Der reguläre Lauf prüft die lokalen Quellen und kopiert nur fehlende Dateien.
-Für Plan, Indizes, zugehörige neue Archive und Sicherungsliste wartet er einmal
-bis zu 30 Minuten auf die Synchronisierung. Ältere Archive bleiben an Ort und
+Er gleicht Plan, Indizes, zugehörige neue Archive und Sicherungsliste am
+Ziel mit den erwarteten Größen und SHA-256-Werten ab. Er wartet nicht
+auf die Synchronisierung. Ältere Archive bleiben an Ort und
 Stelle. Der Lauf prüft deren Pfad und Größe und liest keine alten Bildbytes.
 Bei historischen Speicherorten hilft die frühere Sicherungsliste.
 
 Der lokale Nachweis unter `output/asset-backup/` nennt Plan- und Listenhash,
 Tags, Indexhashes, Bindungszahlen und Zeitpunkt. `copiedBytes` zählt neu
 abgelegte Dateien einschließlich der Liste. `restoredFrom` bleibt im
-Normalbetrieb leer. Die Synchronisationsbestätigung belegt keine Rücksicherung.
+Normalbetrieb leer. `locallyVerifiedFiles` zählt die am Ziel inhaltlich
+geprüften Dateien einschließlich der Liste. `synchronizedFiles` bleibt im
+Normalbetrieb `null`. Der Upload kann noch ausstehen oder fehlschlagen.
+Keinen abgeschlossenen Cloud-Upload aus der lokalen Prüfung ableiten.
 
 Nur bei ausdrücklich gewünschter Wiederherstellungsprobe prüft
 `assets:backup --verify-only` die vollständige Sicherung im leeren Speicher.
+Nur dieser Sonderlauf prüft den Synchronisierungsstatus der Dateien
+vor und nach der Rücksicherung.
 Für einen [erzwungenen Cloudbezug](netgrid-asset-migration.md#externe-bildsicherung)
 bleibt die ausdrückliche Freigabe der Änderung des Cachezustands nötig.
 
@@ -503,7 +523,7 @@ einem anderen Repository verwenden. Die NETGRID-Basis steht im Index.
 function Assert-NetgridAssetBackup {
   if (!$Backup -or $Backup.planSha256 -cne (Get-FileHash -LiteralPath $PlanFile -Algorithm SHA256 -ErrorAction Stop).Hash.ToLowerInvariant() -or
       $Backup.basisCommit -cne $Basis -or $Backup.manifestSha256 -cnotmatch '^[a-f0-9]{64}$' -or
-      $Backup.synchronizedFiles -lt 3 -or
+      $Backup.locallyVerifiedFiles -lt 3 -or
       $Release.releaseTag -cne $Tag -or
       @($Backup.results | Where-Object { $_.tag -ceq $Tag -and $_.kind -ceq $Release.kind -and $_.indexSha256 -ceq $Release.index.sha256 }).Count -ne 1) {
     throw 'Keine geprüfte private Sicherung für diesen Stand'
@@ -728,7 +748,7 @@ corepack pnpm assets:verify --kind production --root $TextRoot --basis $Basis --
 
 Je Bestand Plan- und Index-SHA, Bytezahlen, feste Tags und Tagziel,
 GitHub-Release samt Unveränderlichkeit und Attestierung, Dateiliste und
-bestätigte private Sicherung dokumentieren. Eine optionale Vollprüfung
+lokal geprüfte private Sicherung dokumentieren. Eine optionale Vollprüfung
 nur vermerken, wenn sie tatsächlich stattgefunden hat.
 
 Vor der Bereinigung die öffentlichen Release- und Indexdaten sowie das

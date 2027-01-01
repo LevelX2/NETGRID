@@ -102,8 +102,10 @@ Pressemeldung kann die sichtbare Schnittkante einer Fotomontage mehr erzählen.
    Freigabe abgleichen.
 5. **Sichern und veröffentlichen.** Nach dem
    [Veröffentlichungsablauf](../../runbooks/card-asset-publication.md)
-   den konkreten Plan freigeben lassen. Freien Cloudspeicher prüfen,
-   nur fehlende Dateien sichern und die Synchronisierung bestätigen.
+   den konkreten Plan freigeben lassen. Der gesamte Sicherungsordner darf
+   einschließlich der neuen Dateien höchstens 100 GB umfassen. Nur fehlende
+   Dateien sichern und die lokale Ablage im persönlichen OneDrive-Ordner
+   anhand der Größen und Prüfsummen bestätigen. Der Upload läuft unabhängig.
    Die neuen Uploads mit dem Plan abgleichen, veröffentlichen und die
    GitHub-Attestierung prüfen. Nur auf ausdrücklichen Auftrag eine
    Rücksicherung oder einen vollständigen Erstbezug durchführen.
@@ -134,7 +136,7 @@ mit v1. Alte Sichtungsordner werden dafür nicht benötigt.
    die ausgewählten Indizes und die tatsächlich aktive Arbeitsbereichsauswahl
    prüfen. Alle angenommenen Originale und Drucke in DE, EN und FR anhand von
    `printingId` und SHA-256 mit der freigegebenen Produktion abgleichen.
-   Die Veröffentlichung, die Attestierungen und die synchronisierte private
+   Die Veröffentlichung, die Attestierungen und die lokal geprüfte private
    Sicherung müssen wie im [Veröffentlichungsablauf](../../runbooks/card-asset-publication.md#abschluss-einer-bildrunde)
    dokumentiert sein. Ein vorhandener Branch oder ein fehlender Worktree
    belegt keine Übernahme.
