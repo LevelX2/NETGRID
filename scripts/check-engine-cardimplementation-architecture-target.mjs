@@ -132,15 +132,6 @@ function isCatalogOrAllowedCardContext(file, line) {
       "packages/engine/src/card-implementations/coverage-source-locations.ts"
   )
     return true;
-  if (file === "packages/shared/src/card-definitions.ts") {
-    return (
-      line.includes("id:") ||
-      line.includes("title:") ||
-      line.includes("text:") ||
-      line.includes("flavorText:") ||
-      line.includes("mechanics:")
-    );
-  }
   if (file === "packages/shared/src/originalset-default-decks.ts") {
     return true;
   }
@@ -154,105 +145,6 @@ function isCatalogOrAllowedCardContext(file, line) {
   if (line.includes('from "./') && file.includes("/card-implementations/"))
     return true;
   return isCommentOnly(line);
-}
-
-function wordsFor(value) {
-  return value
-    .replace(/['']/g, "")
-    .replace(/&/g, " and ")
-    .split(/[^A-Za-z0-9]+/)
-    .map((word) => word.trim())
-    .filter(Boolean);
-}
-
-function camelCase(words) {
-  return words
-    .map((word, index) => {
-      const lower = word.toLowerCase();
-      return index === 0
-        ? lower
-        : `${lower[0]?.toUpperCase() ?? ""}${lower.slice(1)}`;
-    })
-    .join("");
-}
-
-function upperFirst(value) {
-  return value ? `${value[0].toUpperCase()}${value.slice(1)}` : value;
-}
-
-function meaningfulToken(token) {
-  if (token.length < 5) return false;
-  if (/^\d+$/.test(token)) return false;
-  return !new Set([
-    "action",
-    "agenda",
-    "asset",
-    "card",
-    "cards",
-    "corp",
-    "damage",
-    "event",
-    "fort",
-    "grant",
-    "install",
-    "node",
-    "program",
-    "runner",
-    "score",
-    "server",
-    "trace",
-    "upgrade",
-  ]).has(token.toLowerCase());
-}
-
-function variantsForWords(words) {
-  const variants = new Set();
-  const lowerWords = words.map((word) => word.toLowerCase());
-  if (lowerWords.length < 2) return variants;
-  variants.add(lowerWords.join("_"));
-  variants.add(lowerWords.join("-"));
-  const camel = camelCase(words);
-  variants.add(camel);
-  variants.add(upperFirst(camel));
-  if (lowerWords[0] === "the" && lowerWords.length > 1) {
-    for (const variant of variantsForWords(words.slice(1)))
-      variants.add(variant);
-  }
-  return variants;
-}
-
-function definitionSlugForId(id) {
-  return id.replace(/^onr_(?:v1|proteus|classic)_\d+_/, "");
-}
-
-function deriveCardNameTokens(sources) {
-  const shared = sources.find(
-    (source) => source.file === "packages/shared/src/card-definitions.ts",
-  );
-  const tokens = new Map();
-  for (const token of knownCardSpecificRuntimeTokens) {
-    tokens.set(token, { token, title: "known card-specific runtime token" });
-  }
-  if (!shared)
-    return [...tokens.values()].sort((a, b) => a.token.localeCompare(b.token));
-
-  const pattern =
-    /id:\s*"(?<id>onr_(?:v1|proteus|classic)_\d+_[^"]+)",\s*\r?\n\s*title:\s*"(?<title>[^"]+)"/g;
-  let match = pattern.exec(shared.text);
-  while (match) {
-    const id = match.groups.id;
-    const title = match.groups.title;
-    const variants = new Set([
-      ...variantsForWords(wordsFor(title)),
-      ...variantsForWords(wordsFor(definitionSlugForId(id))),
-    ]);
-    for (const token of variants) {
-      if (!meaningfulToken(token) || tokens.has(token)) continue;
-      tokens.set(token, { token, title, cardId: id });
-    }
-    match = pattern.exec(shared.text);
-  }
-  return [...tokens.values()].sort((a, b) => a.token.localeCompare(b.token));
 }
 
 function collectTsNoCheckFindings(sources) {
@@ -475,7 +367,8 @@ function collectEffectFamilyFindings(sources) {
 
 function collectCardSpecificRuntimeNameFindings(sources) {
   const findings = [];
-  const tokens = deriveCardNameTokens(sources);
+  // Names of every current card are guarded by check-card-name-leakage-in-runtime.
+  const tokens = [...knownCardSpecificRuntimeTokens].sort();
   const productionSources = sources.filter(
     ({ file }) =>
       !isTestOrFixture(file) &&
@@ -484,13 +377,13 @@ function collectCardSpecificRuntimeNameFindings(sources) {
   );
 
   for (const { file, text } of productionSources) {
-    for (const tokenInfo of tokens) {
-      let index = text.indexOf(tokenInfo.token);
+    for (const token of tokens) {
+      let index = text.indexOf(token);
       while (index >= 0) {
         const line = lineNumber(text, index);
         const currentLine = lineText(text, line);
         if (isCatalogOrAllowedCardContext(file, currentLine)) {
-          index = text.indexOf(tokenInfo.token, index + tokenInfo.token.length);
+          index = text.indexOf(token, index + token.length);
           continue;
         }
         const suspiciousContext =
@@ -513,10 +406,10 @@ function collectCardSpecificRuntimeNameFindings(sources) {
             file,
             line,
             "card-specific name appears in productive runtime or semantic logic",
-            `${tokenInfo.token}${tokenInfo.cardId ? ` (${tokenInfo.cardId})` : ""}: ${currentLine}`,
+            `${token}: ${currentLine}`,
           );
         }
-        index = text.indexOf(tokenInfo.token, index + tokenInfo.token.length);
+        index = text.indexOf(token, index + token.length);
       }
     }
   }
@@ -626,10 +519,6 @@ function analyzeSources(sources) {
 
 function runSelfTest() {
   const sources = [
-    {
-      file: "packages/shared/src/card-definitions.ts",
-      text: 'export const CARD_DEFINITIONS = [{\n  id: "onr_v1_001_hacker_tracker",\n  title: "Hacker Tracker",\n}];\n',
-    },
     {
       file: "packages/engine/src/game/engine-runtime-internal/synthetic-runtime.ts",
       text: `// @ts-nocheck

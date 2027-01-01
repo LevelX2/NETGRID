@@ -191,7 +191,7 @@ export function startCorpArchivesToHqChoice(
   if (host.state.pendingChoice)
     throw new Error("Es ist bereits eine Choice offen.");
   if (!isCorpArchivesToHqSource(host, sourceCardId))
-    throw new Error("Die Archives-Quelle ist nicht Off-Site Backups.");
+    throw new Error("Die Quelle darf keine Karte aus den Archives zurückholen.");
   const utility = corpArchivesToHqUtility(host, sourceCardId);
   if(!host.state.corpArchivesRecoveryOrigin||host.state.corpArchivesRecoveryOrigin.sourceCardId!==sourceCardId)throw Error("archives_recovery_source_unbound");
   const archiveCards=currentRecoveryCandidates(host.state,sourceCardId,host.state.corpArchivesRecoveryOrigin.profile,id=>host.cards.definitionFor(id).type);
@@ -649,7 +649,7 @@ function resolveCorpArchivesToHqChoice(
   const { sourceCardId } = bindings;
   if (!sourceCardId || !isCorpArchivesToHqSource(host, sourceCardId))
     throw new Error(
-      "Die V1.9.22-Archives-Choice gehoert nicht zu Off-Site Backups.",
+      "Die Archives-Auswahl gehört nicht zu dieser Quelle.",
     );
   const utility = corpArchivesToHqUtility(host, sourceCardId);
   const error=recoveryBindingError(host.state,id=>corpArchivesToHqUtility(host,id),id=>host.cards.definitionFor(id).type);

@@ -250,7 +250,7 @@ describe("install/rez card implementation runtime deps", () => {
 
     expect(() =>
       deps.startRunnerProgramInstallActionBundle(state(), action(), 5, 1),
-    ).toThrow("Valu-Pak Software Bundle findet kein installierbares Programm.");
+    ).toThrow("Es gibt kein installierbares Programm für diese Installationsfolge.");
   });
 
   it("does not import from the public engine index", () => {

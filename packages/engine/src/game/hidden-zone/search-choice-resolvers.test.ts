@@ -213,6 +213,6 @@ describe("hidden-zone search choice resolvers", () => {
         stackCardIds: [programId],
         isSelectedProgram: false,
       }),
-    ).toThrow("Self-Modifying Code kann nur Programme installieren.");
+    ).toThrow("Die Stack-Installation erlaubt nur Programme.");
   });
 });
