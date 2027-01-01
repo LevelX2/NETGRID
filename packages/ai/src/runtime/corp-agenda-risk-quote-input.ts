@@ -18,6 +18,7 @@ export function collectCorpAgendaInstallRiskQuotes(
       action: LegalAction,
     ) => CorpAgendaInstallRiskProjection | undefined;
   },
+  reviewActions?: Map<string, LegalAction>,
 ): LegalAction[] {
   const agendaRisk = view.own.gripOrHq.some((card) => card.type === "agenda") ||
     view.servers.some((server) => visibleInstalledRoot(server).some((card) => card.known && card.type === "agenda"));
@@ -37,6 +38,17 @@ export function collectCorpAgendaInstallRiskQuotes(
       view.own.gripOrHq.some(
         (card) => card.instanceId === action.source && card.type === "agenda",
       );
+    // A projected plan review needs all legal alternatives, but not every
+    // next Runner window. Keep score and completion inputs fully quoted.
+    if (
+      reviewActions &&
+      !agenda &&
+      action.type !== "advance_card" &&
+      action.type !== "end_turn"
+    ) {
+      reviewActions.set(action.actionId, action);
+      return { ...action, payload: { ...action.payload } };
+    }
     const projection = agenda ? quotes.agenda(action) : undefined;
     const native = agenda ? undefined : quotes.action(action);
     if (!agenda && !native) throw new Error("corp_action_risk_quote_missing");

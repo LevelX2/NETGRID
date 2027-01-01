@@ -1,7 +1,7 @@
 import type { AiDecisionInput } from "@netgrid/shared";
 import { compareExactProbabilities } from "../../runtime/corp-score-protection-assessment";
 import {
-  assessCorpAgendaWindowRisk,
+  bindAgendaDefenseWindow,
   type AgendaRezLedger,
   type AgendaRiskNotes,
   type AgendaRiskObstacle,
@@ -48,17 +48,12 @@ export function quoteAgendaDefenseSets(
   const notes: AgendaRiskNotes = new WeakMap();
   if (economy) notes.economy = economy;
   const ledger: AgendaRezLedger = new WeakMap();
+  const assess = bindAgendaDefenseWindow(input, bill.reserve, notes, ledger);
   const count = 2 ** sources.length;
   const rows = Array.from({ length: count }, (_, mask) => {
     const eligible = ids.filter((_, i) => mask & (1 << i));
     const permitted = new Set(eligible);
-    const risk = assessCorpAgendaWindowRisk(
-      input,
-      bill.reserve,
-      permitted,
-      notes,
-      ledger,
-    );
+    const risk = assess(permitted);
     if (risk.stateVersion !== base.version)
       throw Error("corp_rez_review:version");
     const note = notes.get(risk);

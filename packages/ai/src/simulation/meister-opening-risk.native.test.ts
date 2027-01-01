@@ -5,13 +5,168 @@ import {
   quoteRandomizedTurnPlanSelection,
 } from "@netgrid/engine";
 import { expect, it } from "vitest";
-import { createMaestroQuote } from "../runtime/maestro-forecast";
+import {
+  createMaestroQuote,
+  type ForecastQuote,
+} from "../runtime/maestro-forecast";
+import { readPlanReview, reviewPrefix } from "../runtime/maestro-review";
+import {
+  hasCorpActionRiskProjection,
+  readCorpActionRiskProjection,
+} from "../corp/defense/corp-action-risk-projection";
+import { buildPlanningStateIdentity } from "../plans/turn-planning-contracts";
+import { PlanResolutionFailure } from "../plans/plan-resolution-failure";
 import { buildAiDecisionInput } from "../runtime/ai-decision-input";
 import { assertAiInputIsSideSafe } from "./side-safe-input";
 import { assessOpeningVariation } from "./corp-opening-variation";
 import { play, read, verifyReplay } from "./corp-fort.test-support";
-import { corp, diagnose } from "./meister-money-clicks.test-support";
+import {
+  corp,
+  diagnose,
+  twoProjectFork,
+} from "./meister-money-clicks.test-support";
 import { meisterOpening } from "./meister-opening.test-support";
+
+function projectedFork() {
+  const state = twoProjectFork();
+  const input = buildAiDecisionInput(state, "corp", {
+    ownDeckSnapshot: corp,
+    decisionId: "review-risks",
+    difficulty: "hard",
+    profileId: "corp-maestro-v0.1-hard",
+  });
+  const quote = createMaestroQuote(state, input, corp);
+  const credit = read(state, "corp", "gain_credit");
+  const head = credit.actionId;
+  const start = quote({ kind: "start", head });
+  if (start.kind !== "step" || !start.value.known)
+    throw Error("missing_credit");
+  return { state, input, quote, credit, head, start: start.value };
+}
+
+it("keeps all actions for matching and only prices requested risks on the certified board", () => {
+  const { state, input, quote, credit, head, start } = projectedFork();
+  const asked: string[] = [];
+  const exchange: ForecastQuote = (request) => {
+    if (request.kind === "risk") asked.push(request.actionId);
+    return structuredClone(quote(structuredClone(request)));
+  };
+  const review = readPlanReview(input, exchange, head, []);
+  const after = play(state, credit);
+  const full = buildAiDecisionInput(after, "corp", {
+    ownDeckSnapshot: corp,
+    decisionId: input.decisionId + ":projected:" + after.stateVersion,
+    actionNumber: input.actionNumber + 1,
+    difficulty: input.difficulty,
+    profileId: input.profileId,
+  });
+  const action = review.legalActions.find((a) => a.type === "gain_credit")!;
+  const handle = start.continuations.find(
+    (a) => a.type === "gain_credit",
+  )!.handle;
+  expect(review).not.toHaveProperty("planningStateIdentity");
+  expect(action.payload).not.toHaveProperty("corpActionRiskProjectionJson");
+  expect(hasCorpActionRiskProjection(review, action)).toBe(true);
+  expect(exchange({ kind: "matches", handle, action })).toEqual({
+    kind: "matches",
+    value: true,
+  });
+  expect(asked).toEqual([]);
+  const expected = readCorpActionRiskProjection(
+    full,
+    full.legalActions.find((a) => a.actionId === action.actionId)!,
+  );
+  expect(readCorpActionRiskProjection(review, action)).toEqual(expected);
+  const copy = review.playerView.legalActions.find(
+    (a) => a.actionId === action.actionId,
+  )!;
+  expect(readCorpActionRiskProjection(review, copy)).toEqual(expected);
+  expect(asked).toEqual([action.actionId]);
+
+  const hydrated = structuredClone(review);
+  for (const actions of [review.legalActions, review.playerView.legalActions]) {
+    const target =
+      actions === review.legalActions
+        ? hydrated.legalActions
+        : hydrated.playerView.legalActions;
+    for (const [i, a] of actions.entries()) {
+      if (
+        a.payload?.corpActionRiskProjectionJson !== undefined ||
+        !hasCorpActionRiskProjection(review, a)
+      )
+        continue;
+      const risk = readCorpActionRiskProjection(review, a);
+      target[i]!.payload!.corpActionRiskProjectionJson = JSON.stringify(risk);
+    }
+  }
+  expect(new Set(asked).size).toBe(asked.length);
+  expect(asked.length).toBeGreaterThan(1);
+  expect(assertAiInputIsSideSafe(hydrated)).toBe(true);
+  expect(hydrated.legalActions).toEqual(full.legalActions);
+  expect(hydrated.playerView).toEqual(full.playerView);
+  expect(buildPlanningStateIdentity(hydrated)).toEqual(
+    full.planningStateIdentity,
+  );
+  verifyReplay(state, after);
+});
+
+it("rejects foreign, missing and stale risks even when two paths have the same version", () => {
+  const { state, input, quote, head } = projectedFork();
+  const first = readPlanReview(input, quote, head, []);
+  const otherHead = input.legalActions.find(
+    (a) => a.type === "install_card" && a.payload?.placement === "ice",
+  )!.actionId;
+  quote({ kind: "start", head: otherHead });
+  const other = readPlanReview(input, quote, otherHead, []);
+  const version = first.playerView.stateVersion;
+  expect(other.playerView.stateVersion).toBe(version);
+  const action = first.legalActions.find((a) => a.type === "gain_credit")!;
+  const query = {
+    kind: "risk" as const,
+    prefix: reviewPrefix(input, head, []),
+    version,
+    actionId: action.actionId,
+  };
+  expect(() => readCorpActionRiskProjection(other, action)).toThrow(
+    PlanResolutionFailure,
+  );
+  expect(() => quote({ ...query, version: version + 1 })).toThrow(
+    "maestro:risk_binding",
+  );
+  expect(() => quote({ ...query, actionId: "absent" })).toThrow(
+    "maestro:risk_binding",
+  );
+  expect(() => createMaestroQuote(state, input, corp)(query)).toThrow(
+    "maestro:uncertified_risk",
+  );
+  for (const fault of ["foreign", "missing", "malformed"]) {
+    const broken = readPlanReview(
+      input,
+      (r) => {
+        if (r.kind !== "risk") return quote(r);
+        if (fault === "missing") return { kind: "matches", value: false };
+        if (fault === "malformed")
+          return { kind: "risk", prefix: r.prefix, value: "{}" };
+        const foreign = other.legalActions.find(
+          (a) => a.type === "gain_credit",
+        )!;
+        return quote({
+          ...r,
+          prefix: reviewPrefix(input, otherHead, []),
+          actionId: foreign.actionId,
+        });
+      },
+      head,
+      [],
+    );
+    const current = broken.legalActions.find(
+      (a) => a.actionId === action.actionId,
+    )!;
+    expect(() => readCorpActionRiskProjection(broken, current)).toThrow(
+      fault === "malformed" ? PlanResolutionFailure : "maestro:risk_quote",
+    );
+  }
+});
 
 // Two controlled income clicks. Every legal head is available at the fork.
 function lastClick(credits: number, seed?: string) {

@@ -4,14 +4,17 @@ import {
   getLegalActions,
 } from "@netgrid/engine";
 import type { GameState, LegalAction } from "@netgrid/shared";
-import { expect, it } from "vitest";
+import { expect, it, vi } from "vitest";
+import * as protection from "../../runtime/corp-funded-score-protection";
 import { RealEngineFixtureBuilder } from "../../evaluation/real-engine-fixture-builder";
 import { buildAiDecisionInput } from "../../runtime/ai-decision-input";
 import { readCorpActionRiskProjection } from "./corp-action-risk-projection";
 import { inspectAgendaDefenseSets } from "./corp-agenda-window-alternatives";
 import {
   assessCorpAgendaWindowRisk,
+  bindAgendaDefenseWindow,
   type AgendaRiskNotes,
+  type AgendaRezLedger,
 } from "./corp-agenda-window-risk";
 
 function corpStep(state: GameState, type: LegalAction["type"]): GameState {
@@ -171,6 +174,74 @@ it("re-quotes each allowed defense without granting all forts their local best p
   expect(() =>
     inspectAgendaDefenseSets(input, "r1", { ...bill, available: 4 }),
   ).toThrow(/window/);
+});
+
+it("reuses only local protection within one enumeration and keeps each complete bill", () => {
+  const { input, bill } = reviewPosition();
+  const [a, b] = bill.items.map((item) => item.source);
+  const sets = [[], [a!], [b!], [a!, b!]].map((ids) => new Set(ids));
+  const spy = vi.spyOn(protection, "assessBestFundedCorpScoreProtection");
+  try {
+    for (const reserve of [1, 0]) {
+      const notes: AgendaRiskNotes = new WeakMap();
+      const ledger: AgendaRezLedger = new WeakMap();
+      const assess = bindAgendaDefenseWindow(input, reserve, notes, ledger);
+      spy.mockClear();
+      const risks = sets.map(assess);
+      const reused = spy.mock.calls.length;
+      spy.mockClear();
+      for (const [i, allowed] of sets.entries()) {
+        const full = assessCorpAgendaWindowRisk(
+          input,
+          reserve,
+          allowed,
+          notes,
+          ledger,
+        );
+        const actual = risks[i]!;
+        expect(actual).toEqual(full);
+        expect(notes.get(actual)).toEqual(notes.get(full));
+        expect(ledger.get(actual)).toEqual(ledger.get(full));
+      }
+      expect(reused).toBeGreaterThan(0);
+      expect(reused).toBeLessThan(spy.mock.calls.length);
+      expect(risks.at(-1)?.knowledge).toBe(reserve ? "unknown" : "known");
+    }
+  } finally {
+    spy.mockRestore();
+  }
+});
+
+it("preserves an unknown price and its evidence across masks and isolates equal versions", () => {
+  const { input, bill } = reviewPosition();
+  const broken = structuredClone(input);
+  const ice = broken.playerView.servers.find((s) => s.id === "r1")!.ice[0]!;
+  delete ice.effectiveRezCostQuote;
+  const notes: AgendaRiskNotes = new WeakMap();
+  const assess = bindAgendaDefenseWindow(broken, 1, notes, new WeakMap());
+  const local = bill.items.find((item) => item.server === "r1")!.source;
+  for (const allowed of [
+    new Set([local]),
+    new Set(bill.items.map((i) => i.source)),
+  ]) {
+    const actual = assess(allowed);
+    const fresh = assessCorpAgendaWindowRisk(broken, 1, allowed, notes);
+    expect(actual).toMatchObject({
+      knowledge: "unknown",
+      reason: expect.stringMatching(/^unknown_protection:r1:/),
+    });
+    expect(actual).toEqual(fresh);
+    expect(notes.get(actual)).toMatchObject({
+      kind: "protection",
+      server: "r1",
+    });
+    expect(notes.get(actual)).toEqual(notes.get(fresh));
+  }
+  const intact = bindAgendaDefenseWindow(input, 1, notes, new WeakMap());
+  expect(intact(new Set([local]))).toMatchObject({
+    knowledge: "known",
+    jointRezCredits: 1,
+  });
 });
 
 it("reports the physical source bound without silently dropping defensive options", () => {

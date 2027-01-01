@@ -9,6 +9,7 @@ import type {
 import type { AiDecisionInputWithDeckCapabilities as Input } from "./ai-decision-input-types";
 import type { AiDecisionRuntimeOptions } from "./choose-ai-action";
 import type { ForecastQuote, MaestroQuote } from "./maestro-forecast";
+import { readPlanReview } from "./maestro-review";
 import {
   prepareIceDestinationTrial,
   type IcePreview,
@@ -83,19 +84,17 @@ export function bindPlanForecast(input: Input, quote: ForecastQuote) {
   ) =>
     projectedPlanReview(
       input,
-      (head, path) => {
-        const reply = quote({
-          kind: "position",
+      (head, path) =>
+        readPlanReview(
+          input,
+          quote,
           head,
-          path: path.map(({ matches }) => {
+          path.map(({ matches }) => {
             const handle = handles.get(matches);
             if (handle === undefined) throw Error("maestro:foreign_path");
             return handle;
           }),
-        });
-        if (reply.kind !== "position") throw Error("maestro:position_quote");
-        return reply.value;
-      },
+        ),
       defenseVariants,
       discount,
       developAgenda,

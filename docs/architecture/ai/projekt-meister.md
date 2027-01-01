@@ -74,6 +74,10 @@ Die [Zeitmessung](#antwortzeiten-des-ausgewählten-h) verwendet
 128 Stellungen aus der Entwicklung. Die 1.280 geplanten Paare der
 Schlussgruppe sind ungespielt. Auf Entscheidung des Projektinhabers
 bleiben die Zeitgrenzen vorerst offen und die Serie gestoppt.
+Die [beiden Optimierungen](#warum-zwei-entscheidungen-besonders-lange-dauern)
+verkürzen die [längsten Antworten](#antwortzeiten-nach-beiden-optimierungen)
+um mehr als die Hälfte. Alle 128 Entscheidungen blieben in der
+Nachprüfung gleich.
 
 **Heute im Spiel.** Oldboy Bot bleibt [Standard](controller-contract.md#corporation-ki), [Maestro Bot H](../../../packages/ai/src/runtime/maestro.ts) ist wählbar.
 In `main` sind die Korrekturen der zehn Planmodule, die Erweiterungen bis S/T und die [Werkstattkorrektur](#eine-offene-entscheidung-des-runners) enthalten.
@@ -1526,7 +1530,7 @@ Die nächste Aufgabe ergibt sich aus der Nachzählung und der Wirkung der ersten
 
 [Vorbereitung und Fallzahlrechnung](#vorbereitung-der-schlussprüfung-in-etappe-6)
 legen die beiden Fassungen, die Auswahl der Familien und die
-Auswertung fest. Die [Servermessung](#antwortzeiten-des-ausgewählten-h)
+Auswertung fest. Die [Servermessung nach der Optimierung](#antwortzeiten-nach-beiden-optimierungen)
 ist die Grundlage für die Entscheidung über die Antwortzeiten.
 
 **Eine Hauptfrage, ein vorab festgelegter Kandidat.** Auf zurückgehaltenen Deckfamilien beider Seiten mit mehreren Runner-Spielweisen frische Starts paaren. Pro Paar dieselben Listen, Seeds, Runner-Fassung und [gemeinsamen Grundlagen](#was-für-einen-vergleich-gleich-bleiben-muss) verwenden. Entwicklung, Zwischenvergleich und Schlussprüfung bleiben getrennt. Kandidat, Referenz, Zeitbudget, Fallzahlen insgesamt und je Familie sowie Auswertung vor dem ersten Start festlegen. Kein Nachjustieren an der Schlussgruppe.
@@ -4361,8 +4365,8 @@ dauern jeweils länger als zehn Sekunden.
   21,060 Sekunden. Die Wahl bleibt bei der bisherigen Empfehlung.
 
 Beide Spitzen treten schon einzeln auf. Die meiste Zeit fällt nach
-dem Aufbau der Eingabe an. Welcher Teil der Entscheidung sie braucht,
-ist noch offen. Das 99. Perzentil beruht hier auf der zweitlangsamsten
+dem Aufbau der Eingabe an. Die [Ursachen](#warum-zwei-entscheidungen-besonders-lange-dauern)
+unterscheiden sich. Das 99. Perzentil beruht hier auf der zweitlangsamsten
 Stellung. Acht gleich gewichtete Verläufe belegen keine allgemeine
 Häufigkeit im Spielbetrieb. Die Grenzen betreffen die Abnahme am
 Server. Eine Stoppuhr verändert weder Suchbesuche noch Spielverlauf.
@@ -4376,3 +4380,76 @@ gewählte Budget daran prüfen und die Startfreigabe gesondert einholen.
 Der private Bericht zu Deckauswahl, Prüfwerten, Messdaten, langsamen
 Stellungen und Wiederholung liegt im Hauptcheckout
 unter `docs/Berichte/Projekt-Meister/Etappe-6-Vorbereitung-b2cdd9329a/Bericht.md`.
+
+#### Warum zwei Entscheidungen besonders lange dauern
+
+**Die beiden Optimierungen sind umgesetzt.** Suche, Bewertungsregeln
+und Besuchsgrenzen bleiben gleich. Die beiden Engpässe wurden am
+Stand `cee6dee92b` in getrennten Versuchen untersucht.
+
+**Schutz eines Forts.** In 005/318 prüft Defense über 50 Aufzählungen
+3.264 zulässige Kombinationen von ICE. Eine andere Freigabe vor HQ
+lässt die lokale Rechnung für F&E oft unverändert und umgekehrt.
+Bei 24.320 von 26.112 lokalen Rechnungen wiederholten sich Ergebnis,
+Belege und Zugriffswege. Die [Abwehr](corp-plan-contracts.md#bezahlbare-schutzvarianten)
+verwendet diese Ergebnisse jetzt innerhalb derselben Aufzählung
+wieder. Für jede Kombination prüft sie weiterhin, was der gemeinsame
+Etat für Aktivierungen und Wertung trägt. In 008/481 gab es keine
+solche Wiederholung.
+
+**Risiko bei einer Fortsetzung.** In 008/481 erzeugte Maestro für
+37 mögliche Zwischenstände 1.198 Risikoprognosen. Der Planer prüfte in
+jedem Zwischenstand eine konkrete Folgeaktion. Für ihre Beurteilung
+brauchte er weiterhin konkurrierende Angebote. Die
+[Planprüfung](../../../packages/ai/src/runtime/maestro-review.ts)
+erhält alle legalen Aktionen. Bei 668 Prognosen blieb eine Nachfrage
+aus. Die Engine prüft die Bindung der Aktion unabhängig vom
+[gesonderten Risikoabruf](controller-contract.md#corporation-ki).
+Dieser ist an die Entscheidung, den bestätigten Zugweg, die Aktion
+und ihre Version gebunden. Die Eingabe beim tatsächlich gespielten
+Klick bleibt vollständig.
+
+#### Antwortzeiten nach beiden Optimierungen
+
+Die [Servermessung](#antwortzeiten-des-ausgewählten-h) wurde mit
+denselben 128 Entwicklungsstellungen und derselben Lastfolge wiederholt.
+Alle Werte in Sekunden. Je Stellung und Last gibt es einen Messwert.
+
+| Last | Median | 95. Perzentil | 99. Perzentil | 005/318 | 008/481 und Maximum |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| Einzeln vorher | 0,294 | 2,570 | 11,122 | 11,122 | 21,060 |
+| Einzeln nachher | 0,299 | 2,204 | 4,471 | 4,390 | 9,881 |
+| Zwei parallel vorher | 0,366 | 2,849 | 11,133 | 11,133 | 20,910 |
+| Zwei parallel nachher | 0,371 | 2,463 | 4,482 | 4,288 | 10,246 |
+
+Die langen Antworten wurden deutlich kürzer. Bei beiden Lasten
+blieben 124 von 128 Antworten unter drei Sekunden, zuvor jeweils 122.
+Der Median lag beide Male fünf Millisekunden höher. Einzelmessungen
+können schwanken. Bei paralleler Last dauerte 008/481 noch über zehn
+Sekunden. Die Messung liefert keine allgemeine Zeitgarantie.
+
+**Unveränderte Spielweise in der Stichprobe.** Nach der ersten Änderung
+und nach beiden Änderungen stimmten alle 128 Entscheidungen mit dem
+Ausgangsstand überein. Verglichen wurden auch die Bewertung, die
+untersuchten Wege und die gewählte Bindung. Der Entscheidungsweg des
+Simulators und der Server-Worker ergaben dasselbe Folgegedächtnis,
+dieselben Zufallsziehungen und denselben Zustand nach dem Replay.
+Die 256 zeitlich gemessenen Serverabrufe bestätigten die archivierten
+Simulatorergebnisse. Diese Einzelprüfungen ersetzen keinen
+Spielstärkevergleich.
+
+**Gegenproben.** Bei den beiden Spitzen und fünf Kontrollstellungen
+wurden alle 2.122 zurückgestellten Auskünfte ausdrücklich abgerufen.
+Nach Vervollständigung stimmten alle 161 Zwischenstände inhaltlich
+und im Planungsfingerabdruck mit der ursprünglichen Rechnung überein.
+Die [Abwehrtests](../../../packages/ai/src/corp/defense/corp-agenda-window-budget.native.test.ts)
+prüfen unterschiedliche Freigaben, Reserven und unbekannte Preise.
+Die [Prüfung der Vorschau](../../../packages/ai/src/simulation/meister-opening-risk.native.test.ts)
+deckt den tatsächlichen Abruf, zwei Wege mit gleicher Zustandsversion
+sowie fehlende und fehlerhafte Auskünfte ab.
+
+Die Zeitgrenzen bleiben offen, die 1.280 Paare der Schlussgruppe
+ungespielt. Im Hauptcheckout liegen die private Ursachenanalyse und
+der Vergleich bis zur Entscheidung über die Zeitgrenzen unter
+`docs/Berichte/Projekt-Meister/Antwortzeiten-cee6dee92b/Analyse.md`
+und im Unterordner `Umsetzung/Bericht.md`.

@@ -31,7 +31,7 @@ import {
   agendaRunStarts,
   boundAgendaAccess,
 } from "./agenda-access-budget";
-import { corpRunnerRiskWindowViews, readCorpActionRiskProjection } from "./corp-action-risk-projection";
+import { corpRunnerRiskWindowViews, hasCorpActionRiskProjection, readCorpActionRiskProjection } from "./corp-action-risk-projection";
 import {
   agendaAccessRecorder,
   type AgendaAccessObservation,
@@ -245,8 +245,8 @@ export function corpPersistentRezTerminalReserveAfterAction(
   const wait = [...actions.values()].find((a) => a.type === "end_turn");
   if (
     !wait ||
-    !wait.payload?.corpActionRiskProjectionJson ||
-    !action.payload.corpActionRiskProjectionJson
+    !hasCorpActionRiskProjection(input, wait) ||
+    !hasCorpActionRiskProjection(input, action)
   )
     return undefined;
   const waitQuote = readCorpActionRiskProjection(input, wait);
@@ -735,6 +735,61 @@ export function heldRdDefense(
   return { install, rez: facts.rezCredits };
 }
 
+// The board, score reserve and Runner preparation for each click count are
+// fixed for one enumeration. Only the permissions on this fort can affect
+// its local quote. The shared bill is still assembled for every subset.
+export function bindAgendaDefenseWindow(
+  input: AiDecisionInput,
+  reserve: number,
+  notes: AgendaRiskNotes,
+  ledger: AgendaRezLedger,
+) {
+  const forts = new Map<string, ReturnType<typeof quoteFort>>();
+  return (eligible: ReadonlySet<string>) =>
+    assessBudget(
+      input,
+      reserve,
+      eligible,
+      notes,
+      ledger,
+      undefined,
+      undefined,
+      (protection, preparationClicks, paths) => {
+        const key = JSON.stringify([
+          protection.targetServerId,
+          preparationClicks,
+          protection.runnerCredits,
+          protection.runnerActionsAfterRunStart,
+          paths !== undefined,
+          protection.serverIce
+            .filter((ice) => eligible.has(ice.instanceId))
+            .map((ice) => ice.instanceId),
+        ]);
+        const hit = forts.get(key);
+        if (hit) return hit;
+        const result = quoteFort(protection, true, paths);
+        forts.set(key, result);
+        return result;
+      },
+    );
+}
+
+function quoteFort(
+  input: CorpBestFundedScoreProtectionInput,
+  explain: boolean,
+  paths: CorpAccessPathLedger | undefined,
+) {
+  const subsetEvidence = explain ? new Set<string>() : undefined;
+  const quote = assessBestFundedCorpScoreProtection(
+    input,
+    subsetEvidence,
+    paths,
+  );
+  const variants =
+    quote.knowledge === "known" ? paths?.get(quote.protection) : undefined;
+  return { quote, subsetEvidence, variants };
+}
+
 function assessBudget(
   input: AiDecisionInput,
   reservedScoreCredits: number,
@@ -743,6 +798,11 @@ function assessBudget(
   ledger?: AgendaRezLedger,
   vacantSite?: VacantSites,
   saving?: { clicks: number; credits: number; income: number },
+  localProtection?: (
+    protection: CorpBestFundedScoreProtectionInput,
+    preparationClicks: number,
+    paths: CorpAccessPathLedger | undefined,
+  ) => ReturnType<typeof quoteFort>,
 ): CorpAgendaWindowRisk {
   const view = input.playerView;
   const unknown = (reason: string): CorpAgendaWindowRisk => ({
@@ -874,7 +934,6 @@ function assessBudget(
       if (price && prepared.length)
         return unknown("run_source_repair_preparation_requires_quote");
       const available = cash - price;
-      const subsetEvidence = notes ? new Set<string>() : undefined;
       const protection: CorpBestFundedScoreProtectionInput = {
         serverIce: server.ice,
         ...(eligibleRezSources ? { eligibleRezSources } : {}),
@@ -906,14 +965,14 @@ function assessBudget(
         },
         maximumRunnerAccessSuccessProbability: { numerator: 0, denominator: 1 },
       };
-      const quote = assessBestFundedCorpScoreProtection(
-        protection,
-        subsetEvidence,
+      const accessPaths =
         runSlots > 1 &&
-          availableStarts.some((route) => route.exposure.maximumPoints)
+        availableStarts.some((route) => route.exposure.maximumPoints)
           ? paths
-          : undefined,
-      );
+          : undefined;
+      const { quote, subsetEvidence, variants } = localProtection
+        ? localProtection(protection, preparationClicks, accessPaths)
+        : quoteFort(protection, notes !== undefined, accessPaths);
       if (quote.knowledge !== "known") {
         const failure = unknown(
           `unknown_protection:${server.id}:${quote.unknownReason}`,
@@ -975,7 +1034,6 @@ function assessBudget(
         })),
         stops: probability.numerator === 0,
       });
-      const variants = paths.get(quote.protection);
       if (typeof variants === "string") return unknown(`cross_run_${variants}`);
       if (runSlots > 1 && probability.numerator > 0) {
         if (prepared.length)

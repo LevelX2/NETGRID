@@ -8,7 +8,8 @@ import type { DeckSnapshot } from "@netgrid/decks";
 import type { CorpSearchMethod } from "../plans/corp-strategy-choice";
 import type { GameState, LegalAction } from "@netgrid/shared";
 import type { AiDeckStrategyDeckSnapshot } from "../deck-strategy-snapshot";
-import { buildAiDecisionInput } from "./ai-decision-input";
+import { reviewPrefix } from "./maestro-review";
+import { buildCorpReview } from "./ai-decision-input";
 import type { AiDecisionInputWithDeckCapabilities as Input } from "./ai-decision-input-types";
 import { corpStrategyContext } from "../plans/corp-strategy-context";
 import { prepareBoundCorpDeck } from "../simulation/corp-deck-preparation";
@@ -30,6 +31,7 @@ type Request =
   | { kind: "start"; head: string }
   | { kind: "next"; handle: number }
   | { kind: "matches"; handle: number; action: LegalAction }
+  | { kind: "risk"; prefix: string; version: number; actionId: string }
   | { kind: "position"; head: string; path: number[] };
 
 type Reply =
@@ -41,7 +43,13 @@ type Reply =
   | { kind: "wait"; value: ReturnType<CorpTurnForecast["wait"]> }
   | { kind: "step"; value: Step }
   | { kind: "matches"; value: boolean }
-  | { kind: "position"; value: ReturnType<typeof projectedCorpInput> };
+  | { kind: "risk"; prefix: string; value: string }
+  | {
+      kind: "position";
+      value: Omit<Input, "planningStateIdentity">;
+      prefix: string;
+      pending: string[];
+    };
 
 export type MaestroQuote = (request: Request) => Reply;
 export type ForecastQuote = (
@@ -99,7 +107,10 @@ export function createForecastQuote(
   // Never reuse by action type, nominal cost, site or equal-looking view.
   const starts = new Map<string, Reply>();
   const next = new Map<number, Reply>();
-  const prefixes = new Map<string, GameState>();
+  const prefixes = new Map<
+    string,
+    { after: GameState; risk?: ReturnType<typeof buildCorpReview>["risk"] }
+  >();
   function resolve(handle: number) {
     const row = options[handle];
     if (!Number.isSafeInteger(handle) || !row)
@@ -109,7 +120,7 @@ export function createForecastQuote(
   function publish(step: CorpTurnStep, head: string, path: number[]): Reply {
     if (!step.known) return { kind: "step", value: step };
     const after = positions.get(step);
-    if (after) prefixes.set(JSON.stringify([head, ...path]), after);
+    if (after) prefixes.set(reviewPrefix(input, head, path), { after });
     const continuations = step.continuations.map((option) => {
       const handle = options.push({ option, head, path }) - 1;
       const { matches, project, ...facts } = option;
@@ -148,43 +159,39 @@ export function createForecastQuote(
           kind: "matches",
           value: resolve(request.handle).option.matches(request.action),
         };
+      case "risk": {
+        const read = prefixes.get(request.prefix)?.risk;
+        if (!read) throw Error("maestro:uncertified_risk");
+        return {
+          kind: "risk",
+          prefix: request.prefix,
+          value: read(request.actionId, request.version),
+        };
+      }
       case "position": {
-        const after = prefixes.get(
-          JSON.stringify([request.head, ...request.path]),
-        );
-        if (!after) throw Error("maestro:uncertified_prefix");
+        const prefix = reviewPrefix(input, request.head, request.path);
+        const certified = prefixes.get(prefix);
+        if (!certified) throw Error("maestro:uncertified_prefix");
+        const { after } = certified;
+        const review = buildCorpReview(after, {
+          actionNumber: input.actionNumber + request.path.length + 1,
+          decisionId: input.decisionId + ":projected:" + after.stateVersion,
+          profileId: input.profileId,
+          difficulty: input.difficulty,
+          ownDeckSnapshot: deck,
+        });
+        if (review.pending.length) certified.risk = review.risk;
         return {
           kind: "position",
-          value: projectedCorpInput(
-            after,
-            input,
-            deck,
-            request.path.length + 1,
-          ),
+          prefix,
+          pending: review.pending,
+          // Keep this controller's scheduling capability on its own prefix.
+          value:
+            input.corpLateCampaignWindowAvailable === true
+              ? { ...review.input, corpLateCampaignWindowAvailable: true }
+              : review.input,
         };
       }
     }
   };
-}
-
-// Rebuild the side-filtered input on the exact native state certified by
-// this forecast. No replay of earlier clicks or reuse of old legal actions.
-function projectedCorpInput(
-  after: GameState,
-  current: Input,
-  deck: AiDeckStrategyDeckSnapshot,
-  depth: number,
-) {
-  const input = buildAiDecisionInput(after, "corp", {
-    actionNumber: current.actionNumber + depth,
-    decisionId: current.decisionId + ":projected:" + after.stateVersion,
-    profileId: current.profileId,
-    difficulty: current.difficulty,
-    ownDeckSnapshot: deck,
-  });
-  // This is the same controller inside its current, certified turn prefix.
-  // Retain its scheduling capability, never a future action/quote.
-  return current.corpLateCampaignWindowAvailable === true
-    ? { ...input, corpLateCampaignWindowAvailable: true as const }
-    : input;
 }

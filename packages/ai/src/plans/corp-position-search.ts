@@ -24,7 +24,7 @@ import {
   type IncomeUse,
 } from "./corp-position-value";
 
-import { readCorpActionRiskProjection } from "../corp/defense/corp-action-risk-projection";
+import { hasCorpActionRiskProjection, readCorpActionRiskProjection } from "../corp/defense/corp-action-risk-projection";
 import { protectedSaleTargets } from "../corp/defense/corp-ice-liquidation";
 import { creditUse } from "./corp-credit-use";
 import { isRemoteServerId } from "@netgrid/shared";
@@ -489,7 +489,7 @@ export function positionOutlooks(
     for (const [root, action] of heads.entries()) {
       if (
         action.type !== "draw_card" ||
-        !action.payload?.corpActionRiskProjectionJson
+        !hasCorpActionRiskProjection(input, action)
       )
         continue;
       const quote = readCorpActionRiskProjection(input, action);

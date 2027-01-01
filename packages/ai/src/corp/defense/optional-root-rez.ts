@@ -4,7 +4,7 @@ import type {
   VisibleCard,
 } from "@netgrid/shared";
 import { planningCardByDefinitionId } from "@netgrid/cards/planning";
-import { readCorpActionRiskProjection } from "./corp-action-risk-projection";
+import { hasCorpActionRiskProjection, readCorpActionRiskProjection } from "./corp-action-risk-projection";
 import { assessBoundCorpRunnerWindowRisk } from "./corp-agenda-window-risk";
 import {
   readExactCurrentInstalledCorpIceRezQuote,
@@ -148,7 +148,7 @@ function closingWindow(
   action: LegalAction,
   compareDefense?: DefenseComparison,
 ) {
-  if (!action.payload?.corpActionRiskProjectionJson) return;
+  if (!hasCorpActionRiskProjection(input, action)) return;
   const q = readCorpActionRiskProjection(input, action);
   if (!q.complete || !q.runnerWindow.complete) return;
   const choice = compareDefense?.(input, q.runnerWindow);

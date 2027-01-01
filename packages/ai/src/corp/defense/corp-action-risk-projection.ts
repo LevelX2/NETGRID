@@ -43,11 +43,28 @@ export function freeScoreOutcomes(
   });
 }
 
+// A projected review binds both independent action lists to the same
+// request. Only the exact action objects from that review can read it.
+export const reviewRisks = Symbol("corp plan review risks");
+type RiskInput = AiDecisionInput & {
+  [reviewRisks]?: WeakMap<LegalAction, () => string>;
+};
+
+export function hasCorpActionRiskProjection(
+  input: RiskInput,
+  action: LegalAction,
+) {
+  return (
+    action.payload?.corpActionRiskProjectionJson !== undefined ||
+    input[reviewRisks]?.has(action) === true
+  );
+}
+
 export function projectedNextRunnerWindow(
   input: AiDecisionInput,
   action: LegalAction,
 ) {
-  if (!action.payload?.corpActionRiskProjectionJson) return undefined;
+  if (!hasCorpActionRiskProjection(input, action)) return undefined;
   const quote = readCorpActionRiskProjection(input, action);
   const view = quote.complete ? quote.projectedView : undefined;
   return view?.activeSide === "runner" &&
@@ -58,7 +75,7 @@ export function projectedNextRunnerWindow(
 }
 
 export function readCorpActionRiskProjection(
-  input: AiDecisionInput,
+  input: RiskInput,
   action: LegalAction,
 ): CorpActionRiskProjection {
   const fail = (): never => {
@@ -76,13 +93,15 @@ export function readCorpActionRiskProjection(
   if (
     input.side !== "corp" ||
     !actionMatchesCurrentDecision(input, action) ||
-    action.timingPoint !== "corp_action.main" ||
-    typeof action.payload?.corpActionRiskProjectionJson !== "string"
+    action.timingPoint !== "corp_action.main"
   )
     return fail();
+  const read = input[reviewRisks]?.get(action);
+  const json = read ? read() : action.payload?.corpActionRiskProjectionJson;
+  if (typeof json !== "string") return fail();
   let quote: CorpActionRiskProjection;
   try {
-    quote = JSON.parse(action.payload.corpActionRiskProjectionJson);
+    quote = JSON.parse(json);
   } catch {
     return fail();
   }

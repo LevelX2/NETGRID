@@ -7,7 +7,7 @@ import type {
   CorpVirusRemovalQuote,
   LegalAction,
 } from "@netgrid/shared";
-import { readCorpActionRiskProjection } from "../defense/corp-action-risk-projection";
+import { hasCorpActionRiskProjection, readCorpActionRiskProjection } from "../defense/corp-action-risk-projection";
 import { visibleInstalledRoot } from "../../visible-installed-root";
 
 /** Only a newly legal, paid and unblocked conversion counts. Scoring itself
@@ -67,7 +67,7 @@ export function bindAdvanceBeforePurge(
   if (
     action?.type !== "advance_card" ||
     action.source !== project.agendaInstanceId ||
-    !action.payload?.corpActionRiskProjectionJson
+    !hasCorpActionRiskProjection(input, action)
   )
     return project;
   const quote = readCorpActionRiskProjection(input, action);
