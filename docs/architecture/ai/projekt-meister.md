@@ -7,8 +7,12 @@ welchen Verlust muss sie verhindern und welcher andere Siegweg bleibt offen?
 ## Arbeitsstand
 
 **Alle zehn Planmodule sind einzeln abgenommen. Die
-[gemeinsame Abnahme](#gemeinsame-abnahme-aller-zehn-module) läuft.**
-Danach folgt die [mehrzügige Siegplanung mit First Blood](#zusammenarbeit-mit-first-blood).
+[gemeinsame Prüfung auf main](#gemeinsame-prüfung-auf-main) ist abgeschlossen.
+Die Freigabe steht wegen vier Lücken aus.** Zuerst bei *Personalabbau*
+die Auszahlung und den Schutz nach der Wertung gemeinsam prüfen.
+Die [Reihenfolge der Korrekturen](#was-vor-der-freigabe-fehlt) bestimmt
+die nächste Abnahme. Nach der Freigabe folgt die
+[mehrzügige Siegplanung mit First Blood](#zusammenarbeit-mit-first-blood).
 Sie bestimmt, welche Fortschritte die [Bewertungsmatrix](#bewertungsmatrix-nach-der-modulabnahme)
 erfassen muss. Die [neue Reihenfolge](#umsetzungsplan-für-maestro) gilt
 für die weitere Entwicklung. Der lokale [TRQ-Versuch](#vier-varianten-für-das-nächste-testspiel)
@@ -29,7 +33,8 @@ Agenda in HQ kann derselbe Rez einen Wertungstermin kosten.
 Die [BBS-Korrekturen](#bbs-flüsterkampagne-nach-den-drei-korrekturen) sichern
 die Verfügbarkeit der Quelle und die Auszahlung im Einbauzug. Bei der
 Ortswahl bleibt der Preis für die verdrängte Quelle offen.
-Weitere Prüfstellungen liefern die [fünf Fälle aus TRQ 12](#fünf-prüfstellungen-aus-trq-12).
+Die [fünf Fälle aus TRQ 12](#fünf-prüfstellungen-aus-trq-12) und die
+[sechs aus TRQ 24](#sechs-prüfstellungen-aus-trq-24) sind nachgeprüft.
 
 Auf die [Bestandsaufnahme](#bestandsaufnahme-der-zehn-module) folgten
 [Hand und Agenden](#einzelabnahme-von-hand-und-agenden),
@@ -187,7 +192,9 @@ Eröffnung und umfassen auch Bedarf ohne sofortige Aktion. Die [Modulübersicht]
 führt zu den Implementierungen. **Abgenommen** bezieht sich auf die
 Einzelprüfung des Moduls. **Offen** bedeutet, dass die Umstellung für
 das Modul noch aussteht. Vorhandene Funktionen und frühere Gegenproben
-bleiben nutzbar.
+bleiben nutzbar. Die [gemeinsamen Lücken](#was-vor-der-freigabe-fehlt)
+benennen die betroffenen Module und die erforderlichen Gegenproben
+über die Einzelprüfung hinaus.
 
 | Modul und Stand | Was Maestro vom Modul braucht | Unterscheidende Gegenproben |
 | --- | --- | --- |
@@ -1596,6 +1603,11 @@ sind, das Modul als abgenommen führen.
 
 ### Gemeinsame Abnahme aller zehn Module
 
+Der [Prüflauf auf `132a7c0646`](#gemeinsame-prüfung-auf-main) hat vier
+offene Übergaben ergeben. Bei der Wiederholung zuerst die betroffenen
+Fälle und Gegenfälle auf demselben korrigierten Stand nachprüfen.
+Für unveränderte Pfade bleiben die Belege gültig.
+
 **Die gemeinsame Abnahme sichert die Alternativen für die
 [mehrzügige Siegplanung](#zusammenarbeit-mit-first-blood).** Alle Fälle auf demselben
 Entwicklungsstand prüfen. Sicht, Vorgeschichte, Plangedächtnis und
@@ -1682,7 +1694,8 @@ verbindet Wertung, Wirtschaft, Handplanung, Verteidigung und Fortwahl.
 Die sechs Entscheidungen auf demselben Stand aus der damaligen Corp-Sicht
 wiederholen. Jeweils die erste Abweichung zwischen legaler Folge,
 Modulauskunft, Zulassung, besuchter Fortsetzung, Bewertung und Ausführung
-festhalten. Die folgenden Gegenproben sind Prüfaufträge.
+festhalten. Die [Ergebnisse](#personalabbau-und-fortbelegung) unterscheiden
+die Zahlungszeitpunkte, den fortbestehenden Schutz und die Belegung.
 
 | Entscheidung | Gegenprobe und erwartete Unterscheidung |
 | --- | --- |
@@ -1754,7 +1767,7 @@ rechtfertigt, bleibt bei vollständigen Angeboten eine Bewertungsfrage.
 #### Zusätzliche Prüfungen für modulübergreifende Zugfolgen
 
 **Die [drei BBS-Korrekturen](#bbs-flüsterkampagne-nach-den-drei-korrekturen)
-sind geprüft. Die gemeinsame Abnahme bleibt offen.** Auf `fc25771371`
+sind auf dem [gemeinsamen Stand](#bestätigte-übergaben) bestätigt.** Auf `fc25771371`
 fehlte eine legale Auszahlung, nach dem Austausch zählte eine unmögliche
 Entnahme und bei Gleichstand ging der gemessene Rez verloren. Die
 folgenden Fragen gelten auch für andere Karten mit denselben
@@ -4514,6 +4527,336 @@ Ausgangspunkt. Die Vorschau nennt den Gesamtwert. Weist der letzte
 Klick nur die Veränderung aus, ergibt erst die Summe aus Ausgangswert
 (`originValue`) und Veränderung den vergleichbaren Wert.
 
+### Gemeinsame Prüfung auf main
+
+**Abnahme auf `132a7c0646` nicht erteilt.** Alle zehn Fachmodule
+lieferten Vorschläge. Die drei BBS-Korrekturen und die korrigierten
+Wertungsfolgen aus Golden Loop halten. In den neuen Prüfstellungen fehlen
+dem Vergleich jedoch erreichbare Fortsetzungen und deren Zahlungsfolgen.
+Das kann eine wertbare Agenda schon vor der Auswahl ausschließen.
+Die [Einzelabnahmen](#aufgaben-der-zehn-planmodule) bleiben als Belege
+für die dort genannten Fälle erhalten.
+
+#### Was vor der Freigabe fehlt
+
+| Reihenfolge | Erste Abweichung und Zuständigkeit | Nachweis für die erneute Abnahme |
+| --- | --- | --- |
+| 1 · Auszahlung nach der Wertung | Bei [TRQ 24](#personalabbau-und-fortbelegung) verwerfen Wertung und Verteidigung vier sofortige Abschlüsse. Die Reserveprüfung kennt die spätere Auswahl und ihren Ertrag nicht. | Ausgaben vor der Auszahlung decken. Zulässige Teilmengen und den Verzicht getrennt mit Hand, F&E und finanzierbarer Abwehr nach der Wertung vergleichen. Die Zielwahl erst im tatsächlichen Fenster binden. |
+| 2 · Zweites ICE und Einbau | Bei [TRQ 12, 49](#fortbau-und-schutzzeit-in-trq-12) findet die Suche die Verteidigung am erst durch den vorherigen Einbau entstandenen Ort nicht. Danach greift zusätzlich die Empfehlung zum Aufschub. | Beide Reihenfolgen mit derselben Agenda am konkreten Fort nachprüfen. Bei legalem, riskantem Einbau Kosten und Zugriff ausweisen. Die freie Alternative muss von einer geschützten Wertungszusage unterscheidbar bleiben. |
+| 3 · Beschleunigung und Frist | [97 bis 130](#projektberater-und-letzter-beginn) trennen ein bekanntes Mittel, seine Bindung an ein Ziel und seine Auswirkung auf die verbleibende Zeit. Handplanung, Wertung und Zugvorschau reichen diese Angaben nicht durchgängig weiter. | Den Beitrag jeder noch bezahlbaren Operation vor Ziehen und Abwurf ermitteln. Die bekannte Zielwahl und die letzte noch rechtzeitige Folge gegen die Fälle mit fehlendem Geld, Klick oder Ziel prüfen. |
+| 4 · Belegung und Abwurf | [TRQ 12, 87](#hand-und-archiv-in-trq-12) und [TRQ 24, 88](#personalabbau-und-fortbelegung) enden an verschiedenen unbewerteten Stellen. Handplanung, Verteidigung, Wertungsfort und Zugabschluss brauchen dasselbe erreichte Brett. | Die tatsächlich verbleibenden Handkarten, benutzbaren Quellen und freien Plätze bis zur ersten Verwendung vergleichen. Bei offenem Abwurf die möglichen Gruppen getrennt halten. Beide Angriffsreihenfolgen mit einmaligem Ressourcenverbrauch prüfen. |
+
+Für den ersten Punkt gibt es bereits einen im selben Zug vollständig
+prüfbaren Gewinn von zwei Agendapunkten. Er braucht keine Annahme über
+einen späteren Nachzug. Für die weiteren Punkte zuerst den fachlichen
+Unterschied der Wege nachweisen. Wie viel Risiko ein früher Versuch wert
+ist und welchen Siegweg das Deck bevorzugt, gehört in die anschließende
+[Siegplanung](#zusammenarbeit-mit-first-blood). Die Gewichtung bleibt
+unverändert. Kein bestimmter Sieger eines freien Vergleichs ist vorgegeben.
+
+#### Umfang und Vergleichbarkeit
+
+Geprüft wurde die normale Wertung A. Der Testbeginn auf `9067ea5893`
+und der nach Aufnahme der TRQ-24-Stellungen erreichte Stand
+`132a7c0646` haben identischen Code in KI, Engine, Karten, gemeinsamen
+Typen und Server. Die Ergänzung im [Vergleichstest](../../../packages/ai/src/simulation/meister-comparison.native.test.ts)
+prüft beim frühen Zugende jetzt auch null fällige Credits, null
+zweckgebundene Credits und genau einen freien Rez. Beide Varianten mit
+45 und 46 Karten in F&E bestehen die vollständige Prüfung.
+
+- In den [sieben Dateien der Bestandsaufnahme](#bestandsaufnahme-der-zehn-module)
+  wurden neun Fälle erneut ausgeführt und die tatsächlichen Vorschläge
+  und ausführbaren Schritte im Speicher erfasst. Acht Fachmodule hatten
+  eigene Schritte. Das Wertungsfort meldete Bedarf und die
+  Bestrafungsplanung übergab an die Ausführung. Der direkte Ausführer
+  wurde getrennt gezählt. In den gezielten Testauswahlen bestanden
+  83 Fälle. Die neun Beobachtungen überschneiden sich damit.
+- Der [Korridor](#gemeinsame-gegenprobe-zum-korridor), der letzte freie
+  Klick, wechselnde Kosten und Bindungen, verdeckte Nachzüge, belegte
+  Fallenorte, Bestrafungsfolgen, Virusabwehr, freie Aktionen und
+  Pflichtfenster blieben in den geprüften Fällen korrekt. Die
+  Modulpräferenz allein änderte bei festen Enden den Preis nicht.
+  Eine andere Besuchsreihenfolge kann unter dem Suchlimit andere Enden
+  erreichen. Das bleibt für die spätere Suchprüfung wichtig.
+- Die historischen Hauptaktionen nutzten die rekonstruierte Corp-Sicht,
+  dieselben legalen Aktions-IDs und Kosten, den vorherigen Planstand
+  einschließlich laufender Bindung und die zuletzt beobachtete Aktion.
+  Die Zufallszähler dieser Modelle sind von denen der gespeicherten
+  Engine-Zustände getrennt. Abwürfe und Rez-Fenster wurden mit den
+  gespeicherten Eingaben geprüft. Die Gegenwege ab dem gespeicherten
+  Brett nutzten die jeweilige aktuelle Aktion und Auswahl. Replay und
+  StateHash stimmten innerhalb der geprüften Folgen überein.
+- In TRQ 12 bei 40, 49, 87, 97, 124 und 130 ergaben sich mit und ohne
+  zusätzliche Diagnose dieselbe Maestro-Aktion, derselbe Folgehash und
+  derselbe Zufallsverbrauch. Umgekehrte Angebote änderten die Wahl
+  ebenfalls nicht. Oldboy entschied aus derselben Stellung mit eigener
+  leerer Planhistorie. Er eröffnete bei 40 und 49 ein Fort und entwickelte
+  bei 130 die Agenda. Bei 87, 97 und 124 stimmten beide Bots überein.
+  Dieses Profilpaar misst keine Änderung einer früheren Oldboy-Partie.
+
+Die privaten Messwerte mit Testauswahl, Einstiegen, Abbruchgründen,
+Gegenwegen und Zahlungsfolgen liegen im Hauptcheckout unter
+`docs/Berichte/Projekt-Meister/Gemeinsame-Abnahme-132a7c0646/Pruefwerte.json`.
+Die Stellungen wurden einzeln geprüft. Die Schlussgruppe blieb unberührt.
+
+#### Bestätigte Übergaben
+
+**Manhunt und BBS.** Alle fünf [früheren Fallgruppen](#vergleichsstand-nach-sieben-modulen)
+wurden erneut geprüft. Bei 42, 58, 63 und 68 bleibt es beim Neubau,
+bei 78, 86 und 142 beim Rez-Verzicht. Bei 117 wird wieder die zweite
+Kampagne abgeworfen. Im Abschnitt 88 bis 138 stimmen 23 von 25 Wahlen
+mit der Partie überein. Bei 132 und 138 geht das ICE vor Fort 5.
+Die fünf fortgeschriebenen Klickpaare bestätigen jeweils den zweiten
+Befehl. Die 430 direkten Agendaeinbauten bleiben ohne eigenen Preis,
+185 wegen Vorrang und 245 wegen fehlender Projektbewertung. Bei 133
+sperrt die Vorgeschichte 20 Einbauten. Ohne Planstand und beobachtete
+Aktion erhalten 16 einen Preis, vier bleiben offen. Beide Male zieht
+Maestro für HQ. Das trennt die Wirkung der Vorgeschichte von der Wahl.
+
+Die [drei BBS-Korrekturen](#bbs-flüsterkampagne-nach-den-drei-korrekturen)
+halten in beiden Angebotsreihenfolgen. Bei 33 mit zwei Klicks entnimmt
+Maestro vor dem Austausch und endet bei sechs Credits. Nach Austausch
+ist die alte Quelle weg. Nach separatem Einbau bleibt sie verfügbar.
+Bei 108 sind an allen fünf Orten fünf Credits mit zwei und sieben mit
+drei Klicks erreichbar. Mit zwei Klicks bleibt die freie Wahl zweimal
+Grundgeld. Bei 19 folgen auf Einbau und Rez beide Entnahmen, vier
+Credits bleiben frei und zwölf auf der Karte. Bei 20 stand es −4 zu −4.
+Der bereits gemessene Rez bleibt ausführbar.
+
+Mit dem letzten Klick bei 33 gewinnt der Austausch sowohl bei zwei als
+auch bei zehn gespeicherten Credits. Ohne konkurrierende Agenda bringt
+das vorhandene ICE der Bestrafungsplanung in beiden Schutzvarianten
+350 gegen 300. Mit *Korrosion* bezahlt der Runner zwei für den Durchbruch
+und zwei für die Entfernung, ohne sie scheitert der Run. Mit konkurrierender
+Agenda wählt Maestro ohne *Korrosion* die Agenda und mit *Korrosion*
+die *Stadtüberwachung*. Der [Ortszuschlag](../../../packages/ai/src/corp/punish/punish-plan-support.ts#L425)
+und der noch offene strategische Preis des Quellenverlusts sind getrennte
+Fragen.
+
+**Golden Loop.** Bei 5 erhält Geld mit Behalten der Agenda −3 und der
+gespielte Einbau −4,65. Die Kontrollen mit fünf und sechs Credits sowie mit
+und ohne *Systematischen Stellenabbau* bestehen. Bei 74 beginnt Maestro
+anders als gespielt mit Geld. Bei 80 stimmt der Beginn überein. In
+beiden Fällen folgen Einbau, Entwicklung und kostenlose Wertung derselben
+Kopie vor dem Runner. Bei 72 bleibt die freie Wahl auch mit umgekehrten
+Angeboten der Rez. Ab `fnv1a:b102f4c5` ergeben sich null gegen 17
+Credits bei gleichem Zufallszähler 152. Die [Abwägung zum HQ-Schutz](#alle-credits-für-den-schutz-von-hq)
+bleibt bestehen.
+
+**004/22.** Im [vorgegebenen Ausschnitt](#geld-und-kenntnisstand-in-00422)
+wählt Maestro in der Einzelprobe ebenfalls Geld. Die Zugvorschau
+reserviert vier Credits. Erst beide tatsächlichen Verzichte lassen
+die fünf Credits für die drei Operationen übrig. Nach deren Zahlungen
+bleiben drei, null und null Credits. Der Zweig mit Diebstahl endet
+durch Schaden. Mit Rez vor F&E bleiben vier und der Zugriff entfällt.
+Allein der Rez vor HQ lässt zwei. Die verdeckte Vertauschung ändert
+bei 25 weder Eingabe noch Wahl. Bei 32 kennt die Corp drei bzw. null
+Runner-Punkte und verzichtet in beiden Fällen.
+Beim verkürzten Siegziel endet die Partie bereits bei 30. Für die
+19 Befehle stimmen Versionsfolge, Zufallszähler, Geld, Klicks und
+Punkte mit dem früheren Beleg überein. Die historischen Hashes weichen
+ab Schritt 22 ab. Die aktuelle Engine reproduziert ihren eigenen Endhash
+`fnv1a:a24aad66`. Verglichen wurden dieselben Spielwerte und das Replay
+der heutigen Folge. Der alte Endhash gilt nur für die damalige Fassung.
+
+#### Fortbau und Schutzzeit in TRQ 12
+
+Die 18 Hauptaktionen und vier Abwurfgruppen aus den [fünf Fällen](#fünf-prüfstellungen-aus-trq-12)
+stimmen unter A mit der Aufzeichnung überein. Das gilt auch für die
+konkreten Karten der vier Auswahlen. Die folgenden Gegenwege sind
+getrennte Prüfungen.
+
+**38–40.** Der gespielte Beginn bleibt ICE vor HQ, Ziehen, Kristallwall
+vor F&E. Bei 40 erhält F&E 219,4, HQ 42,69 und ein neues Fort −18,6.
+Mit Siegziel zehn entfällt ausschließlich der Zuschlag von 238 für
+F&E. Maestro wählt HQ. Bei null Runner-Credits wählt er das Fort.
+Mit *Korrosion* allein und mit zusätzlichem *Irren Schläger* wählt er HQ.
+
+- Ohne Wall vor F&E kann der Runner beide Zentralen im selben Zug
+  erreichen. Ab elf Credits bleiben bei der geprüften Reihenfolge
+  nach HQ sechs und nach F&E drei. In der gespeicherten Reihenfolge
+  stiehlt er dabei zweimal *Weltherrschaft* in HQ, in F&E keine.
+  Nur die oberste unbekannte Karte in F&E gegen eine dort vorhandene
+  Agenda getauscht, bleibt die Corp-Sicht gleich und der Runner gewinnt
+  mit neun Punkten. Das Risiko ist erreichbar, der Sieg nicht sicher.
+- Der Wall stoppt das sichtbare Rig. Mit *Korrosion* kommt der Runner
+  durch. Vor F&E kostet der Einbau zwei Credits. Im Folgezug bleiben
+  nach Einbau der Agenda in ein neues Fort und zwei Entwicklungen acht
+  Credits. Vor dem neuen Fort kostet der Wall beim Einbau nichts.
+  Bleibt er inaktiv, sind im Folgezug Einbau und Berater für vier Marker
+  bei null Credits möglich. Erzwingt ein Run zuvor den Rez für vier,
+  reichen acht Credits für zwei gewöhnliche Entwicklungen und es
+  bleiben sechs. Mit vorgezogenem Nachzug bei 38 sind Einbau von Wall
+  und Agenda noch im selben Zug möglich. Der Wall war vor dem Nachzug
+  unbekannt. Die Zeit bis zum nächsten Zugriff ist keine Schutzgarantie.
+
+**49–51.** Die Engine bestätigt *Datenwall 2.0*, *Shock.r*, Agenda und
+die Reihenfolge mit der Agenda zwischen den ICE. Ort, Schichtung,
+Hand, elf Credits und Zufallszähler 101 sind gleich. Die Kartenhistorie
+und damit die Hashes unterscheiden sich. Zwei Klicks reichen auf beiden
+Wegen nur für die ersten zwei Befehle. Mit vier Runner-Credits scheitert
+der unmittelbare Run sowohl beim Brechen als auch beim Durchlassen von
+*Shock.r*. Mit einem Geldklick zuvor gelingt er für fünf. Bei umgekehrter
+Schichtung kostet der Durchbruch einen Credit. Beide Rez zusammen kosten
+die Corp drei. Bei fünf Runner-Credits und separat mit nur zwei
+Corp-Klicks bleibt die freie Wahl *Shock.r* vor HQ. Bei null
+Runner-Credits eröffnet Maestro mit dem Datenwall ein Fort.
+
+In der [Suche](../../../packages/ai/src/plans/corp-position-search.ts)
+fehlt nach dem Datenwall ein passendes früheres Angebot für *Shock.r*
+am neuen Ort. `no_continuation_rank` greift vor einer erneuten Prüfung
+durch die Verteidigung. Der sofortige Zwischeneinbau der gebundenen
+Agenda scheitert separat an `corp_score_protection_required`.
+Die Suche beendet den betrachteten Weg mit zwei Geldklicks.
+
+Nur im Speicher wurde der Verteidigung das zweite ICE am tatsächlich
+entstandenen Fort vorgelegt. Sie akzeptierte es. Erst eine zweite
+Gegenprobe legte danach auch die gebundene Agenda am selben Ort erneut
+der Wertung vor. Bei vier Runner-Credits lehnte die Wertung mit
+`corp_last_click_score_install_deferred` ab. Bei null erreichte die
+vollständige Folge das Zugende. Mehr Suchbudget allein beseitigt die
+beiden Ausschlüsse nicht. Die Gegenprobe ändert keine produktive Wahl.
+
+#### Hand und Archiv in TRQ 12
+
+| Abwurf und Gegenweg | Punkte danach in HQ / Archiv | Befund der Engine |
+| --- | ---: | --- |
+| 68 · *Weltherrschaft* | 9 / 3 | Im geprüften Zweig Archiv vor HQ stiehlt der Runner insgesamt drei Agenden. |
+| 68 · *Silberstreif-Protokoll* | 12 / 0 | In derselben Reihenfolge zwei Agenden. Mit einem zusätzlichen HQ-Zugriff reichen drei gestohlene Agenden zum Sieg. |
+| 87 bis 90 · zweimal Grundgeld | 6 / 6 | 31 Credits. Auf HQ kann ein siegbringender Archiv-Run folgen. Ersetzt eine punktlose Karte die erste Archivagenda, bringt der Archiv-Run nur drei Punkte. |
+| 87 · *Shock.r* vor dem Datenwall und einmal Geld | 9 / 3 | 29 Credits, nur das Protokoll abwerfen. Durchlassen stoppt den Zugriff. Beide ICE zu brechen ist bezahlbar. Mit zusätzlichem HQ-Zugriff ist auch dieser Weg gefährdet. |
+
+Die Zugriffe hängen von der Ziehung in HQ ab. Die Beispiele belegen
+mögliche Folgen. Bei 87 bleibt die freie Wahl auch ohne *Korrosion* oder
+mit punktloser erster Archivkarte Geld. Die Verteidigung bietet den
+ICE-Einbau an. Vor der Abwurfwahl fehlt der vergleichbare Endwert
+(`unresolved_continuation`). Die [Abwurfprüfung](../../../packages/ai/src/corp/defense/discard-agenda-exposure.ts)
+berücksichtigt bei 68 das offene Archiv vor HQ. Bei 90 liefert sie für
+zwei mögliche HQ-Zugriffe und drei abgeworfene Punkte 2,4 erwartete
+Punkte in HQ und sechs im Archiv. Ohne zusätzliche Archivpunkte sind
+es 3,6 und drei. Hinter ICE entfällt die Folgeprognose. Die beiden
+einzelnen Werte belegen daher weder Sicherheit noch einen kombinierten
+Sieg. Die vollständige Gruppensuche beim Abwurf beginnt erst nach
+der Entscheidung über den ICE-Einbau.
+
+#### Projektberater und letzter Beginn
+
+**97–110.** Die [Wertung](../../../packages/ai/src/corp/score/score-placement.ts)
+kennt bei 97 drei Operationen zu je zwölf Credits für vier Marker.
+Der konkrete Einbau in Fort 1 erhält wegen fehlenden Schutzes keinen
+Preis. Mit 36 Credits zieht Maestro ebenfalls, mit elf nimmt er Geld.
+Einbau und zwei Zielwahlen führen aus 32 Credits zu acht Markern und
+acht Credits. Der Rez von *Shock.r* lässt sieben. Selbst ohne ihn fehlen
+vier für den dritten Berater. Ohne Eingriff erreicht die Engine bei
+drei Beratern und 36 Credits den Sieg nach einem Runner-Zug. Mit zwei
+und 32 sind es zwei Runner-Züge, mit einem und 32 drei. Auch mit drei
+Exemplaren und 32 Credits kann die Corp die letzten vier Marker über
+gewöhnliche Entwicklung in zwei weiteren eigenen Zügen setzen.
+
+Drei Geldklicks bei 97 erhalten alle fünf Karten und ergeben 35 Credits.
+Bei 106 liegen bereits sechs Karten in HQ. Ohne freiwilligen Nachzug
+genügt dann ein Abwurf. Mit einer weiteren Agenda im Archiv gewinnt der
+Runner im geprüften Run. Mit einer punktlosen Karte im Archiv bleiben
+beide Berater in HQ. Die [Handbewertung bei Zugende](../../../packages/ai/src/corp/score/score-hand-retention.ts)
+erkennt hier nur zusätzliche Aktionen als Beschleunigung. Die direkte
+Probe liefert bei 101 und 110 mit allen noch vorhandenen Beratern,
+mit einem Exemplar weniger und ohne Berater jeweils null für diesen Beitrag.
+Dasselbe Feld lässt daher keinen Rückschluss auf den tatsächlichen
+Zeitgewinn zu. Der übrige Einzelkartenwert bleibt davon getrennt.
+
+**123–130.** Bei 123 kann die Corp einbauen und vier Marker legen.
+Nach dem gewählten Nachzug kennt das Fachmodul bei 124 für die Agenda
+in Fort 1 zwölf fehlende Marker und die Frist `multi_turn`.
+`corp_score_protection_required` verhindert die Freigabe. Alle 16
+legalen Einbauten bleiben als direkte Aktionen ohne Projektpreis.
+Maestro nimmt auch bei zwei und vier verbleibenden Karten Geld.
+Ohne weitere Beschleunigung oder Runner-Eingriff ergibt sich folgender
+[Fristvergleich](#der-letzte-klick-für-den-einbau) einschließlich Zielwahl
+und kostenloser Wertung.
+
+| Verbleibende Pflichtzüge | Einbau sofort | Geld und Einbau im Folgezug |
+| ---: | --- | --- |
+| 2 | 9 Marker | 8 Marker |
+| 3 | Sieg mit 22 Credits | 11 Marker |
+| 4 | Sieg, eine Karte bleibt in F&E | Sieg mit 23 Credits |
+
+**Präzisierung zum direkten Run.** Ab dem gespeicherten Zustand von
+124 stoppt *Rio de Janeiro City Grid* den ersten Run nach den beiden
+Rez für zusammen vier Credits. Der Wurf ist eine Eins, der Zufallszähler
+steht danach auf 103. Bei 38 zu 30 Credits hat noch kein Zugriff
+stattgefunden. Der zweite direkte Run stiehlt die Agenda und gewinnt.
+Der Wurf war bei der Entscheidung unbekannt. Die Frist macht einen
+sofortigen Beginn gegen einen passiven Runner nötig, beweist aber keine
+erfolgversprechende Verteidigung.
+
+Ab 128 sind Wall vor Fort 1, Agenda und Berater mit vier Markern und
+29 Credits Rest möglich. Am tatsächlich erreichten Ort bei 130 endet
+die Vorschau vor der Auswahl (`pending_resolution`). Die Engine
+bietet genau eine Verteilung an. Sie legt alle vier Marker auf die
+vorhandene Agenda und lässt 31 Credits. Die verpasste Frist bleibt.
+
+#### Personalabbau und Fortbelegung
+
+Alle [sechs Entscheidungen aus TRQ 24](#sechs-prüfstellungen-aus-trq-24)
+stimmen bei Maestro mit der Aufzeichnung überein. Oldboy zieht bei
+69, 75, 81 und 87 ebenfalls. Bei 30 und 88 installiert er ICE anstelle der
+*Datenmaurer*. Die Gegenproben zu *Personalabbau* umfassen je Ort
+vier, vier, vier und acht Teilmengen einschließlich Verzicht, insgesamt
+40 Folgen in Fort 2 und in einem neuen Fort. Jede Folge wurde bis zur
+Auszahlung und im Replay geprüft. Die vier Gelegenheiten betreffen
+dieselbe Kopie.
+
+- **69.** Sechs Credits und drei Klicks reichen. Mit fünf fehlt nach
+  Chicago ein Credit, mit zwei Klicks die letzte Entwicklung.
+- **75.** Bei acht Credits hinterlassen Verzicht, *Meeresarkologie*,
+  *Überlegene Netzbarrieren* oder beide zusammen zwei, sechs, acht oder
+  zwölf Credits. In HQ bleiben fünf, drei, zwei oder null Punkte.
+  F&E enthält 18, 19, 19 oder 20 Karten. Der Runner erfährt die
+  gezeigten Karten. Ihre neue Reihenfolge bleibt unbekannt.
+- **81.** Nach Abzug der Agenda aus HQ meldet die Verteidigung vor der
+  Wertung finanzierbare Erschwernisse für HQ zu zehn und F&E zu acht
+  Credits. Das sind konkurrierende Einzelansprüche. Nach der Wertung
+  bleiben vier bis 14 Credits. Bei beiden zurückgemischten Agenden ist
+  HQ frei von Agenden und der Anspruch für F&E zu acht wieder finanzierbar.
+  Ohne Chicago entfällt die sofortige Wertung.
+- **87.** Bei Behalten aller weiteren Agenden bleiben fünf Credits.
+  Zeigt die Corp die zweite Kopie von *Personalabbau* und *Überlegene
+  Netzbarrieren*, bleiben 15 Credits und die *Meeresarkologie*. Alle
+  zusammen ergeben 19 und keine Agenda in HQ. Der Nachzug verbraucht
+  den dritten benötigten Klick. Bei 88 ist dieselbe Folge zu spät.
+
+**Erste Abweichung.** Die [Reserveprüfung](../../../packages/ai/src/corp/score/score-reserve-restoration.ts)
+erhält für die Auszahlung in allen vier Fällen null. Die normale
+Mindestreserve ist ebenfalls null. Die zusätzliche Prüfung auf den
+Verlust bezahlbarer Verteidigung gegen einen möglichen Sieg schlägt
+jeweils an. Das ist bei null, zwei, vier und fünf Credits vor Auszahlung
+nachvollziehbar. Im belegten Weg kann die Auszahlung jedoch sowohl
+das Geld als auch die gefährdeten Karten ändern. Im Anschluss sperrt
+der Verteidigungsvorrang alle anderen Einstiege. Kein Einbau in Fort 2
+erreicht die freie Bewertung. Die spätere Auswahl ist an ein eigenes
+Engine-Fenster gebunden. Weder der Höchstbetrag noch die Anwesenheit
+einer bestimmten Karte nach dem Mischen darf vorweggenommen werden.
+
+**Datenmaurer.** Bei 30 bleiben beide Orte bei +2. Zwischen diesen
+beiden entscheidet `stable_action` auch nach Umkehr der Angebote für den
+Neubau. Bei sofortigem Rez und zwei Geldklicks bleiben acht Credits,
+beim späten Rez aus neun ebenfalls acht. Der Wall kostet dann sechs
+statt acht. Mit fünf Startcredits kann die Corp ihn gerade bezahlen,
+mit vier fehlt einer. Bei beiden geringeren Guthaben beginnt Maestro
+mit Geld.
+
+Bei 88 kostet der Rez einen Credit. Mit sofortigem oder spätem Rez und
+demselben Abwurf bleiben nach dem zusätzlich verbilligten Rez der
+*Mobilen Barrikade* sieben Credits. Beim Neubau fehlt zuvor der Preis
+der Aktivierung, in Fort 2 die vollständige Fortsetzung. In Fort 1 und 3
+bliebe ein Quellenverlust. Mit anschließendem Einbau von *Personalabbau*
+in Fort 2 wird bei dortigen Datenmaurern das Asset verdrängt, beim
+Neubau bleibt es wirksam. Gegen einen passiven Runner lässt sich die
+Agenda im Folgezug in beiden Fällen werten. Tauscht man allein die
+Agenden in HQ gegen andere Karten aus F&E, erhalten Fort 2 und Neubau
+jeweils einen Preis von −618. Das belegt den Einfluss der Hand auf den
+Vergleich. Es belegt keinen allgemeinen Vorteil des Neubaus.
+
 ### Manhunt Pressure Bureau gegen R&D Express
 
 **Entwicklungsstellungen aus einer Partie.** Am 1. Januar 2027 gewann
@@ -4725,7 +5068,7 @@ Austausch eine Einkommensquelle verloren.
 **Ortswahl auf `fc25771371`.** Die Bestrafungsplanung bietet für
 *Stadtüberwachung* Fort 1 und ein neues Fort an. Beide kosten den letzten
 Klick und lassen vier Credits und fünf Handkarten. Mit zehn und mit zwei
-Credits auf der *BBS-Flüsterkampagne* bleibt der [Ortsbonus](../../../packages/ai/src/corp/punish/punish-plan-support.ts#L412)
+Credits auf der *BBS-Flüsterkampagne* bleibt der [Ortsbonus](../../../packages/ai/src/corp/punish/punish-plan-support.ts#L425)
 gleich. 310 zu 300 für den Austausch, davon zehn für das vorhandene
 Fort ohne ICE. Die [Restzugsuche](../../../packages/ai/src/plans/turn-remainder-search.ts#L1318)
 verwirft den separaten Einbau als unterlegen (`dominated_in_partition`).
@@ -5499,10 +5842,11 @@ Nachzüge und Runner-Reaktionen der Varianten sind damit nicht vorgegeben.
    verbleibenden Pflichtzügen Geld. Gegen einen passiven Runner erreicht
    der sofortige Beginn bei zwei Zügen neun Marker, der spätere acht.
    Bei drei siegt nur der sofortige Beginn, der spätere endet bei elf.
-   Bei vier siegen beide. Gegen den direkten Run auf Fort 1 kommt der
-   Runner trotz vier Rez-Credits zum Zugriff. Die Corp behält 38 Credits,
-   der Runner 30. Bei 124 fehlt die Projektbewertung, bei 130 die
-   Fortsetzung über die Zielwahl.
+   Bei vier siegen beide. Bei der [Wiederholung ab dem gespeicherten
+   Zustand](#projektberater-und-letzter-beginn) endet der erste Run bei
+   38 zu 30 Credits durch *Rio de Janeiro City Grid*. Erst der zweite
+   Run erreicht die Agenda. Bei 124 fehlt die Projektbewertung, bei
+   130 die Fortsetzung über die Zielwahl.
 
 Im nächsten Spiel mit D zuerst den ersten geschützten Platz, die Zeit
 bis zur tatsächlichen Nutzung und die Reaktion des Runners festhalten.
@@ -5510,7 +5854,8 @@ Für dieselben Entscheidungen A bis D nachrechnen. Bei fehlender Folge,
 offener Zielwahl oder fehlendem Preis zuerst diese Lücke schließen.
 Bei vollständigen Wegen prüfen, ob der Zeitgewinn das zusätzliche
 Zentralrisiko aufwiegt. Die Ergebnisse reichen für den lokalen Versuch.
-Die gemeinsame Abnahme bleibt offen.
+Die [gemeinsame Prüfung](#gemeinsame-prüfung-auf-main) bestätigt die
+offenen Übergaben.
 
 ### TRQ 24 mit Personalabbau und Datenmaurern
 
