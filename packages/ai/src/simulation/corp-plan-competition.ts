@@ -76,6 +76,7 @@ import {
   holdSiteQuote,
   type HoldWindows,
 } from "./corp-agenda-hq";
+import { heldScoreOperations } from "../corp/score/score-placement";
 import { scoreDelayOnInstall } from "../corp/score/score-alternatives";
 import { fixedIncome } from "./corp-funding-paths";
 import {
@@ -492,6 +493,9 @@ export function compareFinalAgendaPlans(
             held.input.playerView.agendaPointsToWin - end.view.own.agendaPoints,
           ),
           advance: kept.holdTerms.advance,
+          operations: scoreHorizon
+            ? heldScoreOperations(kept.holdTerms.current)
+            : [],
           delay,
           turns: kept.holdTerms.turns,
           draws,
