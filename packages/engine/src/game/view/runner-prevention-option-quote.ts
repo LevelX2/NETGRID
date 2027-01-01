@@ -176,12 +176,16 @@ export function runnerPreventionOptionQuote(
     servers: projected.corp.servers.map((server) => {
       const current = view.servers.find((s) => s.id === server.id);
       if (!current) throw Error("runner_prevention_quote_server_unbound");
+      const installedRoot = server.root.map((id) =>
+        visibleCorpCard(projected, id, "runner", "root"),
+      );
       return {
         id: server.id,
         label: current.label,
-        root: server.root.map((id) =>
-          visibleCorpCard(projected, id, "runner", "root"),
-        ),
+        root: server.id === "archives" ? [] : installedRoot,
+        ...(server.id === "archives"
+          ? { archivesInstalledRoot: installedRoot }
+          : {}),
         ice: server.ice.map(iceView),
       };
     }),

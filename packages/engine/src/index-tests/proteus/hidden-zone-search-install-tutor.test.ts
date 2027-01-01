@@ -1,5 +1,6 @@
 import { expectReplayStable } from "../../test-fixtures/proteus-replay-assertion";
-import { describe, expect, it } from "vitest";
+import { afterEach, describe, expect, it, vi } from "vitest";
+import { varyCardRule } from "../../test-fixtures/card-rule-variant";
 import {
   applyAction,
   createGameAfterSetup,
@@ -28,6 +29,8 @@ const TEST_SPIN = 184;
 const TYCHO_MEM_CHIP = 356;
 const JACKHAMMER = 248;
 const ANONYMOUS_TIP = 289;
+
+afterEach(() => vi.restoreAllMocks());
 
 function baseState(seed: string): GameState {
   const state = toRunnerTurn(
@@ -510,7 +513,11 @@ describe("Proteus PRO018 hidden-zone search/install tutor suite", () => {
     expectReplayStable(before, state);
   });
 
-  it("Test Spin applies the credit plus meat-damage penalty if the installed program cannot return", () => {
+  it.each([
+    { penaltyBase: 4, damage: 4 },
+    { penaltyBase: 2, damage: 2 },
+  ])("Test Spin applies its printed base of $penaltyBase plus install cost as credits and meat damage if the installed program cannot return", ({ penaltyBase, damage }) => {
+    varyCardRule(TEST_SPIN, "runnerEventLongtail", { penaltyBase });
     let state = baseState("pro018-test-spin-penalty");
     const testSpinId = addRunnerGrip(
       state,
@@ -552,11 +559,11 @@ describe("Proteus PRO018 hidden-zone search/install tutor suite", () => {
     expect(state.eventLog.at(-1)?.publicPayload).toMatchObject({
       hiddenZoneAction: "pro018_test_spin_penalty",
       returnedToStack: false,
-      penaltyAmount: 5,
+      penaltyAmount: penaltyBase + 1,
       penaltyCreditsPaid: 1,
       damageResolved: true,
       damageType: "meat",
-      damageAmount: 4,
+      damageAmount: damage,
     });
     expect(before.runner.credits).toBe(2);
   });

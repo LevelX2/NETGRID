@@ -1,3 +1,4 @@
+import { runnerDrawTaxCreditsRequired, visibleRunnerDrawTaxSourceCosts } from "@netgrid/engine";
 import { runnerInstalledCardCostExclusion } from "../runner/economy/installed-card-cost-assessment";
 import { selfDamageFundingCandidates } from "../runner/economy/self-damage-funding-outcome";
 import { type AiDecisionInput } from "@netgrid/shared";
@@ -678,8 +679,7 @@ function runnerFundingBufferRepair(
   const creditCost =
     draws *
     (drawCredits +
-      projection.projectedGrossDrawCount *
-        projection.visibleDrawTaxSourceCount);
+      runnerDrawTaxCreditsRequired(projection.projectedGrossDrawCount, visibleRunnerDrawTaxSourceCosts(input.playerView.servers)));
   if (
     !Number.isSafeInteger(drawClicks) ||
     drawClicks <= 0 ||

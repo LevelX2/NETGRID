@@ -299,7 +299,7 @@ export function lateCorpCampaignRezActions(input: AiDecisionInput) {
     signal.kind === "develop_campaign" &&
     signal.phase === "rez" &&
     signal.cadence.kind === "automatic_start_of_turn" &&
-    (signal.deferredStart?.recommendable ||
+    (signal.deferredStart !== undefined ||
       (signal.payback.projectedNetCredits > 0 &&
         signal.riskAdjustment?.protectionState ===
           "protected_not_contestable")) &&
@@ -1426,42 +1426,4 @@ export function independentCorpActionFrames(
     }
   }
   return frames;
-}
-
-/** A strictly supported own-stock draw opportunity is an ordinary H Hand
- * proposal before scheduling, not a second choice after portfolio comparison. */
-export function withMaestroDrawOpportunity(context: PlanSchedulerContext) {
-  const d = context.domain as CorpPlanDomain;
-  const action = context.input.legalActions.find((a) => a.type === "draw_card");
-  if (
-    !action ||
-    d.handManagement.some(
-      (s) => s.actionIds.includes(action.actionId) && s.routeAllowed !== false,
-    )
-  )
-    return context;
-  const review = independentCorpDraw(context, action.actionId);
-  if (
-    !("signal" in review) ||
-    review.signal.phase !== "independent_draw" ||
-    !review.signal.independentDraw.preference
-  )
-    return context;
-  const domain = { ...d, handManagement: [...d.handManagement, review.signal] };
-  const actionDispositions = collectCorpActionDispositions(
-    context.input,
-    context.actionCandidates,
-    domain,
-    CORP_ACTION_DISPOSITION_CONTRIBUTOR_FACTS,
-  );
-  const handInventoryFacts = prepareCorpHandInventoryFacts(
-    context.input,
-    context.actionCandidates,
-  )(corpHandDomainRouteClaims(domain), actionDispositions);
-  return {
-    ...context,
-    domain: { ...domain, handInventoryFacts },
-    actionDispositions,
-    transientSignals: corpTransientPlanSignals(context.input, domain),
-  };
 }

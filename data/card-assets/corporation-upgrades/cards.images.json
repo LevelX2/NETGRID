@@ -6,7 +6,7 @@
   "languages": ["en", "fr"],
   "sourceSetIds": ["originalset-v1", "proteus", "classic"],
   "sourceRegistry": "@netgrid/catalog#createRuntimeCardsById",
-  "frameSHA256": "502d221d93e4d06bbfc24770e4ca985bb1cd5ec2f0687cb53b7bec70a9278146",
+  "frameSHA256": "3a5cc7d2e90d08a60fbfa0c50ac43df6d435ed7101321f2bc0fbf3e6ac71c79f",
   "rendererSHA256": "8e01c4136e895b76ea7d651a265db01a1c84bcf311cce2cd423effb270efcaf0",
   "cards": [
     {
@@ -1507,15 +1507,16 @@
       },
       "artwork": {
         "file": "data/card-assets/localized/de/art/onr_proteus_065_networked-center.png",
-        "sha256": "30eabad2caef9de0e59283b05f2fd60c17c50950acaf2f49e86f6a8437bbcb0f"
+        "sha256": "9fe36e23dd32cae8a35839abca2cdd06c53c2ca2bc0476981ceec738f56b76a3"
       },
       "existingGermanFace": {
         "file": "data/card-assets/localized/de/rendered/full/onr_proteus_065_networked-center.webp",
-        "sha256": "3d5c30c14f21886753ef288648ad9b5a75a1bcacaa53bbebec0ce7c6a7e232f1"
+        "sha256": "dfd67c56af70ac769b4e089de689e093b747e86c44e8536148cc178f42a8c396"
       },
       "en": {
-        "file": "generated-corporation-upgrades/onr_proteus_065_networked-center-en-5ccbe6ba4a78c82e.webp",
-        "sha256": "5ccbe6ba4a78c82ede61d603603289406e783e04d19d09833ef405851c46bbb0",
+        "file": "generated-corporation-upgrades/onr_proteus_065_networked-center-en-33c8d08fd63d1f31.webp",
+        "sha256": "33c8d08fd63d1f316845ad821da45951d0258827e9de190e01e2b6692d2c7037",
+        "byteSize": 480878,
         "layout": {
           "ruleFont": 36,
           "titleFont": 57,
@@ -1523,13 +1524,12 @@
           "bottom": 817.1999999999999,
           "limit": 977,
           "lineCount": 3
-        },
-        "byteSize": 292314
+        }
       },
       "fr": {
-        "file": "generated-corporation-upgrades/onr_proteus_065_networked-center-fr-1d0ebc534e44693b.webp",
-        "sha256": "1d0ebc534e44693b50dc938e69ccfbd29921a79fff70f9d10a1114da6496d97c",
-        "byteSize": 308158
+        "file": "generated-corporation-upgrades/onr_proteus_065_networked-center-fr-3f707b3ac2c977ad.webp",
+        "sha256": "3f707b3ac2c977adec32c55d693acf4d8c1bd4221e88c3e2b7ac9a91ea28b3cc",
+        "byteSize": 483124
       }
     },
     {

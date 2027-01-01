@@ -13,7 +13,7 @@ import {
 import { readCorpAgendaInstallTiming } from "../actions/corp-agenda-install-score-horizon";
 import { heldAgendaFacts } from "./corp-draw-runner-window";
 import { priceHeldAgenda } from "./corp-linear-comparison";
-import { scoringTurns } from "./corp-score-schedule";
+import { scoreFundingWindow, scoringTurns } from "../corp/score/score-funding-windows";
 
 export type HoldWindows = WeakMap<object, ReturnType<CorpTurnForecast["wait"]>>;
 type Line = { head: string; outlook: CorpPositionOutlook };
@@ -135,12 +135,17 @@ export function agendaDemand(
     const facts = heldAgendaFacts({ input, agenda }, window);
     const delay = scoreDelayOnInstall(input, agenda);
     if (facts.status !== "known" || !facts.turns || delay === undefined) return;
-    if (
-      (delay && draws < 2) ||
-      1 + facts.info.advance >
-        facts.turns.slice(0, draws).reduce((a, b) => a + b, 0)
-    )
-      continue;
+    // Test the deadline with the entire reserve paid. Extra cash can
+    // never make up a missing installation turn.
+    const funded = scoreFundingWindow({
+      advance: facts.info.advance,
+      placement: delay ? "from_hq_delayed" : "from_hq",
+      balance: 0,
+      clicks: facts.turns,
+      draws,
+      gainDebt: 0,
+    });
+    if (funded.kind === "none") continue;
     const need = facts.info.advance + facts.info.afterScore;
     if (target === undefined || need < target) target = need;
   }

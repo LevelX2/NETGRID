@@ -1,3 +1,7 @@
+import {
+  projectRunnerDrawTaxes,
+  visibleRunnerDrawTaxSourceCosts,
+} from "@netgrid/engine";
 import { visibleInstalledRoot } from "../../runtime/visible-server-cards";
 import { AI_HINTS_BY_CARD } from "../../ai-hints";
 import type { AiDecisionInput } from "@netgrid/shared";
@@ -17,9 +21,13 @@ export function selectRunnerPreventionOption(
     const q = fact.quote;
     const remaining = q.packetAmount - q.preventedAmount;
     const damage = q.eventType === "damage" ? remaining : 0;
-    const tax = q.grossDrawCount * q.visibleDrawTaxSourceCount;
-    const paidTax = Math.min(tax, q.creditsAfterSourcePayment);
-    const tags = (q.eventType === "add_tag" ? remaining : 0) + tax - paidTax;
+    const tax = projectRunnerDrawTaxes(
+      q.grossDrawCount,
+      visibleRunnerDrawTaxSourceCosts(q.servers),
+      q.creditsAfterSourcePayment,
+    );
+    const paidTax = tax.creditsPaid;
+    const tags = (q.eventType === "add_tag" ? remaining : 0) + tax.tagsAdded;
     const projected: AiDecisionInput = {
       ...input,
       playerView: {

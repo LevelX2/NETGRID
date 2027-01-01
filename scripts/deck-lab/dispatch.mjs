@@ -194,7 +194,7 @@ function finish(j) {
           ? "completed"
           : "stage";
   check(next === "stopped" || current.open === 0, "lab_unfinished");
-  report(j, next);
+  if (storageMode(db) !== "session") report(j, next);
   db.prepare("update run set state=?,heartbeat=?").run(next, now());
 }
 export async function execute(j, play = simulate) {

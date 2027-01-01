@@ -1055,14 +1055,14 @@
         "en": "Mercenary Subcontract"
       },
       "file": "onr_proteus_145_mercenary-subcontract.png",
-      "scene": "A small team of fully visible adult mercenary technicians in distinct matte armor negotiating a precise salvage contract at a warehouse counter. Several sealed corporate data objects await removal, blank payment tokens nearby. Practical industrial noir, no combat, no real military symbols.",
-      "artPrompt": "Original borderless image for a fictional 1996 Netrunner-era cyberpunk trading card, NETGRID. Hand-painted narrative realism on board. Small observed human details, strange light on skin, rubbed oil paint, crisp foreground, muted distance. No modern concept art. A small team of fully visible adult mercenary technicians in distinct matte armor negotiating a precise salvage contract at a warehouse counter. Several sealed corporate data objects await removal, blank payment tokens nearby. Practical industrial noir, no combat, no real military symbols. Wide landscape 16:9 horizontal. Later cropped on both sides for a card. Cluster essential features completely in central 58 percent of width, BELOW upper 28%, centred at 60% height. Leave breathing room even above heads. Outer parts may bleed. A single clear idea, unmistakable even very small. Surroundings extend naturally to all edges, including top. No type, numbers, labels, logos, brands, signatures, modern devices, HUD, card frames or existing characters. No glossy game concept art.",
+      "scene": "Demolition contractors carry the safe, its guard and a cut-out floor together.",
+      "artPrompt": "Use case: illustration-story. One original full bleed illustration for NETGRID, a sardonic 1996 cyberpunk card game. Art only. Widescreen landscape 16:9. The illustration will be cropped on each side and covered by a title across its top fifth. Compose the focal action large and clearly inside the middle 60 percent of width, BELOW the top quarter, with generous surroundings. Continue the natural setting to all edges. No actual title, lettering, digits, symbols of brands, logos, signatures, watermarks, borders, panels, diagrams, card design, modern holographic UI or photographic gloss. Distinct bold shapes and strong contrast legible at thumbnail size. Mercenary Subcontract. Wide shot. A demolition team in bright yellow hardhats walks away carrying a rectangular slab of sawn-off raised data center floor on their shoulders with severed cables dangling. On the slab sits ONE impregnable steel safe with circular vault door. An utterly astonished uniformed security guard is still sitting on a little folding stool NEXT TO THE SAFE on the same small slab, now spilling his coffee as they move him too. The guard's head at same level as the top of the safe, halfway down the image. Keep the ENTIRE marching group very compact, a clear silhouette in the lower central half of the painting. Top third is JUST high industrial ceiling with steel beams. Side view. Behind them a hole in the floor of a mainframe hall. Heavy black ink European satire with mustard, deep blue and vermilion watercolor wash.",
       "generation": {
         "method": "built-in image_gen",
         "status": "complete",
-        "generatedAt": "2026-12-12"
+        "generatedAt": "2026-12-30"
       },
-      "sha256": "35d1f63243639f3a331f69adc630e1ac43d0bd869eba02ba560834319d798400",
+      "sha256": "b596add340a7cc3052d131ebf5bcb99b068c5ff2e8d24557992369966d72ea86",
       "width": 1672,
       "height": 941
     },

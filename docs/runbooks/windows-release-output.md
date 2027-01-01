@@ -547,33 +547,93 @@ Netzwerkanbindung einer neuen Test-Sandbox und kennzeichnet deren Ergebnis
 entsprechend; allein dadurch gilt noch kein Private-LAN-/Firewall-Gate als
 bestanden. Der Host und seine Firewallregeln bleiben unverändert.
 
-`-IncludeRollback` ist seit dem gebundenen Launcher-/Updater-Handoff kein
-ausführbares Releasegate mehr. Der vorhandene Alt-Harness auditiert zuerst den
-eingebauten Updatervertrag und bricht bei
-`requiresBoundParentAndProceed=true` vor Baselineinstallation, Testbenutzer
-und Produktmutation sichtbar mit
-`rollback_harness_requires_actual_launcher_handoff` ab. Er darf nicht als
-fehlgeschlagener Produktrollback und ebenso wenig als bestandener
-Rollbacknachweis gewertet werden. Der echte Rollbacknachweis muss über den
-Launcher und den ausschließlich bei GitHub gefundenen, nach Zustimmung
-heruntergeladenen Kandidaten laufen; ein lokaler Feed oder synthetischer
-Parent ist ausdrücklich kein Ersatz.
+### F44: Marker und automatischer Rollback über den echten Launcher
 
-Der historische Alt-Harness baute den Testhelfer vorher mit
-`.tools/dotnet/dotnet.exe publish
-tests/windows/Netgrid.Updater.FaultFixture/Netgrid.Updater.FaultFixture.csproj
--c Release -r win-x64 --self-contained true -p:DebugType=None -p:DebugSymbols=false
--o output/windows-updater-fault-fixture` gebaut. Dieser Helfer ist niemals
-Releasepayload. Er verweigert den Hostbetrieb und darf nur die registrierte
-zufällige `NETGRID-E2E-*`-Testdatenbank nach dem echten MSI-Upgrade beschädigen.
-Der damalige, an die aktuellen Releasemetadaten gebundene Updater musste
-daraufhin die Vorversion und das Backup wiederherstellen. Geprüft wurden
-SQLite-Integrität, ein zuvor gesetzter Datenbankmarker und die unveränderte
-Runtimekonfiguration. Die abschließende Meldungsbox ist eine getrennte UI-
-Abnahme; ihr bloßes Stoppen nach verifizierter Transaktion zählt nicht als
-Dialogtest. Der Standardbenutzertest verwendet nur ein temporäres Sandboxkonto
-und prüft reale Launcher-/SQLite-Funktion sowie verweigerte Schreibzugriffe auf
-Programm und geschützte Konfiguration.
+Diese vorbereitete Restprüfung deckt ausschließlich F44 07/08 ab. Die bereits
+abgenommenen sechs Teilbereiche werden dafür nicht erneut ausgeführt.
+`-IncludeRollback` wird vom alten Matrixstarter und Gast vor dem Matrixlauf mit
+`use_prepare_windows_updater_sandbox_for_actual_launcher_handoff` abgewiesen.
+Vorbereitung ist kein bestandener nativer Lauf.
+
+Für den nächsten separat freigegebenen regulären Windows-Release:
+
+1. Einen geprüften Ausgangsstand mit vollständigem MSI und Setup behalten.
+   Sein **bereits installierter Updater** muss den gebundenen Handoff und
+   Rollback bei sauber zurückgebautem Startfehler unterstützen. Die vorhandene
+   lokale Basis 1.0.14117 ist dafür vorbereitet. Eine Korrektur allein im
+   Zielrelease ersetzt den vorher gestarteten Updater nicht.
+2. Nach dem regulären Paketbau die finalen Zielmetadaten verwenden. Das Ziel
+   muss neuer sein und vom unveränderten Launcher im gewählten Stable- oder
+   Vorabkanal als erster geeigneter GitHub-Kandidat gefunden werden. Benötigt
+   werden veröffentlichtes Setup, `SHA256SUMS.txt` und `release-metadata.json`
+   mit übereinstimmenden Bytes; ein Draft genügt nicht. Kein zusätzlicher
+   Release nur für diese Probe und keine Veröffentlichung durch den Helfer.
+3. Im Arbeitscheckout die Eingaben vorbereiten:
+
+   ```powershell
+   ./scripts/prepare-windows-updater-sandbox.ps1 -BaseRoot <Basisordner> -UpdateRoot <finaler-Zielordner>
+   # Nur bei ausdrücklich gewähltem Vorabkanal zusätzlich: -AllowPrerelease
+   ```
+
+   Das Script kopiert nur Basis-MSI/-Setup, beide Metadaten und Testhelfer,
+   prüft die Basisbytes nach dem Kopieren und schreibt eine hashgebundene
+   `f44-plan.json` samt `NETGRID-Updater.wsb` unter
+   `output/windows-updater-sandbox/<ID>`. Es startet keinen Gast, keinen Build
+   und keinen Download. Das Zielsetup wird später ausschließlich vom echten
+   Launcher bei GitHub heruntergeladen. Diesen vorbereiteten Ordner erst bei
+   erfüllten Releasevoraussetzungen verwenden.
+
+4. Den eigenen frischen Windows-11-x64-Gast mit dieser `.wsb` öffnen. Bestehende
+   Gäste unangetastet lassen. Netzwerk ist für GitHub eingeschaltet; nur die
+   beiden ausgewiesenen Eingabe-/Ergebnisordner werden geteilt. `Prepare`
+   installiert ausschließlich im Gast in neue zufällige `NETGRID-E2E-*`-Roots
+   mit Ports 32141/32142, prüft den eingebauten Vertrag und den echten
+   GitHub-Kandidaten, initialisiert SQLite über den installierten Launcher und
+   setzt den Marker. Fehlender Kandidat oder andere Bytes brechen sichtbar ab;
+   nach einer begonnenen Installation bleibt dieser Gast zur Diagnose stehen.
+5. In einer Gast-PowerShell den Beobachter **vor** dem normalen Launcher starten:
+
+   ```powershell
+   & C:\NETGRID-TestInput\test-windows-updater-rollback-sandbox.ps1 -Stage Observe
+   ```
+
+   NETGRID normal aus dem Startmenü öffnen, erforderlichenfalls Vorabversionen
+   im Tray aktivieren und das erwartete Update sowie die Windows-Abfrage selbst
+   bestätigen. Keine Partie anlegen. Der Helfer beantwortet keine Dialoge oder
+   Handoff-Pipe und schreibt keine Installersperre. Er bindet Launcher-PID und
+   Startzeit, reale Updater-PID/-Startzeit, Lease, Session und Downloadhash an
+   die Basis beziehungsweise den erwarteten Kandidaten.
+
+6. Erst nach Launcher-Ende, Produktprozessfreiheit und hashgebundener
+   `backup_verified`-Meldung prüft der Helfer die Bindung der Originaldatenbank
+   im Snapshot. Dann verändert er nur seinen Marker und belegt exklusiv den
+   eigenen Gast-Webport. Der echte unveränderte Setuphost installiert das Ziel;
+   der blockierte Webstart muss dessen echten Healthcheck scheitern lassen.
+   Am bestätigten Übergang `post_install_health_failed:rollback_started`
+   prüft der Helfer die installierten Zielbytes und gibt den Port frei. Der
+   echte Updater muss selbst Programm und Daten zurückholen. Verlangt werden
+   `rollback_verified`, ursprüngliche Version/Commit/native Bytes,
+   unveränderte Konfiguration, ursprünglicher Marker und SQLite-Integrität.
+   Bei einem verpassten Übergang oder unbewiesenen Stopp scheitert die Probe;
+   weder Wiederherstellung noch Erfolg werden simuliert.
+7. `rollback-result.json` bleibt zunächst `ok=false` mit
+   `transaction-verified-cleanup-pending`. Die Rückmeldung quittieren, normalen
+   Neustart gesondert beobachten, über das Tray beenden und ausschließlich die
+   eigene Testinstallation regulär deinstallieren, einschließlich Testdaten.
+   Dann `-Stage Finalize` ausführen. Erst bestätigte Abwesenheit von Produkt,
+   Registrierung, Testroots und Listenern erlaubt `ok=true`. Der Helfer stoppt
+   keinen Updater und deinstalliert nichts während einer Transaktion. Bei
+   Fehlern den Gast bis zur gezielten Diagnose erhalten. Dialog-/Neustart-UI
+   bleibt eine gesonderte Abnahme und wird nicht aus einem Logmarker abgeleitet.
+
+Die Gegenprobe und ihr Timing sind **für den nächsten echten Release-Lauf
+vorbereitet, noch nicht nativ abgenommen**. Lokal prüft
+`node --test scripts/check-windows-updater-harness.test.mjs
+scripts/check-windows-installer-e2e-harness.test.mjs` Markerfehlererkennung,
+Prozess-/Kandidatenbindung, Hostabweisung und PowerShell-Syntax ohne Installer,
+Netzwerkzugriff oder vollständigen Typecheck. Das Ergebnis ersetzt 07/08 nicht.
+Der frühere `Netgrid.Updater.FaultFixture` wird hierfür weder gebaut noch
+ausgeliefert und ersetzt keinen veröffentlichten Setuphost.
 
 Für einen anschließenden Private-LAN-Test in derselben netzwerkfähigen Sandbox
 stehen `test-windows-private-lan-sandbox.ps1` (Gast) und

@@ -10,7 +10,8 @@ import {
   refreshDeckSummaries,
 } from "./deck-performance-summaries";
 import { execFileSync } from "node:child_process";
-import { gzipSync, gunzipSync } from "node:zlib";
+import { packTurnText, readPerformanceTurns } from "./deck-performance-storage";
+export { readPerformanceTurns } from "./deck-performance-storage";
 import { createHash } from "node:crypto";
 import { existsSync, lstatSync, mkdirSync, readFileSync } from "node:fs";
 import { dirname, join, resolve } from "node:path";
@@ -51,23 +52,7 @@ export function registerPerformanceBuild(
   if (!result.changes) throw Error("performance_build_conflict");
 }
 
-// A job retains the measured counters for audit. Only replay-confirmed games
-// need them in the registry for the portable reference export.
 type LabStorage = "job" | "registry";
-export function readPerformanceTurns(text: string): PerformanceGame["turns"] {
-  const data = JSON.parse(text);
-  if (Array.isArray(data)) return data;
-  if (data?.storage !== "lab-gzip-1" || typeof data.payload !== "string")
-    throw Error("performance_turns_unavailable");
-  const turns = JSON.parse(
-    gunzipSync(Buffer.from(data.payload, "base64"), {
-      maxOutputLength: 16 * 1024 * 1024,
-    }).toString("utf8"),
-  );
-  if (!Array.isArray(turns)) throw Error("performance_turns_invalid");
-  return turns;
-}
-
 function labTurns(
   game: PerformanceGame,
   origin: PerformanceSource,
@@ -85,18 +70,16 @@ function labTurns(
     )
   )
     throw Error("performance_lab_origin");
+  const packed = packTurnText(JSON.stringify(turns));
   if (mode === "registry" && game.replayOk === null) {
     const checksum = digest([result, players, turns]);
     return {
-      storage: "lab-summary-1",
-      checksum,
+      ...packed,
+      localOnly: true,
       binding: digest([result, players, metrics, checksum]),
     };
   }
-  return {
-    storage: "lab-gzip-1",
-    payload: gzipSync(JSON.stringify(turns)).toString("base64"),
-  };
+  return packed;
 }
 
 // Single atomic append. The views distinguish repeats from independent samples.
@@ -105,7 +88,8 @@ function appendPerformance(
   db: DatabaseSync,
   game: PerformanceGame,
   origin: PerformanceSource,
-  storage?: LabStorage,
+  storage: LabStorage | undefined,
+  registry: boolean,
 ) {
   if (origin.buildNumber !== undefined)
     registerPerformanceBuild(db, origin.revision, origin.buildNumber);
@@ -147,7 +131,11 @@ function appendPerformance(
     runner: deckMetrics(game, "runner"),
     corp: deckMetrics(game, "corp"),
   };
-  const stored = storage ? labTurns(game, origin, storage, values) : turns;
+  const stored = storage
+    ? labTurns(game, origin, storage, values)
+    : registry
+      ? packTurnText(JSON.stringify(turns))
+      : turns;
   const data = [result, players, stored, values].map((v) => JSON.stringify(v));
   const inserted = db
     .prepare(
@@ -181,8 +169,8 @@ function appendPerformance(
     const same =
       prior?.storage === "lab-summary-1"
         ? game.replayOk === null &&
-          JSON.stringify(labTurns(game, origin, "registry", values)) ===
-            row.turns
+          prior.checksum === digest([result, players, turns]) &&
+          prior.binding === digest([result, players, values, prior.checksum])
         : JSON.stringify(readPerformanceTurns(String(row.turns))) ===
           JSON.stringify(turns);
     if (!same) throw Error("performance_duplicate_conflict");
@@ -251,8 +239,13 @@ export function performanceBatch<T>(
   try {
     ensurePerformanceSchema(db);
     if (deferSummaries) ensureSummaryTables(db);
+    const registry = !!db
+      .prepare(
+        "SELECT 1 FROM sqlite_schema WHERE type='table' AND name='registry_meta'",
+      )
+      .get();
     const value = write((game, origin, storage) =>
-      appendPerformance(db, game, origin, storage),
+      appendPerformance(db, game, origin, storage, registry),
     );
     if (!deferSummaries) refreshDeckSummaries(db);
     db.exec("RELEASE performance_batch");

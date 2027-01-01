@@ -23,7 +23,7 @@ export type EconomicOpportunity = {
   payoffTurns?: number;
   inactiveCampaign?: ReturnType<
     typeof import("../corp/economy/deferred-start-campaign").inactiveCampaignTerms
-  >;
+  > & { fundedClickAdvantage: boolean };
   runnerEffort?: ReturnType<
     typeof import("../corp/economy/deferred-start-campaign").campaignTrashEffort
   >;

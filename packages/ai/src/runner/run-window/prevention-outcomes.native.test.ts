@@ -48,9 +48,13 @@ import {
   buildMatchPlayerOffer,
   validateGameState,
 } from "@netgrid/engine";
+import { varyCardRule } from "../../../../engine/src/test-fixtures/card-rule-variant";
 import { sanitizeRunnerPreventionOptionQuote } from "../../actions/runner-prevention-option-quote";
 
-afterEach(resetResidentPlanPortfolioMemory);
+afterEach(() => {
+  resetResidentPlanPortfolioMemory();
+  vi.restoreAllMocks();
+});
 
 function decide(state: GameState) {
   const d = chooseRunnerAction(input(state));
@@ -146,6 +150,11 @@ it("keeps hypothetical source payment and count-only draw facts private and boun
     grossDrawCount: 2,
     visibleDrawTaxSourceCount: 1,
   });
+  if (option.runnerPreventionQuote?.complete) {
+    const archives = option.runnerPreventionQuote.servers.find((server) => server.id === "archives")!;
+    expect(archives.root).toEqual([]);
+    expect(archives.archivesInstalledRoot).toEqual([]);
+  }
   expect(hashState(state)).toBe(before);
   expect(state.runner.rig.resources).toContain(f.installed[382]![0]!);
   expect(getPlayerView(state, "corp").pendingChoice).toBeUndefined();
@@ -161,6 +170,7 @@ it("keeps hypothetical source payment and count-only draw facts private and boun
     choice,
     optionId: option.id,
   };
+  expect(sanitizeRunnerPreventionOptionQuote(option.runnerPreventionQuote, binding, (c) => c)).toEqual(option.runnerPreventionQuote);
   expect(() =>
     sanitizeRunnerPreventionOptionQuote(
       { ...option.runnerPreventionQuote, stateVersion: view.stateVersion - 1 },
@@ -315,3 +325,38 @@ it("keeps each interrupted avoidance draw's exact progress and emits one normal 
   );
   assertReplay(initial, state);
 });
+
+it.each([0, 1, 2])(
+  "uses the printed tax price %s in the native prevention comparison",
+  (price) => {
+    varyCardRule(525, "remainingReplacementLongtail", { avoidTagCost: price });
+    const f = fixture([382], 461, true);
+    f.state.runner.credits = 2;
+    f.state.runner.clicks = 1;
+    const initial = structuredClone(f.state);
+    const pending = chooseValue(chooseValue(fire(encounter(f)), 0), 0);
+    const pass = choose(pending, "pass");
+    let state = decide(pending);
+    for (let n = 0; n < 8 && state.pendingChoice; n++) {
+      const decision = chooseRunnerAction(input(state));
+      state = apply(
+        state,
+        offer(
+          state,
+          "runner",
+          (action) => action.actionId === decision.actionId,
+        ),
+        decision.selectedChoices,
+      );
+    }
+    expect(state.runner.heap.includes(f.installed[382]![0]!)).toBe(price < 2);
+    expect(state.runner.tags).toBe(price === 2 ? 1 : 0);
+    expect(state.runner.credits).toBe(price === 1 ? 0 : 2);
+    expect(state.runner.grip).toHaveLength(
+      initial.runner.grip.length + (price < 2 ? 2 : 0),
+    );
+    expect(pass.runner.tags).toBe(1);
+    assertReplay(initial, state);
+    assertReplay(initial, pass);
+  },
+);

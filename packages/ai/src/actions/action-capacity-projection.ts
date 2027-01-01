@@ -1,3 +1,4 @@
+import { readCorpRestrictedInstallStop } from "./restricted-install-window";
 import type { AiDecisionInput, LegalAction } from "@netgrid/shared";
 import { actionMatchesCurrentDecision } from "./current-legal-action";
 import type {
@@ -76,7 +77,11 @@ function actionCapacityProjectionWithListedCost(
   const grossActionsGained = nonNegativeInteger(
     action.payload?.gainActionsAmount,
   );
-  const timing = actionCapacityTiming(action, grossActionsGained);
+  const forfeited = readCorpRestrictedInstallStop(action)?.remainingActions;
+  const timing =
+    forfeited !== undefined
+      ? "immediate"
+      : actionCapacityTiming(action, grossActionsGained);
   const restriction = actionCapacityRestriction(action);
   const selfFinancing =
     action.payload?.actionCapacitySelfFinancing === true ||
@@ -84,10 +89,11 @@ function actionCapacityProjectionWithListedCost(
   const generatedActionsConsumedByCurrentAction = selfFinancing
     ? Math.min(listedActionCost, grossActionsGained)
     : 0;
-  const preExistingActionCost = Math.max(
-    0,
-    listedActionCost - generatedActionsConsumedByCurrentAction,
-  );
+  // The actual stop has no listed click price, but its resolution forfeits
+  // the remaining grant capacity. The current frame contains those clicks.
+  const preExistingActionCost =
+    forfeited ??
+    Math.max(0, listedActionCost - generatedActionsConsumedByCurrentAction);
   const followupActionCapacity = Math.max(
     0,
     grossActionsGained - generatedActionsConsumedByCurrentAction,
@@ -112,7 +118,9 @@ function actionCapacityProjectionWithListedCost(
     action.payload?.actionCapacityDurationTurns,
   );
   const source =
-    grossActionsGained > 0 || gainAmountPerTurn !== undefined
+    grossActionsGained > 0 ||
+    gainAmountPerTurn !== undefined ||
+    forfeited !== undefined
       ? "legal_action_payload"
       : createsActionDebt
         ? "action_debt_contract"
@@ -156,7 +164,9 @@ function actionCapacityProjectionWithListedCost(
     positiveInteger(action.payload?.cardImplementationSourceCounterCost) ??
     advancementCounterCost;
   const netCurrentTurnActionDelta =
-    timing === "immediate" ? grossActionsGained - listedActionCost : 0;
+    timing === "immediate"
+      ? grossActionsGained - (forfeited ?? listedActionCost)
+      : 0;
   const evidence = [
     `kind:${kind}`,
     `timing:${timing}`,
@@ -170,6 +180,9 @@ function actionCapacityProjectionWithListedCost(
     `action_debt:${actionDebt}`,
     `self_financing:${selfFinancing}`,
     `source:${source}`,
+    ...(forfeited !== undefined
+      ? [`restricted_install_capacity_forfeited:${forfeited}`]
+      : []),
     ...(allowedActionTypes.length > 0
       ? [`allowed_action_types:${allowedActionTypes.join(",")}`]
       : []),

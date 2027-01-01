@@ -15,6 +15,7 @@ import {
   payMaintenanceEntryCost,
 } from "../../mechanics/maintenance-state";
 import { normalMaintenanceRepairCost } from "../../mechanics/maintenance-repair";
+import { obligationDebtCreditsDue } from "../../mechanics/obligation-debt";
 import { corpGeneralCreditAvailability } from "../payment/corp-general-credit-availability";
 import { spendCorpRunTemporaryCreditsForCurrentRunCost } from "../payment/corp-run-credit-payment";
 import { maxHandSize } from "../../ability-engine/effective-values";
@@ -106,7 +107,7 @@ function recyclingBudget(
   if (income.pendingChoice) return;
   const sources: CorpArchivesRecyclingBudget["sources"] = [];
   const expiring = state.run?.corpRunTemporaryCredits?.remaining ?? 0;
-  const creditsDue = state.activeObligationDebtCount ?? 0;
+  const creditsDue = obligationDebtCreditsDue(state);
   if (
     !Number.isSafeInteger(expiring) ||
     expiring < 0 ||

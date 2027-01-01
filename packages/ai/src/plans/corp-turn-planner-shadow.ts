@@ -20,7 +20,6 @@ import {
   strategicOrigins,
   canTransferAgenda,
   reusableAgendaSite,
-  samePlanObligations,
 } from "./corp-strategic-offers";
 import { compareCorpScoreFollowUp } from "./corp-project-sequence";
 import {
@@ -1110,62 +1109,9 @@ export function prepareCorpTurnPlanner(params: {
         !currentStep && !scoreSupport
           ? compareFreeScoreOrders(input, ranked, heads)
           : undefined;
-      // The certified independent stock opportunity is a conditional
-      // preference between two free purposes, not a fictional cash receipt.
-      // Keep the real credit's utility while preserving the existing Hand
-      // owner's observed stock preference as the comparison reference.
-      const rankedHeadLine = ranked.lines.find(
-        (l) => l.lineId === ranked.selectedLineId,
-      );
-      const rankedHead = heads.find(
-        (h) => h.candidateId === rankedHeadLine?.steps[0]?.candidateId,
-      );
-      const drawReference =
-        !currentStep &&
-        !scoreOrder &&
-        !scoreSupport &&
-        domain &&
-        rankedHeadLine &&
-        rankedHead &&
-        freeResidualCredit(rankedHead) &&
-        params.strategyRequest?.independentActions
-          ? [...ranked.lines, ...(ranked.strategicStarts ?? [])].find(
-              (line) => {
-                const h = heads.find(
-                  (h) => h.candidateId === line.steps[0]?.candidateId,
-                );
-                const signal = domain.handManagement.find(
-                  (s) =>
-                    s.phase === "independent_draw" &&
-                    s.handPlanId === h?.rootPlanDedupeKey &&
-                    s.actionIds.includes(h.currentBinding.actionId),
-                );
-                return (
-                  !!h &&
-                  h.moduleId === "corp.hand_and_agenda_management" &&
-                  signal?.phase === "independent_draw" &&
-                  !!signal.independentDraw.preference &&
-                  signal.independentDraw.preference.incrementalCredits > 0 &&
-                  signal.independentDraw.stateVersion ===
-                    input.playerView.stateVersion &&
-                  h.priorityClass === rankedHead.priorityClass &&
-                  line.steps.length === 1 &&
-                  samePlanObligations(rankedHeadLine, line, true)
-                );
-              },
-            )
-          : undefined;
-      const comparisonBeforeBinding =
-        scoreOrder ?? scoreSupport ?? drawReference;
+      const comparisonBeforeBinding = scoreOrder ?? scoreSupport;
       const ordinary = comparisonBeforeBinding
-        ? {
-            ...ranked,
-            selectedLineId: comparisonBeforeBinding.lineId,
-            ...(drawReference &&
-            !ranked.lines.some((l) => l.lineId === drawReference.lineId)
-              ? { lines: [...ranked.lines, drawReference] }
-              : {}),
-          }
+        ? { ...ranked, selectedLineId: comparisonBeforeBinding.lineId }
         : ranked;
       const boundedSingleStepSearch =
         !currentStep && params.authorityMode !== "cutover"
@@ -3511,6 +3457,20 @@ function boundaryForCandidate(
       residualTurnValueBasis: "remaining_capacity",
       immediateOutcomeCodes: ["corp_restricted_install_priority_passed"],
       uncertainty: [{ code: "next_priority_requires_current_legal_actions" }],
+    });
+  }
+  if (
+    candidate.semanticActionType === "turn_flow.stop_restricted_action_sequence"
+  ) {
+    const forfeited = candidate.actionCapacityProjection?.preExistingActionCost;
+    if (forfeited === undefined) return undefined;
+    const remaining = Math.max(0, input.playerView.own.clicks - forfeited);
+    return assessTurnObservationBoundary({
+      boundaryKind: "engine_continuation",
+      remainingActionCapacity: { minimum: remaining, maximum: remaining },
+      residualTurnValueBasis: "remaining_capacity",
+      immediateOutcomeCodes: ["corp_restricted_install_grant_relinquished"],
+      uncertainty: [{ code: "post_stop_requires_current_legal_actions" }],
     });
   }
   if (head?.moduleId === "corp.complete_turn") {

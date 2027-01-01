@@ -61,6 +61,7 @@ import {
   relinquishRestrictedActionGrant,
 } from "../state/restricted-action-grants";
 import { cardImplementationForDefinitionId } from "../../card-implementations/registry";
+import { obligationDebtTerms } from "../../mechanics/obligation-debt";
 
 export type TriggerAbilityExecutionHost = {
   state: GameState;
@@ -756,25 +757,24 @@ export function handleTriggerAbilityExecution(
   }
   if (legalAction.payload?.obligationDebtAbility === "remove_obligation") {
     if (legalAction.side !== "corp")
-      throw new Error("Nur die Korp darf ACME Savings and Loan abloesen.");
+      throw new Error("Nur die Korp darf eine Verpflichtung ablösen.");
     const obligationsBefore = host.corp.activeObligationCount(state);
     if (obligationsBefore <= 0)
-      throw new Error(
-        "Es gibt keine aktive ACME-Savings-and-Loan-Verpflichtung.",
-      );
+      throw new Error("Es gibt keine aktive Verpflichtung.");
+    const terms = obligationDebtTerms();
     const creditCost = Number(
       legalAction.payload?.obligationDebtCreditCost ?? 0,
     );
-    if (!Number.isInteger(creditCost) || creditCost !== 12)
-      throw new Error("ACME Savings and Loan verlangt genau 12 Credits.");
+    if (creditCost !== terms.removeDebtCost)
+      throw new Error("Die Ablösekosten der Verpflichtung sind veraltet.");
     const scorePoints = Number(
       legalAction.payload?.obligationDebtScoreAgendaPoints ?? 0,
     );
-    if (!Number.isInteger(scorePoints) || scorePoints !== 1)
-      throw new Error("ACME Savings and Loan scored genau 1 Agenda-Punkt.");
+    if (scorePoints !== terms.agendaPointsOnRemove)
+      throw new Error("Die Agenda-Punkte der Verpflichtung sind veraltet.");
     if (corpGeneralCreditAvailability(state) < creditCost)
       throw new Error(
-        "Die Verpflichtung benötigt zwölf nicht zweckgebundene Credits.",
+        `Die Verpflichtung benötigt ${creditCost} nicht zweckgebundene Credits.`,
       );
     host.actions.spendClick(state, "corp");
     host.credits.spend(state, "corp", creditCost);

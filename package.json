@@ -30,7 +30,7 @@
     "check:proteus-ai-readiness-inventory": "pnpm exec tsx scripts/build-proteus-ai-readiness-inventory.mjs --check",
     "check:proteus-ai-family-scenarios": "node scripts/build-proteus-ai-family-scenarios.mjs --check",
     "check:proteus-ai-selected-pilot": "pnpm --filter @netgrid/server exec tsx ../../scripts/run-proteus-ai-selected-pilot.ts --check",
-    "check:card-function-abstraction": "node scripts/check-card-name-leakage-in-runtime.mjs",
+    "check:card-function-abstraction": "node scripts/check-card-name-leakage-in-runtime.mjs && node --import tsx scripts/check-single-card-effects.mjs",
     "check:card-function-abstraction:selftest": "node --test scripts/lib/card-abstraction-contract.test.mjs && node scripts/check-card-name-leakage-in-runtime.mjs --self-test-location-drift && node scripts/check-card-name-leakage-in-runtime.mjs --self-test-new-leak",
     "check:card-asset-git": "node scripts/check-card-asset-git.mjs",
     "check:card-asset-retention": "node scripts/check-card-asset-retention.mjs",

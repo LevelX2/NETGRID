@@ -101,7 +101,7 @@ export function deferredStartCampaign(params: {
   futureRezFundingGap: number;
   fundingDelayTurns: number;
   iceProtection?: ReturnType<typeof campaignIceProtection>;
-  comparisonOnly?: true;
+  requiredLiquidReserve: number;
 }) {
   const {
     input,
@@ -126,6 +126,7 @@ export function deferredStartCampaign(params: {
       trashCredits,
       futureRezFundingGap,
       fundingDelayTurns,
+      params.requiredLiquidReserve,
     ].every((n) => Number.isSafeInteger(n) && n >= 0) ||
     pool <= 0 ||
     payout <= 0
@@ -137,12 +138,6 @@ export function deferredStartCampaign(params: {
     trashCredits,
     params.iceProtection,
   );
-  const recommendable =
-    trashEffort.route === "funded_ice" ||
-    trashEffort.route === "visible_protected" ||
-    trashEffort.route === "not_visible_payable" ||
-    trashEffort.route === "full_turn_paid_trash";
-  if (!recommendable && !params.comparisonOnly) return;
   const totalSetup =
     installCredits + futureRezCredits + currentRezCredits + setupClicks;
   const debt = input.playerView.own.corpCreditGainDebt ?? 0;
@@ -172,12 +167,7 @@ export function deferredStartCampaign(params: {
       trashCredits,
       visibleTrashBudget: trashEffort.visibleTrashBudget,
       trashEffort,
-      recommendable,
-      protection:
-        trashEffort.route === "visible_protected" ||
-        trashEffort.route === "funded_ice"
-          ? trashEffort.route
-          : ("visible_trash_deterrence" as const),
+      requiredLiquidReserve: params.requiredLiquidReserve,
       ifTrashedBeforeRezNet: -installCredits - setupClicks,
       ifTrashedAfterRezNet: -totalSetup,
       conditionalMaximumNetCredits:
@@ -192,32 +182,39 @@ export function deferredStartCampaign(params: {
   }
 }
 
-// An exposed installation may trade a single setup click for more Runner
-// clicks, but only if the Runner actually trashes it. Leaving it alone costs
-// the Runner nothing. Neither branch promises a future payment to the Corp.
+// Ordinary Economy proposal and paid reaction windows only. The free
+// comparison gets the quote, including the actual route, without a vote.
+export function ordinaryCampaignProtection(
+  effort: ReturnType<typeof campaignTrashEffort>,
+) {
+  switch (effort.route) {
+    case "visible_protected":
+    case "funded_ice":
+      return effort.route;
+    case "not_visible_payable":
+    case "full_turn_paid_trash":
+      return "visible_trash_deterrence";
+    case "unknown":
+    case "readily_paid_trash":
+      return undefined;
+  }
+}
+
+// The initial reserve and the projected defense can cover the same ICE.
+// Check both bounds on the selected ending, never add them together.
 export function inactiveCampaignTerms(
   campaign: NonNullable<ReturnType<typeof deferredStartCampaign>>,
-  setup: { clicks: number; credits: number },
-  freeAfterDefense: number,
+  end: { cash: number; free: number },
 ) {
-  const effort = campaign.trashEffort;
-  const fundingGapAfterDefense = Math.max(
-    0,
-    campaign.futureRezCredits - freeAfterDefense,
-  );
   return {
-    fundingGapAfterDefense,
+    initialGap: campaign.futureRezFundingGap,
+    fundingGapAfterReserve: Math.max(
+      0,
+      campaign.futureRezCredits + campaign.requiredLiquidReserve - end.cash,
+    ),
+    fundingGapAfterDefense: Math.max(0, campaign.futureRezCredits - end.free),
     lossBeforeRez: campaign.ifTrashedBeforeRezNet,
     payouts: campaign.requiredPayouts,
     netBeforePayback: campaign.netBeforePayback,
-    fundedClickAdvantage:
-      (effort.route === "readily_paid_trash" || effort.route === "full_turn_paid_trash") &&
-      effort.totalClicks !== null &&
-      effort.totalClicks > setup.clicks &&
-      effort.paymentIfTrashed > setup.credits &&
-      setup.credits === 0 &&
-      setup.clicks > 0 &&
-      fundingGapAfterDefense === 0 &&
-      campaign.futureRezFundingGap === 0,
   };
 }

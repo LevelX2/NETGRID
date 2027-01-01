@@ -61,7 +61,26 @@ export function runnerDirectDrawProjectionPayload(
   drawAmounts: readonly number[],
   availableStackCount = state.runner.stack.length,
 ) {
-  const kind = (id: CardInstanceId) => {
+  return runnerDrawProjectionPayload(
+    availableStackCount,
+    drawAmounts,
+    state.runner.rig.resources.some(
+      (id) =>
+        replacementKind(state, id) === "hidden_draw_keep_or_top_replacement",
+    ),
+    visibleRunnerDrawTaxSourceIds(state).length,
+  );
+}
+
+export function visibleRunnerDrawTaxSourceIds(
+  state: GameState,
+): CardInstanceId[] {
+  return rezzedCorpRootCardIds(state).filter(
+    (id) => replacementKind(state, id) === "runner_draw_tax_tag",
+  );
+}
+
+function replacementKind(state: GameState, id: CardInstanceId) {
     const card = state.cardInstances[id];
     if (!card)
       throw Object.assign(
@@ -70,15 +89,4 @@ export function runnerDirectDrawProjectionPayload(
       );
     return cardImplementationForDefinitionId(card.definitionId)
       ?.remainingReplacementLongtail?.kind;
-  };
-  return runnerDrawProjectionPayload(
-    availableStackCount,
-    drawAmounts,
-    state.runner.rig.resources.some(
-      (id) => kind(id) === "hidden_draw_keep_or_top_replacement",
-    ),
-    rezzedCorpRootCardIds(state).filter(
-      (id) => kind(id) === "runner_draw_tax_tag",
-    ).length,
-  );
 }

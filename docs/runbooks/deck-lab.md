@@ -222,7 +222,8 @@ Bei paralleler Betreuung nur noch nicht übernommene Aufgaben bearbeiten.
    [Archivierte Serien](#serien-archivieren) sind bereits übernommen.
    Die Originalmessung vor der ersten Übernahme bleibt Pflicht.
    Nach dem Laborabgleich `archiveError` kontrollieren und
-   Fehler getrennt von Spielfehlern melden. Keine Altserien nachtragen.
+   Fehler getrennt von Spielfehlern melden. Keine Altserien nachspielen.
+   Anschließend [Arbeitsdateien bereinigen](#arbeitsdateien-bereinigen).
 4. **Auf 48 Stunden Vorrat auffüllen.**
    - Nur ausführbare Starts aus `running` und `queued` zählen. `open`
      enthält die laufende Partie. Ersetzte, gesperrte, gestoppte und
@@ -558,7 +559,13 @@ Index und Sperre liegen unter `data/local/deck-lab/`. Jeder Auftrag hat ein
 unter `Selfplay` mit Plan und `lab.sqlite`. Reguläre Serien benötigen keine
 dauerhafte Simulatordatei. Die App auf den Standardports bleibt unberührt.
 
-Bei neuen kompakten Serien erscheinen am Etappenende und auf Anforderung mit `report ID`, bei älteren Serien zusätzlich nach jedem Block unter `docs/Berichte/Decklabor/<ID>/` im Hauptcheckout eigenständige HTML- und JSON-Berichte. Sie unterscheiden vollständige Blöcke von sämtlichen gültigen Beobachtungen. Die [fünf Kennzahlen](../architecture/deck-library/deck-performance.md) werden mit den bestehenden Rechenregeln gebildet. Die JSON-Datei enthält zusätzlich Stichprobenstreuungen der bestimmbaren Einzelwerte, Spielenden, längste Pausen und einzelne Fälle. Fehlende Werte bleiben offen. Die Messdaten ersetzen kein privates Spieljournal.
+Bei regulären Serien erzeugt der Dispatcher keine Zwischenberichte.
+`report ID` und `collect ID` schreiben bei Bedarf das aktuelle Berichtspaar
+`stand-aktuell.html` und `stand-aktuell.json` unter
+`docs/Berichte/Decklabor/<ID>/`. Die Berichte unterscheiden vollständige
+Blöcke und sämtliche gültigen Beobachtungen. Die [fünf Kennzahlen](../architecture/deck-library/deck-performance.md)
+werden mit den bestehenden Rechenregeln gebildet. Für den jeweiligen
+Stand zählen die Messungen und die tatsächliche Revision pro Fall.
 
 ### Serien archivieren
 
@@ -570,10 +577,15 @@ oder separat gebundene Aufträge.
 
 Die [Archivierung](../../scripts/deck-lab/archive.mjs) folgt direkt auf
 den [Laborabgleich](#automatischer-abgleich). Neu gestartete reguläre
-Serien werden in `lab_archive_queue` vorgemerkt. Erfolgreich nachgeholte
-Fehlstarts zählen zum Abschluss. Nach bestätigter Übernahme entfallen
-ausführliche Fehlerdetails. Fall, Fehlercode und tatsächliche Builds
-bleiben erhalten. Offene Fälle und gesonderte Diagnosen sind geschützt.
+Serien werden in `lab_archive_queue` vorgemerkt. Bei `review` und `stage`
+werden die vollständig zugeordneten Partien der Etappe verdichtet.
+Offene Fehler behalten ihre Diagnosedaten. `session` kann daher sowohl
+Archivbelege als auch neue Messungen enthalten. Beim nächsten Abgleich
+jeden Archivbeleg gegen die zentrale Messung prüfen. Niemals aus einem
+Archivbeleg eine neue Messung erzeugen. Nach dem vollständigen Abschluss
+entfallen ausführliche Fehlerdetails. Fall, Fehlercode und tatsächliche
+Builds bleiben erhalten. Eine noch offene gesonderte Diagnose sperrt
+die Verdichtung.
 
 Vor dem Verdichten müssen Plan, Build, Ergebnis, Prüfsummen und die
 Kennzahlen beider Seiten für jede einzelne Partie mit der zentralen
@@ -583,10 +595,11 @@ vor einem neuen Messimport und die tägliche Datenbanksicherung bleiben
 davon unabhängig. `status ID` und `list` zeigen Fehler unter `archiveError`.
 Der nächste Laborabgleich prüft vorgemerkte Serien erneut.
 
-Die einmalig freigegebenen 25 Altserien sind über die Prüfsummen der
-bleibenden Messdaten aus `Migrationsprobe-25.json` im lokalen Betreuungsbericht
-vom 01.01.2027 gebunden. Ihre Umstellung erfolgt ohne Eintrag in die
-automatische Warteschlange. Die übrigen Altserien bleiben geschützt.
+Die 25 zuerst umgestellten Altserien behalten ihre Archivbelege.
+Auch in Altserien mit getrennten Nachläufen ist die Zuordnung zum
+Originalfall maßgeblich. Ein altes `review` allein belegt keinen offenen
+Fehlstart. Vorhandene Sperren, noch nicht bestätigte Messungen und
+offene Nachweise bleiben geschützt.
 
 Für die gezielte Prüfung und Fortsetzung gelten dieselben Grenzen.
 
@@ -602,6 +615,37 @@ Für die gezielte Prüfung und Fortsetzung gelten dieselben Grenzen.
    Bei Abweichung die Sicherung prüfen. Kein neuer Import aus Summenwerten
    und kein Nachspiel. `report`, `compare` und `scan` lesen die Kennzahlen.
    Eine neue Ablaufdiagnose aus dem Archiv ist ausgeschlossen.
+
+### Arbeitsdateien bereinigen
+
+Luis Freigabe vom 01.01.2027 umfasst alte und künftige entbehrliche
+Laborarbeitsdateien ohne zusätzliche Sicherung. Bei jeder Betreuung die
+noch benötigten Nachweise anhand von Originalfall, Build und Wertung
+abgrenzen. Vor dem Entfernen die eindeutigen Pfade, Eigentümer, offene
+Aufträge, Prozessbezüge, Verknüpfungen und Prüfsummen kontrollieren.
+Gelöschte Dateien und verbliebene Sperren im Tagesbericht zusammenfassen.
+
+- Die aktuelle Planung, unveränderte Deckstände mit Hashes, Seeds,
+  Spielbedingungen, tatsächliche Builds, Ergebnisse und Kennzahlen
+  dauerhaft erhalten. Laufende Programme niemals während eines Spiels
+  austauschen. Bei Pausen und Fehlern die offenen Originalfälle erhalten.
+- Keine eingefrorenen Programme für reguläre Serien anlegen. Für
+  abgeschlossene, isolierte Nachläufe den zentralen Ergebnisbeleg und
+  die kompakte Zuordnung prüfen. Danach dürfen vorübergehende Simulatoren
+  und ausführliche Rohdiagnosen entfallen. Kein Wiederholen erfolgreicher
+  Partien zur Beschaffung fehlender Daten.
+- Ersetzte automatisch erzeugte Serienberichte sind entbehrlich, wenn die
+  Messungen und Fallzuordnungen geprüft und der Bericht neu erzeugbar
+  sind. Verlinkte Einzelnachweise, offene Diagnosen und fremde Dateien
+  schützen. Kurze Tagesberichte mit Zuordnungen und Entscheidungen erhalten.
+- Nach lokaler Abnahme und eindeutig bestätigter Messung alte Dot-
+  Arbeitskopien und erledigte Diagnoseausgaben entfernen. Aktive private
+  Aufträge, Quellen offener Fälle und die Nachweise von Nachspielsperren
+  erhalten. Bei Engine-Zufallstests Nummernstand, Journale, Tagesergebnisse,
+  Quellenbindung und ungelöste Fehler schützen. Verwaiste reine Prüfkopien
+  erst nach Prüfung auf eigene Änderungen und andere Nutzer entfernen.
+- Die zentrale Datenbank und die rollierende Sicherung sind von dieser
+  Bereinigung ausgenommen. Bei unsicherer Zuordnung die Datei belassen.
 
 ### Automatischer Abgleich
 
@@ -620,6 +664,10 @@ aktualisiert er die einzige rollierende Vollsicherung der Registry unter
 `Backups/AI-Evidence/deck-lab-rolling.sqlite`. Sie enthält den Stand vor
 der jeweiligen Übernahme. Der tägliche Lauf aktualisiert dieselbe Datei
 auch ohne neue Laborergebnisse mit dem aktuellen Stand.
+
+Die [verlustfreie Komprimierung](ai-selfplay-evidence-registry.md#verlustfreie-speicherung-und-sicherung)
+erfolgt beim Schreiben in die Registry. Beide SQLite-Dateien enthalten
+dieselben Speicherformate. Keine separate tägliche Umstellung ausführen.
 
 Für eine manuelle Aktualisierung dient `node scripts/deck-lab/rolling-backup.mjs`.
 Die SQLite-Online-Sicherung wird im Zielverzeichnis separat erstellt und auf

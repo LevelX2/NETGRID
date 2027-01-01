@@ -3,7 +3,7 @@ import {
   removeFromAllZones,
 } from "../../../engine/src/game/state/zone-mutation";
 import { knownCorpRdDefinitionCounts } from "../corp/defense/corp-central-defense-facts-adapter";
-import { validateGameState } from "@netgrid/engine";
+import { getLegalActions, validateGameState } from "@netgrid/engine";
 import { planningCardFactsByDefinitionId } from "@netgrid/cards/planning";
 import type { GameState } from "@netgrid/shared";
 import { expect, it } from "vitest";
@@ -11,7 +11,10 @@ import { RealEngineFixtureBuilder } from "../evaluation/real-engine-fixture-buil
 import { buildAiDecisionInput } from "../runtime/ai-decision-input";
 import { releaseAiMatchRuntime } from "../runtime/match-runtime-memory";
 import { validateCompetitionPriceReceipt } from "./corp-plan-comparison-explanation";
-import { verifyReplay } from "./corp-fort.test-support";
+import { chooseAiAction } from "../ai-runtime-public-entrypoints";
+import { lateCorpCampaignRezActions } from "../runtime/plan-first/corp";
+import { simulationEngineRuntimeOptions } from "./engine-selection";
+import { play, verifyReplay } from "./corp-fort.test-support";
 import {
   corp,
   positions,
@@ -288,7 +291,34 @@ it("prices mixed own stock and replans after a physically different hidden draw"
       validateCompetitionPriceReceipt(
         result.summary.probe.search!.strategicChoice!,
       ),
-    ).toMatchObject({ reason: "conditional_reference", partial: false });
+    ).toMatchObject({ reason: "conditional_draw", partial: false });
+    const choice = result.summary.probe.search!.strategicChoice!;
+    expect(choice.options[choice.reference]!.funding?.kind).toBe(
+      "remaining_capacity",
+    );
+    expect(
+      choice.options[choice.selected]!.hand?.drawOpportunity,
+    ).not.toHaveProperty("preference");
+    expect(choice.bindings[choice.selected]!.action).toBe(
+      result.summary.choice,
+    );
+    expect(competition).toMatchObject({
+      stockIncome: {
+        reference: choice.reference,
+        index: choice.selected,
+        baseline: 2,
+        competingGain: 1,
+        preferred: true,
+      },
+    });
+    const tampered = structuredClone(choice);
+    const proof = tampered.competition;
+    if (!proof || !("stockIncome" in proof) || !proof.stockIncome)
+      throw Error("Missing income comparison");
+    proof.stockIncome.competingGain = 0;
+    expect(() => validateCompetitionPriceReceipt(tampered)).toThrow(
+      "corp_explanation:stock_income",
+    );
     const noCoverage = structuredClone(
       result.summary.probe.search!.strategicChoice!,
     );
@@ -297,7 +327,7 @@ it("prices mixed own stock and replans after a physically different hidden draw"
       "corp_explanation:comparison_coverage",
     );
     expect(competition).toMatchObject({
-      reason: "conditional_reference",
+      reason: "conditional_draw",
       estimates: expect.arrayContaining([
         expect.objectContaining({
           index: expect.any(Number),
@@ -327,6 +357,210 @@ it("prices mixed own stock and replans after a physically different hidden draw"
     verifyReplay(state, follow.state);
   }
 });
+
+it("compares the free draw even when basic credits are the only measured end", () => {
+  const state = drawOpportunityFixture();
+  const income = [...state.corp.rd];
+  const board = RealEngineFixtureBuilder.forState(state);
+  board.withCorpCardInHq(578).withCorpHqSize(0);
+  retainHandStock(state, income);
+  expect(validateGameState(state).ok).toBe(true);
+  const result = diagnose(state, "Maestro");
+  const choice = result.summary.probe.search!.strategicChoice!;
+  validateCompetitionPriceReceipt(choice);
+  expect(choice.competition).toMatchObject({
+    rows: null,
+    reason: "conditional_draw",
+    stockIncome: {
+      index: choice.selected,
+      expectedTwoActionNet: { numerator: 21, denominator: 6 },
+      competingGain: 0,
+      preferred: true,
+    },
+  });
+  expect(result.summary.owner).toBe("corp.hand_and_agenda_management");
+  expect(result.state.corp.hq).toHaveLength(1);
+  expect(result.state.corp.credits).toBe(state.corp.credits);
+});
+
+// With the campaign still attractive, beating cash alone is insufficient.
+// 3×4 + 3×3 + 2×1 = 23. At equal board price the campaign offers +1.
+// With only 2×4 + 3×3 + 1×1 = 18, the draw merely ties that offer.
+it.each([
+  { fours: 3, misses: 2, numerator: 23, denominator: 8 },
+  { fours: 2, misses: 1, numerator: 18, denominator: 6 },
+])(
+  "compares income from the same free clicks with the campaign ($numerator/$denominator)",
+  ({ fours, misses, numerator, denominator }) => {
+    const state = fixture(positions[0]);
+    state.corp.credits = 13;
+    const byDefinition = (id: number) =>
+      state.corp.rd.filter(
+        (key) => state.cardInstances[key]!.definitionId === id,
+      );
+    const ice = state.corp.rd.filter(
+      (key) =>
+        planningCardFactsByDefinitionId(state.cardInstances[key]!.definitionId)
+          ?.type === "ice",
+    );
+    retainHandStock(state, [
+      ...byDefinition(493).slice(0, fours),
+      ...byDefinition(502),
+      ...ice.slice(0, misses),
+    ]);
+    expect(validateGameState(state).ok).toBe(true);
+    expect(state.corp.rd).toHaveLength(denominator);
+    const oldboy = diagnose(state, "Oldboy");
+    expect(
+      oldboy.summary.legal.find((a) => a.id === oldboy.summary.choice)?.type,
+    ).toBe("gain_credit");
+    for (const reverse of [false, true]) {
+      const result = diagnose(state, "Maestro", corp, true, false, reverse);
+      const choice = result.summary.probe.search!.strategicChoice!;
+      validateCompetitionPriceReceipt(choice);
+      expect(choice.competition).toMatchObject({
+        stockIncome: {
+          expectedTwoActionNet: { numerator, denominator },
+          baseline: 2,
+          competingGain: 1,
+          preferred: false,
+        },
+        economicTie: { selected: choice.selected },
+      });
+      const action = result.summary.legal.find(
+        (a) => a.id === result.summary.choice,
+      )!;
+      expect(action).toMatchObject({
+        type: "install_card",
+        definition: 523,
+        target: "new_remote",
+      });
+      expect(result.summary.owner).toBe("corp.economy");
+      expect(
+        result.state.corp.servers.some((s) => s.root.includes(action.source!)),
+      ).toBe(true);
+      expect(result.state.corp.credits).toBe(state.corp.credits);
+      verifyReplay(state, result.state);
+    }
+    // With the same hand facts and a cheaper Runner response the conditional
+    // campaign advantage disappears. The independent draw now beats cash.
+    state.runner.credits = 12;
+    const exposed = diagnose(state, "Maestro");
+    const receipt = exposed.summary.probe.search!.strategicChoice!;
+    validateCompetitionPriceReceipt(receipt);
+    expect(receipt.competition).toMatchObject({
+      reason: "conditional_draw",
+      stockIncome: {
+        expectedTwoActionNet: { numerator, denominator },
+        competingGain: 0,
+        preferred: true,
+      },
+    });
+    expect(exposed.summary.owner).toBe("corp.hand_and_agenda_management");
+    expect(exposed.state.corp.rd).toHaveLength(denominator - 1);
+    verifyReplay(state, exposed.state);
+  },
+);
+
+function campaignDrawFixture(misses: number, runner: number) {
+  const state = fixture(positions[0]);
+  state.corp.credits = 6;
+  state.runner.credits = runner;
+  const income = state.corp.rd.filter((id) =>
+    [493, 502].includes(state.cardInstances[id]!.definitionId),
+  );
+  const ice = state.corp.rd.filter((id) =>
+    planningCardFactsByDefinitionId(state.cardInstances[id]!.definitionId)
+      ?.type === "ice",
+  );
+  retainHandStock(state, [...income, ...ice.slice(0, misses)]);
+  expect(validateGameState(state).ok).toBe(true);
+  return state;
+}
+
+it("rechecks the funded campaign at the late window after actual Runner spending", () => {
+  const state = campaignDrawFixture(2, 6);
+  releaseAiMatchRuntime(state.matchId);
+  try {
+    const first = diagnose(state, "Maestro", corp, true, true, false, true);
+    const action = first.summary.legal.find((a) => a.id === first.summary.choice);
+    expect(action).toMatchObject({ type: "install_card", definition: 523 });
+    const next = diagnose(first.state, "Maestro", corp, true, true, false, true);
+    expect(next.state.corp.credits).toBe(7);
+    // Paying for the rez is a fresh reaction. Replay both Runner replies
+    // from the same unactivated installation, without forcing a rez.
+    const end = diagnose(next.state, "Maestro", corp, true, true, false, true);
+    expect(end.state.activeSide).toBe("runner");
+    for (const spend of [false, true]) {
+      let late = end.state;
+      for (let i = 0; i < 4; i++) {
+        const move = getLegalActions(late, "runner").find((a) =>
+          spend && i === 0
+            ? a.type === "install_card" &&
+              late.cardInstances[a.source!]!.definitionId === 341
+            : a.type === "draw_card",
+        )!;
+        late = play(late, move);
+      }
+      expect(late.runner.credits).toBe(spend ? 2 : 6);
+      const input = buildAiDecisionInput(late, "corp", {
+        difficulty: "hard",
+        ownDeckSnapshot: corp,
+        profileId: "corp-maestro-v0.1-hard",
+      });
+      const rez = getLegalActions(late, "corp").find(
+        (a) => a.type === "rez_card" && a.source === action!.source,
+      )!;
+      expect(lateCorpCampaignRezActions(input).includes(rez.actionId)).toBe(spend);
+      if (spend) {
+        const decision = chooseAiAction(input, simulationEngineRuntimeOptions(late, "corp"));
+        expect(decision.fallbackUsed || decision.timeoutUsed).toBe(false);
+        expect(decision.actionId).toBe(rez.actionId);
+        late = play(late, rez);
+      }
+      expect(late.corp.credits).toBe(spend ? 1 : 7);
+      expect(late.cardInstances[action!.source!]!.rezzed).toBe(spend);
+      verifyReplay(state, late);
+    }
+  } finally {
+    releaseAiMatchRuntime(state.matchId);
+  }
+});
+
+it.each([
+  { misses: 2, runner: 6, numerator: 23, gain: 1, draw: false },
+  { misses: 1, runner: 6, numerator: 22, gain: 1, draw: true },
+  { misses: 2, runner: 12, numerator: 23, gain: 0, draw: true },
+])(
+  "weighs a campaign funded on click two against the draw ($misses misses, $runner Runner)",
+  ({ misses, runner, numerator, gain, draw }) => {
+    const state = campaignDrawFixture(misses, runner);
+    releaseAiMatchRuntime(state.matchId);
+    try {
+      const first = diagnose(state, "Maestro", corp, true, true, false, true);
+      const choice = first.summary.probe.search!.strategicChoice!;
+      validateCompetitionPriceReceipt(choice);
+      expect(choice.competition).toMatchObject({
+        stockIncome: {
+          expectedTwoActionNet: { numerator, denominator: 6 + misses },
+          competingGain: gain,
+          preferred: draw,
+        },
+      });
+      const action = first.summary.legal.find((a) => a.id === first.summary.choice);
+      expect(action).toMatchObject(
+        draw ? { type: "draw_card" } : { type: "install_card", definition: 523 },
+      );
+      const next = diagnose(first.state, "Maestro", corp, true, true, false, true);
+      expect(next.state.corp.hq).toHaveLength(draw ? 4 : 2);
+      expect(next.state.corp.credits).toBe(7);
+      expect(next.state.corp.clicks).toBe(0);
+      verifyReplay(state, next.state);
+    } finally {
+      releaseAiMatchRuntime(state.matchId);
+    }
+  },
+);
 
 it("compares the same first measured paths in reversed legal-offer order within the shared budget", () => {
   const state = fixture(positions[2]);

@@ -205,37 +205,38 @@ export type CardRemainingReplacementLongtailImplementation =
     }
   | {
       kind: "obligation_debt";
-      agendaPointRezCost: 1;
-      gainCreditsOnRez: 12;
-      endTurnCreditDebt: 1;
-      removeDebtCost: 12;
-      agendaPointsOnRemove: 1;
+      agendaPointRezCost: number;
+      gainCreditsOnRez: number;
+      endTurnCreditDebt: number;
+      removeDebtCost: number;
+      agendaPointsOnRemove: number;
       visibility: Extract<EventVisibilityClass, "public">;
     }
   | {
       kind: "basic_credit_diversion_to_recurring_credits";
       counterType: Extract<CounterType, "recurring_credit">;
-      hostedCreditsPerDivertedCredit: 2;
-      startTurnTakeCredits: 1;
+      hostedCreditsPerDivertedCredit: number;
+      startTurnTakeCredits: number;
       excludeStartTurnCreditGains: true;
       visibility: Extract<EventVisibilityClass, "public">;
     }
   | {
       kind: "runner_draw_tax_tag";
-      avoidTagCost: 1;
+      avoidTagCost: number;
       visibility: Extract<EventVisibilityClass, "public">;
     }
   | {
       kind: "trace_bit_counter_pool_asset";
       counterType: Extract<CounterType, "bit">;
-      addAfterTrace: 1;
+      addAfterTrace: number;
+      /** Trace payments book one point per counter; other rates are unsupported. */
       traceValueAndLimitPerBit: 1;
       visibility: Extract<EventVisibilityClass, "public">;
     }
   | {
       kind: "link_reduction_counter_upgrade";
       counterType: Extract<CounterType, "crying">;
-      linkReductionPerCounter: 2;
+      linkReductionPerCounter: number;
       removeCost: 2;
       visibility: Extract<EventVisibilityClass, "public">;
     };

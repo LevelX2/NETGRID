@@ -1,4 +1,7 @@
-import { isRestrictedInstallWindowPass } from "./restricted-install-window";
+import {
+  isRestrictedInstallWindowPass,
+  readCorpRestrictedInstallStop,
+} from "./restricted-install-window";
 import { readPaidFortIceStrengthOffer } from "../corp/defense/paid-fort-ice-strength";
 import { isRemoteServerId } from "@netgrid/shared";
 import type { LegalAction } from "@netgrid/shared";
@@ -282,16 +285,22 @@ export function applyBasicActionSemantics(
         primaryProjectionStatus: "projected" as const,
         confidence: "high" as const,
       }
-    : scoreConversionOverride
-      ? scoreConversionOverride
-      : actionEffectOverride
-        ? {
-            semanticActionType: actionEffectOverride.semanticActionType,
-            tacticSignals: actionEffectOverride.tacticSignals,
-            primaryProjectionStatus: "projected" as const,
-            confidence: "high" as const,
-          }
-        : BASIC_ACTION_SEMANTICS[action.type];
+    : readCorpRestrictedInstallStop(action)
+      ? {
+          semanticActionType: "turn_flow.stop_restricted_action_sequence",
+          primaryProjectionStatus: "projected" as const,
+          confidence: "high" as const,
+        }
+      : scoreConversionOverride
+        ? scoreConversionOverride
+        : actionEffectOverride
+          ? {
+              semanticActionType: actionEffectOverride.semanticActionType,
+              tacticSignals: actionEffectOverride.tacticSignals,
+              primaryProjectionStatus: "projected" as const,
+              confidence: "high" as const,
+            }
+          : BASIC_ACTION_SEMANTICS[action.type];
   if (!classification) return candidate;
 
   const sourceKind = basicSourceKindForAction(action);

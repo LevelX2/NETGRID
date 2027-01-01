@@ -10,8 +10,9 @@ parts of the application.
 ### Picasso
 
 [Picasso](architecture/card-images/projekt-picasso.md) replaces illustrations
-that are hard to recognize during play. The latest artwork is in use.
-Review the remaining original images for clarity and fit with the cards.
+that are hard to recognize during play. Round 10 is published in both v12 packages.
+The next review covers 745 original illustrations. Each round ends with
+a [storage and cleanup check](architecture/card-images/projekt-picasso.md#nach-jeder-runde-aufräumen).
 
 ### Enemy
 
@@ -23,11 +24,13 @@ games show both the first signal and the last genuine choice in each case.
 ### Meister
 
 [Meister](architecture/ai/projekt-meister.md) aims to improve Maestro’s play
-at practical response times while Oldboy remains the default.
-The [stage six comparison](architecture/ai/projekt-meister.md#unterbrechungen-der-schlussprüfung)
-paused at pair 53 with 51 of 1,280 pairs complete.
-The Runner fix passed replay at the failing decision, and all completed
-pairs will be retained on resumption.
+at practical response times while preserving Oldboy’s selection rules.
+The [first priority](architecture/ai/projekt-meister.md#umsetzungsplan-für-maestro)
+is to separate facts from recommendations in all ten Corp plan modules,
+including the partially revised hand, economy and scoring modules, and
+verify them together before further optimization.
+The [earlier comparison](architecture/ai/projekt-meister.md#unterbrechungen-der-schlussprüfung)
+remains paused with 51 of 1,280 pairs complete.
 
 ### Proper Engine
 
@@ -42,12 +45,13 @@ fell from 26 to four using the same formatting rules.
 [All five follow-up assignments](architecture/engine/proper-engine.md#verbleibende-optimierungspotenziale)
 passed local review. Local `main` includes U55 and U56 at `568dfcbd66`.
 P32 found no consistent benefit for full AI decisions.
-[U57 through U60](architecture/engine/proper-engine.md#lokale-abnahme-von-u57-bis-u60)
-passed local review for ICE passage timing, mandatory departures and
-installation details. [P33 and the maintenance review](architecture/engine/proper-engine.md#weitere-fehler-und-nächste-schritte)
-identified two remaining failures in Corp planning after Edgerunner Temps
-and in the funding preview for multiple repairs. The two P3 measurements
-of repeated work during temporary installation still await local review.
+Local `main` includes [U57 through U60](architecture/engine/proper-engine.md#lokale-abnahme-von-u57-bis-u60)
+at `aeb50c0558`. [U61 and U62](architecture/engine/proper-engine.md#lokale-abnahme-von-u61-und-u62)
+passed local review for Corp planning after Edgerunner Temps and the
+funding preview for multiple repairs. The
+[temporary installation comparison](architecture/engine/proper-engine.md#gemeinsame-auswertung-von-p34-und-p35)
+confirmed duplicate lookups. P34 and P35 are complete. The current
+implementation stays in place because runtime gains varied across cases.
 
 ### Better Tests
 

@@ -115,7 +115,6 @@ export function conditionalDiversionSetup(params: {
   clicks: number;
   futureRezCredits: number;
   futureRezPriceStatus: CorpCreditDiversionSetup["futureRezPriceStatus"];
-  comparisonOnly?: true;
 }): CorpCreditDiversionSetup | undefined {
   const {
     input,
@@ -141,7 +140,6 @@ export function conditionalDiversionSetup(params: {
   const allocationRoute = protectedFort(input, site)
     ? ("visible_protected" as const)
     : ("requires_current_protected_allocation" as const);
-  if (!params.comparisonOnly && allocationRoute !== "visible_protected") return;
   const requiredLiquidReserve = protectedLiquidity(input);
   if (
     corpGeneralCredits(input.playerView.own) - cost - futureRezCredits <
@@ -363,7 +361,7 @@ export function creditDiversionInvestmentSignals(
       futureRezCredits,
       futureRezPriceStatus,
     });
-    if (!deferredInvestment) continue;
+    if (deferredInvestment?.allocationRoute !== "visible_protected") continue;
     result.push({
       kind: "develop_campaign",
       needId: `economy-credit-diversion:${card.instanceId}:${phase}:${site}`,

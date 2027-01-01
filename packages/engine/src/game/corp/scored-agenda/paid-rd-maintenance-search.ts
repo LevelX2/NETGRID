@@ -118,7 +118,7 @@ function quote(state: GameState, id: CardInstanceId, mode: Mode) {
     !Number.isSafeInteger(points) ||
     points < rule.agendaPointCost ||
     corpGeneralCreditAvailability(state) < credits ||
-    !state.corp.hq.length ||
+    state.corp.hq.length < rule.randomHqDiscardCount ||
     !state.corp.rd.length ||
     !state.corp.hq.every((card) => ownedZone(state, card, "hq")) ||
     !state.corp.rd.every((card) => ownedZone(state, card, "rd"))
@@ -222,17 +222,18 @@ export function payForRdMaintenanceSearch(
   if (q.clicks) spendClick(paid, "corp");
   spendCredits(paid, "corp", q.credits);
   const payment = spendCorpAgendaPoints(paid, q.rule.agendaPointCost);
-  const roll = nextRandom(paid, [
-    RandomPurposeCode.PaidMaintenanceHqDiscard,
-    q.definition.id,
-    action.source,
-    state.stateVersion,
-  ]);
-  const index = Math.floor(roll * paid.corp.hq.length);
-  const discarded = paid.corp.hq[index];
-  if (!discarded || !ownedZone(paid, discarded, "hq"))
-    throw Error("paid_rd_maintenance_discard_unbound");
-  discardHandCard(paid,"corp",discarded);
+  for (let count = 0; count < q.rule.randomHqDiscardCount; count += 1) {
+    const roll = nextRandom(paid, [
+      RandomPurposeCode.PaidMaintenanceHqDiscard,
+      q.definition.id,
+      action.source,
+      state.stateVersion,
+    ]);
+    const discarded = paid.corp.hq[Math.floor(roll * paid.corp.hq.length)];
+    if (!discarded || !ownedZone(paid, discarded, "hq"))
+      throw Error("paid_rd_maintenance_discard_unbound");
+    discardHandCard(paid, "corp", discarded);
+  }
   paid.corp.permanentHandSizeLoss =
     (paid.corp.permanentHandSizeLoss ?? 0) + q.rule.handSizeReduction;
   const after = maxHandSize(paid, "corp");
@@ -268,7 +269,7 @@ export function payForRdMaintenanceSearch(
     criticalPathStatus: "paid",
     criticalPathPaidCredits: q.credits,
     criticalPathSpentAgendaPoints: payment.paidPoints,
-    criticalPathDiscardedCount: 1,
+    criticalPathDiscardedCount: q.rule.randomHqDiscardCount,
     criticalPathHandLimitAfter: after,
     ...(payment.bonusPointsSpent
       ? { corpBonusAgendaPointsSpent: payment.bonusPointsSpent }

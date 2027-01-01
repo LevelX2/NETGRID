@@ -216,13 +216,19 @@ export function createDamageTraceRuntimeHosts(): import("./damage-trace-runtime-
   function addCorpTraceCounterPoolCounters(state: GameState): number {
     let added = 0;
     for (const cardId of corpTraceCounterPoolSourceIds(state)) {
+      const rule = remainingReplacementLongtailImplementationForCard(
+        state,
+        cardId,
+      );
+      if (rule?.kind !== "trace_bit_counter_pool_asset")
+        throw new Error("trace_counter_pool_rule_missing");
       addCardCounter(
         state,
         cardId,
         corpTraceCounterPoolCounterType(state, cardId),
-        1,
+        rule.addAfterTrace,
       );
-      added += 1;
+      added += rule.addAfterTrace;
     }
     return added;
   }
