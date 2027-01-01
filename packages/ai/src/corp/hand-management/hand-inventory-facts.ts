@@ -1,5 +1,5 @@
 import { knownCorpHand } from "../../runtime/visible-hand-facts";
-import type { AiDecisionInput } from "@netgrid/shared";
+import type { AiDecisionInput, PlayerView } from "@netgrid/shared";
 
 import type { ActionSemanticCandidate } from "../../action-semantic-candidate-types";
 
@@ -352,6 +352,34 @@ function handPlanningDisposition(params: {
     retentionHorizon: "campaign",
     blockerIds: [],
     evidenceCodes: ["corp_hand_planning:conservative_hold"],
+  };
+}
+
+// Only physical facts survive a projection. Claims and possible uses must
+// be obtained from the new decision after an observation or a real action.
+export function handPosition(
+  view: Pick<PlayerView, "own" | "corpMandatoryGrossDrawCount">,
+) {
+  const { own, corpMandatoryGrossDrawCount } = view;
+  let points: number | null = 0;
+  let agendas = 0;
+  for (const card of own.gripOrHq) {
+    if (!card.known || !card.type) points = null;
+    if (card.type !== "agenda") continue;
+    agendas++;
+    if (points !== null)
+      points =
+        card.agendaPoints === undefined ? null : points + card.agendaPoints;
+  }
+  const size = own.gripOrHq.length;
+  return {
+    size,
+    limit: own.maxHandSize,
+    agendas,
+    points,
+    discards: Math.max(0, size - own.maxHandSize),
+    stock: own.stackOrRdCount,
+    mandatory: corpMandatoryGrossDrawCount ?? null,
   };
 }
 

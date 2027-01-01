@@ -2,21 +2,7 @@ import { reviewRisks } from "../corp/defense/corp-action-risk-projection";
 import type { AiDecisionInputWithDeckCapabilities as Input } from "./ai-decision-input-types";
 import type { ForecastQuote } from "./maestro-forecast";
 import type { LegalAction } from "@netgrid/shared";
-
-// Identical actions and state versions can occur on different native paths.
-export function reviewPrefix(
-  input: Input,
-  head: string,
-  path: readonly number[],
-) {
-  return JSON.stringify([
-    input.matchId,
-    input.decisionId,
-    input.playerView.stateVersion,
-    head,
-    ...path,
-  ]);
-}
+import { reviewPrefix } from "./maestro-review-prefix";
 
 // Explicit local access only. Neither matching an action nor cloning the
 // wire record can issue another synchronous request to the server.

@@ -185,9 +185,13 @@ function corpCardDevelopmentSignals(
       ) {
         return [];
       }
-      if (exactOverflowConversion) {
+      if (
+        exactOverflowConversion &&
+        scoreSetupBinding?.setupNeed.actionId !== candidate.actionId
+      ) {
         return [
           {
+            overflowCandidate: true,
             handPlanId: `overflow-admissible:${candidate.sourceCardInstanceId}:${candidate.actionId}`,
             phase: "develop_card" as const,
             sourceDefinitionIds: [candidate.sourceDefinitionId],
@@ -274,22 +278,17 @@ export function buildCorpHandManagementSignals(
     candidates,
     ownAgendas,
     previous,
-    cardDevelopmentSignals,
+    cardDevelopmentSignals.filter(
+      (signal) => signal.phase === "develop_card" && signal.overflowCandidate,
+    ),
     scoreProjects,
   );
-  const hqOverflowActionIds = new Set(hqOverflowResolution?.actionIds ?? []);
   const handManagement: CorpPlanDomain["handManagement"] = [
     ...corpDrawHorizonPreservationSignals(input, candidates, ownAgendas),
     ...agendaSearch,
     ...(hqOverflowResolution ? [hqOverflowResolution] : []),
     ...cardDevelopmentSignals.filter(
-      (signal) =>
-        !signal.evidenceCode.startsWith(
-          "corp_hq_overflow_admissible_current_conversion:",
-        ) &&
-        !signal.actionIds?.some((actionId) =>
-          hqOverflowActionIds.has(actionId),
-        ),
+      (signal) => !(signal.phase === "develop_card" && signal.overflowCandidate),
     ),
   ];
   return handManagement;

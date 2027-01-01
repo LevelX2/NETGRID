@@ -37,6 +37,7 @@ export function placementRetentionFixture(
   credits: number,
   hqAccess: "two_cards" | "blocked" = "two_cards",
   secondAgenda: 418 | 1110 = 418,
+  drawLastCard = false,
 ) {
   // Use two-point agendas throughout. A cheaper single-point discard would
   // create a third retention option in the blocked-HQ comparison.
@@ -111,10 +112,14 @@ export function placementRetentionFixture(
   }
   RealEngineFixtureBuilder.forState(state)
     .withCorpHqSize(0)
-    .withCorpCredits(credits - 3)
+    .withCorpCredits(credits - (drawLastCard ? 2 : 3))
     .withRezzedCorpIceOnServer("hq", 473)
     .withRezzedCorpIceOnServer("rd", 457)
     .withRezzedCorpIceOnServer("r1", 449);
+  if (drawLastCard) {
+    const top = takeFromRd(handDefinitions.pop()!);
+    state.corp.rd.unshift(top);
+  }
   for (const definition of handDefinitions) {
     const id = takeFromRd(definition);
     state.corp.hq.push(id);
@@ -141,7 +146,9 @@ export function placementRetentionFixture(
   expect(validateGameState(state)).toEqual({ ok: true, errors: [] });
   expect(getPlayerView(state, "corp").own.agendaPoints).toBe(6);
   const initial = state;
-  for (let i = 0; i < 3; i++) perform("gain_credit");
+  for (let i = 0; i < 2; i++) perform("gain_credit");
+  const beforeDraw = drawLastCard ? input() : undefined;
+  perform(drawLastCard ? "draw_card" : "gain_credit");
   perform("end_turn");
   const operation = state.corp.hq.find(
     (id) => state.cardInstances[id]!.definitionId === 516,
@@ -282,6 +289,7 @@ export function placementRetentionFixture(
       return state;
     },
     operation,
+    beforeDraw,
     decide,
     restart,
     applyDecision,

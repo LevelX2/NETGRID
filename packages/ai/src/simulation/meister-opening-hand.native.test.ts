@@ -905,6 +905,33 @@ it.each([
           ).toBeGreaterThan(0);
           const three = r.drawReview.draws.find((d) => d.count === 3)!;
           expect(three.best!.estimate).toMatchObject({ hand: 6, discards: 1 });
+          const measured = comparison.options[comparison.selected]!;
+          expect(measured.handEffect?.before).toMatchObject({
+            size: 6,
+            limit: 5,
+            discards: 1,
+            stock: 46,
+          });
+          expect(measured.outlook?.after.hand).toMatchObject({
+            size: 4,
+            limit: 5,
+            discards: 0,
+            stock: 46,
+          });
+          const request = comparison.options[three.index]!;
+          expect(request.handEffect?.draw).toMatchObject({
+            status: "observation",
+            size: 8,
+            discards: 3,
+            left: 43,
+          });
+          // A self-consistent price still belongs to this exact operation.
+          const wrong = structuredClone(comparison);
+          const draw = wrong.options[three.index]!.handEffect!.draw!;
+          Object.assign(draw, { cost: 1 });
+          expect(() => validateCompetitionPriceReceipt(wrong)).toThrow(
+            "draw_review",
+          );
           expect(three.best!.terms.winningPacket).toBeGreaterThan(0);
           expect(three.best!.terms.winningPacket).toBeLessThan(
             three.agendaChance,

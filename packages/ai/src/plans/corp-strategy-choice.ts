@@ -1,3 +1,4 @@
+import { prepareHandAlternatives, type HandAlternative } from "../corp/hand-management/hand-outcomes";
 import { currentCorpCreditObligation } from "./corp-credit-obligation";
 import { currentLegalActionsById } from "../actions/current-legal-action";
 import { visibleOwnCardByInstanceId } from "../runtime/runner-action-source-facts";
@@ -59,6 +60,7 @@ export type CorpStrategicInput = Frozen<{
     creditUse?: ReturnType<typeof creditUse>;
     firstClick?: import("../simulation/corp-first-click").CorpFirstClick;
     freeDrawAgainstCredit?: true;
+    handEffect?: HandAlternative;
     outlook?: CorpPositionOutlook;
   })[];
 }>;
@@ -1152,45 +1154,60 @@ export function compareCorpStrategies(
     additionalLines.find((b) => b.line === selectedLines.get(entry));
   const sourceFor = (entry: typeof reference) =>
     alternateFor(entry)?.source ?? s;
+  // Bind the hand assessment to the actual scheduler candidate, including
+  // direct commands and support for an entirely different root.
+  const handFor =
+    independent && free && !block
+      ? prepareHandAlternatives(
+          input,
+          s.domain,
+          s.offers.map((o) => o.candidate),
+        )
+      : undefined;
   const facts: CorpStrategicInput = {
     schema: "corp-strategy-options-v2",
     ...(portfolio ? { portfolio: true as const } : {}),
     context: request.context,
-    alternatives: entries.map((x, index) =>
-      mid && (!block || guarded)
-        ? {
-            ...x.option,
-            ...(independent && free && !block && x.option.hand?.drawOpportunity &&
-            main.funding?.kind === "remaining_capacity" && !reference.binding.need &&
-            first.priorityClass === "P6" && !x.binding.need &&
-            selectedLines.get(x)!.steps.length === 1 &&
-            selectedLines.get(x)!.priorityClass === "P6" &&
-            samePlanObligations(first, selectedLines.get(x)!, true) &&
-            currentCorpCreditObligation(input) === undefined
-              ? { freeDrawAgainstCredit: true as const }
-              : {}),
-            ...(outlooks ? { outlook: outlooks[index]! } : {}),
-            ...(free && !block && request.clickQuote && outlooks
-              ? {
-                  firstClick: request.clickQuote(sourceFor(x), x),
-                }
-              : {}),
-            ...(portfolio
-              ? {
-                  creditUse: creditUse(
-                    request.context,
-                    x.option,
-                    entries.map((t) => t.option),
-                  ),
-                }
-              : {}),
-            ...(known.get(x) ?? {
-              runnerWindow: midgameWindow(input, x.binding.action, x.option),
-              abilities: evidence(x),
-            }),
-          }
-        : x.option,
-    ),
+    alternatives: entries.map((x, index) => {
+      if (!mid || (block && !guarded)) return x.option;
+      const handEffect = handFor?.(
+        sourceFor(x).offers.find(
+          (offer) => offer.head.candidateId === x.binding.candidate,
+        )!.candidate,
+      );
+      return {
+        ...x.option,
+        ...(handEffect ? { handEffect } : {}),
+        ...(handEffect?.basic &&
+        main.funding?.kind === "remaining_capacity" &&
+        !reference.binding.need &&
+        !x.binding.need &&
+        selectedLines.get(x)!.steps.length === 1 &&
+        samePlanObligations(first, selectedLines.get(x)!, true) &&
+        currentCorpCreditObligation(input) === undefined
+          ? { freeDrawAgainstCredit: true as const }
+          : {}),
+        ...(outlooks ? { outlook: outlooks[index]! } : {}),
+        ...(free && !block && request.clickQuote && outlooks
+          ? {
+              firstClick: request.clickQuote(sourceFor(x), x),
+            }
+          : {}),
+        ...(portfolio
+          ? {
+              creditUse: creditUse(
+                request.context,
+                x.option,
+                entries.map((t) => t.option),
+              ),
+            }
+          : {}),
+        ...(known.get(x) ?? {
+          runnerWindow: midgameWindow(input, x.binding.action, x.option),
+          abilities: evidence(x),
+        }),
+      };
+    }),
   };
   const evaluated =
     free && !block && request.evaluate

@@ -77,6 +77,7 @@ it("Maestro selects an independently justified own-stock draw, hidden twins agre
   expect(
     oldboy.summary.legal.find((a) => a.id === oldboy.summary.choice)?.type,
   ).toBe("gain_credit");
+  const effects = [];
   for (const [initial, actualTop] of [
     [first, firstTop],
     [second, secondTop],
@@ -86,6 +87,20 @@ it("Maestro selects an independently justified own-stock draw, hidden twins agre
       maestro.summary.legal.find((a) => a.id === maestro.summary.choice)?.type,
     ).toBe("draw_card");
     expect(maestro.summary.owner).toBe("corp.hand_and_agenda_management");
+    const choice = maestro.summary.probe.search!.strategicChoice!;
+    const effect = choice.options[choice.selected]!.handEffect;
+    expect(effect).toMatchObject({
+      before: { stock: 6 },
+      draw: {
+        status: "observation",
+        left: 5,
+        clicks: 1,
+        discards: 0,
+        size: maestro.state.corp.hq.length,
+        supply: { agendas: 0, payableIncome: 6 },
+      },
+    });
+    effects.push(effect);
     expect(maestro.state.corp.hq).toContain(actualTop);
     expect(maestro.state.corp.credits).toBe(initial.corp.credits);
     expect(maestro.state.corp.clicks).toBe(1);
@@ -99,6 +114,7 @@ it("Maestro selects an independently justified own-stock draw, hidden twins agre
     );
     verifyReplay(initial, after.state);
   }
+  expect(effects[0]).toEqual(effects[1]);
 });
 
 it.each(["last_click", "full_hand", "reserve", "deck_end"] as const)(
