@@ -10,7 +10,8 @@ Die [Gesamtbilanz von Proper Engine](proper-engine.md#gesamtbilanz-nach-u54)
 fasst Prüfumfang, gemeinsame Regelfunktionen und gemessene Einsparungen
 zusammen. Die [lokalen Abnahmen](proper-engine.md#verbleibende-optimierungspotenziale)
 dokumentieren vier offene Korrekturen, die KI-Diagnose und die gemeinsamen
-Funktionen aus U55 und U56. Die
+Funktionen aus U55 und U56. Die [Aufträge nach U56](proper-engine.md#dot-aufträge-nach-u56)
+umfassen vier Korrekturen, die KI-Prüfung und zwei Messungen. Die
 [Zugarchitektur](turn-runtime-architecture.md) beschreibt unter anderem
 gebundene Aktionen und die Rückgabe installierter Programme. Die
 [Runarchitektur](run-runtime-architecture.md#öffentliche-vorschau-einer-umleitung)

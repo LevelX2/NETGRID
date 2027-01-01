@@ -12,7 +12,9 @@ beauftragten Folgearbeiten bis U54 sind abgenommen. Die
 [Dot-Liste](https://chatgpt.com/space/page_ae24123ad2f0819189a1765a1b77790c)
 führt auch die [fünf Folgeaufträge](#verbleibende-optimierungspotenziale)
 als abgenommen. Die folgenden Bestandszahlen beziehen sich auf U54.
-Die vier Korrekturen aus P31 und die KI-Diagnose aus P32 bleiben offen.
+Mit `568dfcbd66` sind U55, U56 und die Abnahmen auf lokalem `main`.
+Die [sieben neuen Aufträge](#dot-aufträge-nach-u56) betreffen die offenen
+Befunde aus P30 bis P32.
 
 ### Was ist geprüft?
 
@@ -112,6 +114,28 @@ Anlagen stimmen in Bytezahl und SHA-256. Dot prüfte `97fcfb8f83`.
 Die lokalen Nachprüfungen berücksichtigen die späteren Änderungen bis
 `7c5ccd5a6b`. **Vorrang haben zwei Fehler im Regelablauf, zwei Fehler
 bei den Installationsangaben und die Klärung einer KI-Diagnose.**
+
+#### Dot-Aufträge nach U56
+
+Am 01.01.2027 im Netgrid-Space mit **BEREIT** eingereiht. U57 bis U60
+liefern jeweils einen unabhängig prüfbaren Patch. P33 bis P35 sind
+Prüfaufträge. Die lokale Abnahme steht bei allen sieben aus.
+
+| Auftrag | Priorität | Erwartetes Ergebnis |
+| --- | --- | --- |
+| [RGE-U57](https://chatgpt.com/space/page_9ef91f56f9e08191959e1fc191ca7ef7) | P2 | Neue letzte ICE-Passage nach Jenny Jett von der früheren Rez-Ablehnung trennen. |
+| [RGE-U58](https://chatgpt.com/space/page_d983a493f3f08191bd931bd619583833) | P2 | Pflichtabgang von Private Kelp Tank vor der nächsten optionalen Wartungswahl ausführen. |
+| [RGE-U59](https://chatgpt.com/space/page_00a8ae58077881919df726a7b84d6dcc) | P2 | Tatsächliche Quellzone der Graumarktreserve in allen Angeboten abbilden. |
+| [RGE-U60](https://chatgpt.com/space/page_315dfa4ef9408191a3a7f8feb32aef86) | P2 | Geforderte und bezahlte Agendapunkte in Auswahl und Chronik in DE, EN und FR anzeigen. |
+| [RGE-P33](https://chatgpt.com/space/page_0c20aa3c8ae48191816ffe1a6278858f) | P2 | Planungsabbruch der Korp nach Edgerunner auf reguläre Erreichbarkeit und Deckkontext prüfen. |
+| [RGE-P34](https://chatgpt.com/space/page_725620b0f500819185c06b13ff6076bc) | P3 | Wiederholte Ermittlung der vollständigen Zielliste bei einer temporären Installation messen. |
+| [RGE-P35](https://chatgpt.com/space/page_987f3405a29481918fc7049f4fa4ae90) | P3 | Erneuten Definitionszugriff je Kandidat bei unveränderter Zahl der Zielsuchen messen. |
+
+Die gemeinsame [GitHub-Basis d9511ef18b](https://github.com/LevelX2/NETGRID/commit/d9511ef18b0a470a63407ce8cf802f344edb0d5b) enthält die geprüften
+Ausgangspfade. Bei P33 die Rückgabe mit der neueren lokalen Korp-Planung
+abgleichen. Der Fehler war auch mit den Meister-Änderungen reproduzierbar.
+Bei P34 und P35 mögliche Einsparungen pro Suchlauf und pro Kandidat
+getrennt bewerten, damit entfallene Zugriffe nur einmal zählen.
 
 #### P31 und vier offene Korrekturen
 

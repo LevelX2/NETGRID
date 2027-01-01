@@ -42,11 +42,12 @@ since the initial review. Groups of matching production function bodies
 fell from 26 to four using the same formatting rules.
 
 [All five follow-up assignments](architecture/engine/proper-engine.md#verbleibende-optimierungspotenziale)
-passed local review. U55 and U56 share public trace filtering, the set
-of drawn cards and two test suites’ setup. P31 leaves four corrections
-open for Arasaka, Private Kelp Tank and Pavit Bharat. P32 found no
-consistent benefit for full AI decisions. The Corp planning error after
-the Edgerunner window closes still needs a regular-play reproduction.
+passed local review. Local `main` includes U55 and U56 at `568dfcbd66`.
+P32 found no consistent benefit for full AI decisions. The
+[seven new assignments](architecture/engine/proper-engine.md#dot-aufträge-nach-u56)
+cover four P2 fixes for Pavit Bharat, Private Kelp Tank and Arasaka,
+a P2 investigation of Corp planning after Edgerunner, and two P3
+measurements of repeated work during temporary program installation.
 
 ### Better Tests
 
