@@ -246,6 +246,10 @@ export async function diagnostics(j, cmd, v = {}, play = capture) {
       throw e;
     }
     const games = tx(j.db, () => audit(j));
+    check(
+      cmd === "scan" || !games.some(({ g }) => g.pauses),
+      "lab_already_archived",
+    );
     const options = v.input ? read(v.input) : undefined;
     const scan = triage(games, thresholds(cmd === "finding" ? {} : options));
     const dir = join(reports, j.id, "Diagnosen");

@@ -188,8 +188,10 @@ Laboraufträgen** einschließlich zugehöriger Tests und Dokumentation nach
 ergänzend den **regulären Push des geprüften `main`-Stands nach
 `origin/main` vor neuen Dot-Übergaben** freigegeben, damit Dot die genaue
 Codebasis über GitHub erhält. PR, Force-Push, andere Remoteziele,
-Remote-Merge, Deployment und Löschungen sind nicht freigegeben. Fremde
-Änderungen bleiben erhalten. Rückstau wird gemeldet, nicht automatisch
+Remote-Merge und Deployment bleiben ausgeschlossen. Für Löschungen gilt
+ausschließlich die am 01.01.2027 freigegebene [automatische Archivierung](#serien-archivieren)
+neuer, abgeschlossener und gesicherter Selbstspielserien. Altbestand und
+fremde Änderungen bleiben erhalten. Rückstau wird gemeldet, nicht automatisch
 höher priorisiert.
 
 Jede Betreuung beginnt mit dem [Bestandsabgleich](#bestand-prüfen).
@@ -213,6 +215,10 @@ Bei paralleler Betreuung nur noch nicht übernommene Aufgaben bearbeiten.
    einfließen. Fehlende vollständige Messbelege melden; kompakte Endmatrizen
    ersetzen keine Zugmessungen und rechtfertigen kein erneutes erfolgreiches
    Spiel. Diagnosen, Fehler und gestoppte Partien bleiben ungewertet.
+   [Archivierte Serien](#serien-archivieren) sind bereits übernommen.
+   Die Originalmessung vor der ersten Übernahme bleibt Pflicht.
+   Nach der rollierenden Sicherung `archiveError` kontrollieren und
+   Fehler getrennt von Spielfehlern melden. Keine Altserien nachtragen.
 4. **Auf 48 Stunden Vorrat auffüllen.**
    - Nur ausführbare Starts aus `running` und `queued` zählen. `open`
      enthält die laufende Partie. Ersetzte, gesperrte, gestoppte und
@@ -541,9 +547,49 @@ Befund und den noch fehlenden Nachweis auf derselben Seite festhalten.
 
 ## Ablage und Übernahme
 
-Index und Sperre liegen lokal unter `data/local/deck-lab/` des Hauptcheckouts. Jeder Auftrag erhält ein [eigenes Arbeitsverzeichnis](netgrid-cleanup.md#lokale-arbeitsverzeichnisse-für-entwicklungsjobs) unter `Selfplay`. Darin liegen der aufgelöste Plan, der mit esbuild eingefrorene Simulator und `lab.sqlite`. Der Simulator benötigt bei der Wiederaufnahme die gebundene Node-Version. Die App auf den Standardports bleibt unberührt. Arbeitspfade und Berichte erhalten, solange sie für Wiederaufnahme oder Nachweise gebraucht werden.
+Index und Sperre liegen lokal unter `data/local/deck-lab/` des Hauptcheckouts. Jeder Auftrag erhält ein [eigenes Arbeitsverzeichnis](netgrid-cleanup.md#lokale-arbeitsverzeichnisse-für-entwicklungsjobs) unter `Selfplay`. Darin liegen der aufgelöste Plan und `lab.sqlite`. Neue reguläre Aufträge im Hauptcheckout speichern zuerst nur den Fingerabdruck des gebündelten Simulators. Die Startprüfung schreibt die Datei vor dem ersten Versuch. Der Simulator benötigt bei der Wiederaufnahme die gebundene Node-Version. Die App auf den Standardports bleibt unberührt. Arbeitspfade und Berichte erhalten, solange sie für Wiederaufnahme oder Nachweise gebraucht werden.
 
-Nach jedem Block und am Ende erscheinen unter `docs/Berichte/Decklabor/<ID>/` im Hauptcheckout eigenständige HTML- und JSON-Berichte. Sie unterscheiden vollständige Blöcke von sämtlichen gültigen Beobachtungen. Die [fünf Kennzahlen](../architecture/deck-library/deck-performance.md) werden mit den bestehenden Rechenregeln gebildet. Die JSON-Datei enthält zusätzlich Stichprobenstreuungen der bestimmbaren Einzelwerte, Spielenden, längste Pausen und einzelne Fälle. Fehlende Werte bleiben offen. Die Messdaten ersetzen kein privates Spieljournal.
+Bei neuen kompakten Serien erscheinen am Etappenende und auf Anforderung mit `report ID`, bei älteren Serien zusätzlich nach jedem Block unter `docs/Berichte/Decklabor/<ID>/` im Hauptcheckout eigenständige HTML- und JSON-Berichte. Sie unterscheiden vollständige Blöcke von sämtlichen gültigen Beobachtungen. Die [fünf Kennzahlen](../architecture/deck-library/deck-performance.md) werden mit den bestehenden Rechenregeln gebildet. Die JSON-Datei enthält zusätzlich Stichprobenstreuungen der bestimmbaren Einzelwerte, Spielenden, längste Pausen und einzelne Fälle. Fehlende Werte bleiben offen. Die Messdaten ersetzen kein privates Spieljournal.
+
+### Serien archivieren
+
+`status ID` zeigt unter `storage` die Ablage. `planned` wartet auf die
+erste Startprüfung, `slim` enthält komprimierte Zugmessungen, `archived`
+die dauerhaften Einzelwerte und Pausen. `legacy` bezeichnet bisherige
+Serien, `frozen` die separat gebundenen. Diese beiden bleiben erhalten.
+
+Die [Archivierung](../../scripts/deck-lab/archive.mjs) läuft automatisch
+nach einer erfolgreichen [rollierenden Sicherung](#automatischer-abgleich)
+beim Laborabgleich und beim separaten täglichen Sicherungslauf. Nur neu im
+Hauptcheckout eingereihte Selbstspielserien werden in `lab_archive_queue`
+vorgemerkt. Bestehende Aufträge bleiben auch bei einem späteren Start ausgenommen.
+Referenzserien, Diagnosen, Fehlversuche, offene Fälle, blockierte Übernahmen
+und Serien mit Diagnoseablage sind geschützt.
+
+Die Sicherung vor der Messübernahme enthält die neue Serie meist noch
+nicht vollständig. Dann wartet die Archivierung auf die nächste Sicherung.
+Sie prüft die Messungen und Kennzahlen sowohl in der zentralen Datenbank
+als auch in der Sicherung. Ein Fehler bei einer Serie erscheint in
+`status ID` und `list` unter `archiveError`. Die nächste Sicherung prüft
+die vorgemerkte Serie erneut. Ein erfolgreicher Abschluss erhält einen
+Zeitstempel im Index.
+
+Für die gezielte Prüfung und Fortsetzung gelten dieselben Grenzen.
+
+1. `corepack pnpm --silent deck:lab archive-plan ID` prüft Plan, Simulator,
+   alle Ergebnisse, Prüfsummen, beide Deckwertungen und Zuordnungen gegen
+   Datenbank und Sicherung. Die Vorschau nennt Pfad, Dateigröße und Fingerabdruck.
+2. `corepack pnpm --silent deck:lab archive ID --expect FINGERABDRUCK`
+   führt die Archivierung für die geprüfte Serie aus. Nach erneuter Prüfung
+   ersetzt eine Transaktion die lokalen Zugdetails durch gebundene Pausenwerte.
+   Erst nach erfolgreichem Rücklesen und Verdichten der SQLite-Datei
+   entfällt die geprüfte `game.mjs` dieser Serie.
+   Bleibt bei einer Unterbrechung der Simulator liegen, die Vorschau erneut
+   prüfen. Bei einem Fehler der Verdichtung bleibt das Archiv auswertbar.
+3. `sync` prüft archivierte Messungen gegen die zentrale Zuordnung.
+   Bei Abweichung die Sicherung prüfen. Kein neuer Import aus Summenwerten
+   und kein Nachspiel. `report`, `compare` und `scan` lesen die Kennzahlen.
+   Eine neue Ablaufdiagnose aus dem Archiv ist ausgeschlossen.
 
 ### Automatischer Abgleich
 
@@ -556,7 +602,7 @@ Vergleiche weiterhin die ausgewogenen Blöcke im Laborbericht maßgeblich.
 
 `corepack pnpm --silent deck:lab sync` holt den Abgleich für alle ruhenden
 Etappen mit Status `completed`, `stage` oder `review` nach. Der Befehl startet
-keine Spiele. Er prüft Plan, Simulator, Datenbank, Fehlversuche, Zuordnung
+keine Spiele. Vor einer Übernahme prüft er Plan, Simulator, Datenbank, Fehlversuche, Zuordnung
 der Partien, Replaystatus, Messwerte und Prüfsummen. Vor neuen Einträgen
 aktualisiert er die einzige rollierende Vollsicherung der Registry unter
 `Backups/AI-Evidence/deck-lab-rolling.sqlite`. Sie enthält den Stand vor

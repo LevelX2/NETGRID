@@ -9,6 +9,7 @@ import {
 } from "node:fs";
 import { join, resolve } from "node:path";
 import {
+  readPerformanceTurns,
   storePerformance,
   performanceBatch,
   ensurePerformanceSchema,
@@ -53,7 +54,7 @@ export function queue() {
   );
   return q;
 }
-export function enqueue(q, p, bytes) {
+export function enqueue(q, p, bytes, deferRuntime = false) {
   check(p.matchIdVersion === 2, "lab_new_match_id_version");
   const { id } = p.cfg;
   return tx(q, () => {
@@ -64,17 +65,48 @@ export function enqueue(q, p, bytes) {
       check(prior.hash === hash && prior.package === pkg, "lab_id_conflict");
       return prior;
     }
-    const dir = createJobFiles(p, bytes);
+    const dir = createJobFiles(
+      p,
+      bytes,
+      deferRuntime && p.cfg.purpose !== "diagnostic" ? "planned" : "frozen",
+    );
     q.prepare("insert into jobs values(?,?,?,?)").run(id, dir, hash, pkg);
+    if (deferRuntime && p.cfg.purpose === "selfplay") {
+      q.exec(`CREATE TABLE IF NOT EXISTS lab_archive_queue(
+        id TEXT PRIMARY KEY REFERENCES jobs(id), games INTEGER NOT NULL,
+        archived_at TEXT, error TEXT) STRICT`);
+      q.prepare("INSERT INTO lab_archive_queue(id,games) VALUES(?,?)").run(
+        id,
+        p.size * p.cfg.stages.at(-1),
+      );
+    }
     return { id, dir, hash, package: pkg };
   });
 }
 // Complete immutable files before exposing their directory in the queue.
-export function createJobFiles(p, bytes) {
+export function storageMode(db) {
+  if (
+    !db
+      .prepare(
+        "SELECT 1 FROM sqlite_schema WHERE type='table' AND name='lab_storage'",
+      )
+      .get()
+  )
+    return "legacy";
+  const mode = db.prepare("SELECT mode FROM lab_storage").get()?.mode;
+  check(
+    ["planned", "frozen", "slim", "archived"].includes(mode),
+    "lab_storage_invalid",
+  );
+  return mode;
+}
+
+export function createJobFiles(p, bytes, mode = "frozen") {
   const dir = testDir
     ? mkdtempSync(join(home, "job-"))
     : createJobDirectory("Selfplay");
-  writeFileSync(join(dir, "game.mjs"), bytes, { flag: "wx" });
+  if (mode !== "planned")
+    writeFileSync(join(dir, "game.mjs"), bytes, { flag: "wx" });
   writeFileSync(join(dir, "plan.json"), JSON.stringify(p, null, 2), {
     flag: "wx",
   });
@@ -82,6 +114,10 @@ export function createJobFiles(p, bytes) {
   try {
     tx(db, () => {
       ensurePerformanceSchema(db);
+      db.exec(
+        "CREATE TABLE lab_storage(singleton INTEGER PRIMARY KEY CHECK(singleton=1), mode TEXT NOT NULL)",
+      );
+      db.prepare("INSERT INTO lab_storage VALUES(1,?)").run(mode);
       db.exec(`CREATE TABLE run(stage INTEGER,state TEXT,heartbeat TEXT,lastResult TEXT,error TEXT,report TEXT,sequence INTEGER,peakRss INTEGER);
  INSERT INTO run VALUES(0,'queued',NULL,NULL,NULL,NULL,0,0);
  CREATE TABLE cases(n INTEGER PRIMARY KEY, name TEXT UNIQUE,block INTEGER, state TEXT DEFAULT 'open',game TEXT UNIQUE,checksum TEXT);
@@ -148,6 +184,14 @@ export function status(j) {
     .prepare("select name from cases where state='running'")
     .get();
   const open = total - verified - failed;
+  const storage = storageMode(db);
+  const archiveError =
+    (storage === "slim" || storage === "archived") &&
+    p.cfg.purpose === "selfplay"
+      ? j.queueDb
+          .prepare("SELECT error FROM lab_archive_queue WHERE id=?")
+          .get(id)?.error
+      : null;
   const lastStall = db
     .prepare("select 1 from sqlite_schema where type='table' and name='stalls'")
     .get()
@@ -170,6 +214,8 @@ export function status(j) {
   return {
     id,
     ...current,
+    storage,
+    archiveError,
     stageTarget: total,
     verified,
     failed,
@@ -257,7 +303,7 @@ export function origin(p) {
 function stamp({ players, turns, ...result }) {
   return digest([result, players, turns]);
 }
-function validateGame(p, x, g) {
+function validateGame(p, x, g, archived = false) {
   check(
     g &&
       g.seed === x.seed &&
@@ -289,11 +335,12 @@ function validateGame(p, x, g) {
   }
   check(
     g.status === "finished" &&
-      (g.replayOk === true || (p.cfg.purpose === "selfplay" && g.replayOk === null)) &&
+      (g.replayOk === true ||
+        (p.cfg.purpose === "selfplay" && g.replayOk === null)) &&
       sides.includes(g.winner) &&
       g.reason &&
       g.finalHash &&
-      Array.isArray(g.turns),
+      (archived ? Array.isArray(g.pauses) : Array.isArray(g.turns)),
     "lab_result",
   );
 }
@@ -317,7 +364,15 @@ export function verify(p, x, m) {
 }
 export function accept({ db, p }, x, m) {
   const g = verify(p, x, m);
-  check(storePerformance(db, g, origin(p)), "lab_unexpected_duplicate");
+  check(
+    storePerformance(
+      db,
+      g,
+      origin(p),
+      storageMode(db) === "slim" ? "job" : undefined,
+    ),
+    "lab_unexpected_duplicate",
+  );
   db.exec(
     "CREATE TABLE IF NOT EXISTS stalls(n INTEGER PRIMARY KEY, pauses TEXT NOT NULL)",
   );
@@ -353,6 +408,16 @@ export function audit(j) {
     .all(limit);
   check(rows.length === limit * p.size, "lab_case_count");
   const games = [];
+  const mode = storageMode(db),
+    slim = mode === "slim",
+    archived = mode === "archived";
+  if (archived)
+    check(
+      run(j).state === "completed" &&
+        p.cfg.purpose === "selfplay" &&
+        limit === p.cfg.stages.at(-1),
+      "lab_archive_state",
+    );
   for (let n = 0; n < rows.length; n++) {
     const row = rows[n],
       x = slot(p, n);
@@ -361,6 +426,7 @@ export function audit(j) {
       "lab_case_binding",
     );
     if (row.state !== "verified") {
+      check(!archived, "lab_archive_state");
       check(
         !row.game && ["failed", "running", "open"].includes(row.state),
         "lab_unbound_case",
@@ -377,20 +443,32 @@ export function audit(j) {
     const g = {
       ...JSON.parse(row.result),
       players: JSON.parse(row.players),
-      turns: JSON.parse(row.turns),
     };
-    validateGame(p, x, g);
-    const metrics = Object.fromEntries(
-      sides.map((s) => [s, deckMetrics(g, s)]),
-    );
-    check(
-      stamp(g) === row.checksum && JSON.stringify(metrics) === row.metrics,
-      "lab_measurement_changed",
-    );
+    let metrics;
+    if (archived) {
+      const receipt = JSON.parse(row.turns);
+      metrics = JSON.parse(row.metrics);
+      check(
+        receipt?.storage === "lab-archive-1" &&
+          receipt.binding ===
+            archiveBinding(j, row, g, metrics, receipt.pauses),
+        "lab_measurement_changed",
+      );
+      g.pauses = receipt.pauses;
+    } else {
+      g.turns = readPerformanceTurns(row.turns);
+      metrics = Object.fromEntries(sides.map((s) => [s, deckMetrics(g, s)]));
+      check(
+        stamp(g) === row.checksum && JSON.stringify(metrics) === row.metrics,
+        "lab_measurement_changed",
+      );
+    }
+    validateGame(p, x, g, archived);
     games.push({
       x,
       g,
       metrics,
+      slim,
       game: row.game,
       checksum: row.checksum,
       sample: row.sample,
@@ -403,7 +481,21 @@ export function audit(j) {
   );
   return games;
 }
+export function archiveBinding(j, row, result, metrics, pauses) {
+  return digest([
+    j.hash,
+    j.package,
+    row.game,
+    row.sample,
+    row.checksum,
+    result,
+    metrics,
+    pauses,
+  ]);
+}
+
 export function adopt(j, dest, through) {
+  check(storageMode(j.db) !== "archived", "lab_already_archived");
   check(
     Number.isSafeInteger(through) &&
       through >= 1 &&
@@ -425,7 +517,7 @@ export function appendVerified(dest, append, p, selected) {
   const lookup = dest.prepare(
     "select result,players from deck_performance_games where source='simulation' and revision=? and result->>'$.matchId'=?",
   );
-  for (const { g } of selected) {
+  for (const { g, slim } of selected) {
     for (const row of lookup.all(p.cfg.revision, g.matchId)) {
       const other = JSON.parse(row.result);
       const players = JSON.parse(row.players);
@@ -443,7 +535,7 @@ export function appendVerified(dest, append, p, selected) {
       )
         check(other.finalHash === g.finalHash, "lab_hash_conflict");
     }
-    if (append(g, origin(p))) inserted++;
+    if (append(g, origin(p), slim ? "registry" : undefined)) inserted++;
   }
   return { inserted, alreadyPresent: selected.length - inserted };
 }

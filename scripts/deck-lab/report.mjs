@@ -41,6 +41,11 @@ function failures(j) {
     });
 }
 function longestPause(g, s) {
+  if (g.pauses)
+    return Math.max(
+      0,
+      ...g.pauses.filter((a) => a.side === s).map((a) => a.length),
+    );
   let best = 0,
     n = 0;
   for (const t of g.turns)

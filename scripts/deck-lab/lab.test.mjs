@@ -668,3 +668,197 @@ test("reviewed lab runs publish only audited games, survive retries and never ex
     diagnostics.db.close();
   }
 });
+
+test("slim storage defers workers, keeps metrics and release data and archives only confirmed series", async () => {
+  const { storageMode } = await import("./store.mjs");
+  const { archive, archiveDue, verifyRegistry } = await import("./archive.mjs");
+  const { reviewedJobs, syncReviewed, releaseSelection } =
+    await import("./sync.mjs");
+  const { refreshUnstarted } = await import("./start-current.mjs");
+  const { profiles } = await import("./report.mjs");
+  const { exportPerformance } =
+    await import("../../packages/ai/src/deck-performance-transfer.ts");
+  const p = plan({
+    ...base,
+    id: "slim-a",
+    corp: [base.corp[0]],
+    stages: [2],
+    purpose: "selfplay",
+    seedSet: "slim-seeds",
+  });
+  const bytes = Buffer.from("slim worker fixture");
+  const initial = job(q, enqueue(q, p, bytes, true).id);
+  const registry = new DatabaseSync(":memory:"),
+    backup = new DatabaseSync(":memory:");
+  let j;
+  try {
+    assert.equal(storageMode(initial.db), "planned");
+    assert(!existsSync(join(initial.dir, "game.mjs")));
+    const snapshot = () => ({ p, bytes, validate() {} });
+    await assert.rejects(
+      refreshUnstarted(initial, () => ({
+        ...snapshot(),
+        p: { ...p, trace: "changed" },
+      })),
+      /inputs_changed/,
+    );
+    j = await refreshUnstarted(initial, snapshot);
+    assert.equal(storageMode(j.db), "slim");
+    assert.deepEqual(readFileSync(join(j.dir, "game.mjs")), bytes);
+    assert.throws(() => archive(j, registry), /archive_protected/);
+    let num = 0;
+    await execute(j, async (_, c) => {
+      const m = success(j.p, c);
+      m.finalStateHash = m.measurements[0].finalHash = "fnv1a:12345678";
+      if (++num === 1) m.replayOk = m.measurements[0].replayOk = null;
+      return m;
+    });
+    assert.equal(status(j).state, "completed", status(j).error);
+    assert.equal(status(j).sequence, 1);
+    const before = audit(j),
+      oldProfiles = profiles(before);
+    const read = (db) =>
+      db
+        .prepare(
+          "SELECT turns,metrics FROM deck_performance_games ORDER BY rowid",
+        )
+        .all();
+    assert(
+      read(j.db).every((r) => JSON.parse(r.turns).storage === "lab-gzip-1"),
+    );
+    const { batches } = reviewedJobs(q, [j.id]);
+    assert.equal(syncReviewed(registry, batches)[0].inserted, 2);
+    assert.equal(syncReviewed(registry, batches)[0].inserted, 0);
+    assert.deepEqual(
+      read(registry).map((r) => JSON.parse(r.turns).storage),
+      ["lab-summary-1", "lab-gzip-1"],
+    );
+    assert.deepEqual(
+      read(registry).map((r) => JSON.parse(r.metrics)),
+      before.map((r) => JSON.parse(JSON.stringify(r.metrics))),
+    );
+    const packet = releaseSelection(registry);
+    assert.equal(packet.count, 1);
+    assert.equal(packet.skipped, 1);
+    assert.equal(exportPerformance(registry, "dot").count, 1);
+    const due = () => archiveDue(q, registry, backup, home);
+    assert.deepEqual(due(), { completed: [], errors: [] });
+    syncReviewed(backup, batches);
+    backup.exec(
+      "SAVEPOINT partial; DELETE FROM deck_performance_lab WHERE rowid=1",
+    );
+    assert.deepEqual(due(), { completed: [], errors: [] });
+    assert.equal(storageMode(j.db), "slim");
+    backup.exec("ROLLBACK TO partial; RELEASE partial");
+    backup.exec(
+      "SAVEPOINT damage; UPDATE deck_performance_games SET metrics='{}'",
+    );
+    assert.throws(() => archive(j, registry, backup), /archive_registry/);
+    assert.deepEqual(due().errors, [
+      { id: j.id, error: "lab_archive_registry" },
+    ]);
+    assert.equal(status(j).archiveError, "lab_archive_registry");
+    assert.equal(storageMode(j.db), "slim");
+    backup.exec("ROLLBACK TO damage; RELEASE damage");
+    const preview = archive(j, registry, backup);
+    assert.throws(
+      () => archive(j, registry, backup, "wrong"),
+      /archive_changed/,
+    );
+    registry.exec(
+      "SAVEPOINT damage; UPDATE deck_performance_games SET metrics='{}'",
+    );
+    assert.throws(
+      () => archive(j, registry, backup, preview.fingerprint),
+      /archive_registry/,
+    );
+    assert.throws(() => releaseSelection(registry), /measurement_changed/);
+    registry.exec("ROLLBACK TO damage; RELEASE damage");
+    assert(existsSync(preview.file));
+    // A diagnostic file protects even a fully backed-up series.
+    const diagnostic = new DatabaseSync(join(j.dir, "diagnostics.sqlite"));
+    diagnostic.close();
+    assert.deepEqual(due(), { completed: [], errors: [] });
+    assert(existsSync(preview.file));
+    const { renameSync } = await import("node:fs");
+    renameSync(
+      join(j.dir, "diagnostics.sqlite"),
+      join(j.dir, "fixture.sqlite"),
+    );
+    assert.deepEqual(due(), { completed: [j.id], errors: [] });
+    assert.equal(status(j).archiveError, null);
+    assert.deepEqual(due(), { completed: [], errors: [] });
+    assert(!existsSync(preview.file));
+    assert.equal(storageMode(j.db), "archived");
+    const after = audit(j);
+    assert.deepEqual(profiles(after), oldProfiles);
+    assert.deepEqual(
+      triage(after, thresholds({ notice: 1 })),
+      triage(before, thresholds({ notice: 1 })),
+    );
+    assert.deepEqual(
+      after.map((r) => r.checksum),
+      before.map((r) => r.checksum),
+    );
+    assert.equal(collect(j).verifiedSides, 4);
+    assert.deepEqual(releaseSelection(registry), packet);
+    assert.throws(() => adopt(j, registry, 1), /already_archived/);
+    const sealed = reviewedJobs(q, [j.id]);
+    assert.equal(sealed.batches.length, 0);
+    verifyRegistry(registry, sealed.archived[0], sealed.archived[0].rows);
+    j.db.exec("UPDATE deck_performance_games SET metrics='{}'");
+    assert.throws(() => audit(j), /measurement_changed/);
+  } finally {
+    initial.db.close();
+    j?.db.close();
+    registry.close();
+    backup.close();
+  }
+});
+
+test("slim storage protects stopped, diagnostic and failed jobs and retains the original worker", async () => {
+  const { storageMode } = await import("./store.mjs");
+  const { archive } = await import("./archive.mjs");
+  const { refreshUnstarted } = await import("./start-current.mjs");
+  const bytes = Buffer.from("slim protected");
+  for (const id of ["slim-stop", "slim-failure", "slim-diagnostic"]) {
+    const p = plan({
+      ...base,
+      id,
+      stages: [1],
+      purpose: id === "slim-diagnostic" ? "diagnostic" : "selfplay",
+    });
+    const initial = job(q, enqueue(q, p, bytes, true).id);
+    let j = initial;
+    try {
+      if (id === "slim-stop") {
+        control(j, "stop");
+        await execute(j);
+        assert.equal(status(j).state, "stopped");
+      } else {
+        j = await refreshUnstarted(initial, () => ({
+          p,
+          bytes,
+          validate() {},
+        }));
+        if (id === "slim-diagnostic") assert.equal(storageMode(j.db), "frozen");
+        else {
+          await execute(j, async () => ({
+            terminationKind: "runtime_failure",
+            failures: [{ code: "fixture" }],
+          }));
+          assert.equal(status(j).state, "review");
+        }
+        assert.deepEqual(readFileSync(join(j.dir, "game.mjs")), bytes);
+      }
+      assert.throws(() => archive(j, null), /archive_protected/);
+      assert.equal(
+        !!q.prepare("select id from lab_archive_queue where id=?").get(id),
+        id !== "slim-diagnostic",
+      );
+    } finally {
+      if (j !== initial) j.db.close();
+      initial.db.close();
+    }
+  }
+});
