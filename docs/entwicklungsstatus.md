@@ -24,10 +24,10 @@ games show both the first signal and the last genuine choice in each case.
 
 [Meister](architecture/ai/projekt-meister.md) aims to improve Maestro’s play
 at practical response times while Oldboy remains the default.
-Both server loads passed the agreed response-time limits, and the
-[stage six comparison](architecture/ai/projekt-meister.md#technischer-stand-der-schlussprüfung)
-of regular H against its pre-stage-two selection is ready.
-All 1,280 pairs remain unplayed pending a separate start decision.
+The [stage six comparison](architecture/ai/projekt-meister.md#unterbrechungen-der-schlussprüfung)
+paused at pair 53 with 51 of 1,280 pairs complete.
+The Runner fix passed replay at the failing decision, and all completed
+pairs will be retained on resumption.
 
 ### Proper Engine
 

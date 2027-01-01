@@ -68,13 +68,12 @@ Für die Reihenfolge der Suche und den Umgang mit bedingter ICE-Abwehr
 ergeben die Gegenproben keine allgemeine Änderung. H bleibt die reguläre
 Suche. Die Spielstärke ist offen.
 
-**Etappe 6 ist [technisch startbereit](#technischer-stand-der-schlussprüfung).**
-Der Vergleich des heutigen H mit der Auswahl vor Etappe 2 ist an den
-geprüften Stand gebunden. Nach den [beiden Optimierungen](#warum-zwei-entscheidungen-besonders-lange-dauern)
-erfüllt der warme Server bei beiden Lasten die [Zeitgrenzen](#entscheidungen-vor-dem-spielvergleich).
-Die 128 geprüften Entscheidungen stammen aus der Entwicklung.
-**Die Serie bleibt gestoppt.** Alle 1.280 Paare sind ungespielt.
-Der Spielstärkenachweis steht aus. Der Start benötigt einen eigenen Auftrag.
+**Etappe 6 pausiert nach [Paar 53](#unterbrechungen-der-schlussprüfung).**
+Im Vergleich des heutigen H mit der Auswahl vor Etappe 2 sind
+51 von 1.280 Paaren vollständig geprüft. Die Korrektur der Runner-KI
+ist am Fehlerzustand bestätigt. Beim Fortsetzen zuerst die Paare 53
+und 50 mit den ursprünglichen Seeds und beiden Verfahren prüfen.
+Der Spielstärkenachweis steht aus.
 
 **Heute im Spiel.** Oldboy Bot bleibt [Standard](controller-contract.md#corporation-ki), [Maestro Bot H](../../../packages/ai/src/runtime/maestro.ts) ist wählbar.
 In `main` sind die Korrekturen der zehn Planmodule, die Erweiterungen bis S/T und die [Werkstattkorrektur](#eine-offene-entscheidung-des-runners) enthalten.
@@ -4207,7 +4206,8 @@ und die benannten Archivkontrollen.
 Listen, Reihenfolge und Seeds. Der [geprüfte Lauf](#technischer-stand-der-schlussprüfung)
 übernimmt diesen Entwurf unverändert und verbindet ihn mit den
 Antwortzeitgrenzen, der Messung und den Quellständen.
-Noch kein Start daraus wurde gespielt. Der Start benötigt einen eigenen Auftrag.
+Die Serie wurde gesondert freigegeben. Den [Stand der Unterbrechungen](#unterbrechungen-der-schlussprüfung)
+bei der Fortsetzung beachten.
 
 ### Was die beiden Fassungen voneinander trennt
 
@@ -4537,7 +4537,31 @@ Der technische Durchlauf mit synthetischen Belegen prüfte unter anderem
 Fehler im zweiten Arm, Abbruch paralleler Arbeit, beschädigte Journale,
 Wechsel der Fassung, Verlustgrenzen, fehlende Familien und Mehrfachzählung.
 Der echte Arbeitsprozess bestätigte die Konfiguration ohne Spielauftrag.
-Alle 1.280 Paare der Schlussgruppe bleiben ungespielt.
+Die ursprüngliche Vorbereitung ließ alle 1.280 Paare ungespielt.
 
 Messwerte, Laufkennung und Bedienhinweise liegen privat im Hauptcheckout
 unter `docs/Berichte/Projekt-Meister/Etappe-6-Abnahme-7c5ccd5a6b/Bericht.md`.
+
+### Unterbrechungen der Schlussprüfung
+
+**Paar 16.** Nach 15 vollständigen Paaren fehlte trotz erfolgreichem
+Prozessende das zweite Journal. Der [Arbeitsprozess](../../../scripts/meister-schluss/delivery.mts)
+wartet seit `e09a759147` auf die Bestätigung des gespeicherten Journals.
+Die Fortsetzung übernahm alle 15 Paare und prüfte 16 und 18 erneut.
+
+**Paar 53.** In der zweiten Partie nahm die Corp *Marionette* nach
+der Passage ins HQ zurück. Die offene Gebühr von *Rasmin Bridger*
+blieb bestehen. In Zustand 227 verwarf der Runner beide legalen Angebote,
+weil er das passierte ICE noch außerhalb des nächsten ICE erwartete.
+Die [Runner-Korrektur](../../../packages/ai/src/runtime/runner-fort-pass-toll.ts)
+in `4169299f37` verwendet den öffentlichen Passagebeleg und prüft das
+aktuelle Ziel. Zahlungsbetrag, LegalActions und Bindung des passierten
+ICE bleiben bei der Engine. Die Wahl zwischen Zahlung und Abbruch
+bleibt bei `runner.convert_run_window`.
+
+Mit identischem Ausgangszustand und identischer Eingabe endete der Run
+regulär. Das Replay bestätigte Zustand 228. In zwei unabhängigen
+Teststellungen zahlte der Runner und setzte den Run fort.
+Die Korrektur ändert keine Bewertung einer bereits zugelassenen Wahl.
+Die 51 abgeschlossenen Paare bleiben erhalten. Die Nachstellung endete
+direkt nach der betroffenen Entscheidung und zählt nicht als Partie.
