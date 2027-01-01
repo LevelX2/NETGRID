@@ -3170,7 +3170,7 @@
       "iceAuto": "Automatique",
       "iceFixed": "Fixe",
       "iceHelp": "À partir de la troisième glace, les cartes se chevauchent jusqu’à 60 %. Les piles courtes utilisent l’espace de la plus longue. Dans la vue large, elles se chevauchent dès la deuxième glace.",
-      "fort": "Afficher le fort",
+      "fort": "Faire défiler les forts",
       "run": "Piratage de {fort}",
       "installed": "{count} en jeu",
       "close": "Fermer",

@@ -427,7 +427,10 @@ vom ICE weg. Aus Korp-Sicht stehen Fortname, Kartenanzahl und Einklappknopf
 unter dem Fortinhalt, aus Runner-Sicht darüber. Aus Korp-Sicht verdeckt
 inneres ICE die äußere Karte, damit Rez-Kosten und Nummer sichtbar bleiben.
 Bei Überbreite bleibt der Anfang der Reihe erreichbar. Nur wenn die Reihe
-horizontal scrollbar ist, erscheint „Fort anzeigen“. Der Fortname im
+horizontal scrollbar ist, erscheint darüber eine flache Scrollleiste.
+Die Grifflänge entspricht dem sichtbaren Anteil der Fortreihe. Ziehen,
+Wischen in der Fortreihe und Tastatur halten die Position synchron.
+Der Fortname im
 Run-Fenster führt per Klick oder Tastatur zurück zum aktuellen ICE oder
 zum Root des angegriffenen Forts. Die übrige Kopfzeile des schwebenden
 Fensters bleibt zum Verschieben nutzbar.
@@ -605,7 +608,7 @@ Auf Handys im Hochformat zeigt die Spielmatte zwei Forts nebeneinander und
 scrollt zu den übrigen. Die Karten füllen dort die halbe Breite. Sie
 schrumpfen nicht, um alle Forts gleichzeitig unterzubringen.
 
-Für die Größe der Fortspalten und die Anzeige „Fort anzeigen“ zählt die
+Für die Größe der Fortspalten und die Scrollleiste zählt die
 rechte Kante des letzten Forts. Hilfetexte von Markern im letzten Fort
 öffnen sich nach links. Die Firefox-Prüfung in
 `tests/e2e/netgrid-fort-columns.spec.ts` vergleicht die Positionen auch
