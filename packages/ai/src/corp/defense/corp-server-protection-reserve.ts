@@ -159,6 +159,15 @@ type CorpProtectionClaimScope = Readonly<{
   availableCorpCredits?: number;
   includeMaterialTax?: boolean;
   terminalOnly?: boolean;
+  scoreExposure?: Readonly<
+    Record<
+      "hq" | "rd",
+      {
+        expectedPoints: number;
+        maximumPoints: number;
+      }
+    >
+  >;
 }>;
 
 type CorpServerProtectionClaims = Readonly<{
@@ -233,6 +242,7 @@ export function corpServerProtectionClaims(
     availableCorpCredits,
     scope.includeMaterialTax,
     scope.terminalOnly,
+    scope.scoreExposure,
   ]);
   const cached = cache.get(key);
   if (cached) return cached;
@@ -306,11 +316,10 @@ function quoteServerProtectionClaims(
   const unknownServerIds: string[] = [];
   for (const server of input.playerView.servers) {
     if (scope.centralOnly && server.id !== "hq" && server.id !== "rd") continue;
-    const exposure = corpServerAgendaExposure(
-      input,
-      server.id,
-      leavingHqCardId,
-    );
+    const exposure =
+      scope.scoreExposure && (server.id === "hq" || server.id === "rd")
+        ? scope.scoreExposure[server.id]
+        : corpServerAgendaExposure(input, server.id, leavingHqCardId);
     if (!exposure) {
       unknownServerIds.push(server.id);
       continue;
@@ -710,11 +719,12 @@ export function campaignIceProtection(
   server: Fort,
   campaignCost: number,
   observe?: (route: FortBreachCost) => void,
+  includeActive = false,
 ) {
   const view = input.playerView;
   const available = corpGeneralCredits(view.own) - campaignCost;
   if (
-    !server.ice.some((ice) => !ice.rezzed) ||
+    !(includeActive ? server.ice.length : server.ice.some((ice) => !ice.rezzed)) ||
     server.ice.some((ice) => ice.maintenance) ||
     !view.opponent.rig ||
     !Number.isSafeInteger(available) ||

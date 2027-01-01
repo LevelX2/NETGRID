@@ -368,7 +368,10 @@ export function corpScoreProtectionStagingInstallSignal(
     candidate.sourceDefinitionId,
   );
   const quote = currentCorpIceStagingQuote(input, candidate, serverId);
-  if (!quote) return undefined;
+  // The protected agenda cannot itself supply the point needed to
+  // activate its first line of defense before the Runner gets access.
+  if (!quote || quote.mandatoryAgendaPoints > input.playerView.own.agendaPoints)
+    return undefined;
   const { action, installCredits, installClicks } = quote;
   const concealedRig = scan.boundedInstallPreparations.some(
     (entry) => entry.actionId === candidate.actionId && entry.concealedRig,

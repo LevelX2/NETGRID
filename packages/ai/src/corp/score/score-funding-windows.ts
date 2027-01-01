@@ -4,7 +4,11 @@ import type {
   PlayerView,
   VisibleCorpScoreContinuationQuote,
 } from "@netgrid/shared";
-import { placementCost, type ScoreOperation } from "./score-placement";
+import {
+  placementCost,
+  placementFrontier,
+  type ScoreOperation,
+} from "./score-placement";
 
 // The projected gross draw is paid before any potential scoring action.
 // The second term is conditional on the same public draw obligations.
@@ -116,13 +120,48 @@ export function scoreFundingWindow({
     balance,
     available,
   );
-  if (
-    placement !== "from_hq" ||
-    basic.kind === "next" ||
-    !draws ||
-    !operations?.length
-  )
+  if (delayed || basic.kind === "next" || !draws || !operations?.length)
     return basic;
+
+  // Bind the surviving copies once. Only move to an earlier scoring
+  // window if the complete accelerated route is already funded.
+  const availableCash = balance + advance;
+  const install = Number(placement !== "installed");
+  const routes = placementFrontier(
+    advance,
+    operations.map((o, i) => ({ ...o, id: String(i) })),
+    availableCash,
+  );
+  const accelerated = routes
+    .flatMap((route) => {
+      if (!route.operations.length) return [];
+      const plan = quote(
+        install + route.clicks,
+        availableCash - route.credits,
+        available,
+      );
+      if (plan.kind === "none" || plan.kind === basic.kind) return [];
+      return [
+        {
+          ...plan,
+          acceleration: {
+            counters: route.counters,
+            remaining: route.basic,
+            operationCredits: route.credits - route.basic,
+            credits: route.credits,
+            operations: route.operations.length,
+          },
+        },
+      ];
+    })
+    .sort(
+      (a, b) =>
+        Number(a.kind !== "next") - Number(b.kind !== "next") ||
+        a.acceleration.credits - b.acceleration.credits ||
+        a.effort - b.effort,
+    );
+  if (accelerated.length) return accelerated[0]!;
+  if (placement !== "from_hq") return basic;
 
   // A single surviving operation can advance the deadline to next turn.
   // Restore the basic advance budget, then pay install, play and remaining

@@ -105,6 +105,60 @@ export function reviewIceLayer(
   return { layer: signal, ...(staging ? { staging } : {}) };
 }
 
+// A last-click layer for this exact exposed agenda competes with the
+// agenda's own later advances. It cannot consume another goal's budget.
+// Only the measured end of the turn can establish protection.
+export function exposedAgendaLayer(
+  context: PlanSchedulerContext,
+  review: InstallationReview,
+  agenda: string,
+) {
+  const { input } = context;
+  const d = context.domain as CorpPlanDomain;
+  const candidate = context.actionCandidates.find(
+    (c) => c.actionId === review.action,
+  );
+  const action = input.legalActions.find((a) => a.actionId === review.action);
+  const site = action?.payload?.serverId;
+  if (
+    !candidate ||
+    input.profileId !== "corp-maestro-v0.1-hard" ||
+    typeof site !== "string" ||
+    input.playerView.own.clicks !== 1 ||
+    !input.playerView.servers.some(
+      (s) =>
+        s.id === site &&
+        s.ice.length &&
+        s.root.some(
+          (c) => c.instanceId === agenda && c.known && c.type === "agenda",
+        ),
+    )
+  )
+    return false;
+  const price = currentCorpIceStagingQuote(input, candidate, site);
+  if (
+    !price ||
+    price.mandatoryAgendaPoints ||
+    price.totalCredits > input.playerView.own.credits ||
+    input.playerView.own.installRezOnlyCredits ||
+    input.playerView.own.corpEndTurnCreditObligation?.creditsDue
+  )
+    return false;
+  return assessCorpSpendAgainstScoreFundingMilestones({
+    // Only installation is mandatory. The attack ledger accounts for
+    // activation once, in the branch in which the Runner actually runs.
+    currentCredits: input.playerView.own.credits,
+    actionCreditCost: price.installCredits,
+    actionPriorityClass: "P5",
+    scoreProjects: d.scoreProjects.filter(
+      (p) =>
+        p.feasible ||
+        p.sameTurnCloseout ||
+        p.fundingMilestone?.hardness === "hard",
+    ),
+  }).preservesMilestone;
+}
+
 // The reference offers one stop per exposed central in the first three
 // Corp turns. The expanded portfolio keeps each independently funded route.
 export function centralCover(context: PlanSchedulerContext, expand: boolean) {

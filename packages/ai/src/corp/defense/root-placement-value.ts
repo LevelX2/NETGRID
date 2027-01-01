@@ -100,14 +100,19 @@ export function assessRootPlacement(
       : {}),
     ...(funded ? { funded: trashCost(funded) } : {}),
   };
-  const reserved =
-    target !== "new_remote" &&
-    corpReservedScoreServerIds(
-      input,
-      projects.filter((p) =>
+  const window = step.runnerWindow;
+  const hand = window?.complete ? window.projectedView.own.gripOrHq : undefined;
+  const reservations = corpReservedScoreServerIds(
+    input,
+    projects.filter(
+      (p) =>
+        (!hand ||
+          !p.agendaInstanceId ||
+          hand.some((c) => c.instanceId === p.agendaInstanceId)) &&
         corpScoreProjectReservesSlotAfterCampaign(input, p),
-      ),
-    ).has(site.id);
+    ),
+  );
+  const reserved = target !== "new_remote" && reservations.has(site.id);
   const hint = AI_HINTS_BY_CARD.get(card.definitionId);
   const income =
     hint &&
@@ -171,7 +176,65 @@ export function assessRootPlacement(
           terminal: risk.terminalAccessPossible,
         }
       : undefined;
+  // A concrete future use, conditional on survival and a fresh legal
+  // installation. An asset in the slot is lost before the next ICE payment.
+  // Never sum the same discount across targets or count an unused refund.
+  const uses =
+    supportRisk &&
+    impact?.length &&
+    hand &&
+    input.profileId === "corp-maestro-v0.1-hard"
+      ? v.servers.flatMap((fort) => {
+          if (
+            !reservations.has(fort.id) ||
+            !fort.ice.length ||
+            fort.root.some((c) => c.type === "asset" || c.type === "agenda")
+          )
+            return [];
+          const agendas = hand.filter(
+            (c) =>
+              c.known &&
+              c.type === "agenda" &&
+              projects.some(
+                (p) =>
+                  p.agendaInstanceId === c.instanceId &&
+                  p.serverId === fort.id &&
+                  p.phase === "install_agenda" &&
+                  p.actionIds?.some((id) =>
+                    input.legalActions.some(
+                      (a) =>
+                        a.actionId === id &&
+                        a.type === "install_card" &&
+                        a.source === c.instanceId &&
+                        a.payload?.serverId === fort.id &&
+                        !a.payload.rootReplacement,
+                    ),
+                  ),
+              ),
+          );
+          if (!agendas.length) return [];
+          const retained = site.id !== fort.id;
+          const changes = impact
+            .filter((i) => !i.active && i.after.rez < i.before.rez)
+            .map((i) => ({
+              ice: i.ice,
+              server: i.site,
+              rez: retained ? i.after.rez : i.before.rez,
+            }));
+          return changes.length
+            ? [
+                {
+                  fort: fort.id,
+                  retained,
+                  agendas: agendas.map((c) => c.instanceId),
+                  changes,
+                },
+              ]
+            : [];
+        })
+      : [];
   return {
+    ...(uses.length ? { uses } : {}),
     action: action.actionId,
     source: card.instanceId,
     server: site.id,

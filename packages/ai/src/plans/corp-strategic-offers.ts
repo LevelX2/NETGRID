@@ -549,6 +549,8 @@ function rootActivation(
   return active ? "included" : "unpriced";
 }
 
+import { exposedAgendaInstall } from "../corp/score/score-install-at-risk";
+
 export function describeStrategyLine(
   s: CorpStrategySources,
   line: TurnRemainderSearchLine,
@@ -613,6 +615,19 @@ export function describeStrategyLine(
     quote >= 0
       ? {
           rez: quote,
+          ...(typeof a.payload?.postInstallRezQuoteMandatoryAgendaPointCost ===
+            "number" &&
+          a.payload.postInstallRezQuoteMandatoryAgendaPointCost > 0
+            ? {
+                rezPoints:
+                  a.payload.postInstallRezQuoteMandatoryAgendaPointCost,
+                pointShortfall: Math.max(
+                  0,
+                  a.payload.postInstallRezQuoteMandatoryAgendaPointCost -
+                    s.input.playerView.own.agendaPoints,
+                ),
+              }
+            : {}),
           shortfall: Math.max(
             0,
             quote + actionCreditCost(a) - s.input.playerView.own.credits,
@@ -621,6 +636,10 @@ export function describeStrategyLine(
       : null;
   const role = strategicRole(h.rootPlanModuleId),
     provider = strategicRole(h.moduleId);
+  const exposure =
+    independent && provider === "action"
+      ? exposedAgendaInstall(s.input, s.domain.scoreProjects, a)
+      : undefined;
   const activation =
     (provider === "defense" &&
       facts.defense?.kind === "generic" &&
@@ -674,10 +693,13 @@ export function describeStrategyLine(
         : {}),
       // The board model does not value losing a previously installed asset.
       // Keep that loss explicit rather than rewarding a free overwrite.
-      ...(a.payload?.rootReplacement === "asset_to_asset"
+      ...(a.payload?.rootReplacement === "asset_to_asset" ||
+      (exposure && a.payload?.rootReplacement === "asset_to_agenda")
         ? { replacesAsset: true as const }
         : {}),
+      ...(exposure ? { exposedInstall: exposure } : {}),
       ...(provider === "action" &&
+      !exposure &&
       (a.type === "advance_card" ||
         (a.type === "install_card" &&
           s.input.playerView.own.gripOrHq.some(

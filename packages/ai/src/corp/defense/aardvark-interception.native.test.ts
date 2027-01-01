@@ -110,6 +110,52 @@ function fixture(alternateBreaker: boolean) {
 }
 
 it.each([true, false])(
+  "prepares a free Worm lock only when the active wall then stops access (alternate: %s)",
+  (alternate) => {
+    const { start, aardvark, worm } = fixture(alternate);
+    const approach = apply(
+      start,
+      offer(
+        start,
+        "runner",
+        (a) => a.type === "start_run" && a.payload?.serverId === "r1",
+      ),
+    );
+    const input = buildAiDecisionInput(approach, "corp", {
+      difficulty: "hard",
+      ownDeckSnapshot: {
+        deckSnapshotId: ONR_V1_9_9_CORP_DECK.id,
+        side: "corp",
+        cards: ONR_V1_9_9_CORP_DECK.cards.map((card) => ({
+          cardId: card.id,
+          quantity: card.quantity,
+        })),
+      },
+    });
+    const result = chooseCorpAction(input);
+    const chosen = offer(
+      approach,
+      "corp",
+      (a) => a.actionId === result.actionId,
+    );
+    expect(chosen.type === "rez_card" && chosen.source === aardvark).toBe(
+      !alternate,
+    );
+    if (!alternate) {
+      const after = apply(approach, chosen);
+      expect(after.corp.credits).toBe(start.corp.credits);
+      expect(after.runner.rig.programs).toContain(worm);
+      expect(after.cardInstances[aardvark]!.rezzed).toBe(true);
+      const replay = replayEvents(
+        start,
+        after.eventLog.slice(start.eventLog.length),
+      );
+      expect(replay.actualFinalStateHash).toBe(hashState(after));
+    }
+  },
+);
+
+it.each([true, false])(
   "binds the private paid Worm interruption through Defense (alternate breaker: %s)",
   (alternateBreaker) => {
     const { state, start, worm, aardvark, wall, alternate } =
@@ -122,8 +168,9 @@ it.each([true, false])(
     const wormRef = state.cardInstances[worm]!.publicInstallation;
     expect(wormRef).toBeDefined();
     expect(wormRef).not.toBe(worm);
-    expect(view.opponent.rig?.find((card) => card.instanceId === wormRef))
-      .toMatchObject({ definitionId: 286 });
+    expect(
+      view.opponent.rig?.find((card) => card.instanceId === wormRef),
+    ).toMatchObject({ definitionId: 286 });
     expect(q).toMatchObject({
       stateVersion: state.stateVersion,
       runId: state.run!.runId,

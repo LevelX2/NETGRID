@@ -52,6 +52,7 @@ import {
 } from "./corp-search-schedule";
 import {
   agendaAfterIce,
+  scoreLayerSite,
   freeAgendaAfterIce,
   type AgendaAfterIceReview,
 } from "./corp-agenda-after-ice";
@@ -76,6 +77,8 @@ type Move = Pick<
 };
 type ReviewStep = Pick<CorpTurnOption, "matches"> & {
   openingScore?: true;
+  exposedInstall?: true;
+  exposedRecipient?: string;
   acceleration?: true;
 };
 type HoldAlternative = { step: ReviewStep; end: CorpTurnStep };
@@ -745,8 +748,22 @@ export function positionOutlooks(
     const continuations = searchPlan
       ? orderedContinuations(q.continuations)
       : q.continuations;
+    const layerSite =
+      reviewProject &&
+      fairComparison &&
+      collection === "competition" &&
+      !q.terminal &&
+      planCheck
+        ? scoreLayerSite(input, entries[n.root]!, head, view)
+        : undefined;
+    const second = n.path.length === 1 ? n.path[0] : undefined;
+    const afterLayer =
+      layerSite &&
+      second?.provider === "defense" &&
+      second.server === layerSite.id &&
+      layerSite.ice.some((c) => c.instanceId === second.source);
     const project =
-      reviewProject && !n.path.length && !q.terminal
+      reviewProject && (!n.path.length || afterLayer) && !q.terminal
         ? agendaAfterIce(input, entries[n.root]!, head, view, continuations)
         : undefined;
     if (project) {
@@ -1100,9 +1117,19 @@ export function positionOutlooks(
           isMaterialCentralInstall(offers[offered]!) &&
           offers[offered]!.protection?.funded;
         // Income can open a previously unoffered two-layer defense.
+        const addedLayer =
+          !!layerSite &&
+          server === layerSite.id &&
+          type === "install_card" &&
+          move.clicks === 1 &&
+          ((!n.path.length && view.own.clicks >= 2) ||
+            (second?.provider === "score" &&
+              second.server === layerSite.id &&
+              layerSite.root.some((c) => c.instanceId === entry.recipient?.agenda))) &&
+          view.own.gripOrHq.some((c) => c.type === "ice" && c.instanceId === source);
         // In a losing window ask Defense again at the actual projected
         // cash level before an unrelated installation takes the branch.
-        const renewedCover =
+        const renewedCover = addedLayer || (
           reviewDoubleLayer &&
           offered < 0 &&
           !fundedTarget &&
@@ -1111,7 +1138,7 @@ export function positionOutlooks(
           move.clicks === 1 &&
           view.own.gripOrHq.some(
             (card) => card.instanceId === source && card.type === "ice",
-          );
+          ));
         // A receipt can pay for a complete score even when the initial
         // position had no funding order. With actions left after the
         // install, let Score review the normal branch and its successors.
@@ -1234,7 +1261,9 @@ export function positionOutlooks(
           inspect ??= planCheck(head.actionId, n.path, view);
           let installReview: InstallReview | undefined;
           const reason = inspect(
-            move,
+            layerSite && project?.move === move
+              ? { matches: move.matches, exposedInstall: true }
+              : move,
             "score",
             undefined,
             newAgenda
@@ -1321,7 +1350,8 @@ export function positionOutlooks(
             scorePoints: freshAgenda ? freshAgenda.agendaPoints : undefined,
             accelerate,
             additionalAgenda,
-            reviewSameRank: offeredAgenda || preparedScore,
+            addedLayer,
+            reviewSameRank: offeredAgenda || preparedScore || addedLayer,
             exposed,
             coverCost,
             fundedCentral,
@@ -1417,11 +1447,13 @@ export function positionOutlooks(
             : otherIce
               ? "defense_recipient_changed"
               : (inspect(
-                  option.accelerate
-                    ? { matches: move.matches, acceleration: true }
-                    : option.build
-                      ? { matches: move.matches, openingScore: true }
-                      : move,
+                  option.addedLayer && second?.provider === "score" && recipient
+                    ? { matches: move.matches, exposedRecipient: recipient.agenda }
+                    : option.accelerate
+                      ? { matches: move.matches, acceleration: true }
+                      : option.build
+                        ? { matches: move.matches, openingScore: true }
+                        : move,
                   provider,
                   observation
                     ? (quote) =>
@@ -1660,7 +1692,7 @@ export function positionOutlooks(
       }
       const finish = measurableEnd && !measurableEnd.has(n.root);
       const extraProject =
-        finish && agendaFirst ? pendingProjects?.get(n.root) : undefined;
+        (finish && agendaFirst) || layerSite ? pendingProjects?.get(n.root) : undefined;
       // Only an extra, reviewed installation may jump the ordinary queue.
       // A ranked installation already has rank 3. Preserve every higher
       // priority (score, financed operation, advance and protected income).
@@ -1783,6 +1815,7 @@ export function positionOutlooks(
         }
         if (laterInstalls?.includes(branch)) laterProjects.push(child);
         else if (
+          (branch.addedLayer && second?.provider === "score") ||
           move === firstMove ||
           (collectFirst && move === branches[0]!.move)
         )

@@ -1,4 +1,5 @@
 import type { AiDecisionInput } from "@netgrid/shared";
+import { agendaAccessEntries } from "./agenda-access-budget";
 import { compareExactProbabilities } from "../../runtime/corp-score-protection-assessment";
 import {
   assessCorpAgendaWindowRisk,
@@ -23,6 +24,7 @@ const sourceLimit = 7;
 export function agendaDefenseOffers(
   input: AiDecisionInput,
   notes: AgendaRiskNotes,
+  scope: "board" | "access_only" = "board",
 ) {
   const ledger: AgendaRezLedger = new WeakMap();
   const risk = assessCorpAgendaWindowRisk(input, 0, undefined, notes, ledger);
@@ -35,7 +37,7 @@ export function agendaDefenseOffers(
         ? { kind: "funded" as const, risk }
         : undefined;
   if (!basis || basis.kind === "protection") return { risk };
-  const sets = enumerate(input, basis, notes.economy, ledger);
+  const sets = enumerate(input, basis, notes.economy, ledger, scope);
   return { risk, offers: { basis, sets, ledger } };
 }
 
@@ -77,6 +79,7 @@ function enumerate(
   bill: DefenseBasis,
   economy: AgendaRiskNotes["economy"],
   ledger: AgendaRezLedger,
+  scope: "board" | "access_only" = "board",
 ) {
   const view = input.playerView;
   const available = view.own.credits;
@@ -94,7 +97,15 @@ function enumerate(
   )
     throw Error("corp_rez_review:window");
 
-  const sources = view.servers.flatMap((server) =>
+  // A measured end with only held agendas buys no hypothetical protection
+  // at a vacant fort. Use the same physical entries as assessBudget,
+  // including off-server access. Recompute after any later installation.
+  const entries =
+    scope === "access_only" ? agendaAccessEntries(input).entries : undefined;
+  if (scope === "access_only" && !entries)
+    throw Error("corp_rez_review:access_entries");
+  const targets = entries ? entries.map((e) => e.server) : view.servers;
+  const sources = targets.flatMap((server) =>
     server.ice
       .filter((ice) => !ice.rezzed)
       .map((ice) => ({ source: ice.instanceId, server: server.id })),

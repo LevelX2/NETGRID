@@ -442,6 +442,12 @@ export function reconcileCorpScoreProjects({
         project.serverId === "new_remote" &&
         project.routeAssessment === "corp_score_protection_required"
       );
+    // A verified closeout needs its own post-score defense bill even
+    // when a prepared fort could accept the same agenda.
+    const retainCloseout =
+      input.profileId === "corp-maestro-v0.1-hard" &&
+      project.sameTurnCloseout &&
+      project.sameTurnConversionProof === "engine_quoted_path";
     return (
       (project.routeAssessment !== "corp_uncontested_decoy_bluff" ||
         !hasBetterWindow) &&
@@ -451,8 +457,7 @@ export function reconcileCorpScoreProjects({
         project.serverId === "new_remote" &&
         !assetPreservation.preservingProjectIds.has(project.projectId) &&
         project.agendaInstanceId !== undefined &&
-        // A prepared fort can replace a funded install-and-score only if
-        // this agenda can also finish there before the Runner acts.
+        !retainCloseout &&
         (!isFundedSameTurnInstall(project) ||
           preparedSameTurnInstalls.some(
             (other) =>
@@ -470,6 +475,7 @@ export function reconcileCorpScoreProjects({
       !(
         project.phase === "convert_agenda" &&
         project.serverId === "new_remote" &&
+        !retainCloseout &&
         !assetPreservation.preservingProjectIds.has(project.projectId) &&
         project.agendaInstanceId !== undefined &&
         sites.preparedConversions.has(project.agendaInstanceId)
@@ -683,7 +689,7 @@ export function reconcileCorpScoreProjects({
   // Missing HQ agendas are not an actionable scoring window. Optional draws
   // need an independently justified development or defense purpose; the
   // mandatory draw will expose fresh scoring material at its normal cadence.
-  const preparedProjects = continuityBoundScoreProjects
+  const assessedProjects = continuityBoundScoreProjects
     .map((project) =>
       withCorpTerminalAgendaDefense(
         input,
@@ -733,6 +739,24 @@ export function reconcileCorpScoreProjects({
           : undefined,
       ),
     );
+  // A tax-only concession cannot claim emergency priority against an
+  // equally valuable immediate score that actually closes an entrance.
+  // Keep the offer and the full cost evidence for ordinary comparison.
+  const protectedPoints = assessedProjects.reduce(
+    (best, p) =>
+      p.feasible &&
+      p.sameTurnCloseout &&
+      p.scoreShuffle?.reducesTerminalTargets &&
+      p.scoreShuffle.covered
+        ? Math.max(best, p.agendaPoints)
+        : best,
+    0,
+  );
+  const preparedProjects = assessedProjects.map((p) =>
+    p.taxTrade && protectedPoints >= p.agendaPoints
+      ? { ...p, taxTrade: { ...p.taxTrade, coveredAlternative: true as const } }
+      : p,
+  );
   const scoreProjects = preparedProjects.filter((project) => {
     const server = project.counterBank?.serverId;
     if (
