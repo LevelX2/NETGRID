@@ -1,3 +1,4 @@
+import { isRezzedCorpControlledRoot } from "../../mechanics/corp-root-zone";
 import type {
   CardInstanceId,
   GameState,
@@ -21,11 +22,7 @@ import {
 function sourceRule(state: GameState, id: CardInstanceId) {
   const instance = state.cardInstances[id];
   if (
-    !instance?.rezzed ||
-    instance.maintenance ||
-    instance.controller !== "corp" ||
-    instance.zone.side !== "corp" ||
-    instance.zone.zone !== "serverRoot"
+    !isRezzedCorpControlledRoot(instance) || instance.maintenance
   )
     return;
   const rule = cardImplementationForDefinitionId(instance.definitionId)

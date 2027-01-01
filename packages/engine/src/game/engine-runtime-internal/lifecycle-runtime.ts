@@ -1,3 +1,4 @@
+import { isCorpRootZone } from "../../mechanics/corp-root-zone";
 import { reportFreeMaintenance } from "../../mechanics/chronicle-flow-cursor";
 import { resolvedDrawCardsEffect } from "../../ability-engine/effect-families/draw-effects";
 import { orderBatchDepartureDamage } from "../install/runner-departure-journal";
@@ -514,7 +515,7 @@ export function createLifecycleRuntime(
     const instance = deps.mustInstance(state.cardInstances, cardId);
     const definition = deps.definitionFor(state, cardId);
     const sourceServerId =
-      instance.zone.side === "corp" && instance.zone.zone === "serverRoot"
+      isCorpRootZone(instance.zone)
         ? instance.zone.serverId
         : undefined;
     const trashFort = instance.zone.side === "corp" &&

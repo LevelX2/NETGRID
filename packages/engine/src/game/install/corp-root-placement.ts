@@ -1,3 +1,4 @@
+import { isCorpRootAt } from "../../mechanics/corp-root-zone";
 import type {
   CardDefinition,
   CardInstanceId,
@@ -126,9 +127,7 @@ export function corpRootAgendaOrNodeCapacityInServer(
     server.root.reduce((sum, cardId) => {
       const instance = state.cardInstances[cardId];
       if (
-        instance?.zone.side !== "corp" ||
-        instance.zone.zone !== "serverRoot" ||
-        instance.zone.serverId !== server.id
+        !instance || !isCorpRootAt(instance.zone, server.id)
       )
         return sum;
       return (

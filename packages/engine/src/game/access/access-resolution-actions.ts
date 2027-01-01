@@ -1,3 +1,4 @@
+import { isCorpRootAt, isCorpRootZone } from "../../mechanics/corp-root-zone";
 import { requireStoredAccessTrashOffer } from "../run/stored-access-trash-run";
 import { assertRunnerMayTrashAccessedCorpCards } from "../../ability-engine/runner-corp-trash-prohibition";
 import { orderFortTrashProtectionSourceLast, runnerTrashBlockedInFort } from "../run/fort-trash-protection";
@@ -330,12 +331,10 @@ export function resolveMercenaryCurrentAccessTrashChoice(
   for (const cardId of orderFortTrashProtectionSourceLast(host.state, selectedIds)) {
     const definition = host.cards.definitionFor(cardId);
     const instance = host.cards.cardInstanceFor(cardId);
-    if (instance.zone.side === "corp" && instance.zone.zone === "serverRoot")
+    if (isCorpRootZone(instance.zone))
       installedTrashedIds.push(cardId);
     if (
-      instance.zone.side === "corp" &&
-      instance.zone.zone === "serverRoot" &&
-      instance.zone.serverId === (run.breach?.serverId ?? run.attackedServerId)
+      isCorpRootAt(instance.zone, run.breach?.serverId ?? run.attackedServerId)
     )
       host.steal.snapshotPersistentStealCostModifiersForSource(
         cardId,
@@ -732,9 +731,7 @@ export function delayAgendaAccessReplacementScore(
   const serverId = run.breach?.serverId ?? run.attackedServerId;
   const zone = host.cards.cardInstanceFor(cardId).zone;
   if (
-    zone.side !== "corp" ||
-    zone.zone !== "serverRoot" ||
-    zone.serverId !== serverId
+    !isCorpRootAt(zone, serverId)
   ) {
     throw new Error("Die verzögerte Agenda liegt nicht im betroffenen Remote.");
   }
@@ -882,9 +879,7 @@ export function trashAccessedCard(
   }
   if (
     run &&
-    sourceZone.side === "corp" &&
-    sourceZone.zone === "serverRoot" &&
-    sourceZone.serverId === (run.breach?.serverId ?? run.attackedServerId)
+    isCorpRootAt(sourceZone, run.breach?.serverId ?? run.attackedServerId)
   ) {
     host.steal.snapshotPersistentStealCostModifiersForSource(
       cardId as CardInstanceId,
@@ -926,8 +921,7 @@ export function trashAccessedCard(
     consumeAccessTrashCounters(host, definition, legalAction);
   if (
     legalAction?.side === "runner" &&
-    sourceZone.side === "corp" &&
-    sourceZone.zone === "serverRoot" &&
+    isCorpRootZone(sourceZone) &&
     startCorpAccessRecovery(host.state, [targetCardId], true)
   )
     return { handled: true, stateChanged: true, trashedCardId: targetCardId };
@@ -1060,9 +1054,7 @@ export function declineCurrentAccess(
     if (
       replacement?.onDecline?.kind ===
         "score_if_still_installed_in_same_fort_at_runner_start" &&
-      instance.zone.side === "corp" &&
-      instance.zone.zone === "serverRoot" &&
-      instance.zone.serverId === serverId
+      isCorpRootAt(instance.zone, serverId)
     ) {
       scheduleDelayedAgendaScore(host.state, {
         agendaId: cardId,

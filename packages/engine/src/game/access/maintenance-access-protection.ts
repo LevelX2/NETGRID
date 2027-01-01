@@ -1,3 +1,4 @@
+import { isCorpRootZone } from "../../mechanics/corp-root-zone";
 import { findRebuiltOffer } from "../turn/source-bound-action";
 import {
   maintenanceDiscounts,
@@ -86,7 +87,7 @@ export function maintenanceAccessProtectionActions(
   if (targetDefinition.type !== "asset" && targetDefinition.type !== "upgrade")
     return;
   const zone = target.zone;
-  if (zone.side !== "corp" || zone.zone !== "serverRoot") return;
+  if (!isCorpRootZone(zone)) return;
   const server = state.corp.servers.find(
     (candidate) => candidate.id === zone.serverId,
   )!;

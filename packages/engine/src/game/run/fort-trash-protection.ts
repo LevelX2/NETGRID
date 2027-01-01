@@ -1,3 +1,4 @@
+import { isCorpRootZone } from "../../mechanics/corp-root-zone";
 import { engineCardByDefinitionId } from "@netgrid/cards/engine";
 import type { CardInstance, CardInstanceId, GameState, LegalAction } from "@netgrid/shared";
 import { uninstallCorpInstalledCardToHq } from "../state/zone-mutation";
@@ -22,8 +23,7 @@ export function runnerTrashBlockedInFort(state: GameState, targetId: CardInstanc
 
 export function armedFortProtectionTrash(state: GameState, sourceId: CardInstanceId) {
   const source = state.cardInstances[sourceId];
-  if (!source || !isProtectionSource(source) || source.zone.side !== "corp" ||
-      source.zone.zone !== "serverRoot") return;
+  if (!source || !isProtectionSource(source) || !isCorpRootZone(source.zone)) return;
   return {
     sourceId,
     sourceDefinitionId: source.definitionId,

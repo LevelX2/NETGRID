@@ -1,3 +1,4 @@
+import { sameOrder } from "../../mechanics/same-order";
 import type {
   GameState,
   LegalAction,
@@ -83,13 +84,6 @@ export function hiddenZonesUnchanged(
     sameOrder(after.corp.rd, before.corp.rd) &&
     sameOrder(after.runner.grip, before.runner.grip) &&
     sameOrder(after.runner.stack, before.runner.stack)
-  );
-}
-
-export function sameOrder(left: readonly string[], right: readonly string[]) {
-  return (
-    left.length === right.length &&
-    left.every((id, index) => id === right[index])
   );
 }
 

@@ -1,3 +1,4 @@
+import { sameOrder } from "../../mechanics/same-order";
 import {
   CHRONICLE_START_SLOTS,
   type ChronicleFlowCursor,
@@ -708,7 +709,7 @@ export function createCorpZoneRuntimeHosts(
         processed.length>chosen.length || processed.some(outcome=>outcome!=="revealed" && outcome!=="prevented" && outcome!=="known") ||
         !sameScopedExposureSlots(batch.remaining,chosen.slice(processed.length+(batch.current?1:0))) ||
         (batch.current!==undefined && chosen[processed.length]?.cardId!==batch.current) ||
-        JSON.stringify(batch.revealed)!==JSON.stringify(chosen.slice(0,processed.length).filter((_,i)=>processed[i]==="revealed").map(t=>t.cardId)))
+        !sameOrder(batch.revealed, chosen.slice(0,processed.length).filter((_,i)=>processed[i]==="revealed").map(t=>t.cardId)))
       throw Error("scoped_exposure_target_slot_changed");
     return batch as BoundScopeBatch;
   }
@@ -743,7 +744,7 @@ export function createCorpZoneRuntimeHosts(
       const binding=readCompleteChoiceBindings(choice.source,"p3_36.expose_installed_cards_review");
       if (!binding || binding.sourceCardId!==batch.sourceCardId || binding.sourceDefinitionId!==batch.sourceDefinitionId ||
           binding.stateVersion!==state.stateVersion || !batch.revealed.length || batch.current || batch.remaining.length ||
-          JSON.stringify(binding.targetCardIds)!==JSON.stringify(batch.revealed) || choice.kind!=="select_option" ||
+          !sameOrder(binding.targetCardIds, batch.revealed) || choice.kind!=="select_option" ||
           choice.visibility!=="hidden_info_barrier" || choice.minSelections!==1 || choice.maxSelections!==1 || choice.options.length!==1 ||
           choice.options[0]?.id!=="done" || choice.options[0]?.value!=="done")
         throw Error("scoped_exposure_review_binding_invalid");

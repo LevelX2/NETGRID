@@ -1,3 +1,4 @@
+import { isCorpControlledRoot } from "../../mechanics/corp-root-zone";
 import { isChoiceSourceOf } from "@netgrid/shared";
 import type {
   CardDefinition,
@@ -1433,9 +1434,7 @@ function certifyFixedRezComposition(
           instance.zone.zone === "rig",
         corpRoot:
           !inFort &&
-          instance.controller === "corp" &&
-          instance.zone.side === "corp" &&
-          instance.zone.zone === "serverRoot",
+          isCorpControlledRoot(instance),
         corpScored:
           !inFort &&
           instance.controller === "corp" &&

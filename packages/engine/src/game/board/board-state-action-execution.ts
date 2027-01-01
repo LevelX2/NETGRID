@@ -1,3 +1,4 @@
+import { isCorpRootZone } from "../../mechanics/corp-root-zone";
 import { spendCardCounter } from "../state/turn-flags-counters";
 import {
   ensureSpecialZones,
@@ -372,7 +373,7 @@ function placeCardInZone(
     host.state.corp.scoreArea.push(cardId);
   else if (zone.side === "corp" && zone.zone === "serverIce")
     host.zones.serverById(zone.serverId).ice.push(cardId);
-  else if (zone.side === "corp" && zone.zone === "serverRoot")
+  else if (isCorpRootZone(zone))
     host.zones.serverById(zone.serverId).root.push(cardId);
   else if (zone.side === "runner" && zone.zone === "grip")
     host.state.runner.grip.push(cardId);

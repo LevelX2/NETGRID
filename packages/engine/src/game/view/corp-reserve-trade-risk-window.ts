@@ -1,3 +1,4 @@
+import { sameOrder } from "../../mechanics/same-order";
 import type { CorpPublicReserveTradeWindow, GameState } from "@netgrid/shared";
 import { actionCreditCost } from "../../mechanics/action-cost";
 import { isConcealedRunnerResource } from "../../mechanics/concealed-runner-resource-state";
@@ -12,7 +13,6 @@ import {
   cardsKnownToCorp,
   hiddenZonesUnchanged,
   projectCorpBoard,
-  sameOrder,
   visibleCards,
   type KnownCards,
 } from "./corp-projection-support";

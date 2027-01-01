@@ -1,3 +1,4 @@
+import { isCorpRootZone } from "../../mechanics/corp-root-zone";
 import type { GameState, LegalAction } from "@netgrid/shared";
 import type {
   CorpAccessTrashPrice,
@@ -135,8 +136,7 @@ export function visibleMaintenanceAccessQuote(
     !source ||
     !target ||
     !rule?.accessProtection ||
-    source.zone.side !== "corp" ||
-    source.zone.zone !== "serverRoot" ||
+    !isCorpRootZone(source.zone) ||
     !state.run
   )
     throw Error("maintenance_quote_source_unbound");

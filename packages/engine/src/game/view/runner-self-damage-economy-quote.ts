@@ -1,3 +1,4 @@
+import { sameOrder } from "../../mechanics/same-order";
 import type {
   GameState,
   LegalAction,
@@ -199,10 +200,9 @@ export function visibleRunnerSelfDamageEconomyQuote(
       sampled.pendingFirstDamageRewards ||
       sampled.eventModificationWindow ||
       sampled.replacementWindow ||
-      JSON.stringify(sampled.runner.stack) !==
-        JSON.stringify(state.runner.stack) ||
-      JSON.stringify(sampled.corp.rd) !== JSON.stringify(state.corp.rd) ||
-      JSON.stringify(sampled.corp.hq) !== JSON.stringify(state.corp.hq)
+      !sameOrder(sampled.runner.stack, state.runner.stack) ||
+      !sameOrder(sampled.corp.rd, state.corp.rd) ||
+      !sameOrder(sampled.corp.hq, state.corp.hq)
     ) {
       reason = "response_required";
       return;

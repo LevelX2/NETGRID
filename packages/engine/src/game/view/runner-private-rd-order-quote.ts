@@ -1,3 +1,4 @@
+import { sameOrder } from "../../mechanics/same-order";
 import { isChoiceSourceOf } from "@netgrid/shared";
 import { knownAccessDamageOutcomes } from "./known-access-damage-outcomes";
 import type {
@@ -192,10 +193,9 @@ export function visibleRunnerPrivateRdOrderQuote(
           ? s.corp.rd.filter((id) => id !== s.run?.accessedCardId)
           : s.corp.rd;
         if (
-          JSON.stringify(after.runner.stack) !==
-            JSON.stringify(s.runner.stack) ||
-          JSON.stringify(after.corp.hq) !== JSON.stringify(s.corp.hq) ||
-          JSON.stringify(after.corp.rd) !== JSON.stringify(expectedRd)
+          !sameOrder(after.runner.stack, s.runner.stack) ||
+          !sameOrder(after.corp.hq, s.corp.hq) ||
+          !sameOrder(after.corp.rd, expectedRd)
         )
           return unknown("new_information");
         const nextTouched = new Set(touched);

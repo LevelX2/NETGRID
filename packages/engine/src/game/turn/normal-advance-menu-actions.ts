@@ -1,3 +1,4 @@
+import { isCorpRootZone } from "../../mechanics/corp-root-zone";
 import type { GameState, LegalAction } from "@netgrid/shared";
 import { corpGeneralCreditAvailability } from "../payment/corp-general-credit-availability";
 import { makeActionId } from "./action-builders";
@@ -32,7 +33,7 @@ export function normalAdvanceMenuActions(
         : [selected],
     );
   const target = state.cardInstances[basic.source]!;
-  if (target.zone.side !== "corp" || target.zone.zone !== "serverRoot")
+  if (!isCorpRootZone(target.zone))
     throw Error("normal_root_advance_menu_target_invalid");
   const serverId = target.zone.serverId;
   const server = state.corp.servers.find((s) => s.id === serverId)!;

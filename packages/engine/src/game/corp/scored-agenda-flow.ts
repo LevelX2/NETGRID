@@ -1,3 +1,4 @@
+import { isCorpRootZone } from "../../mechanics/corp-root-zone";
 import { remainingScoredAgendaPoints } from "../state/corp-agenda-point-cost";
 import type {
   CardDefinition,
@@ -45,8 +46,7 @@ export function scoreAgenda(
     throw new Error("agenda_score_restricted_this_turn");
   if (
     legalAction &&
-    instanceBefore.zone.side === "corp" &&
-    instanceBefore.zone.zone === "serverRoot"
+    isCorpRootZone(instanceBefore.zone)
   ) {
     legalAction.payload = {
       ...(legalAction.payload ?? {}),

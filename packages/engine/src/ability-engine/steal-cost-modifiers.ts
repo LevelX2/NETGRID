@@ -1,3 +1,4 @@
+import { isCorpRootZone } from "../mechanics/corp-root-zone";
 /**
  * Quotes agenda steal costs from CardImplementation modifiers.
  *
@@ -164,7 +165,7 @@ function currentAccessZoneForCard(
   if (instance.zone.side === "corp" && instance.zone.zone === "hq") return "hq";
   if (instance.zone.side === "corp" && instance.zone.zone === "archives")
     return "archives";
-  if (instance.zone.side === "corp" && instance.zone.zone === "serverRoot")
+  if (isCorpRootZone(instance.zone))
     return "installed";
   return undefined;
 }

@@ -1,3 +1,4 @@
+import { isCorpMain } from "../../mechanics/corp-main";
 import { quoteCorpRootInstallRezCredits } from "../payment/corp-rez-cost";
 import type { CardEffectImplementation } from "@netgrid/cards/engine";
 import type {
@@ -116,10 +117,7 @@ export function canStartHqUpgradeInstall(
   const { state } = host,
     source = state.cardInstances[sourceId];
   return (
-    state.activeSide === "corp" &&
-    state.phase === "corp_action_phase" &&
-    state.timingPoint === "corp_action.main" &&
-    !state.run &&
+    isCorpMain(state) &&
     !state.pendingChoice &&
     !state.hqUpgradeInstallSequence &&
     !!source &&

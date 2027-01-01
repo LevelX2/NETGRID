@@ -1,3 +1,4 @@
+import { sameOrder } from "../../mechanics/same-order";
 import type { GameState, LegalAction } from "@netgrid/shared";
 import { CARD_DEFINITIONS_BY_ID } from "../../card-definitions";
 import { cardImplementationForDefinitionId } from "../../card-implementations/registry";
@@ -76,13 +77,10 @@ export function visibleRunnerInitialPoolInstallQuote(
     after.randomCounter !== state.randomCounter ||
     after.winner ||
     after.run ||
-    JSON.stringify(after.runner.grip) !==
-      JSON.stringify(
-        state.runner.grip.filter((id) => id !== target.instanceId),
-      ) ||
-    JSON.stringify(after.runner.stack) !== JSON.stringify(state.runner.stack) ||
-    JSON.stringify(after.corp.hq) !== JSON.stringify(state.corp.hq) ||
-    JSON.stringify(after.corp.rd) !== JSON.stringify(state.corp.rd)
+    !sameOrder(after.runner.grip, state.runner.grip.filter((id) => id !== target.instanceId)) ||
+    !sameOrder(after.runner.stack, state.runner.stack) ||
+    !sameOrder(after.corp.hq, state.corp.hq) ||
+    !sameOrder(after.corp.rd, state.corp.rd)
   )
     return { ...frame, complete: false, reason: "unresolved_transition" };
   const beforeBoard = visibleRunnerRunContinuationBoard(state);

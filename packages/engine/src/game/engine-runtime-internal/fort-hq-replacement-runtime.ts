@@ -1,3 +1,4 @@
+import { isCorpControlledRoot } from "../../mechanics/corp-root-zone";
 import {
   bindChoiceSource,
   isChoiceSourceOf,
@@ -43,9 +44,7 @@ export function replaceFortCardsFromHq(
 ): { publicPayload: Record<string, string | number | boolean> } {
   const source = mustInstance(state.cardInstances, sourceCardId);
   if (
-    source.controller !== "corp" ||
-    source.zone.side !== "corp" ||
-    source.zone.zone !== "serverRoot"
+    !isCorpControlledRoot(source)
   )
     throw new Error("Die Quelle muss in einem Remote-Root installiert sein.");
   const server = mustServer(state, source.zone.serverId);

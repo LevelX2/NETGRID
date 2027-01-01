@@ -1,3 +1,4 @@
+import { isRezzedCorpControlledRoot } from "../../mechanics/corp-root-zone";
 import { reportChronicleFlowCursor } from "../../mechanics/chronicle-flow-cursor";
 import { rezzedCorpRootCardIds } from "../../ability-engine/card-implementation-modifiers";
 import { cardImplementationForDefinitionId } from "../../card-implementations/registry";
@@ -565,8 +566,7 @@ export function publicTurnStartTagRollBinding(
     throw Error("public_turn_start_tag_roll_binding_invalid");
   if (rule.optional !== true) return undefined;
   if (
-    !source?.rezzed || !source.faceup || source.controller !== "corp" ||
-    source.zone.side !== "corp" || source.zone.zone !== "serverRoot" ||
+    !isRezzedCorpControlledRoot(source) || !source.faceup ||
     source.definitionId !== sourceDefinitionId ||
     typeof state.turnSerial !== "number" || !Number.isSafeInteger(state.turnSerial) ||
     state.turnSerial <= 0 ||

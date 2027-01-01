@@ -1,3 +1,5 @@
+import { isCorpRootAt, isCorpRootZone } from "../../mechanics/corp-root-zone";
+import { isCorpMain } from "../../mechanics/corp-main";
 import { quoteCorpRootInstallRezCredits } from "../payment/corp-rez-cost";
 import { requiresFortReplacementRezWindow } from "../turn/root-rez-timing";
 import type {
@@ -110,10 +112,7 @@ export function assertCorpArchivesRootInstallQuote(
     action.side !== "corp" ||
     action.type !== "activated_card_ability" ||
     action.timingPoint !== host.state.timingPoint ||
-    host.state.phase !== "corp_action_phase" ||
-    host.state.timingPoint !== "corp_action.main" ||
-    host.state.activeSide !== "corp" ||
-    host.state.run ||
+    !isCorpMain(host.state) ||
     quote.schemaVersion !== "corp-archives-root-install-v1" ||
     quote.actionId !== action.actionId ||
     quote.sourceCardInstanceId !== action.source ||
@@ -187,7 +186,7 @@ export function installCorpRootFromFaceupArchives(
   );
   const target = host.state.cardInstances[quote.targetCardInstanceId];
   const installedServerId =
-    target?.zone.side === "corp" && target.zone.zone === "serverRoot"
+    !!target && isCorpRootZone(target.zone)
       ? target.zone.serverId
       : undefined;
   // Install lifecycle (including legal trash triggers) runs before the optional rez.
@@ -268,9 +267,7 @@ export function openCorpArchivesRootRezChoice(
   if (
     !target ||
     target.definitionId !== continuation.targetCardDefinitionId ||
-    target.zone.side !== "corp" ||
-    target.zone.zone !== "serverRoot" ||
-    target.zone.serverId !== continuation.targetServerId
+    !isCorpRootAt(target.zone, continuation.targetServerId)
   )
     throw Error("ARCHIVES_INSTALL_REZ_TARGET_DRIFT");
   const rezQuote = quoteCorpRootRezCost(state, target.instanceId);
@@ -369,10 +366,7 @@ export function resolveCorpArchivesRootRezChoice(
     playerAction.side !== "corp" ||
     choice.stateVersion !== state.stateVersion ||
     continuation.createdAtStateVersion !== state.stateVersion ||
-    state.phase !== "corp_action_phase" ||
-    state.timingPoint !== "corp_action.main" ||
-    state.activeSide !== "corp" ||
-    state.run
+    !isCorpMain(state)
   )
     throw new Error("ARCHIVES_REZ_CONTINUATION: Die Fortsetzung ist ungültig.");
   const source = state.cardInstances[continuation.sourceCardInstanceId];

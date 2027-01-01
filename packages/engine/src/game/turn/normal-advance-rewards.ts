@@ -1,3 +1,4 @@
+import { isCorpControlledRoot, isCorpRootZone } from "../../mechanics/corp-root-zone";
 import { actionCreditCost } from "../../mechanics/action-cost";
 import { quoteCorpRootRezCost } from "../payment/corp-rez-cost";
 import { cardDefinitionForInstance } from "../../ability-engine/card-implementation-modifiers";
@@ -24,7 +25,7 @@ export function normalRootAdvanceRewardSources(
   targetCardId: CardInstanceId,
 ): Reward[] {
   const card = state.cardInstances[targetCardId];
-  if (card?.zone.side !== "corp" || card.zone.zone !== "serverRoot") return [];
+  if (!card || !isCorpRootZone(card.zone)) return [];
   const serverId = card.zone.serverId;
   const server = state.corp.servers.find((s) => s.id === serverId);
   if (!server?.root.includes(targetCardId))
@@ -139,9 +140,7 @@ export function recordNormalRootAdvance(
   const target = state.cardInstances[targetCardId];
   if (
     !target ||
-    target.controller !== "corp" ||
-    target.zone.side !== "corp" ||
-    target.zone.zone !== "serverRoot"
+    !isCorpControlledRoot(target)
   )
     return;
   const turnSerial = state.turnSerial;

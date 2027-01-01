@@ -1,3 +1,4 @@
+import { isCorpRootZone } from "../../mechanics/corp-root-zone";
 import type { ExecutionFrame, LegalAction } from "@netgrid/shared";
 import { CARD_DEFINITIONS_BY_ID } from "../../card-definitions";
 import type { PendingChoiceResolutionHost } from "../choices/pending-choice-resolution-host";
@@ -15,7 +16,7 @@ export function finishDamageSourceTrash(
   if (!definition || !source || source.definitionId !== sourceDefinitionId)
     throw Error("damage_trash_source_unbound");
   // A departed installation must never redirect the trash to another copy.
-  if (source.zone.side !== "corp" || source.zone.zone !== "serverRoot") return;
+  if (!isCorpRootZone(source.zone)) return;
   host.lifecycle.trashCorpInstalledCardToArchives(
     state,
     sourceCardId,

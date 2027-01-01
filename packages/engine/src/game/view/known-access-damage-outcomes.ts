@@ -1,3 +1,4 @@
+import { sameOrder } from "../../mechanics/same-order";
 import { RandomPurposeCode, type GameState } from "@netgrid/shared";
 
 /** A hand is unordered. Map every possible ordered damage discard to the actual
@@ -66,7 +67,7 @@ export function knownAccessDamageOutcomes(
         (id) => grip.includes(id) && !after.runner.grip.includes(id),
       );
       if (
-        JSON.stringify(actual) !== JSON.stringify(selected) ||
+        !sameOrder(actual, selected) ||
         draws.length !== records.length ||
         draws.some(
           (d, i) =>

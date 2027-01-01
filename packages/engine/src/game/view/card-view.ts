@@ -1,3 +1,4 @@
+import { isCorpRootZone } from "../../mechanics/corp-root-zone";
 import { mustInstanceFromRecord as mustInstance } from "../state/card-instance-reader";
 import { poxCountersForServer, spyCountersForServer } from "../state/fort-counter-readers";
 import {
@@ -1545,7 +1546,7 @@ function runnerAccessedInstalledRootDuringCurrentBreach(
   id: CardInstanceId,
   instance: CardInstance,
 ): boolean {
-  if (instance.zone.side !== "corp" || instance.zone.zone !== "serverRoot")
+  if (!isCorpRootZone(instance.zone))
     return false;
   return (
     state.run?.breach?.queue.some(
@@ -1644,8 +1645,7 @@ export function visibleCorpCard(
   const effectiveRequirement = visibleCard.advancementRequirement;
   const agendaDifficultyModifier =
     area === "root" &&
-    instance.zone.side === "corp" &&
-    instance.zone.zone === "serverRoot" &&
+    isCorpRootZone(instance.zone) &&
     isRemoteServerId(serverId) &&
     definition.type === "agenda" &&
     printedRequirement !== undefined &&
