@@ -264,6 +264,14 @@ function controlled(position: Position, maestro: boolean) {
             ":" +
             legal.map((a) => a.type).join(","),
         );
+      expect(
+        legal.filter(
+          (candidate) =>
+            candidate.type === a.type &&
+            (a.type !== "start_run" || candidate.payload?.serverId === "hq"),
+        ),
+        "unique native prefix command",
+      ).toHaveLength(1);
       const result = engine.applyAction(state, {
         matchId: state.matchId,
         side,
