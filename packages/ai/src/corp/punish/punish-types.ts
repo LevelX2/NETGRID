@@ -101,6 +101,8 @@ type PunishSignal = {
     quoteStatus: "complete" | "unknown";
     quoteStateVersion: number;
     routeId: string;
+    /** Ordered physical sources, without any future execution authority. */
+    order?: ReturnType<typeof import("./punish-outlook").punishOrder>;
     totalClicks: number;
     totalActionCredits: number;
     corpResponseCredits: number;

@@ -395,6 +395,7 @@ function reviewActions(
       if (value?.rootActivation === "unpriced") return "unpriced_activation";
       if (value?.campaign?.investmentAllocation)
         return "allocation_not_projected";
+      if (value?.punishment?.affectsRunner) return "unpriced_punish_effect";
       const access = value && ambushPriceBoundary({ ...value, outlook }, true);
       if (access) return access;
       return outlook.stop === "turn_complete"

@@ -640,12 +640,13 @@ export function planPriceSlots(
       // Runner's credits, hand or rig. Keep its slot without vetoing siblings.
       const effect = punish?.route?.outcome;
       if (
-        effect &&
-        (effect.creditsLost > 0 ||
-          effect.damage > 0 ||
-          effect.hardwareLost > 0 ||
-          effect.tags > 0 ||
-          outlook?.stop !== "turn_complete")
+        (independentActions && options[index]!.punishment?.affectsRunner) ||
+        (effect &&
+          (effect.creditsLost > 0 ||
+            effect.damage > 0 ||
+            effect.hardwareLost > 0 ||
+            effect.tags > 0 ||
+            outlook?.stop !== "turn_complete"))
       ) {
         unpricedEffect = true;
         return;

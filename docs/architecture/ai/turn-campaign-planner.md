@@ -1463,12 +1463,21 @@ Dabei dürfen die lokale Präferenz und der bisherige Vergleichswert
 zwischen verschiedenen Verwendungen zurücktreten. Ausführung einer
 festen Folge, gebundene Wertung und Zugabschluss sind geschützt.
 
-Bei `corp.punish_campaign` kann derselbe Ausführer mehrere aktuelle
-Befehle anbieten. Jeder hat ein eigenes Zwischenziel für die Suche, damit
-verschiedene Wirkungen bei gleich hohen Kosten vergleichbar bleiben.
-Eine vollständige, aktuelle Zuordnung zu Elternplan und Bedarf eröffnet
-den freien Vergleich vor der Bindung. Maestro erhält die Wirkung und
-prognostiziert jeden zugelassenen Einstieg. Der lineare Endwert erfasst
+Bei [Bestrafung](corp-plan-contracts.md#7-corppunish_campaign) kann
+derselbe Ausführer mehrere aktuelle Befehle anbieten. Jeder hat ein
+eigenes Zwischenziel. Ein im Vorrang zurückgestellter Einstieg kann
+mit eigenem Auftrag und seiner tatsächlichen Priorität in die freie
+Wahl gelangen. Verschiedene Folgen zum selben Befehl teilen sich einen
+Platz. Maestro erhält ihre Kosten, Bedingungen und Wirkungsgrenzen.
+Bei einer Einnahme zählt der tatsächlich erreichte Bestand. Der
+mögliche spätere Schaden bleibt davon getrennt.
+
+Die [Vorschau](../../../packages/ai/src/plans/corp-position-search.ts)
+prüft nach einem bekannten Schritt über die [erreichte Stellung](../../../packages/ai/src/runtime/maestro-forecast.ts)
+auch die verbleibenden Bestrafungswege. Die Auskunft gilt genau für
+den Einstieg und die bisherige Aktionsfolge. Am Spielende, nach Ablauf
+des Zeitfensters oder an einer Wissensgrenze entsteht kein ausführbarer
+Folgebefehl. Der lineare Endwert erfasst
 keinen eigenen Preis für Schaden, Tags, verlorene Runner-Credits oder
 entfernte Hardware. Für solche Wirkungen bleibt der Endpreis offen.
 Die übrigen messbaren Angebote behalten ihre Plätze. Sind weniger als

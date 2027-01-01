@@ -8,11 +8,16 @@ import {
 
 type Offer = Pick<
   CorpStrategicInput["alternatives"][number],
-  "role" | "provider" | "outlook" | "rootActivation" | "economyEffect"
+  | "role"
+  | "provider"
+  | "outlook"
+  | "rootActivation"
+  | "economyEffect"
+  | "punishment"
 >;
 type EndOffer = Pick<
   Offer,
-  "role" | "provider" | "rootActivation" | "economyEffect"
+  "role" | "provider" | "rootActivation" | "economyEffect" | "punishment"
 > & {
   outlook?: Pick<
     NonNullable<Offer["outlook"]>,
@@ -563,10 +568,17 @@ export function compareLinearEndings(
   // A measured installation counts its board effects even when a
   // separate future activation has no price.
   const covered = (o: EndOffer) => {
-    if (ambushPriceBoundary(o, true)) return false;
+    if (ambushPriceBoundary(o, true) || o.punishment?.affectsRunner)
+      return false;
     return (
       (roles.has(o.role) && roles.has(o.provider)) ||
       (o.role === "ambush" && o.provider === "economy") ||
+      (o.role === "punish" &&
+        o.provider === "economy" &&
+        o.economyEffect?.kind === "receipt" &&
+        o.economyEffect.timing === "immediate" &&
+        o.punishment?.orders.some((order) => order.use === "funding") &&
+        !!o.outlook?.steps?.length) ||
       (o.role === "hand" &&
         o.provider === "hand" &&
         (o.rootActivation === "included" ||

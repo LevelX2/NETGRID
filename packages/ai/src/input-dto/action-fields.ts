@@ -427,6 +427,8 @@ export const LEGAL_ACTION_PAYLOAD_KEYS = new Set<string>([
   "xUpperBound",
   "xCreditsPerUnit",
   "variableCostKind",
+  "corpOperationSurchargeAmount",
+  "corpOperationSurchargeBase",
   "hardwareTrashByCounterTrashCount",
   "eligibleHardwareCount",
   "eligibleResourceCount",

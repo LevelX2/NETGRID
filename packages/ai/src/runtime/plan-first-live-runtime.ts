@@ -516,6 +516,7 @@ export function choosePlanFirstLiveAction(
               | "corp.defend_servers"
               | "corp.economy"
               | "corp.hand_and_agenda_management"
+              | "corp.execute_punish_sequence"
               | "corp.maestro_action";
           }> = contexts.flatMap(({ base, strategy, fresh }) =>
             strategicDefenseInvestments(
@@ -642,9 +643,24 @@ export function choosePlanFirstLiveAction(
             // A proposed route may still fail to yield a current start.
             // Cover the remainder of the Engine list after that search.
             independentActions(admitted: ReadonlySet<string>) {
+              // Other priorities may lose a comparison. An immediate
+              // opponent win is already settled by the campaign owner.
+              const losing = new Set(
+                (context.actionDispositions ?? [])
+                  .filter(
+                    (d) =>
+                      d.ownerModuleId === "corp.punish_campaign" &&
+                      d.evidenceCode ===
+                        "removing_runner_agenda_lock_would_immediately_lose",
+                  )
+                  .map((d) => d.actionId),
+              );
               const ids = input.legalActions
                 .filter(
-                  (a) => a.type !== "end_turn" && !admitted.has(a.actionId),
+                  (a) =>
+                    a.type !== "end_turn" &&
+                    !admitted.has(a.actionId) &&
+                    !losing.has(a.actionId),
                 )
                 .map((a) => a.actionId);
               if (!ids.length) return [];

@@ -10,8 +10,10 @@ import {
   type LegalAction,
   type VisibleCard,
 } from "@netgrid/shared";
+import { visibleCorpOperationSurcharge } from "@netgrid/engine";
 import { AI_HINTS_BY_CARD } from "../../ai-hints";
 import { sanitizeCorpPunishRouteQuoteSet } from "../../input-dto";
+import { corpGeneralCredits } from "../../plans/corp-credit-obligation";
 import { PlanResolutionFailure } from "../../plans/plan-resolution-failure";
 import { corpPunishFixedCapabilityCost } from "../../runtime/corp-canonical-card-facts";
 import { currentLegalActionResourceCost } from "../../runtime/visible-action-facts";
@@ -108,9 +110,10 @@ export function buildBoundedCorpPunishRouteRequests(
   ) {
     return [];
   }
+  const surcharge = visibleCorpOperationSurcharge(input.playerView);
   const components = [
     ...input.playerView.own.gripOrHq.map((card) =>
-      visiblePunishComponent(input, card, "hq"),
+      visiblePunishComponent(input, card, "hq", surcharge),
     ),
     ...input.playerView.own.scoreArea.map((card) =>
       visiblePunishComponent(input, card, "scoreArea"),
@@ -351,6 +354,7 @@ function visiblePunishComponent(
   input: AiDecisionInput,
   card: VisibleCard,
   sourceZone: "hq" | "scoreArea" | "installed",
+  surcharge = 0,
 ): VisiblePunishComponent | undefined {
   if (
     card.known !== true ||
@@ -398,7 +402,9 @@ function visiblePunishComponent(
     card,
     adapter,
     ...(headAction && adapter.kind !== "hardware_trash" ? { headAction } : {}),
-    ...(fixedCost ? { fixedCost } : {}),
+    ...(fixedCost
+      ? { fixedCost: { ...fixedCost, credits: fixedCost.credits + surcharge } }
+      : {}),
   };
 }
 
@@ -511,8 +517,9 @@ function routeProbeOrder(view: AiPlayerView, route: VisiblePunishComponent[]) {
     }
   }
   const current = head.headAction !== undefined;
+  const spendable = corpGeneralCredits(view.own);
   const headNeedsFunding =
-    head.fixedCost !== undefined && head.fixedCost.credits > view.own.credits;
+    head.fixedCost !== undefined && head.fixedCost.credits > spendable;
   let horizon = 3;
   if (
     clicks <= view.own.clicks &&
@@ -520,7 +527,7 @@ function routeProbeOrder(view: AiPlayerView, route: VisiblePunishComponent[]) {
   ) {
     horizon = costUnknown
       ? 2
-      : current && credits <= view.own.credits
+      : current && credits <= spendable
         ? 0
         : clicks < view.own.clicks
           ? 1

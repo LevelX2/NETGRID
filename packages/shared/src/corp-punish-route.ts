@@ -82,7 +82,9 @@ export type CorpPunishRouteStepQuote = {
   sourceCapabilityBindingKind: "card_spec_capability_key";
   sourceCapabilityId: CanonicalCapabilityId;
   clicks: number;
+  /** Full cost of this step, including any public operation surcharge. */
   credits: number;
+  operationSurcharge?: number;
   agendaPointCost?: number;
   hardwareTrashProjection?: {
     kind: "installed_runner_hardware";
@@ -150,6 +152,7 @@ export type CorpPunishRouteTagOutcomeEnvelope = {
 export type CorpPunishRouteResponsePaymentEnvelope = {
   responseKind: "none" | "runner_optional" | "trace_bid" | "mixed" | "unknown";
   paymentKnowledge: "exact_public" | "bounded_public" | "unknown";
+  /** Available for operations and responses, excluding install/rez-only funds. */
   corpCreditsAvailable: number;
   runnerCreditsVisible: number;
   /** Credits spent while resolving responses after action costs are paid. */
