@@ -1,6 +1,12 @@
 import { triage } from "./stalls.mjs";
 import { join } from "node:path";
-import { mkdirSync, writeFileSync, renameSync } from "node:fs";
+import {
+  mkdirSync,
+  writeFileSync,
+  renameSync,
+  lstatSync,
+  realpathSync,
+} from "node:fs";
 import { randomUUID } from "node:crypto";
 import { summarize } from "../../packages/ai/src/deck-performance-profiles.ts";
 import { sides } from "../../packages/ai/src/deck-performance.ts";
@@ -316,18 +322,24 @@ export function report(j, state) {
       pauses: sides.map((s) => longestPause(g, s)),
     })),
   };
-  const stem = join(
-    dir,
-    "stand-" + (s.sequence + 1) + "-" + randomUUID().slice(0, 8),
-  );
+  check(realpathSync(dir) === dir, "lab_report_directory");
+  const stem = join(dir, "stand-aktuell");
+  for (const suffix of [".json", ".html"]) {
+    const old = lstatSync(stem + suffix, { throwIfNoEntry: false });
+    check(
+      !old || (s.report === stem + ".html" && old.isFile() && old.nlink === 1),
+      "lab_report_conflict",
+    );
+  }
   data.status.report = stem + ".html";
   data.status.sequence = s.sequence + 1;
   for (const [suffix, body] of [
     [".json", JSON.stringify(data, null, 2)],
     [".html", html(data)],
   ]) {
-    writeFileSync(stem + suffix + ".tmp", body, { flag: "wx" });
-    renameSync(stem + suffix + ".tmp", stem + suffix);
+    const temp = stem + "-" + randomUUID() + suffix + ".tmp";
+    writeFileSync(temp, body, { flag: "wx" });
+    renameSync(temp, stem + suffix);
   }
   j.db
     .prepare("update run set report=?,sequence=sequence+1")

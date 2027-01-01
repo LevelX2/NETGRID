@@ -923,14 +923,16 @@ registrierte Installationsidentität entfernen. Danach stellt der Updater das
 unmittelbar zuvor erzeugte Backup über die bestehende Storage-Restore-Autorität
 wieder her und verlangt erneut den gebundenen Healthcheck.
 
-Der bisherige `test-windows-updater-rollback-sandbox.ps1`-Lauf mit synthetischer
-Parent-PID belegt ausschließlich die früher getesteten Builds. Sein ungebundener
-`--apply`-Aufruf wird vom aktuellen Updater abgewiesen. Der Harness prüft jetzt
-vor MSI- oder Benutzeranlage den auditierten Übergabevertrag und lehnt den
-neuen gebundenen Modus ausdrücklich ab. Er muss für die neue
-native Abnahme durch einen produktgebundenen Launcher-/Pipe-Lauf ersetzt
-werden; alte Testergebnisse oder ein direkter Entwickleraufruf sind kein
-Nachweis des neuen Übergabevertrags.
+Der frühere Lauf mit synthetischer Parent-PID belegt ausschließlich seine
+damaligen Builds. Der vorbereitete Nachfolger
+`test-windows-updater-rollback-sandbox.ps1` beobachtet den normalen Launcher,
+seinen GitHub-Download und den echten gebundenen Handoff. Er ersetzt weder
+Setup noch Pipeantwort und löst den Fehler ausschließlich im eigenen
+wegwerfbaren Gast nach dem verifizierten Snapshot aus. Die
+[F44-Anleitung](windows-release-output.md#f44-marker-und-automatischer-rollback-über-den-echten-launcher)
+führt Voraussetzungen, Vorbereitung, Gegenprobe und getrennte Abschlussprüfung.
+Die lokale Helferprüfung belegt noch keinen nativen Rollback; dieser steht
+für den nächsten geeigneten regulären Windows-Release aus.
 
 Kann Programm- oder Datenrollback nicht vollständig verifiziert werden, bleibt
 NETGRID gestoppt. Maßgebliche Diagnose liegt unter

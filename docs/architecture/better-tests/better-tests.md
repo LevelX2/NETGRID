@@ -275,7 +275,7 @@ Die bestehenden TQ-Pakete verteilen sich wie folgt:
 
 | Gruppe                                                                                               | Stand und erforderlicher nächster Schritt                                                                                                                                                                                                  |
 | ---------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
-| [F44 · Windows-Gast](https://chatgpt.com/space/page_35d9effa29b8819197531c6a7b87207c) | Ursachenfix und MSI-Logbindung in main `00f9d9c3f8`. Sechs lokale Etappen grün: Originalmatrix mit 16 Bereichen und 13 hashgeprüften MSI-Logs, Sprache 7, Standardbenutzer 5, Private/Public und Loopback samt Rückbau. Nur 07/08 bleiben blockiert: echter Launcher-Handoff und passender veröffentlichter GitHub-Programmkandidat für Marker/Rollback. Gesamt-F44 bleibt offen und außerhalb des Archivs. |
+| [F44 · Windows-Gast](https://chatgpt.com/space/page_35d9effa29b8819197531c6a7b87207c)                | Ursachenfix und MSI-Logbindung in main `00f9d9c3f8`. Sechs Etappen weiterhin abgenommen. Der Nachfolger für den echten Launcher-Handoff ist lokal vorbereitet und gezielt geprüft; für 07/08 fehlen weiterhin geeigneter veröffentlichter Programmkandidat und tatsächlicher Marker-/Rollbacklauf. Gesamt-F44 bleibt offen und außerhalb des Archivs. |
 | [F45 · Windows-Start und Update](https://chatgpt.com/space/page_4c69dc38e66481919722bd8eecec463e) | Abgenommen in main: vier Originalsmokes grün; Launcher-Handoff und Integrität geprüft, Rollback ausdrücklich nur als Vertrag. Code `38d7c65c5a`. |
 | [F34 · Linux-Pakete](https://chatgpt.com/space/page_3e9c3613a11081919cf7ccd70919f8e3)                | Abgenommen und archiviert: neun Etappen; bestehende DEB-/nginx- und Linux-Release-Nachweise plus lokale Browser-/Setup-Prüfungen gebunden. Historische Linux-Artefakte sind keine neue aktuelle Releaseabnahme.                            |
 | [F35 · Messwerte und Sicherung](https://chatgpt.com/space/page_f5e1e9467e948191a2910e4dfe49c9b1)     | Abgenommen und archiviert: 21/21 einschließlich der drei zuvor fehlenden Originalbindungen; keine neuen Partien.                                                                                                                           |
@@ -468,10 +468,30 @@ zurückgebaut; der eigene Gast ist geschlossen. Gebundener Beleg:
 `docs/Berichte/Better-Tests-Abgleich311/Restarbeiten-3012/F44-Teilabnahme.json`,
 SHA-256 `8cdbcc4be251b4e21428785a7ae17797db835fe13e945b8878b6850e791e79b3`.
 Der ursprüngliche Gesamtauftrag ist damit zu sechs von acht Etappen abgenommen.
-07/08 bleiben wegen des gesperrten alten Rollback-Harness und des fehlenden
-passenden veröffentlichten Programmkandidaten offen. Der abschließende lesende
-GitHub-Abgleich zeigt weiterhin nur 1.0.13079 und 1.0.12913. Der Bildrelease
-erteilt keine Freigabe zur Programmveröffentlichung.
+Der lesende GitHub-Abgleich vom 30.12.2026 zeigte nur 1.0.13079 und 1.0.12913;
+der Bildrelease erteilt keine Freigabe zur Programmveröffentlichung.
+
+Am 01.01.2027 ist der Ersatz für den alten Rollback-Helfer aus
+`codex/better-tests-f44-handoff-0101` nach ausdrücklichem Übernahmeauftrag
+lokal nach `main` übernommen. Der geprüfte Code liegt in `ed905ec20c`.
+Die [operative F44-Anleitung](../../runbooks/windows-release-output.md#f44-marker-und-automatischer-rollback-über-den-echten-launcher)
+führt die drei Gastphasen `Prepare`, `Observe`, `Finalize`. Der Helfer bindet
+den regulären Launcher und den echten GitHub-Kandidaten, verändert erst nach
+verifiziertem Snapshot seinen eigenen Marker und blockiert vorübergehend nur
+den isolierten Webport. Der unveränderte Updater muss Programm und Daten
+selbst zurückholen. Gesamt-Erfolg setzt zusätzlich nachgewiesenen Rückbau
+voraus. Der Hoststarter erzeugt nur Eingaben und eine `.wsb`, startet jedoch
+keinen Gast. Ein zusätzlicher Build oder Release ist dafür nicht beauftragt.
+
+Die gezielte Prüfung umfasst zwölf grüne Helferfälle: sieben bestehende
+MSI-Helferfälle und fünf Regressionen für Marker, Kandidaten-/Prozessbindung,
+Hostabweisung und PowerShell-Syntax. Die SQL-Gegenprobe erkennt den veränderten
+Marker und akzeptiert erst wieder den Originalwert; sie ist ausdrücklich kein
+ausgeführter Updater-Restore. Die vorhandenen echten Metadaten 1.0.14117 und
+1.0.14118 erfüllen die Eingabebindung. Es wurde weder ein Windows-Gast noch ein
+Build oder vollständiger Typecheck gestartet. F44 07/08 bleiben bis zum
+passenden regulären Release und dem echten gebundenen Lauf offen; 01–06 bleiben
+gültig. Keine Archivierung und keine Veröffentlichung.
 
 Die vollständige native Matrix benötigte 3.703 Sekunden, der Sprachtest rund
 21 Minuten. Hauptaufwand sind wiederholte echte Installationen und Reparaturen

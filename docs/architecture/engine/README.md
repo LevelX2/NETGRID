@@ -10,9 +10,11 @@ Die [Gesamtbilanz von Proper Engine](proper-engine.md#gesamtbilanz-nach-u54)
 fasst Prüfumfang, gemeinsame Regelfunktionen und gemessene Einsparungen
 zusammen. Die [Korrekturen U57 bis U60](proper-engine.md#lokale-abnahme-von-u57-bis-u60)
 betreffen neue ICE-Passagen, Pflichtabgänge und die Herkunft und Kosten
-installierter Karten. [Offen](proper-engine.md#weitere-fehler-und-nächste-schritte)
-sind die Korp-Planung nach Edgerunner und die Wartungsvorschau bei zwei
-überlasteten Zielen. Die [Zugarchitektur](turn-runtime-architecture.md) beschreibt unter anderem
+installierter Karten. [U61 und U62](proper-engine.md#lokale-abnahme-von-u61-und-u62)
+beheben Abbrüche der Korp-Planung nach Edgerunner und der
+Wartungsvorschau bei zwei überlasteten Zielen. Die [Messungen zur temporären Programminstallation](proper-engine.md#gemeinsame-auswertung-von-p34-und-p35)
+zeigen trotz weniger Zugriffe bisher keinen stabilen Laufzeitvorteil.
+Die [Zugarchitektur](turn-runtime-architecture.md) beschreibt unter anderem
 gebundene Aktionen und die Rückgabe installierter Programme. Die
 [Runarchitektur](run-runtime-architecture.md#öffentliche-vorschau-einer-umleitung)
 erklärt, welche Fortbeschränkungen die Vorschau einer Umleitung berücksichtigt.

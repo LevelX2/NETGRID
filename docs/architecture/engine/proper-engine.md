@@ -12,12 +12,11 @@ beauftragten Folgearbeiten bis U54 sind abgenommen. Die
 [Dot-Liste](https://chatgpt.com/space/page_ae24123ad2f0819189a1765a1b77790c)
 führt auch die [fünf Folgeaufträge](#verbleibende-optimierungspotenziale)
 als abgenommen. Die folgenden Bestandszahlen beziehen sich auf U54.
-Mit `568dfcbd66` sind U55, U56 und die Abnahmen auf lokalem `main`.
-Die [Folgeaufträge nach U56](#dot-aufträge-nach-u56) sind mit
-`d32a0e07a0` auf lokalem `main` dokumentiert. U57 bis U60 und die
-Diagnose P33 sind lokal abgenommen. Offen sind die
-[KI-Planung und die Wartungsvorschau](#weitere-fehler-und-nächste-schritte)
-sowie die Auswertung der Messungen P34 und P35.
+U55 bis U60 und die Analyse P33 sind mit `aeb50c0558` auf lokalem
+`main`. Die [beiden Folgekorrekturen](#lokale-abnahme-von-u61-und-u62)
+und die [Messungen P34 und P35](#gemeinsame-auswertung-von-p34-und-p35)
+sind lokal abgenommen. Die Messungen bestätigen doppelte Arbeit.
+Ein allgemeiner Laufzeitvorteil ist bisher nicht belegt.
 
 ### Was ist geprüft?
 
@@ -119,10 +118,10 @@ Die lokalen Nachprüfungen berücksichtigen die späteren Änderungen bis
 
 #### Dot-Aufträge nach U56
 
-Die [vier Korrekturen](#lokale-abnahme-von-u57-bis-u60) und die Analyse
-P33 sind am 01.01.2027 lokal abgenommen. Die P3-Messungen P34 und P35
-bleiben separat, damit entfallene Zugriffe pro Suchlauf und pro Kandidat
-nur einmal zählen.
+Alle neun Aufträge sind am 01.01.2027 lokal abgenommen.
+Die [ersten vier Korrekturen](#lokale-abnahme-von-u57-bis-u60) und die
+anschließenden [Umsetzungen U61 und U62](#lokale-abnahme-von-u61-und-u62)
+decken die bestätigten Fehler dieser Serie ab.
 
 | Auftrag | Priorität | Erwartetes Ergebnis |
 | --- | --- | --- |
@@ -133,9 +132,12 @@ nur einmal zählen.
 | [RGE-P33](https://chatgpt.com/space/page_0c20aa3c8ae48191816ffe1a6278858f) | P2 | Planungsabbruch der Korp nach Edgerunner auf reguläre Erreichbarkeit und Deckkontext prüfen. |
 | [RGE-P34](https://chatgpt.com/space/page_725620b0f500819185c06b13ff6076bc) | P3 | Wiederholte Ermittlung der vollständigen Zielliste bei einer temporären Installation messen. |
 | [RGE-P35](https://chatgpt.com/space/page_987f3405a29481918fc7049f4fa4ae90) | P3 | Erneuten Definitionszugriff je Kandidat bei unveränderter Zahl der Zielsuchen messen. |
+| [RGE-U61](https://chatgpt.com/space/page_9cc9c4bf6a688191b216e25bbc16c2e4) | P2 | Verzicht auf verbleibende Edgerunner-Installationen in der Korp-Planung bewerten. |
+| [RGE-U62](https://chatgpt.com/space/page_a8e1d708c7b881918b6b229da26b7653) | P2 | Vorschau für mehrere Reparaturen bei offener Wartungsfortsetzung korrigieren. |
 
 Die gemeinsame [GitHub-Basis d9511ef18b](https://github.com/LevelX2/NETGRID/commit/d9511ef18b0a470a63407ce8cf802f344edb0d5b) enthält die geprüften
-Ausgangspfade. Die lokale Prüfung schließt die neuere Korp-Planung ein.
+Ausgangspfade. Die lokale Abnahme berücksichtigt die neuere Korp-Planung
+und die Reihenfolge der Wartungsreaktionen aus U58.
 
 #### Lokale Abnahme von U57 bis U60
 
@@ -188,43 +190,60 @@ dieselben zwölf TS2345-Diagnosen in sechs unveränderten Dateien. Dort
 werden allgemeine Zeichenketten an Funktionen für `de`, `en` oder `fr`
 übergeben.
 
-#### Weitere Fehler und nächste Schritte
+#### Lokale Abnahme von U61 und U62
 
-**Wartungsvorschau.** Mit `maintenanceDeparturePosition(2)`, zwei
-überlasteten Zielen und Karte 715 im Spiel scheitert die Ermittlung
-legaler Aktionen bereits auf `d32a0e07a0` und ebenso nach U58.
-Die [Finanzierungsvorschau](../../../packages/engine/src/game/view/maintenance-funding-preparation.ts)
-simuliert eine weitere Reparatur bei noch offener Fortsetzung.
-`captureNormalMaintenanceFollowup` meldet
-`normal_maintenance_followup_already_pending`. Mit einem Ziel besteht
-die Kontrolle. Für die Korrektur den zulässigen Fortgang der Vorschau bei
-offener Wahl klären und gegen reale Zahlungsfolgen prüfen. Belegt ist
-ein vorbereiteter Spielstand. Die Erreichbarkeit ab Spielstart ist offen.
+**U61 · Korp-KI nach Edgerunner Temps** (`3e900ccb4e`). Nach erstem
+Einbau, Rez und beiden Pässen blieb der Verzicht auf die übrigen
+Installationen als `card_ability.trigger` ohne zuständigen Plan.
+Die vorbereitete Stellung aus P33 erreichte elf von zwölf klassifizierten
+Angeboten, die reguläre Stellung neun von zehn. Beide scheiterten mit
+`missing_plan_module_coverage`. Jetzt ordnet die
+[KI](../ai/planning-architecture.md#17-endturn-vertrag) den Verzicht der
+aktuell gebundenen Folge zu. Beim Passen im Zwischenfenster bleiben alle
+Restaktionen erhalten.
 
-**P33 · Korp-KI nach Edgerunner Temps.** Die fünf Diagnoseproben
-bestanden auch mit der neueren lokalen Planung. Die Soll-Regression
-für eine gebundene Planentscheidung scheitert wie erwartet mit
-`missing_plan_module_coverage`. Nach erstem Einbau, Rez und beiden
-Pässen bleibt genau das [Angebot zum Verzicht](../../../packages/engine/src/game/turn/corp-main-actions.ts)
-`cx.decline_edgerunner_temps_install_actions` als `card_ability.trigger`
-ohne fachliche Zuordnung. Die Planprüfung erfasst in der vorbereiteten
-Version 6 elf von zwölf Angeboten. Mit regulärem Start, beidseitigem
-Behalten, Pflichtziehen und Seed `p33-fixture-0` sind es in Version 8
-neun von zehn (`fnv1a:7ec6fb20`). Eigener Deckkontext, frische oder
-fortgesetzte Planung und der Ausbau des Rigs erklären den Abbruch nicht.
+- Im regulären Fall `p33-fixture-0` (Version 8, `fnv1a:7ec6fb20`)
+  wählt die KI eine zweite Installation. Die Klicks sinken von vier auf
+  drei. Eine gebundene Aktion verbleibt. Nach dem neuen Prioritätsfenster
+  entscheidet sie mit den aktuellen Angeboten weiter.
+- Bei TRQ 18 gegen Bit-Denial Lock (`p33-catalog-5`, Version 7) fand der
+  Scheduler ursprünglich keinen Plan. Hier lehnen die Fachpläne alle acht
+  Installationen ausdrücklich ab. Die KI gibt beide gebundenen Klicks auf
+  und plant mit zwei regulären Klicks weiter. Auch dieser Fall ist gelöst.
+- Die [Gegenproben](../../../packages/ai/src/simulation/edgerunner-install-sequence.native.test.ts)
+  prüfen Quellenwechsel, veraltete Angebote, Sichtgrenzen und
+  Replay. Die Umwandlung aller drei Aktionen in eine Virusbereinigung
+  wurde mit vorbereiteten Virusmarkern geprüft.
 
-Den freiwilligen Verzicht an die tatsächlich verbleibenden gebundenen
-Aktionen koppeln und in der [Korp-Planung](../ai/corp-plan-contracts.md)
-gegen weitere Installationen bewerten. Der Verzicht verbraucht hier
-beide Restaktionen und senkt die Klicks von vier auf zwei. Danach
-entscheidet die KI wieder. Der zweite Einbau lässt drei Klicks und eine
-gebundene Aktion übrig und öffnet erneut das Zwischenfenster. Beide
-Wege sind reproduzierbar, eine veraltete Aktion wird abgewiesen.
-Ein gewöhnlicher Pass verbraucht diese Restaktionen nicht.
+**U62 · Wartungsvorschau** (`763a3fce0c`). Bei zwei überlasteten Zielen
+und Karte 715 konnte die Vorschau bereits während der Angebotsermittlung
+mit `normal_maintenance_followup_already_pending` abbrechen.
+Finanzierung und Rabatt nutzen nun eine
+[gemeinsame Vorschau der Reparaturfolge](../../../packages/engine/src/game/view/maintenance-repair-prefix.ts).
+Sie wendet den nativen Übergang auf die Vorschau an. Schließt die Engine
+eine Folge ohne gültiges Verschleißziel automatisch ab, kann die nächste
+Reparatur geprüft werden. Eine echte Reaktion, Verhinderung oder
+Bonusrun-Entscheidung unterbricht die Vorschau. Die aktuelle Aktion
+bleibt ausführbar. Nach der Entscheidung wird erneut geprüft.
 
-Bei TRQ 18 gegen Bit-Denial Lock (`p33-catalog-5`) meldet hingegen
-der Scheduler in Version 7 null verfügbare Pläne. Diesen Fall nach der
-Korrektur getrennt prüfen. Die gemeinsame Ursache ist noch offen.
+Die [Regression](../../../packages/engine/src/game/view/maintenance-funding-preparation.native.test.ts)
+erreicht die zwei überlasteten Kopien von Mailbox Zero auch ab regulärem
+Start mit Testdeck und Seed `u62-regular-14`. Weitere Fälle prüfen
+gemeinsame Finanzierung, Klickgrenzen, ausstehende Entscheidungen und
+die Obergrenzen von drei Reparaturen und 64 besuchten Varianten.
+U58 und U62 teilen den [Wartungsaufbau](../../../packages/engine/src/test-fixtures/maintenance-departure-order.ts).
+Die Verhinderung beim Hardwareabgang wurde mit einem und zwei Zielen
+gegen die Abgangsreihenfolge aus U58 geprüft.
+
+**Prüfstand.** Beide gelieferten Zielbäume stimmen auf `d9511ef18b`.
+Auf `7fd558d889` scheiterten zuerst alle sechs neuen KI-Fälle und elf
+von 14 Wartungsfällen. Nach den Korrekturen bestanden 49 Tests zu U61
+sowie 33 Engine- und acht KI-Tests zur Wartung. Die Typprüfung für
+16 geänderte Dateien, Engine-Struktur, Paketgrenzen, Choice-Zugriffe,
+KI-Erreichbarkeit, Karten-ID-Prüfung und Hint-Verträge bestanden.
+Die KI-Strukturprüfung meldet auf Ausgangsstand und Ergebnis denselben
+Typimportzyklus zwischen `runtime/maestro-forecast.ts` und
+`runtime/maestro-review.ts`. Die beiden Dateien blieben unverändert.
 
 #### P32 · Messung und Ausgangsfall für P33
 
@@ -245,8 +264,8 @@ den Rohdaten nachgerechnet und die Abläufe geprüft.
 
 Bei 16 Entscheidungen gelangen beide Varianten. In `small-closed`
 diente ein legaler Kontrollzug dem Engine-Vergleich. Vor dem Schließen
-des Fensters gelingen die KI-Entscheidungen. Der anschließende Abbruch
-ist [unabhängig von der Messänderung belegt](#weitere-fehler-und-nächste-schritte).
+des Fensters gelingen die KI-Entscheidungen. Den anschließenden Abbruch
+behebt [U61](#lokale-abnahme-von-u61-und-u62).
 
 #### P30 · Geänderte Pfade und weitere Messkandidaten
 
@@ -262,12 +281,98 @@ vor der Wertung. Nach den neueren Änderungen an `build-event.ts` und
 Die Wiederaufnahme aus serialisiertem Zustand deckt keinen echten
 Netzwerkabbruch ab. Kein weiterer Produktfehler im geprüften Umfang.
 
-Zwei Kandidaten vor einem Umbau messen. Die [Auflösung der Suchwahl](../../../packages/engine/src/game/hidden-zone/search-choice-handlers.ts)
-ermittelt bei der Prüfung der Herkunft und der Installationsabsicht
-erneut zulässige Programme. Die [Zielsuche](../../../packages/engine/src/game/hidden-zone/temporary-program-install-targets.ts)
-und die [Zulassungsprüfung](../../../packages/engine/src/game/install/hidden-zone-program-admission.ts)
-lesen dieselbe Definition. Wiederverwendung auf den unveränderten Aufruf
-begrenzen. Bei Speicherwahl, geänderter Quelle oder Zahlung neu prüfen.
+#### Gemeinsame Auswertung von P34 und P35
+
+**Stand 01.01.2027.** P34 und P35 sind lokal abgenommen. Für die
+Messungen liefen beide Varianten nur im Testprozess. Die Zielsuche
+und die Definitionsabfragen bleiben unverändert.
+
+**P34 · Zielsuche.** Bei frischer Wahl prüfen
+[Herkunft und Installationsabsicht](../../../packages/engine/src/game/hidden-zone/search-choice-handlers.ts)
+im selben Aufruf dieselbe geordnete Zielliste. Eine Weitergabe an die
+zweite Prüfung spart genau eine Suche. Für die gesamte Aktion sinkt die
+Zahl der Suchen von drei auf zwei, beim Öffnen einer Speicherwahl von
+vier auf drei. Bei Wiederaufnahme bleiben es drei. Prüfung der Version,
+erneute Bindung und Ablehnung unzulässiger Ziele bleiben erforderlich.
+
+**P35 · Definition pro Programm.** Die
+[Zielsuche](../../../packages/engine/src/game/hidden-zone/temporary-program-install-targets.ts)
+liest jede besuchte Karte. Nur bei Programmen liest die
+[Zulassung](../../../packages/engine/src/game/install/hidden-zone-program-admission.ts)
+dieselbe Definition erneut. Lokal stimmten Zustand, Zone, Instanz und
+Definitionsobjekt in den geprüften Aufrufen überein. Die großen Fälle
+enthielten jeweils sechs unterschiedliche Programmdefinitionen.
+Die lokale Variante reichte die aufgelöste Definition schreibgeschützt
+an die gemeinsame Zulassung weiter. Zone, Ziele, Kosten und Speicher
+blieben dort verankert. [Wirksame Definitionen](../../../packages/engine/src/game/state/card-server-lookup.ts)
+hängen auch vom Spielformat ab. Aus der beobachteten Gleichheit folgt
+keine allgemeine Garantie für Objektidentität.
+
+**Überschneidung.** Gezählt sind die beiden genannten Leser bei
+vollständigem `applyAction` einer frischen Wahl. Andere Zugriffe, etwa
+für bereits installierte Programme, bleiben außerhalb dieser Rechnung.
+
+| Fall | Karten je Suche | Programme je Suche | Lesezugriffe bisher | Nur P34 | Nur P35 | Beide |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: |
+| Stack klein | 3 | 2 | 15 | 10 | 9 | 6 |
+| Stack groß | 56 | 45 | 303 | 202 | 168 | 112 |
+| Heap klein | 4 | 3 | 21 | 14 | 12 | 8 |
+| Heap groß | 54 | 44 | 294 | 196 | 162 | 108 |
+
+Im großen Stack entfallen durch P34 bereits 45 der 135 zweiten Zugriffe.
+P35 spart dann zusätzlich 90. Im großen Heap bleiben 88 von 132 übrig.
+Die Werte ergeben sich aus den gemessenen Suchläufen und den besuchten
+Karten und Programmen je Lauf.
+
+**Nachweise.** Die 13 Anlagen von Dot zu P34 stimmen nach Bytezahl und
+SHA-256. Die lokalen Vergleiche beider Einzelvarianten und der Kombination nutzen Dots Stellungen für 26 Fälle
+(zehn erfolgreiche Abläufe und 16 Ablehnungen) und vier Eröffnungen.
+Angebote, Zahlungen, Ergebnisse, Sichten, Ereignisse und Zufallsprotokoll
+stimmten überein, erfolgreiche Abläufe auch im Replay. Abgedeckt sind
+Speicherwahl, Fortsetzung aus dem gespeicherten Zustand, falsche Quelle,
+gesperrtes Ziel und veraltete Bindungen. Eine leere Auswahl ist bei der
+Pflichtwahl unzulässig.
+
+**P35 bei Dot.** Für alle 22 Anlagen stimmen Bytezahl und SHA-256.
+Beim lokalen Wiederholen des Strukturvergleichs stimmten die Kennzahlen
+und verfügbaren Zustandshashes aller 35 Datensätze mit Dot überein.
+In 84 Suchläufen ergaben 1.098 zweite Programmabfragen dieselben
+Definitionswerte. Bei acht davon unterschieden sich die Objektreferenzen.
+Im Format `revised_constructed` ergänzt der Leser bei Scaldan und Viral
+Pipeline den wirksamen Untertyp `unique` durch Kopieren. Im Vergleich
+sanken die Kopien je geprüftem Zugangsweg von acht auf vier. Im Format
+`unlimited` blieben es null. Eine ungültige Definition löste weiterhin
+denselben Fehler aus.
+
+**Laufzeit.** Mediane in Millisekunden pro vollständiger Auflösung.
+Die Varianten sind jeweils mit dem Ausgangswert derselben Reihe zu
+vergleichen. Dot und lokale Messung liefen auf verschiedenen Rechnern.
+
+| Variante | Fall | Erste Reihe | Umgekehrte Reihenfolge |
+| --- | --- | ---: | ---: |
+| P34 bei Dot | Stack groß | 1,106 → 1,048 | 0,928 → 0,927 |
+| P34 bei Dot | Heap groß | 0,849 → 0,866 | 0,958 → 0,917 |
+| P35 lokal | Stack groß | 1,280 → 1,235 | 1,745 → 1,714 |
+| P35 lokal | Heap groß | 1,033 → 1,043 | 1,165 → 1,052 |
+| P35 bei Dot | Stack groß | 1,114 → 1,141 | 1,194 → 1,061 |
+| P35 bei Dot | Heap groß | 0,942 → 0,881 | 1,051 → 0,996 |
+
+Für P34 und P35 stimmten jeweils 1.440 nachgerechnete Statistikwerte
+aus drei Reihen einschließlich separater Speicherbereinigung. Bei P35
+stimmten auch die Hashwerte aller 420 Messblöcke mit insgesamt 5.040
+Auflösungen. Lokal liefen unter Node 24.22.3 je Variante und Fall drei
+Aufwärmrunden und sieben Messrunden zu zwölf Auflösungen in wechselnder
+Reihenfolge. Die mittleren 50 Prozent der lokalen Laufzeiten überlappen
+sich in allen großen Vergleichspaaren. Beim Heap wechselt lokal die
+Richtung. Die lokale CPU-Zeit ist zu grob aufgelöst.
+
+**Entscheidung.** Beide bisherigen Abläufe beibehalten. Dot misst
+beim großen Heap für P35 in allen drei Reihen einen Zeitgewinn.
+Für Stack, Speicherfortsetzungen und lokale Gegenproben fehlt ein
+durchgängiger Nutzen, der eine zusätzliche Schnittstelle rechtfertigt.
+Erneut messen, wenn Laufzeitprofile große Heap-Suchen als wesentlichen
+Aufwand ausweisen. Keine Wiederverwendung über eine unterbrochene
+Wahl, Zahlung oder Änderung der Quelle hinweg.
 
 #### Gemeinsame Funktionen aus U55 und U56
 

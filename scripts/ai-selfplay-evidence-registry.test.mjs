@@ -96,6 +96,14 @@ test("streaming and materialized exports preserve the same registry contract", (
       },
       games: [{ key: "base", metadata: { deepAnalysis: { count: 3 } } }],
     });
+    assert.match(
+      db.prepare("SELECT reproduction_json FROM pairings").get()
+        .reproduction_json,
+      /^netgrid-zstd-1:/,
+    );
+    assert.deepEqual(exportEvidenceSnapshot(db).pairings[0].reproduction_json, {
+      source: "Ä😀",
+    });
     for (const ids of [[], ["042"], ["absent"]]) {
       const expected = exportEvidenceSnapshot(db, ids);
       const chunks = [];

@@ -6,13 +6,132 @@ import { buildAiDecisionInput } from "../runtime/ai-decision-input";
 import { releaseAiMatchRuntime } from "../runtime/match-runtime-memory";
 import { rankCorpPlans } from "./corp-plan-ranking";
 import { validateCompetitionPriceReceipt } from "./corp-plan-comparison-explanation";
-import { play, verifyReplay } from "./corp-fort.test-support";
+import { play, read, verifyReplay } from "./corp-fort.test-support";
 import {
   corp,
   diagnose,
   meisterEMidgame,
   developmentPosition,
+  chooseRunDefense,
+  passRunnerAndDraw,
+  retainHandStock,
 } from "./meister-money-clicks.test-support";
+
+function finalScoreWindow(counters: number, stock: number, debt: number) {
+  const state = developmentPosition({
+    cards: [567, 529],
+    cash: 3,
+    clicks: 1,
+    corrosion: false,
+    multiAccess: false,
+    runnerCredits: 0,
+  });
+  RealEngineFixtureBuilder.forState(state).withCorpRemoteRoot("r1", 424, counters);
+  const ice = state.corp.rd.filter((id) =>
+    [449, 442, 477].includes(state.cardInstances[id]!.definitionId),
+  );
+  retainHandStock(state, ice.slice(0, stock));
+  if (debt)
+    state.actionEconomy = {
+      ...state.actionEconomy,
+      corpCreditForfeitDebt: { remaining: debt },
+    };
+  expect(state.corp.rd).toHaveLength(stock);
+  expect(validateGameState(state).ok).toBe(true);
+  return state;
+}
+
+it.each([
+  { counters: 2, stock: 1, debt: 0, missing: 1, clicks: 1 },
+  { counters: 1, stock: 1, debt: 0, missing: null, clicks: 3 },
+  { counters: 2, stock: 2, debt: 0, missing: 0, clicks: 0 },
+  { counters: 2, stock: 2, debt: 4, missing: 1, clicks: 2 },
+])(
+  "distinguishes cash from lost score actions at the actual deadline %j",
+  ({ counters, stock, debt, missing, clicks }) => {
+    const state = finalScoreWindow(counters, stock, debt);
+    for (const reverse of [false, true]) {
+      const { summary } = diagnose(state, "Maestro", corp, true, false, reverse);
+      const receipt = summary.probe.search!.strategicChoice!;
+      const { rows } = validateCompetitionPriceReceipt(receipt);
+      const install = summary.legal.find(
+        (a) => a.definition === 529 && a.target === "new_remote",
+      )!;
+      const row = rows!.find(
+        (r) => receipt.bindings[r.index]!.action === install.id,
+      )!;
+      expect(row.schedule).toMatchObject({
+        advance: 5 - counters,
+        jointRez: 1,
+        free: 2,
+        draws: stock,
+        shortfall: clicks,
+        creditShortfall: missing,
+        kind: missing === 0 ? "second" : "none",
+      });
+      if (missing === 1)
+        expect(row.demand).toEqual({ target: 3, free: 2, shortfall: 1, price: 3 });
+      else expect(row.demand).toBeUndefined();
+    }
+  },
+);
+
+it("uses the last credit before a real run and scores after the last mandatory draw", () => {
+  const initial = finalScoreWindow(2, 1, 0);
+  const fort = initial.corp.servers.find((s) => s.id === "r1")!;
+  const agenda = fort.root[0]!;
+  const credit = read(initial, "corp", "gain_credit");
+  expect(diagnose(initial, "Oldboy").summary.choice).toBe(credit.actionId);
+  for (const takeCredit of [true, false]) {
+    releaseAiMatchRuntime(initial.matchId);
+    try {
+      // Only the cash path is a free choice. Force the alternative
+      // placement and decline its optional rez to preserve all cash.
+      let state = initial;
+      if (takeCredit) {
+        const first = diagnose(initial, "Maestro", corp, true, true);
+        expect(first.summary.choice).toBe(credit.actionId);
+        state = first.state;
+      } else {
+        const asset = initial.corp.hq.find(
+          (id) => initial.cardInstances[id]!.definitionId === 529,
+        )!;
+        state = play(state, read(state, "corp", "install_card", asset, "new_remote"));
+      }
+      state = play(state, read(state, "corp", "end_turn"));
+      state = play(state, read(state, "runner", "start_run", undefined, "r1"));
+      const rez = chooseRunDefense(state);
+      expect(rez.actionId).toBe(read(state, "corp", "rez_ice", fort.ice[0]).actionId);
+      state = play(state, rez);
+      if (!takeCredit) state = play(state, read(state, "corp", "decline_rez"));
+      state = play(state, read(state, "runner", "continue_run"));
+      expect(state.run).toBeUndefined();
+      state = passRunnerAndDraw(state);
+      expect(state.corp.rd).toHaveLength(0);
+      expect(state.corp.credits).toBe(takeCredit ? 3 : 2);
+      if (takeCredit) {
+        for (const type of ["advance_card", "advance_card", "advance_card", "score_agenda"] as const) {
+          const next = diagnose(state, "Maestro", corp, true, true);
+          expect(next.summary.choice).toBe(read(state, "corp", type, agenda).actionId);
+          state = next.state;
+        }
+        expect(state.corp.scoreArea).toContain(agenda);
+      } else {
+        for (let i = 0; i < 2; i++)
+          state = play(state, read(state, "corp", "advance_card", agenda));
+        expect(state.corp.clicks).toBe(1);
+        expect(state.corp.credits).toBe(0);
+        expect(getLegalActions(state, "corp").some(
+          (a) => a.source === agenda &&
+            (a.type === "advance_card" || a.type === "score_agenda"),
+        )).toBe(false);
+      }
+      verifyReplay(initial, state);
+    } finally {
+      releaseAiMatchRuntime(initial.matchId);
+    }
+  }
+});
 
 it.each([
   { cash: 14, extra: 582, layer: 450, offered: true },

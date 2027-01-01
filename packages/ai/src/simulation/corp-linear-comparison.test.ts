@@ -247,6 +247,35 @@ it("separates a missing credit from a missing install click and respects mandato
   expect(() => price({ reach: NaN })).toThrow("corp_linear:invalid_hold");
 });
 
+it("uses the same score budget for HQ and installed projects, including forfeits", () => {
+  const project = { ...heldProject, balance: -1, gainDebt: 2 };
+  // Two advances plus three money actions fit exactly. Holding the
+  // same agenda still needs an installation click.
+  const held = priceHeldAgenda({ ...project, turns: [3, 2] }, 0.5, "future_clicks");
+  expect(held.hold).toMatchObject({
+    required: 6, funding: 3, creditShortfall: 1, window: "none",
+    // Existing cash avoids both forfeits. Install and advance twice.
+    oneMoreCreditWindow: "next",
+  });
+  expect(scoreSchedule(2, 0, 1, [3, 2], 2, 2)).toMatchObject({
+    kind: "second", effort: 5, funding: 3, creditShortfall: 0,
+  });
+  expect(scoreSchedule(2, 0, 1, [3, 1], 2, 2)).toMatchObject({
+    kind: "none", shortfall: 1, creditShortfall: 1,
+  });
+  expect(scoreSchedule(2, 0, 2, [3, 1], 2, 2)).toMatchObject({
+    kind: "next", funding: 0, creditShortfall: 0,
+  });
+  const delayed = priceHeldAgenda(
+    { ...project, turns: [3, 2], delay: true }, 0.5, "future_clicks",
+  );
+  expect(delayed.hold.oneMoreCreditWindow).toBe("second");
+  const blocked = priceHeldAgenda(
+    { ...project, turns: [0, 6], delay: true }, 0.5, "future_clicks",
+  );
+  expect(blocked.hold).toMatchObject({ window: "none", creditShortfall: null });
+});
+
 it("counts a retained agenda only once and never adds it to another project or a winning window", () => {
   const paths = [0, 1, 1].map((access, i) =>
     offer({

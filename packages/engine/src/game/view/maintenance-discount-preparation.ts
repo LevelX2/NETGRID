@@ -1,11 +1,10 @@
 import { runnerMaintenancePayment, type GameState } from "@netgrid/shared";
 import type { RunnerMaintenanceDiscountOption } from "@netgrid/shared";
+import { maintenanceRepairActions } from "../access/maintenance-access-protection";
 import {
-  maintenanceRepairActions,
-  executeMaintenanceAction,
-} from "../access/maintenance-access-protection";
-import { cloneGameStateForAction } from "../apply-action-state";
-import { installationQuotePrivateBoundaryCrossed } from "../action-quote-projection";
+  maintenanceRepairPrefixInterrupted,
+  projectSettledMaintenanceRepairPrefix,
+} from "./maintenance-repair-prefix";
 import { visibleRunnerRunContinuationBoard } from "./runner-run-continuation-board";
 
 /** Compare real paid normal-repair prefixes with and without the new source.
@@ -25,11 +24,13 @@ export function maintenanceDiscountPreparations(
     cost: { clicks: number; credits: number; poolCredits: number },
   ) {
     if (
-      targets.length >= 3 ||
-      current.runner.clicks === 0 ||
-      current.pendingNormalMaintenanceRewards?.remaining.length
-    )
+      maintenanceRepairPrefixInterrupted(current) ||
+      maintenanceRepairPrefixInterrupted(baseline)
+    ) {
+      interrupted = true;
       return;
+    }
+    if (targets.length >= 3 || current.runner.clicks === 0) return;
     for (const repair of maintenanceRepairActions(current)) {
       if (targets.includes(repair.source)) continue;
       if (++visits > 64) {
@@ -47,28 +48,9 @@ export function maintenanceDiscountPreparations(
         )[0];
       // An unavailable baseline offers no proved native price/completion.
       if (!ordinary) continue;
-      const paid = cloneGameStateForAction(current),
-        normal = cloneGameStateForAction(baseline);
-      if (
-        !executeMaintenanceAction(paid, structuredClone(repair)) ||
-        !executeMaintenanceAction(normal, structuredClone(ordinary))
-      )
-        throw Error("maintenance_discount_prefix_unbound");
-      if (
-        [paid, normal].some(
-          (s) =>
-            s.pendingChoice ||
-            s.eventModificationWindow ||
-            s.winner ||
-            s.pendingNormalMaintenanceRewards?.remaining.length,
-        ) ||
-        installationQuotePrivateBoundaryCrossed(current, paid, repair.source) ||
-        installationQuotePrivateBoundaryCrossed(
-          baseline,
-          normal,
-          ordinary.source,
-        )
-      ) {
+      const paid = projectSettledMaintenanceRepairPrefix(current, repair),
+        normal = projectSettledMaintenanceRepairPrefix(baseline, ordinary);
+      if (!paid || !normal) {
         interrupted = true;
         return;
       }

@@ -1,3 +1,4 @@
+import { currentCorpRestrictedInstallSequence } from "../actions/restricted-install-window";
 import { corpArchiveServiceRemovalUnpriced } from "../corp/economy/archive-service-removal";
 import { corpRemovalWouldLeaveSameTrashShield } from "../runner/defense-recovery/installed-trash-shield";
 import { removingAgendaLockWouldGiveRunnerVictory } from "../corp/punish/agenda-lock-removal";
@@ -294,6 +295,29 @@ export function collectCorpActionDispositions(
       facts,
     );
   }
+  // Forgoing the bound sequence is nonproductive only when an actual
+  // competing installation/conversion has a productive current domain route.
+  // Unknown or merely legal alternatives do not justify forfeiture.
+  const restricted = currentCorpRestrictedInstallSequence(input, candidates);
+  if (
+    restricted &&
+    restricted.alternatives.some(
+      (candidate) =>
+        !dispositions.some((d) => d.actionId === candidate.actionId) &&
+        (facts.candidateIsVisibleCorpIceInstall(input, candidate)
+          ? materializedDefenseActionIds.has(candidate.actionId)
+          : facts.corpExactExecutableNonEconomyPlanOwnsAction(
+              domain,
+              candidate,
+            ) ||
+            facts.corpOpenEconomyPlanOwnsAction(domain, candidate.actionId)),
+    )
+  )
+    add(
+      restricted.stop.actionId,
+      "corp.complete_turn",
+      "restricted_install_stop_deferred_productive_owner_route",
+    );
   return dispositions;
 }
 

@@ -11,7 +11,7 @@ import {
 
 /** Prepared board/installation stage; repair and subsequent choices are native. */
 export function maintenanceDeparturePosition(
-  wearCount: 1 | 2,
+  wearCount: 0 | 1 | 2,
   hiddenProtect = false,
   bonusRun = false,
 ) {

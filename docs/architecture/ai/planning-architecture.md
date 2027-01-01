@@ -1704,6 +1704,21 @@ Seite, Aktion und Zustandsversion. Fehlende, veraltete oder widersprüchliche
 Bewertungen erlauben keinen Pass. Nach der Übergabe benötigt die Planung
 die neuen Engine-Angebote. Ein Zugabschlusszertifikat entfällt hier.
 
+**Verzicht auf gebundene Installationen.** Nach Ablauf der Priorität
+kann die Korp die verbleibenden Edgerunner-Installationen aufgeben.
+[Die aktuelle Berechtigung](../../../packages/ai/src/actions/restricted-install-window.ts)
+bindet Quelle, Definition, Restmenge, Timing und alle aktuellen Angebote.
+Der zuständige Fachplan behält eine produktive Installation oder die
+zulässige Umwandlung aller drei Aktionen in eine Virusbereinigung.
+Erst nach ausdrücklicher Ablehnung aller solchen Alternativen darf
+`corp.complete_turn` den Schritt `turn_flow.stop_restricted_action_sequence`
+wählen. Offene Bewertungen verhindern die Freigabe. Die
+[Kapazitätsprojektion](../../../packages/ai/src/actions/action-capacity-projection.ts)
+zieht trotz fehlendem Listenpreis die verbleibenden gebundenen Klicks ab.
+Danach plant die KI mit den neuen Angeboten und den übrigen regulären
+Klicks weiter. Die [nativen Vergleiche](../../../packages/ai/src/simulation/edgerunner-install-sequence.native.test.ts)
+prüfen den produktiven Einbau, den Verzicht und die Grenzen zum Passen.
+
 ### 17.1 Noch ungelöster normativer Quellenkonflikt
 
 Die aktuelle NETGRID-Quellenlage ist widersprüchlich:

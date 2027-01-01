@@ -65,7 +65,6 @@ export type CorpHandManagementSignal = CorpHandPlanSignal &
             reason: string | null;
             affordableCopies: number;
             fallbackCreditNet: number;
-            twoActionCreditBaseline: number;
             expectedTwoActionNet: {
               numerator: number;
               denominator: number;
@@ -95,17 +94,6 @@ export type CorpHandManagementSignal = CorpHandPlanSignal &
             };
             revalidateAfterDraw: true;
           };
-          preference: {
-            kind: "strict_stock_lower_bound" | "mixed_stock_estimate";
-            conditionalMinimumTwoActionNet?: number;
-            conditionalExpectedTwoActionNet?: {
-              numerator: number;
-              denominator: number;
-            };
-            ordinaryTwoCreditNet: number;
-            incrementalCredits: number;
-            revalidateAfterDraw: true;
-          } | null;
         };
       }
     | {

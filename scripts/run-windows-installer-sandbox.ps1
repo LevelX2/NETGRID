@@ -7,6 +7,7 @@ param(
 )
 
 $ErrorActionPreference = 'Stop'
+if ($IncludeRollback) { throw 'use_prepare_windows_updater_sandbox_for_actual_launcher_handoff' }
 $projectRoot = (Resolve-Path (Join-Path $PSScriptRoot '..')).Path
 $sandboxExecutable = Join-Path $env:WINDIR 'System32\WindowsSandbox.exe'
 if (-not (Test-Path -LiteralPath $sandboxExecutable)) { throw 'windows_sandbox_unavailable' }
@@ -40,16 +41,6 @@ foreach ($source in @(@{ Name = 'base'; Root = $BaseRoot }, @{ Name = 'update'; 
 }
 foreach ($name in @('test-windows-installer-e2e.ps1','test-windows-installer-sandbox-guest.ps1')) {
   Copy-Item -LiteralPath (Join-Path $PSScriptRoot $name) -Destination (Join-Path $inputRoot $name)
-}
-if ($IncludeRollback) {
-  $updaterPath = Join-Path $projectRoot 'output\windows-installer-input\updater\NETGRID.Updater.exe'
-  $fixturePath = Join-Path $projectRoot 'output\windows-updater-fault-fixture\NETGRID.UpdateFaultFixture.exe'
-  if (-not (Test-Path -LiteralPath $fixturePath)) { throw 'sandbox_fault_fixture_build_required' }
-  if ((Get-FileHash -LiteralPath $updaterPath -Algorithm SHA256).Hash.ToLowerInvariant() -ne $metadata.runtime.updaterSha256) { throw 'sandbox_updater_does_not_match_update_metadata' }
-  foreach ($path in @($updaterPath,$fixturePath)) { Copy-Item -LiteralPath $path -Destination $inputRoot }
-  foreach ($name in @('test-windows-updater-rollback-sandbox.ps1','test-windows-installed-standard-user.ps1','test-windows-updater-marker.mjs')) {
-    Copy-Item -LiteralPath (Join-Path $PSScriptRoot $name) -Destination $inputRoot
-  }
 }
 if ($EnableNetwork) { Copy-Item -LiteralPath (Join-Path $PSScriptRoot 'test-windows-private-lan-sandbox.ps1') -Destination $inputRoot }
 [ordered]@{ includeRollback = [bool]$IncludeRollback; networkEnabled = [bool]$EnableNetwork } | ConvertTo-Json | Set-Content -LiteralPath (Join-Path $inputRoot 'test-plan.json') -Encoding utf8

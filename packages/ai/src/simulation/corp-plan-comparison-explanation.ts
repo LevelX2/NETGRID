@@ -1,6 +1,7 @@
 import {
   beatsHeldDraw,
   beatsOtherDraw,
+  compareStockIncome,
   handTempoValue,
   priceHandDraw,
   preferredHandDraw,
@@ -421,6 +422,7 @@ export function validateCompetitionPriceReceipt(c: Receipt) {
     boundary,
     hidden: expectedHidden,
   } = planPriceSlots(c.options, c.reference, independent || !!c.actionReviews);
+  const stockIncome = "stockIncome" in receipt ? receipt.stockIncome : undefined;
   const partial =
     "comparisonScope" in receipt &&
     (receipt.comparisonScope === "first_measured_paths" ||
@@ -438,7 +440,7 @@ export function validateCompetitionPriceReceipt(c: Receipt) {
       ? hidden.length > 0 || !!rows
       : JSON.stringify(hidden) !== JSON.stringify(expectedHidden) ||
         (boundary
-          ? reason !== boundary || !!rows
+          ? (reason !== boundary && !(boundary === "single_known" && stockIncome?.preferred)) || !!rows
           : [
               "limited",
               "open_reference",
@@ -683,6 +685,15 @@ export function validateCompetitionPriceReceipt(c: Receipt) {
   }
   const order = "drawOrder" in receipt ? receipt.drawOrder : undefined;
   const drawReview = "drawReview" in receipt ? receipt.drawReview : undefined;
+  if (stockIncome && (
+    !independent || c.block || partial || order || preferredIce !== undefined ||
+    drawReview?.preferred !== undefined || ("tieBreak" in receipt && receipt.tieBreak) ||
+    !hidden.includes(stockIncome.index) || !slots.includes(c.reference) ||
+    !c.actionReviews?.some((a) => a.reason === "conditional_value" &&
+      a.action === c.bindings[stockIncome.index]?.action && a.slots.includes(stockIncome.index)) ||
+    (stockIncome.preferred && c.selected !== stockIncome.index) ||
+    JSON.stringify(stockIncome) !== JSON.stringify(compareStockIncome(c.options, c.reference, rows, drawReview))
+  )) throw Error("corp_explanation:stock_income");
   if (drawReview) {
     if (!independent || order || c.block || !rows || !drawReview.draws.length)
       throw Error("corp_explanation:draw_review");
@@ -726,7 +737,8 @@ export function validateCompetitionPriceReceipt(c: Receipt) {
   }
   if (
     (reason === "conditional_draw") !==
-    (!!order?.preferred ||
+    (!!stockIncome?.preferred ||
+      !!order?.preferred ||
       drawReview?.preferred !== undefined ||
       preferredIce !== undefined)
   )

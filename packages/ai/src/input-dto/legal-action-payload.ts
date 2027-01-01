@@ -1,3 +1,7 @@
+import {
+  readCorpRestrictedInstallGrant,
+  readCorpRestrictedInstallStop,
+} from "../actions/restricted-install-window";
 import { readPaidFortIceStrengthOffer } from "../corp/defense/paid-fort-ice-strength";
 import { isCardDefinitionId } from "@netgrid/shared";
 import { validateEncounterStrengthPreparationQuote } from "../corp/defense/encounter-strength-preparation-quote";
@@ -129,6 +133,25 @@ export function sanitizeLegalActionPayload(
   const result: NonNullable<LegalAction["payload"]> = {
     ...sanitizeAllowedPrimitiveRecord(payload, LEGAL_ACTION_PAYLOAD_KEYS),
   };
+  // Keep the internal grant origin available only to the current Corp
+  // installation/forfeiture owner; unrelated Runner grant DTOs stay unchanged.
+  const restrictedInstallGrant =
+    action.type === "install_card" || action.type === "purge_virus_counters"
+      ? readCorpRestrictedInstallGrant(action)
+      : readCorpRestrictedInstallStop(action);
+  if (restrictedInstallGrant) {
+    result.restrictedActionGrantSourceInstanceId =
+      restrictedInstallGrant.sourceCardId;
+    result.restrictedActionGrantSourceDefinitionId =
+      restrictedInstallGrant.sourceDefinitionId;
+    if (
+      action.type === "purge_virus_counters" &&
+      payload.actionCapacityConversionRequiredActions ===
+        restrictedInstallGrant.remainingActions
+    )
+      result.actionCapacityConversionRequiredActions =
+        restrictedInstallGrant.remainingActions;
+  }
   Object.assign(result, readPaidFortIceStrengthOffer(action));
   const delayedDamage = runnerDelayedActionDamage(action);
   if (delayedDamage) Object.assign(result, delayedDamage);

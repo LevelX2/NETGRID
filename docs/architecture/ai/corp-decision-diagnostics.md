@@ -2233,6 +2233,14 @@ den gemessenen Anfang, `slot` dessen Platz in der erweiterten Endauswahl.
 Wert. `actionReviews.conditionalValue` ist ein Erwartungswert. Erst
 `reason: conditional_draw` und die konkrete Auswahl belegen den Wechsel.
 
+Für den [freien Nachzug gegen Grundgeld](corp-plan-contracts.md#freier-nachzug-gegen-grundgeld)
+zeigt `stockIncome` den bedingten Ertrag als Bruch, den gemessenen Ertrag
+der beiden Geldklicks und den konkurrierenden Mehrertrag in Credits.
+`preferred` kennzeichnet den strikten Vorsprung. Die gemessenen
+`leaders` können eine andere Aktion nennen. Die verdeckte Karte erhält
+keinen gemessenen Endwert. Bei einem einzigen gemessenen Geldweg bleibt
+`rows` leer (`null`).
+
 Bei einer Agenda auf der Hand nennt `terms.held` die gehaltenen Punkte
 und die bereits eingerechnete Exposition. `iceChance` gilt für jedes ICE,
 `stopChance` nur für die im Szenario bezahlbaren Stopps. `installChance`
@@ -2384,7 +2392,7 @@ H trennt die sofortige Verpflichtung von später verdienbaren Credits.
    alle bedrohten Ziele. Dieselbe ICE-Instanz kostet nur einmal. Noch zu
    verdienende Credits dürfen diesen Schutz nicht finanzieren.
 2. Für jede installierte Agenda zählt der
-   [Finanzierungsplan](../../../packages/ai/src/simulation/corp-score-schedule.ts)
+   [Finanzierungsplan](../../../packages/ai/src/corp/score/score-funding-windows.ts)
    die noch nötigen Marken und die Geldklicks für den Fehlbetrag
    `max(0, Marken + Restreserve − freie Credits)`. Nur wenn dieser positiv
    ist, kommen die von der Engine ausgewiesenen einzubehaltenden Einnahmen
@@ -2397,6 +2405,8 @@ H trennt die sofortige Verpflichtung von später verdienbaren Credits.
    fortgeschrieben. Geld vor Entwicklung ist eine mögliche Aufteilung.
    Reicht es nicht, entfällt der Bonus in diesem Horizont. Eine spätere
    Wertung bleibt möglich. In HQ kommt der Aufwand für den Einbau hinzu.
+   [Fehlende Klicks und fehlende Credits](projekt-meister.md#wertungsfrist-und-fehlende-credits)
+   können durch einbehaltene Einnahmen voneinander abweichen.
 3. Vor einer Wertung im zweiten Folgezug prüft die
    [Schutzrechnung](../../../packages/ai/src/simulation/corp-score-windows.ts)
    zusätzlich einen Runner, der zunächst mit seinen Klicks sichtbares,

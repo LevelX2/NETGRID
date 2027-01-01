@@ -416,6 +416,65 @@ it.each([
   },
 );
 
+it.each([
+  { cash: 10, runner: 5, gap: 1, install: false },
+  { cash: 11, runner: 5, gap: 0, install: true },
+  { cash: 11, runner: 12, gap: 0, install: false },
+])(
+  "prices only the campaign funded by its own ending ($cash Corp, $runner Runner)",
+  ({ cash, runner, gap, install }) => {
+    const state = fixture(positions[0]);
+    state.corp.credits = cash;
+    state.runner.credits = runner;
+    const old = diagnose(state, "Oldboy");
+    const credit = old.summary.legal.find((a) => a.type === "gain_credit")!;
+    expect(old.summary.choice).toBe(credit.id);
+    const build = old.summary.legal.find((a) => a.definition === 523)!;
+    for (const reverse of [false, true]) {
+      releaseAiMatchRuntime(state.matchId);
+      try {
+        const first = diagnose(state, "Maestro", corp, true, true, reverse, true);
+        const choice = first.summary.probe.search!.strategicChoice!;
+        validateCompetitionPriceReceipt(choice);
+        const index = choice.bindings.findIndex((b) => b.action === build.id);
+        const option = choice.options[index]!;
+        const quote = option.campaign!.comparisonInstall!.campaign!;
+        expect(quote).toMatchObject({
+          requiredLiquidReserve: 6,
+          futureRezCredits: 6,
+          futureRezFundingGap: 12 - cash,
+        });
+        expect(quote).not.toHaveProperty("recommendable");
+        expect(option.outlook!.steps).toMatchObject([
+          { type: "install_card", inactiveRoot: true, cashAfter: cash },
+          { type: "gain_credit", cashAfter: cash + 1 },
+        ]);
+        const row = choice.competition!.rows!.find((r) => r.index === index)!;
+        expect(row.economicOpportunity).toMatchObject({
+          status: install ? "conditional" : "unpriced",
+          inactiveCampaign: {
+            initialGap: 12 - cash,
+            fundingGapAfterReserve: gap,
+            fundingGapAfterDefense: 0,
+            fundedClickAdvantage: install,
+          },
+        });
+        expect(first.summary.choice).toBe(install ? build.id : credit.id);
+        const next = diagnose(first.state, "Maestro", corp, true, true, reverse, true);
+        expect(next.summary.legal.find((a) => a.id === next.summary.choice)?.type)
+          .toBe("gain_credit");
+        expect(next.state.corp.clicks).toBe(0);
+        expect(next.state.corp.credits).toBe(cash + (install ? 1 : 2));
+        expect(next.state.corp.hq.includes(build.source!)).toBe(!install);
+        if (install) expect(next.state.cardInstances[build.source!]!.rezzed).toBe(false);
+        verifyReplay(state, next.state);
+      } finally {
+        releaseAiMatchRuntime(state.matchId);
+      }
+    }
+  },
+);
+
 it("checks actual campaign payouts after a separately forced rez against keeping the credit", () => {
   const opening = campaignOpening();
   RealEngineFixtureBuilder.forState(opening)

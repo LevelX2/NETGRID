@@ -1,4 +1,7 @@
-import { isRestrictedInstallWindowPass } from "../actions/restricted-install-window";
+import {
+  currentCorpRestrictedInstallSequence,
+  isRestrictedInstallWindowPass,
+} from "../actions/restricted-install-window";
 import type { AiDecisionInput, AiTurnPlanningDebug } from "@netgrid/shared";
 
 import type { ActionSemanticCandidate } from "../action-semantic-candidate-types";
@@ -185,6 +188,38 @@ function requireCorpCompletionCertificate(
     }
     result.debug.evidenceCodes.push(
       "restricted_install_window_owner_declines_verified",
+    );
+    return result;
+  }
+  if (
+    result.head.invocation.semanticActionType ===
+    "turn_flow.stop_restricted_action_sequence"
+  ) {
+    const sequence = currentCorpRestrictedInstallSequence(
+      params.input,
+      params.candidates,
+    );
+    if (
+      !sequence ||
+      sequence.stop.actionId !== endTurnId ||
+      remainingCoverage.length !== legalActions.length - 1 ||
+      new Set(remainingCoverage.map((entry) => entry.actionId)).size !==
+        remainingCoverage.length ||
+      unresolvedDispositionActionIds.length !== 0 ||
+      sequence.alternatives.some(
+        (candidate) =>
+          !remainingCoverage.some(
+            (entry) => entry.actionId === candidate.actionId,
+          ),
+      )
+    ) {
+      throw cutoverFailure(
+        params.input,
+        "Restricted installation grant may be relinquished only after all current alternatives are expressly owner-declined.",
+      );
+    }
+    result.debug.evidenceCodes.push(
+      "restricted_install_stop_owner_declines_verified",
     );
     return result;
   }

@@ -16,7 +16,11 @@ import {
 } from "./economy-installation-facts";
 import { preferConcealedAccessEffect } from "./concealed-access-effect";
 import type { CampaignCheck, IncomeRefusal } from "./campaign-review";
-import { deferredStartCampaign, campaignTrashEffort } from "./deferred-start-campaign";
+import {
+  deferredStartCampaign,
+  campaignTrashEffort,
+  ordinaryCampaignProtection,
+} from "./deferred-start-campaign";
 import type { AiDecisionInputWithDeckCapabilities } from "../../runtime/ai-decision-input-types";
 import { readCampaignIncome } from "./campaign-income-facts";
 import { corpUnsuccessfulRunIncomeProfile } from "./unsuccessful-run-income";
@@ -819,11 +823,14 @@ export function corpEconomyDevelopmentCampaigns(
           futureRezCredits,
           futureRezFundingGap,
           fundingDelayTurns,
+          requiredLiquidReserve: centralReserve,
           currentRezCredits: phase === "rez" ? actionCost : 0,
           setupClicks: clickCost,
           trashCredits: definition.trashCost!,
         });
         if (!deferredStart) return;
+        const protection = ordinaryCampaignProtection(deferredStart.trashEffort);
+        if (!protection) return;
         const campaign: (typeof signals)[number] = {
           kind: "develop_campaign",
           needId: `economy-campaign:${card.instanceId}:${phase}:${targetServerId}`,
@@ -848,7 +855,7 @@ export function corpEconomyDevelopmentCampaigns(
               phase === "install" ? "installed_unrezzed" : "installed_rezzed",
           },
           urgentForScore: false,
-          evidenceCode: `corp_deferred_start_campaign:${phase}:${targetServerId}:${deferredStart.protection}`,
+          evidenceCode: `corp_deferred_start_campaign:${phase}:${targetServerId}:${protection}`,
         };
         signals.push(campaign);
         if (check) {
