@@ -11,6 +11,8 @@ welchen Verlust muss sie verhindern und welcher andere Siegweg bleibt offen?
 bestätigt die Korrekturen zu Auszahlung, Fortbau, Wertungsfrist und
 Abwurf. Sie bezieht TRQ 25 ein. Für die gemeinsame Freigabe gelten
 die [Abnahmekriterien](#gemeinsame-abnahme-aller-zehn-module).
+Die [sechs Anforderungen aus TRQ 20](#sechs-anforderungen-aus-trq-20)
+ergänzen die offenen Prüfungen zu Nachzug, Rückholung, Fortbau und Zugriffsrisiko.
 Danach folgt die
 [mehrzügige Siegplanung mit First Blood](#zusammenarbeit-mit-first-blood).
 Dafür zuerst die [KI-Hints](#was-kartenhinweise-deckanalyse-und-spielplanung-entscheiden)
@@ -1693,6 +1695,114 @@ dass die Entscheidung auf vollständigen, belastbaren Angaben beruht.
 Ein Wechsel der Aktion oder ein Spielstärkegewinn ist dafür kein
 Erfordernis. Die [Fragen des Gesamtkatalogs](#strategischer-gesamtkatalog-als-zentrales-arbeitsprinzip)
 gelten danach weiter für die Bewertung.
+
+#### Sechs Anforderungen aus TRQ 20
+
+**Prüfgrundlage für Maestro.** In `match_9a2d1abb2eccd526` spielte
+*TRQ 20 – Poison Pill – Olivia / Misleading* gegen *R&D Express*.
+Der Runner gewann 9:0 bei zwölf erfolgreichen Runs. Von 63 regulären
+Corp-Klicks gingen 41 an Grundgeld, 20 an Installationen und zwei an
+die Entwicklung von Fallen. Die Corp zog 21 Pflichtkarten, spielte keine
+Operation und installierte keine Agenda. Die Zahlen beschreiben diese
+Partie. Eine Zielquote für bestimmte Aktionen lässt sich daraus nicht ableiten.
+
+Die 132 aufgezeichneten KI-Entscheidungen und die Gegenproben mit der Engine
+belegen die damalige Auswahl und die Ausführbarkeit einzelner Folgen.
+**Die Nachprüfung am gemeinsamen Stand ist offen.** Insbesondere den
+[freien Nachzug](#freier-nachzug-im-handmodul) und den riskanten
+Agendaeinbau erneut prüfen. Eine zugelassene Alternative, eine geänderte
+Wahl und ein besseres Spielergebnis sind drei getrennte Nachweise.
+
+1. **Auch ohne laufenden Suchauftrag ziehen können.** Bei 30 hatte die
+   Corp neun Credits, drei Klicks, zwei Handkarten, keine Agenda und
+   34 Karten in F&E. Die Engine erlaubte drei Nachzüge bis zum Handlimit
+   von fünf. Maestro nahm dreimal Geld. In der gesamten Partie schied
+   der Grundnachzug 34-mal mangels konkreten Planbedarfs und 29-mal
+   wegen der erwarteten Handbelegung aus. Das Handmodul muss bei
+   freier Wahl schon den ersten Nachzug neben Grundgeld anbieten.
+   Neben Soforteinnahmen zählen erreichbare Siegwege, fehlende Komponenten
+   im bekannten Restbestand, nutzbare Folgeaktionen, Handplatz, HQ-Risiko
+   und die Reserve für den Pflichtzug. Nach jeder aufgedeckten Karte neu
+   planen. **Gegenproben.** Bei gleicher Sicht die unbekannte oberste
+   Karte wechseln. Erst nach dem Ziehen darf ihr Inhalt die Wahl ändern.
+   Eine ausgeschöpfte Kartenfamilie, eine volle Hand mit und ohne
+   rechtzeitige Entlastung und drohenden Deckverlust getrennt prüfen.
+
+2. **Aus erreichbaren Karten neue Pläne bilden.** In 56 von 57
+   Entscheidungen mit spielbaren *Externen Sicherungen* fehlte ein
+   anfordernder Plan. Bei 75 blieb sie im Angebot. Bei 128
+   bestätigte die Engine die Folge aus Rückholung der *Sirene*, Einbau
+   samt Rez in Fort 2 und *Banpei* als drittem ICE. Von 19 Credits blieben
+   14 vor Umleitung und weiteren Rezkosten. Die Kartenhinweise beschreiben
+   allgemeine Fähigkeiten und Bedingungen. First Blood verbindet sie
+   mit den Partnern im Deck. Maestro muss aus dem aktuellen Archiv,
+   den legalen Auswahlzielen und dem bedrohten Fort selbst einen
+   [Umleitungsplan](#von-den-ki-hints-zur-deckstrategie-am-beispiel-der-sirene)
+   entwickeln können. **Gegenproben.** Ohne gültiges Ziel entfällt die
+   Rückholung dieses Partners. Mit einem Klick weniger bleibt der
+   Zweischritt prüfbar. Ohne freien Credit für die Umleitung oder bei
+   direktem Angriff auf die Sirene darf er keinen Schutz für HQ zusagen.
+
+3. **Den Zweck eines weiteren Forts benennen.** Bei 26 und 54 den Neubau
+   gegen Verstärkung und Wiederverwendung prüfen. Bei 54 waren Fort 2
+   und 3 noch unbelegt. Dasselbe ICE konnte für einen Credit mehr vor
+   eines dieser Forts oder vor F&E. Der Neubau gewann bei gleichem Wert
+   über den freien Credit. Maestro muss für jedes Ziel den zusätzlichen
+   Schutz gegen das sichtbare Rig, den finanzierbaren Rez, die mögliche
+   Belegung und die nächste Verwendung vergleichen. **Gegenproben.**
+   Einen belegten Standort, einen zweiten unabhängigen Zweck und einen
+   durch den gesparten Credit erst bezahlbaren Rez einzeln variieren.
+   Ein weiteres Fort kann sinnvoll sein. Eine fehlende Schutzschätzung
+   darf keinen Gleichstand der Schutzwirkung begründen.
+
+4. **Vom Fortbau zur Wertung übergehen.** Bei 104, 109, 114 und 119
+   verteilte Maestro jeweils ein zweites ICE auf die Forts 1 bis 4.
+   Bei 114 und 119 bestätigte die Engine jeweils *Hauptquartier-Verlegung*
+   in Fort 2 und zwei Entwicklungen. Sechs beziehungsweise sieben Credits
+   blieben. *Haunting Inquisition* war gerezzt, *Keeper* für vier Credits
+   bezahlbar. Die Wertungsplanung muss diesen Versuch samt verbleibenden
+   zwei Entwicklungen und Runner-Antwort mit weiterem Ausbau und Verbleib
+   im HQ bis zum frühesten Wertungstermin vergleichen. **Gegenproben.**
+   Schutzkosten, verfügbare Klicks und sichtbare Durchbruchskosten einzeln
+   ändern. Ein legaler riskanter Versuch bleibt als solcher erkennbar.
+   Ein Run dazwischen kann die Wertung verhindern.
+
+5. **Den bleibenden Nutzen eines Rez berücksichtigen.** Bei 49, 70 und
+   126 schied der Rez des *Datenwalls* vor F&E wegen unbekannten
+   Ressourcentauschs aus. Bei 126 waren 19 Credits vorhanden, der Rez
+   kostete einen. Verteidigung muss Rez und Verzicht mit aktuellem
+   Mehrfachzugriff, verfügbaren Icebreaker-Guthaben, Kosten des nächsten
+   Runs und konkurrierenden Ausgaben vergleichen. **Gegenproben.**
+   Erschöpfte und volle Guthaben, dauerhaft kostenlose Passage und
+   einen dadurch verlorenen eigenen Wertungstermin gegenüberstellen.
+   Ungeklärte Kosten offen ausweisen. Ein sicherer Stopp ist nicht belegt.
+
+6. **Eine drohende Niederlage vor dem Zugende neu berechnen.** Bei 128
+   galt von 23 legalen Aktionen nur Grundgeld als produktiv.
+   Nach Geld, *Banpei* vor HQ und Geld lagen bei sechs Runner-Punkten
+   zwei Agenden unter vier HQ-Karten. Drei verschiedene Zugriffe trafen
+   damit bei erfolgreichem Durchbruch sicher eine siegbringende Agenda.
+   Maestro muss die Gefahr vor jeder Handänderung und für die resultierende
+   Stellung prüfen. Die Engine erlaubte bei 128 auch, je eine Agenda in
+   Fort 2 und Fort 1 einzubauen und *Banpei* vor Fort 2 zu legen. Es blieben
+   17 Credits. Diese Verteilung,
+   die Umleitung aus Fall 2 und die direkte HQ-Abwehr bis zur nächsten
+   Runner-Antwort vergleichen. **Gegenproben.** Bei zwei Zugriffen auf
+   vier Karten oder nur einer Agenda unter vier entfällt die Garantie.
+   Bei sicher gestopptem Run entfällt der Zugriff. Bei Verlagerung die
+   neuen Angriffsziele mitbewerten. Keine der Alternativen beweist einen Sieg.
+
+**Gemeinsames Abnahmekriterium.** Für jede Stellung vom damaligen
+Wissensstand aus festhalten, welche legale Folge das zuständige Modul
+anbietet, welche Schritte die Engine bestätigt und welche Alternativen
+Maestro tatsächlich vergleicht. Für jeden ausgeschiedenen Weg die erste
+entscheidende Stelle und den sachlichen Grund belegen. Bei 30 und 128
+meldete die Abdeckung jeweils 100 Prozent, obwohl nur Grundgeld als
+produktiv galt. Ein fehlender anfordernder Plan allein rechtfertigt den
+Ausschluss eines eigenständigen Wegs nicht. Zuerst Lücken im Angebot und
+in den Folgeaktionen schließen. Erst danach die Bewertung anhand derselben
+Stellungen und Gegenproben abstimmen. Die Anforderungen gelten auch bei
+anderen Karten mit gleicher Funktion und bei neuen Decks.
 
 #### Drei Prüfstellungen aus Golden Loop
 
