@@ -11,8 +11,8 @@ Das [Ergebnis der gemeinsamen Abnahme](#ergebnis-der-gemeinsamen-abnahme)
 gilt für die geprüfte Fassung mit den Korrekturen zu Neubau und Pflichtabwurf.
 Die [sechs Anforderungen aus TRQ 20](#sechs-anforderungen-aus-trq-20)
 sind teilweise geprüft. Die Rückholung der Sirene bleibt offen.
-Als Nächstes Syntax und Qualität der [KI-Hints](#was-kartenhinweise-deckanalyse-und-spielplanung-entscheiden)
-festlegen und anschließend an ausgewählten Kartenfamilien prüfen.
+Die Arbeit an Syntax und Qualität der [KI-Hints](#was-kartenhinweise-deckanalyse-und-spielplanung-entscheiden)
+ist für die Prüfung von Fortbau und Wertung zurückgestellt.
 Darauf baut die [mehrzügige Siegplanung mit First Blood](#zusammenarbeit-mit-first-blood)
 auf. Sie bestimmt,
 welche Fortschritte die [Bewertungsmatrix](#bewertungsmatrix-nach-der-modulabnahme)
@@ -1831,6 +1831,26 @@ Rez-Fenster wurden zusätzlich aus der Originalpartie neu entschieden.
   gestoppten Run entfällt die Garantie. Die kontrollierte Verlagerung
   beider Agenden schafft zwei neue Angriffsziele. Der umfassende
   Vergleich mit der Rückholung aus Fall 2 bleibt offen.
+
+**Fortbau und Wertung (02.01.2027).** Maestro vergleicht auch nach der
+Eröffnung ein freies Fort für eine konkrete HQ-Agenda. Maßgeblich sind
+die gemeinsame Rez-Rechnung, der Wertungstermin und das Zugriffsrisiko
+nach einem Sparzug des Runners. Für denselben Platz zählt höchstens eine
+Nutzung. Mit dem Einbau übernimmt die Wertungsrechnung. Bei unverändertem
+Punkterisiko kann ein zweiter kostenpflichtiger Durchbruch den Ausschlag
+gegenüber Geldnehmen geben. Verbrauchte Brecherguthaben bleiben verbraucht.
+
+In 13 zugeordneten Niederlagen gab es 94 Züge mit Agenda in HQ und einem
+leeren Fort mit ICE, aber nur acht Einbauten. Häufigste historische
+Preislücke war der Agendaeinbau (606 Kartenentscheidungen ohne Projektpreis).
+In TRQ 20 blockierte zusätzlich ein Trace mit Runsperre am HQ den Vergleich
+der Alternativen. Für die Obergrenze des Zugriffs darf dieser Trace scheitern.
+In den nachgestellten Corp-Sichten wählt Maestro bei 104 und 114 die Agenda
+in Fort 2, bei 119 in Fort 1 und bei 109 zunächst Geld. Alle drei Einbauten
+bleiben angreifbar. In TRQ 12 bleiben 40 (F&E) und 84 (Archiv) unverändert.
+Eine eigene Engine-Prüfung mit aussetzendem Runner zeigt Fortbau, Einbau und
+Wertung. Die Archiv-Rückholung bleibt offen. Die Externen Sicherungen hatten
+in 56 von 57 Entscheidungen keinen anfordernden Plan.
 
 **Gemeinsames Abnahmekriterium.** Für jede Stellung vom damaligen
 Wissensstand aus festhalten, welche legale Folge das zuständige Modul

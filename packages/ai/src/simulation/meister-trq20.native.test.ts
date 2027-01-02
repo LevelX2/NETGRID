@@ -23,6 +23,7 @@ import { chooseAiAction } from "../ai-runtime-public-entrypoints";
 import { simulationEngineRuntimeOptions } from "./engine-selection";
 import { passCorpApproachRezWindowIfOpen } from "../../../engine/src/test-fixtures/index-test-helpers";
 import { allocateCorpCentralDefenseFromAiFacts } from "../corp/defense/corp-central-defense-facts-adapter";
+import { assessCorpAgendaWindowRisk } from "../corp/defense/corp-agenda-window-risk";
 import { corpServerAgendaExposure } from "../corp/defense/corp-server-protection-reserve";
 import { planningCardByDefinitionId } from "@netgrid/cards/planning";
 
@@ -160,6 +161,38 @@ function moveCopies(
   }
   return cards.map((c) => c.instanceId);
 }
+it("bounds a run-ending trace with a follow-up lock without claiming an automatic stop", () => {
+  let s = createGameAfterSetup({
+    matchId: "meister-trace-window",
+    seed: "meister-trace-window",
+    rulesFormatId: "unlimited",
+    corpDeck: buildEngineDeck(trq),
+    runnerDeck: buildEngineDeck(runner),
+  });
+  s = play(s, read(s, "corp", "mandatory_draw"));
+  RealEngineFixtureBuilder.forState(s)
+    .withCorpHqSize(0)
+    .withCorpCardInHq(417)
+    .withRezzedCorpIceOnServer("hq", 476)
+    .withRunnerCredits(5);
+  s = play(s, read(s, "corp", "end_turn"));
+  const input = sideInput(s);
+  const upper = assessCorpAgendaWindowRisk(input);
+  expect(upper).toMatchObject({
+    knowledge: "known",
+    uncertainties: expect.arrayContaining(["trace_run_lock_access_upper_bound"]),
+    servers: expect.arrayContaining([expect.objectContaining({
+      serverId: "hq", accessProbability: { numerator: 1, denominator: 1 },
+    })]),
+  });
+  const oldboy = buildAiDecisionInput(s, "corp", {
+    difficulty: "hard", profileId: "corp-ai-v0.9-hard", ownDeckSnapshot: trq,
+  });
+  expect(assessCorpAgendaWindowRisk(oldboy)).toMatchObject({
+    knowledge: "unknown", reason: "unknown_protection:hq:subset_assessment_unknown",
+  });
+});
+
 function recoveryBoard() {
   let s = createGameAfterSetup({
     matchId: "meister-trq20-recovery",

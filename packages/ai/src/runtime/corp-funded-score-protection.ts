@@ -233,6 +233,7 @@ export type CorpFundedScoreProtectionAssessment =
   | UnknownCorpFundedScoreProtectionAssessment;
 
 export type CorpBestFundedScoreProtectionInput = Readonly<{
+  traceAccessUpperBound?: true;
   /** A shared reservation may withhold a physical ICE from this window.
    * Keep the installed path intact, including outer ICE geometry. */
   eligibleRezSources?: ReadonlySet<string>;
@@ -707,6 +708,7 @@ export function assessBestFundedCorpScoreProtection(
     if (totalAgendaPointCost > input.availableCorpAgendaPoints) continue;
     const protection = assessCorpScoreProtection(
       {
+        ...(input.traceAccessUpperBound ? { traceAccessUpperBound: true } : {}),
         ...(input.serverRoot ? { serverRoot: input.serverRoot } : {}),
         serverIce: input.serverIce.map((ice) => ({
           ...(selectedById.get(ice.instanceId) ?? ice),

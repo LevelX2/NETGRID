@@ -161,11 +161,16 @@ export function fortUseValue(
   free: number,
   funds: number,
   optional: boolean,
+  protectedValue = 0,
 ) {
-  const { tempo, liquidity, total } = priceFort(earlier, 0, free, funds);
+  const price = priceFort(earlier, 0, free, funds);
+  const tempo = Math.max(price.tempo, protectedValue);
+  const liquidity = price.liquidity;
+  const total = tempo + liquidity;
   const use = !optional || total > 0;
   return {
     earlier,
+    ...(protectedValue ? { protectedValue } : {}),
     reserveImpact: liquidity,
     use,
     tempo: use ? tempo : 0,

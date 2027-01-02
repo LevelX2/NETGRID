@@ -98,6 +98,7 @@ export function fortWindow(
     : site.id;
   const ledger: AgendaRezLedger = new WeakMap();
   const notes: AgendaRiskNotes = new WeakMap();
+  if (input.profileId === "corp-maestro-v0.1-hard") notes.vacantPairs = [];
   const risk = assessCorpAgendaWindowRisk(
     current,
     0,
@@ -129,7 +130,9 @@ export function fortWindow(
   }
   const costs = ledger.get(risk);
   if (!costs) return openFort("joint_payment_unknown");
+  const pair = notes.vacantPairs?.find(p => p.target === site.id);
   const receipt = {
+    ...(pair ? { pair } : {}),
     jointRez: risk.jointRezCredits,
     funds: v.own.credits - risk.jointRezCredits,
     payments: Array.from(costs, ([source, credits]) => ({ source, credits })),
@@ -152,9 +155,10 @@ export function fortWindow(
     ...receipt,
     hqCovered: access("hq") === 0,
     // Required only for a use that depends on a second Runner window.
-    afterSaving: () =>
-      assessAccessAfterSaving(current, risk, ledger, targets)?.servers.find(
-        (s) => s.serverId === site.id,
-      )?.accessProbability.numerator,
+    afterSaving: () => {
+      const bound = assessAccessAfterSaving(current, risk, ledger, targets)
+        ?.servers.find((s) => s.serverId === site.id)?.accessProbability;
+      return bound && bound.numerator / bound.denominator;
+    },
   };
 }

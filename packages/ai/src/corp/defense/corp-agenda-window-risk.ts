@@ -1,4 +1,5 @@
-import { runEconomy, type RunEconomy } from "./agenda-run-economy";
+import { decisionScopeValue } from "../../decision-derived-cache";
+import { recordRunPair, runEconomy, type RunEconomy, type RunPair } from "./agenda-run-economy";
 import { legalActionResourceCost } from "../../runtime/action-cost";
 import { readCorpIceInstallFacts } from "./ice-install-facts";
 import { visibleInstalledRoot } from "../../runtime/visible-server-cards";
@@ -91,6 +92,7 @@ export type AgendaRiskNotes = WeakMap<CorpAgendaWindowRisk, AgendaRiskObstacle> 
   // Only for the private install/wait comparison. Other users of
   // obstacle notes (including draw pricing) need no path recording.
   access?: WeakMap<CorpAgendaWindowRisk, AgendaAccessObservation>;
+  vacantPairs?: RunPair[];
   economy?: WeakMap<CorpAgendaWindowRisk, RunEconomy> & {
     captureRezScenarios?: true;
   };
@@ -769,7 +771,7 @@ export function bindAgendaDefenseWindow(
         ]);
         const hit = forts.get(key);
         if (hit) return hit;
-        const result = quoteFort(protection, true, paths);
+        const result = localQuote(input, protection, notes, paths);
         forts.set(key, result);
         return result;
       },
@@ -790,6 +792,31 @@ function quoteFort(
   const variants =
     quote.knowledge === "known" ? paths?.get(quote.protection) : undefined;
   return { quote, subsetEvidence, variants };
+}
+
+// One comparison only. Reuse an identical physical entrance across
+// siblings. Include the complete visible rig, spendable pools, Engine
+// quotes, version and budget. A changed breaker invalidates the key.
+function localQuote(
+  decision: AiDecisionInput,
+  input: CorpBestFundedScoreProtectionInput,
+  notes: AgendaRiskNotes | undefined,
+  paths: CorpAccessPathLedger | undefined,
+) {
+  if (decision.profileId !== "corp-maestro-v0.1-hard" || !input.serverIce.length)
+    return quoteFort(input, !!notes, paths);
+  const quotes = decisionScopeValue(quoteFort, () => new Map<string, ReturnType<typeof quoteFort>>());
+  if (!quotes) return quoteFort(input, !!notes, paths);
+  const { eligibleRezSources, ...facts } = input;
+  const key = JSON.stringify([facts, !!paths,
+    facts.serverIce.filter(i => !i.rezzed &&
+      (!eligibleRezSources || eligibleRezSources.has(i.instanceId)))
+      .map(i => i.instanceId)]);
+  const found = quotes.get(key);
+  if (found) return found;
+  const result = quoteFort(input, true, paths);
+  quotes.set(key, result);
+  return result;
 }
 
 function assessBudget(
@@ -938,7 +965,12 @@ function assessBudget(
       if (price && prepared.length)
         return unknown("run_source_repair_preparation_requires_quote");
       const available = cash - price;
+      const traceBound = input.profileId === "corp-maestro-v0.1-hard" &&
+        server.ice.some(c => c.rezzed && c.effectiveRunQuote?.subroutines.some(s =>
+          s.type === "initiate_trace" && s.traceSuccessEffect?.type === "end_run_and_run_lock"));
+      if (traceBound) crossRunLimits.add("trace_run_lock_access_upper_bound");
       const protection: CorpBestFundedScoreProtectionInput = {
+        ...(traceBound ? { traceAccessUpperBound: true } : {}),
         serverIce: server.ice,
         ...(eligibleRezSources ? { eligibleRezSources } : {}),
         serverRoot: visibleInstalledRoot(server),
@@ -969,14 +1001,16 @@ function assessBudget(
         },
         maximumRunnerAccessSuccessProbability: { numerator: 0, denominator: 1 },
       };
-      const accessPaths =
-        runSlots > 1 &&
-        availableStarts.some((route) => route.exposure.maximumPoints)
-          ? paths
-          : undefined;
-      const { quote, subsetEvidence, variants } = localProtection
+      const pointRoute = availableStarts.some(route => route.exposure.maximumPoints);
+      const tolls = !preparationClicks && runSlots > 1 && !prepared.length &&
+        !traceBound && availableStarts.some(route => route.entry === route.access &&
+          !route.overload && route.clicks === 1)
+        ? notes?.vacantPairs ?? (economy && (economy.result.repeated ??= []))
+        : undefined;
+      const accessPaths = runSlots > 1 && (pointRoute || tolls) ? paths : undefined;
+      const { quote, subsetEvidence, variants: payments } = localProtection
         ? localProtection(protection, preparationClicks, accessPaths)
-        : quoteFort(protection, notes !== undefined, accessPaths);
+        : localQuote(input, protection, notes, accessPaths);
       if (quote.knowledge !== "known") {
         const failure = unknown(
           `unknown_protection:${server.id}:${quote.unknownReason}`,
@@ -1038,6 +1072,24 @@ function assessBudget(
         })),
         stops: probability.numerator === 0,
       });
+      // Optional cost evidence at an empty site cannot alter the point bound.
+      const variants = pointRoute ? payments : undefined;
+      if (tolls && typeof payments !== "string" &&
+          probability.numerator === probability.denominator) {
+        if (payments) {
+          for (const p of payments) {
+            if (p.probability.numerator !== p.probability.denominator ||
+                p.consumed.length || p.lastRunOnly || p.actionsLost || p.breakerUses?.size)
+              continue;
+            recordRunPair(tolls, server.id, cash,
+              p.pay ? price : cash - p.remaining, p.pay);
+          }
+        } else if (!quote.protection.spentBreakerIds?.length &&
+            !quote.protection.runnerActionsLost) {
+          recordRunPair(tolls, server.id, cash,
+            cash - quote.protection.runnerCreditsRemainingOnBestAccessPath);
+        }
+      }
       if (typeof variants === "string") return unknown(`cross_run_${variants}`);
       if (runSlots > 1 && probability.numerator > 0) {
         if (prepared.length)
@@ -1104,7 +1156,7 @@ function assessBudget(
               ? {
                   charge: {
                     status:
-                      !prepared.length &&
+                      !prepared.length && !traceBound &&
                       (variants || !quote.protection.spentBreakerIds?.length) &&
                       path.probability.numerator ===
                         path.probability.denominator &&
