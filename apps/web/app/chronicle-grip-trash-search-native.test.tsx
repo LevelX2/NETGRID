@@ -115,6 +115,46 @@ it("preserves independent shuffle facts on later install continuations and inval
   const done=apply(f.state,"runner",a=>a.type==="play_event"&&a.source===f.source);
   const direct=structuredClone(getPlayerView(done,"corp").publicEvents.at(-1)!);
   expect(withoutRevealedSearchInstallPrimary(direct).publicPayload.shuffled).toBeUndefined();
+  // Controlled display copies on native valid zero find and false opening:
+  // only equal mirrors of explained, present flat facts may be removed.
+  expect(direct.publicPayload.movedCardCount).toBe(0);
+  for (const [native, key, value, different] of [
+    [direct, "movedCardCount", 0, 1],
+    [getPlayerView(playCatalog(catalogFixture(5)), "corp").publicEvents.at(-1)!, "shufflePerformed", false, true],
+  ] as const) {
+    expect(native.publicPayload[key]).toBe(value);
+    const copy = structuredClone(native);
+    copy.publicPayload.targets = {...copy.publicPayload.targets, [key]:value};
+    const differentAmount = typeof different === "number" ? different : 0;
+    copy.publicPayload.amounts = {...copy.publicPayload.amounts, [key]:differentAmount};
+    const before = structuredClone(copy);
+    const stripped = withoutRevealedSearchInstallPrimary(copy).publicPayload;
+    expect(stripped[key]).toBeUndefined();
+    expect(stripped.targets?.[key]).toBeUndefined();
+    expect(stripped.amounts?.[key]).toBe(differentAmount);
+    expect(copy).toEqual(before);
+    copy.publicPayload.targets![key] = different;
+    if (typeof value === "number") copy.publicPayload.amounts![key] = value;
+    const swapped = withoutRevealedSearchInstallPrimary(copy).publicPayload;
+    expect(swapped.targets?.[key]).toBe(different);
+    expect(swapped.amounts?.[key]).toBe(typeof value === "number" ? undefined : differentAmount);
+    // An absent flat (and therefore invalid local receipt) must not
+    // authorize consumption of a remaining nested copy.
+    copy.publicPayload.targets![key] = value;
+    delete copy.publicPayload[key];
+    expect(withoutRevealedSearchInstallPrimary(copy).publicPayload.targets?.[key]).toBe(value);
+  }
+  const missing = structuredClone(direct);
+  delete missing.publicPayload.revealedCount;
+  missing.publicPayload.targets = {...missing.publicPayload.targets,revealedCount:0};
+  expect(withoutRevealedSearchInstallPrimary(missing).publicPayload.targets?.revealedCount).toBe(0);
+  const invalidMirrors = structuredClone(direct);
+  invalidMirrors.publicPayload.targets = {...invalidMirrors.publicPayload.targets,movedCardCount:0};
+  invalidMirrors.publicPayload.chronicleParts![0]!.sourceDefinitionId=43;
+  const kept = withoutRevealedSearchInstallPrimary(invalidMirrors).publicPayload;
+  expect(kept.movedCardCount).toBeUndefined();
+  expect(kept.targets?.movedCardCount).toBe(0);
+
   // Controlled damaged public claim must not authorize consuming an unrelated fact.
   direct.publicPayload.chronicleParts![0]!.sourceDefinitionId=43;
   expect(withoutRevealedSearchInstallPrimary(direct).publicPayload.shuffled).toBe(true);

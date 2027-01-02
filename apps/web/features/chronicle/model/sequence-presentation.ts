@@ -12,7 +12,7 @@ import {
   type PublicGameEvent,
 } from "@netgrid/shared";
 import { discardPriceHqFacts, discardPriceHqTitles, isCompletedDiscardPriceHqReview } from "./chronicle-discard-price-hq";
-import { chronicleResultListPresentation, revealedSearchInstallRenderable, hasStackInspectionPrimary, hasStackInspectionClaim, stackInspectionRenderable } from "./result-list";
+import { chronicleResultListPresentation, hasStackInspectionPrimary, hasStackInspectionClaim, stackInspectionRenderable } from "./result-list";
 import type { ChoiceEvent } from "./resolved-choices";
 import { turnStartTagRollReceipts, turnStartTagRollRejectedClaims, turnStartTagRollConflictAt, turnStartTagRollReceivedPresentation } from "./chronicle-turn-start-order";
 import type { PublicCardPresentationsById } from "../../cards/public-card-presentation";
@@ -94,7 +94,7 @@ export function chronicleSequencePresentation(events: readonly PublicGameEvent[]
         (steps[0]?.part.receipt.kind === "discardPriceHq" && !completedHqReviews.includes(sequence)) ||
         (steps[0]?.part.receipt.kind === "revealedSearchInstall" && !steps.every(step => {
           const event = projection.history.eventAt(step.event);
-          return !!event && revealedSearchInstallRenderable(event, cards, language);
+          return !!event && !!resultLists.localClaims(event).get("revealedSearchInstall");
         }))) continue;
     const end = steps.at(-1)!.part.status;
     const terminal = end === "completed" || end === "declined";

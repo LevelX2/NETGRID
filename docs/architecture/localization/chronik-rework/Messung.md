@@ -984,3 +984,51 @@ Der Rückbau geht weiter. Bei einer gültigen Suchöffnung kann die
 Einzelansicht denselben lokalen Beleg bis zu sechsmal lesen. Titel,
 Quellabwurf und Bereinigung sollen ihn in unverändertem Kontext gemeinsam
 nutzen. Die Prüfung des konkreten Gruppenschritts bleibt eigenständig.
+
+
+### CHR-05a.5c – Einmaliger Suchbeleg und Bereinigung erklärter Folgen
+
+Die Einzelansicht verwendet die einmal streng gelesenen lokalen Fakten
+für Titel, Installationspreis und Quellabwurf sowie für die Entfernung
+der erklärten Angaben. Die Frageauflösung verwendet denselben bereits
+geprüften lokalen Beleg aus der bestehenden ereignisgebundenen Auswertung.
+Shared liefert nur das identische öffentliche Ereignis derselben gültigen
+Revision; die Gruppenformatierung prüft weiterhin ihren konkreten
+`step.part`. Abweichende Sicht, Sprache oder Katalogauswertung bleiben
+getrennt. Ein beschädigter Effektbezug beansprucht keinen Quellabwurf als bereits
+erklärte Folge.
+
+Die temporär instrumentierte native Gegenprobe in EN maß für jede
+der drei Sichten in der Suchöffnung einen Rückgang von sechs auf eine
+lokale Belegauswertung, beim Auflösen der drei Suchschritte von zwei
+auf eine Auswertung pro Ereignis. Die strenge Prüfung des konkreten Gruppenschritts
+ist weiterhin eigenständig. Sechs identische Bereinigungsblöcke sind
+durch einen gemeinsamen Baustein ersetzt: Suchbeleg, Inspektion,
+Stackvorlage, gewählte Offenlegung, direkte Stack-Installation und
+Agenda-Bereinigung. Die Entscheidung über beanspruchte Felder verbleibt
+beim jeweiligen Verbraucher. Fehlende, abweichende und gleiche Werte
+einschließlich null Credits und `false` bleiben fachlich unterschieden;
+Archives und temporäre Programme behalten die eigene Bereinigung.
+
+Die zusätzliche native Kombination des Ersatzteilkatalogs (Pool 3)
+findet 351 und 668, mischt und bietet nur die bezahlbare 668 an.
+Installation kostet zwei Credits, 351 bleibt in der Hand, Pool null.
+Der Endhash des Replays stimmt. Die drei Sichten in DE/EN/FR zeigen
+die unabhängigen Fakten einschließlich Schnitt, kontrollierter Lücke,
+gültiger Revision und Diagnose bei tatsächlich fehlendem Titel.
+Keine zusätzliche Darstellung oder Übersetzung. Dot: 27 gezielte
+Webfälle; lokale Abnahme noch offen.
+
+| Vergleich | Modell (138 Dateien) | Panel | Summe |
+| --- | ---: | ---: | ---: |
+| Rückbaubeginn `ae5d873` | 28.298 | 1.044 | 29.342 |
+| `f8ee04e396` | 28.343 | 1.034 | 29.377 |
+| Paketbasis `75db9fa89b` | 28.305 | 1.034 | 29.339 |
+| Dot-Kandidat | 28.293 | 1.034 | 29.327 |
+
+N1 stellt den direkten Zugriff auf die bereits gebundenen lokalen Claims
+wieder her. Die vier Aufrufer verwenden die Originalobjekte derselben
+Projektion; leere gebundene Claims bleiben von einer fehlenden Bindung
+unterschieden. Die gemessenen Auswertungszahlen bleiben unverändert.
+Drei Produktpfade verlieren zwölf Zeilen und 430 Bytes. Keine Änderung
+an Panel, Engine, Shared, Sprachkatalogen oder Karten. Kein Laufzeitversprechen.

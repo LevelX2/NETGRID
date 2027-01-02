@@ -458,3 +458,98 @@ it.each(["de", "en", "fr"] as const)(
     }
   },
 );
+
+it.each(["de", "en", "fr"] as const)(
+  "renders the two native finds with only the affordable second installation in %s",
+  locale => {
+    const messages = { de, en, fr }[locale];
+    const titles = Object.fromEntries(listPublicCardViews().map(c => [
+      c.cardDefinitionId, { title: c.localizations?.[locale]?.title ?? c.title },
+    ]));
+    const t = createTranslator({ locale, messages, namespace: "Chronicle",
+      onError: error => { throw error; } }) as unknown as ChronicleTranslate;
+    const input = fixture(3);
+    add(input, 668, "second", "stack");
+    const start = play(input);
+    expect(start.runner.credits).toBe(2);
+    const offered = choose(start, ["card_found", "card_second"]);
+    const eligible = offered.pendingChoice!.options.filter(o => o.selectable !== false);
+    expect(eligible.map(o => o.value)).toEqual(["second"]);
+    expect(eligible[0]!.metadata?.installPoolCreditCost).toBe(2);
+    const final = choose(offered, [installOption(offered, "second")]);
+    expect(final.runner.rig.hardware).toContain("second");
+    expect(final.runner.grip).toContain("found");
+    expect(final.runner.credits).toBe(0);
+    expect(offered.randomCounter).toBeGreaterThan(start.randomCounter);
+    expect(final.randomCounter).toBe(offered.randomCounter);
+    assertReplay(input, final);
+    const source = titles[1247]!.title, first = titles[351]!.title, second = titles[668]!.title;
+    const paid = t("resultList.paid", { amount: 1 });
+    const shuffled = t("details.searchShuffled");
+    const found = t("details.searchRevealed", { target: [first, second].join(", ") });
+    const installed = t("details.searchInstall_installed", { source, target: second, credits: 2 });
+    const installRow = second + " " + t("details.searchInstalled", { credits: 2 });
+    for (const side of ["runner", "corp", "observer"] as const) {
+      const events = getPlayerView(final, side === "observer" ? "corp" : side, side === "observer" ? {publicTable:true} : {})
+        .publicEvents.filter(e => e.stateVersionAfter > input.stateVersion);
+      const parent = events.filter(e => e.publicPayload.chronicleParts?.some(part => part.receipt.kind === "revealedSearchInstall"));
+      expect(parent).toHaveLength(3);
+      const [opening, reveal, terminal] = parent;
+      const single = (event: PublicGameEvent, cards = titles) =>
+        formatChronicleEvent(event, side, { translate:t, cardPresentationsById:cards });
+      expect(single(opening!).title).toBe([t("resultList.played", {source}), paid, t("resultList.searchOpen")].join(" "));
+      expect(single(reveal!).title).toBe([found, shuffled, t("details.searchInstall_offered", {source})].join(" · "));
+      const closing = single(terminal!);
+      expect(closing.title).toBe(installed);
+      expect(closing.title).not.toContain(paid);
+      expect(closing.actionUse).toBeUndefined();
+      const plan = chronicleSequencePresentation(parent, titles, locale);
+      expect(plan.diagnostics).toEqual([]);
+      const lists = [...plan.resultLists.listsByAnchor.values()].flat().filter(p => p.steps[0]!.step.part.receipt.kind === "revealedSearchInstall");
+      expect(lists).toHaveLength(1);
+      const item = formatChronicleResultList(lists[0]!, titles, t);
+      expect(item.resultLines?.map(row => [row.text, row.cardDefinitionIds])).toEqual([
+        [paid, []], [found + " · " + shuffled, [351, 668]], [installRow, [668]],
+      ]);
+      const withoutTitle: Record<string, {title:string; displayTitle?:string}> = { ...titles };
+      // An explicitly empty resolved title also excludes the registered asset
+      // title fallback in DE/FR: the required public title really is missing.
+      withoutTitle[668] = { title: "", displayTitle: "" };
+      const invalid = chronicleSequencePresentation(parent, withoutTitle, locale);
+      expect(invalid.diagnostics).toContainEqual(expect.objectContaining({eventId: terminal!.eventId, code:"invalid_receipt"}));
+      expect(single(terminal!, withoutTitle).diagnostic).toBe("revealed-search-install-invalid");
+      // Controlled extracts: cut and middle gap; revision is deliberately
+      // modified outside game recording, never a new native event.
+      const revised = structuredClone(parent);
+      revised[2]!.historyRevision = (revised[2]!.historyRevision ?? 0) + 1;
+      expect(chronicleSequencePresentation(revised, titles, locale).diagnostics).toEqual([]);
+      const gap = [opening!, terminal!];
+      expect(chronicleSequencePresentation(gap, titles, locale).diagnostics.length).toBeGreaterThan(0);
+      for (const mode of ["simple", "full"] as const) {
+        const render = (data: PublicGameEvent[], cards = titles) => renderToStaticMarkup(
+          <IntlProvider locale={locale} messages={messages} timeZone="UTC"><ChroniclePanel
+            events={data} side={side} cardDetailsById={{}} cardPresentationsById={cards}
+            displayMode="text-card" detailMode={mode} cardLanguage={locale} onFocusCard={()=>{}} />
+          </IntlProvider>);
+        const text = (html:string) => markupElementTexts(html, "li", undefined, true);
+        const html = render(parent);
+        for (const row of [paid, found + " · " + shuffled, installRow]) expect(text(html).filter(line => line === row)).toHaveLength(1);
+        const badge = item.actionUse!.title;
+        const badges = (html:string) => markupAttributes(html, "span", "aria-label").filter(x => x === badge).length;
+        expect(badges(html)).toBe(1);
+        const clipped = render([terminal!]);
+        expect(markupElementTexts(clipped, "strong", undefined, true)).toContain(installed);
+        expect(text(clipped)).not.toContain(paid);
+        expect(text(clipped)).not.toContain(found + " · " + shuffled);
+        expect(badges(clipped)).toBe(0);
+        const gaps = render(gap);
+        expect(markupElementTexts(gaps, "strong", undefined, true)).toContain(installed);
+        expect(text(gaps)).not.toContain(found + " · " + shuffled);
+        expect(badges(gaps)).toBe(1);
+        const revisedRows = text(render(revised));
+        for (const row of [paid, found + " · " + shuffled, installRow]) expect(revisedRows.filter(line => line === row)).toHaveLength(1);
+        expect(render(parent, withoutTitle)).toContain(t("panel.sequenceInvalid", {eventId:terminal!.eventId}));
+      }
+    }
+  },
+);

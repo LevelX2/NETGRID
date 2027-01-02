@@ -94,47 +94,54 @@ export function hasRevealedSearchInstallClaim(event: PublicGameEvent) {
   return p.revealedSearchInstall === true || p.drawInstallFromSearch === true || (Array.isArray(p.chronicleParts) &&
     p.chronicleParts.some(part => part?.receipt?.kind === "revealedSearchInstall"));
 }
-export function revealedSearchInstallPart(event: PublicGameEvent) {
+function revealedSearchInstallPart(event: PublicGameEvent) {
   const claims = (Array.isArray(event.publicPayload.chronicleParts) ? event.publicPayload.chronicleParts : [])
     .filter(part => part?.receipt?.kind === "revealedSearchInstall");
   if (claims.length !== 1) return;
   const part = readPublicChroniclePart(claims[0]);
   const facts = part && readRevealedSearchInstallReceipt(event, part);
-  return part && facts ? { part, facts } : undefined;
+  return part && facts ? { part, facts, sourceTrashed: ownsSearchSourceTrash(event, facts) } : undefined;
 }
-function renderableSearchInstallPart(event: PublicGameEvent, cards?: PublicCardPresentationsById, language?: CardLanguage) {
-  const result = revealedSearchInstallPart(event);
-  if (!result || !cards) return result;
+function revealedSearchInstallRenderable(result: ReturnType<typeof revealedSearchInstallPart>, cards?: PublicCardPresentationsById, language?: CardLanguage) {
+  if (!result || !cards) return !!result;
   const {part, facts} = result;
   const ids = [facts.sourceDefinitionId, ...(part.step === 1 ? facts.foundDefinitionIds : []),
     ...("targetDefinitionId" in facts && facts.targetDefinitionId !== undefined ? [facts.targetDefinitionId] : [])];
-  return ids.every(id => isCardDefinitionId(id) && !!publicCardTitle(id, cards, language)) ? result : undefined;
+  return ids.every(id => isCardDefinitionId(id) && !!publicCardTitle(id, cards, language));
 }
-export function revealedSearchInstallRenderable(event: PublicGameEvent, cards?: PublicCardPresentationsById, language?: CardLanguage) {
-  return !!renderableSearchInstallPart(event, cards, language);
-}
-function ownsSearchSourceTrash(event: PublicGameEvent) {
+function renderableSearchInstallPart(event: PublicGameEvent, cards?: PublicCardPresentationsById, language?: CardLanguage) {
   const local = revealedSearchInstallPart(event);
-  return local?.facts.phase === "opened" && !local.facts.played &&
-    local.facts.sourceTrashed === true && !event.publicPayload.resolvedEffects?.some(effect =>
-      effect.visibility === "public" && effect.sourceDefinitionId === local.facts.sourceDefinitionId &&
+  return revealedSearchInstallRenderable(local, cards, language) ? local : undefined;
+}
+function ownsSearchSourceTrash(event: PublicGameEvent, facts: NonNullable<ReturnType<typeof readRevealedSearchInstallReceipt>>) {
+  return facts.phase === "opened" && !facts.played &&
+    facts.sourceTrashed === true &&
+    (event.publicPayload.resolvedEffects === undefined || Array.isArray(event.publicPayload.resolvedEffects)) &&
+    !event.publicPayload.resolvedEffects?.some(effect => !effect || typeof effect !== "object" ||
+      effect.visibility === "public" && effect.sourceDefinitionId === facts.sourceDefinitionId &&
       (effect.kind === "trash_source" || effect.kind === "trash_source_when_empty"));
 }
 
+/** Remove an explained flat value and only its equal display copies. */
+function removeExplainedValue(payload: PublicGameEvent["publicPayload"], key: keyof PublicGameEvent["publicPayload"]) {
+  const value = payload[key];
+  if (value === undefined) return;
+  if (payload.targets?.[key] === value) { payload.targets = { ...payload.targets }; delete payload.targets[key]; }
+  if (payload.amounts?.[key] === value) { payload.amounts = { ...payload.amounts }; delete payload.amounts[key]; }
+  delete payload[key];
+}
 /** Remove only the migrated primary facts; independent effects/choices remain. */
 export function withoutRevealedSearchInstallPrimary(event: ChoiceEvent): ChoiceEvent {
+  return stripSearchInstallPrimary(event, revealedSearchInstallPart(event));
+}
+function stripSearchInstallPrimary(event: ChoiceEvent, local: ReturnType<typeof revealedSearchInstallPart>): ChoiceEvent {
   const p = { ...event.publicPayload };
-  const local = revealedSearchInstallPart(event);
   // The canonical public ability envelope mirrors flat facts in targets/amounts.
   // Consume the same verified fact through both representations, not an
   // unrelated nested result or a separate set of presentation rules.
   const claim = (key: keyof PublicGameEvent["publicPayload"]) => {
-    const value = p[key];
-    if (local && value !== undefined && typeof key === "string") {
-      if (p.targets?.[key] === value) { p.targets = { ...p.targets }; delete p.targets[key]; }
-      if (p.amounts?.[key] === value) { p.amounts = { ...p.amounts }; delete p.amounts[key]; }
-    }
-    delete p[key];
+    if (local && typeof key === "string" && p[key] !== undefined) removeExplainedValue(p, key);
+    else delete p[key];
   };
   const heap = p.hiddenZoneAction === "p3_37_search_trash_to_grip";
   if (p.hiddenZoneAction === "p3_37_search_stack_to_grip" || heap) {
@@ -149,7 +156,7 @@ export function withoutRevealedSearchInstallPrimary(event: ChoiceEvent): ChoiceE
     claim("searchedZone");
     claim("searchDestination");
   }
-  if (ownsSearchSourceTrash(event)) {
+  if (local?.sourceTrashed) {
     claim("sourceTrashed");
     if (p.trashedCardDefinitionId === local?.facts.sourceDefinitionId) claim("trashedCardDefinitionId");
   }
@@ -197,12 +204,14 @@ function searchBeginningRows(facts: NonNullable<ReturnType<typeof readRevealedSe
 }
 
 export function revealedSearchInstallStandaloneTitle(event: PublicGameEvent, cards: PublicCardPresentationsById | undefined, t: ChronicleTranslate): string | undefined {
-  const local = revealedSearchInstallPart(event);
-  if (!local || !revealedSearchInstallRenderable(event, cards)) return;
+  return searchInstallTitle(revealedSearchInstallPart(event), cards, t);
+}
+function searchInstallTitle(local: ReturnType<typeof revealedSearchInstallPart>, cards: PublicCardPresentationsById | undefined, t: ChronicleTranslate): string | undefined {
+  if (!local || !revealedSearchInstallRenderable(local, cards)) return;
   const {part, facts} = local;
   const source = cardName(facts.sourceDefinitionId,cards,t);
   if (facts.phase === "opened") return [t(!facts.played ? "resultList.activated" : "resultList.played",{source}),
-    ...searchBeginningRows(facts, source, ownsSearchSourceTrash(event), t).map(row => row.text)].join(" ");
+    ...searchBeginningRows(facts, source, local.sourceTrashed, t).map(row => row.text)].join(" ");
   const parts: string[] = [];
   if (part.step <= 1) {
     parts.push(searchResultText(facts, cards, t));
@@ -218,6 +227,14 @@ export function revealedSearchInstallStandaloneTitle(event: PublicGameEvent, car
     else parts.push(t(`details.searchInstall_${facts.phase === "found" ? "drawing" : facts.phase}`,{source}));
   } else parts.unshift(t("resultList.source",{source}));
   return parts.join(" · ");
+}
+/** A standalone render reads the current public receipt once. The group path
+ * still independently validates its actual Shared step and projected payload. */
+export function revealedSearchInstallPresentation(event: ChoiceEvent, cards: PublicCardPresentationsById | undefined, t: ChronicleTranslate) {
+  const local = revealedSearchInstallPart(event);
+  const title = event.revealedSearchPrimaryHandled ? undefined : searchInstallTitle(local, cards, t);
+  const installCredits = local?.facts.phase === "installed" && "installCredits" in local.facts ? local.facts.installCredits : undefined;
+  return { title, installCredits, event: title || event.revealedSearchPrimaryHandled ? stripSearchInstallPrimary(event, local) : event };
 }
 export function stackInspectionRenderable(event: PublicGameEvent, part: PublicChroniclePart, cards?: PublicCardPresentationsById, language?: CardLanguage) {
   const facts = readStackInspectionReceipt(event,part);
@@ -812,6 +829,7 @@ export function chronicleResultListPresentation(
     const atomaryHeap=event.directStackInstallPrimaryHandled&&hasDirectHeapInstallClaim(event);
     const payload = event.runnerGripReturnPrimaryHandled ? stripRunnerGripReturnPrimary(event.publicPayload) :
       atomaryHeap ? stripDirectStackInstallPrimary(event.publicPayload) : { ...event.publicPayload };
+    const claim = (key: keyof PublicGameEvent["publicPayload"]) => removeExplainedValue(payload, key);
     if (claims.effectIds.size && Array.isArray(payload.resolvedEffects))
       payload.resolvedEffects = payload.resolvedEffects.filter(effect => !claims.effectIds.has(effect.effectId));
     if (claims.measurementIndexes.size && Array.isArray(payload.iceMeasurementChanges)) {
@@ -830,26 +848,13 @@ export function chronicleResultListPresentation(
           "publicRevealKind","publicRevealDefinitionIds","shufflePerformed","stackRemainderCount","stackRemainderPending"] as const :
         phase === "empty" ? ["hiddenZoneAction","privateLookCount","takenCardCount"] as const :
           ["hiddenZoneAction","privateLookCount"] as const;
-      for (const key of keys) {
-        const value = payload[key];
-        if (value === undefined) continue;
-        if (payload.targets?.[key] === value) {payload.targets = {...payload.targets}; delete payload.targets[key];}
-        if (payload.amounts?.[key] === value) {payload.amounts = {...payload.amounts}; delete payload.amounts[key];}
-        delete payload[key];
-      }
+      for (const key of keys) claim(key);
     }
     if (claims.revealedStackPrimary) {
       const facts = readRevealedStackInstallReceipt(byId.get(event.eventId) ?? event, claims.revealedStackPrimary);
       if (!facts) throw Error("chronicle_revealed_stack_install_primary_unbound");
       // Only the accepted native primary facts and equal envelope mirrors
       // belong to this list; leave independent protection and MU receipts.
-      const claim = (key: keyof PublicGameEvent["publicPayload"]) => {
-        const value = payload[key];
-        if (value === undefined) return;
-        if (payload.targets?.[key] === value) {payload.targets = {...payload.targets}; delete payload.targets[key];}
-        if (payload.amounts?.[key] === value) {payload.amounts = {...payload.amounts}; delete payload.amounts[key];}
-        delete payload[key];
-      };
       if ("shownDefinitionIds" in facts) {
         for (const key of ["hiddenZoneAction","shownCardDefinitionIds","revealedCardDefinitionIds","revealCount",
           "revealedProgramCount","programFound","shufflePerformed","shuffled"] as const) claim(key);
@@ -878,11 +883,7 @@ export function chronicleResultListPresentation(
           "revealedCount","exposedServerIds","exposedPositionKeys","exposedServerLabels"] as const;
         for (const key of [...keys,...(scope ? ["scopedFortExposureResolved","scopedFortExposureSourceDefinitionId","scopedFortExposureCount",
           "revealKind","exposePreventionDecision"] as const : [])]) {
-          const value=payload[key];
-          if (value === undefined) continue;
-          if (payload.targets?.[key]===value) {payload.targets={...payload.targets}; delete payload.targets[key];}
-          if (payload.amounts?.[key]===value) {payload.amounts={...payload.amounts}; delete payload.amounts[key];}
-          delete payload[key];
+          claim(key);
         }
       }
     }
@@ -891,12 +892,6 @@ export function chronicleResultListPresentation(
       // family's MU/payment or independently resolved effects.
       const local=claims.directStackInstallPrimary;
       const keys=["hiddenZoneAction","runnerRecombinedInstallResolved","runnerRecombinedInstalled","runnerRecombinedSourceDefinitionId","runnerRecombinedReserveSpent","runnerRecombinedReserveReturned"] as const;
-      const claim=(key:keyof PublicGameEvent["publicPayload"])=>{
-        const value=payload[key];if(value===undefined)return;
-        if(payload.targets?.[key]===value){payload.targets={...payload.targets};delete payload.targets[key];}
-        if(payload.amounts?.[key]===value){payload.amounts={...payload.amounts};delete payload.amounts[key];}
-        delete payload[key];
-      };
       if(local?.receipt.kind==="directStackInstall"){
         for(const key of keys)if(key!=="hiddenZoneAction"||payload.hiddenZoneAction==="p3_38_search_stack_install")claim(key);
         if(local.step===0&&payload.sourceTrashed===true&&payload.trashedCardDefinitionId===local.sourceDefinitionId){claim("sourceTrashed");claim("trashedCardDefinitionId");if(payload.publicRevealDefinitionId===local.sourceDefinitionId)claim("publicRevealDefinitionId");}
@@ -967,13 +962,6 @@ export function chronicleResultListPresentation(
         "installedIceDefinitionIds","installedIceServerLabels","trashedCount","trashedDefinitionIds",
         "agendaPurgeTargetChoiceCount","agendaPurgeRunnerReviewOpened","agendaPurgeRunnerReviewResolved",
         "agendaPurgeTargetChoiceOpened","agendaPurgeTargetChoiceResolved"] as const;
-      const claim=(key:keyof PublicGameEvent["publicPayload"])=>{
-        const value=payload[key];
-        if(value===undefined)return;
-        if(payload.targets?.[key]===value){payload.targets={...payload.targets};delete payload.targets[key];}
-        if(payload.amounts?.[key]===value){payload.amounts={...payload.amounts};delete payload.amounts[key];}
-        delete payload[key];
-      };
       for(const key of keys)claim(key);
       if(payload.abilityId==="agenda_purge")claim("abilityId");
     }
@@ -1087,7 +1075,7 @@ export function formatChronicleResultList(plan: ResultListPlan, cards: PublicCar
       if (!facts) throw Error("chronicle_search_install_receipt_invalid");
       const phase = facts.phase;
       if (step.part.step === 0) {
-        for (const row of searchBeginningRows(facts, source, ownsSearchSourceTrash(event), t)) {
+        for (const row of searchBeginningRows(facts, source, revealedSearchInstallPart(event)?.sourceTrashed === true, t)) {
           const pending = row.key === "search:progress";
           add(pending ? row.key : `${prefix}:${row.key}`, row.text, [], pending);
         }
