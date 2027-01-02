@@ -460,12 +460,12 @@ export function chronicleEventProjectionPlan(
     turns,
   );
   const pendingSingleExposeActivations = new Map<string, PublicGameEvent[]>();
-  const accepted = projectChronicleSequences(events);
   const { eventOverridesById, supersededByEventId } =
     chronicleChoiceProgressProjection(events);
   const suppressedEventIds = new Set<MatchEventId>();
 
-  if (!completedHqReviews) {
+  if (completedHqReviews === undefined) {
+    const accepted = projectChronicleSequences(events);
     completedHqReviews = accepted.sequences.filter(sequence => isCompletedDiscardPriceHqReview(sequence, accepted.history));
   }
   for (const review of completedHqReviews) {

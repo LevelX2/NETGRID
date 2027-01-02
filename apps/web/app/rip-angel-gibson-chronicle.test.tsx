@@ -497,3 +497,63 @@ it.each(["de", "en", "fr"] as const)("keeps private HQ subsets isolated across d
     }
   }
 });
+
+it.each(["de", "en", "fr"] as const)("respects the visible HQ plan with wider turn context in %s", locale => {
+  const f = angelGibsonFixture({ targetCards: [493, 432] });
+  const paid = f.hand[1]!;
+  const opening = apply(f.before, "runner", a => a.payload?.runnerDiscardPriceInspectionTarget === paid.id);
+  const shown = applyChoices(opening, "corp", opening.pendingChoice!.options.map(o => o.id));
+  const done = applyChoices(shown, "runner", ["done"]);
+  const cards = Object.fromEntries(listPublicCardViews().map(c => [c.cardDefinitionId, { ...c, title: c.localizations?.[locale]?.title ?? c.title }]));
+  const messages = { de, en, fr }[locale];
+  const t = createTranslator({ locale, messages, namespace: "Chronicle", onError: e => { throw e; } }) as unknown as ChronicleTranslate;
+  const ordinal = opening.eventLog.at(-1)!.publicPayload.turnActionOrdinalStart;
+  if (typeof ordinal !== "number") throw Error("Missing HQ action ordinal");
+  const badge = t("actionUse.single", { start: ordinal });
+  const source = cards[angelGibsonId]!.title, discard = cards[paid.definitionId]!.title;
+  const args = { source, discard, price: 5, count: 2 };
+  const startText = t("details.paidHqReviewChoose", args);
+  const shownText = t("details.paidHqReviewShown", { source, count: 2 });
+  const doneText = t("details.paidHqReviewDone", args);
+  for (const side of ["corp", "runner", "observer"] as const) {
+    const context = (side === "observer" ? done.eventLog.map(toPublicEvent) : getPlayerView(done, side).publicEvents).slice(-3);
+    expect(context.map(event => event.publicPayload.discardPriceHqStage)).toEqual(["choose", "shown", "done"]);
+    const [start, middle, end] = context;
+    // Controlled visible slice of real receipts; no synthetic server/Undo event.
+    const visible = [end!];
+    const cutPlan = chronicleSequencePresentation(visible, cards, locale);
+    expect(cutPlan.completedHqReviews).toEqual([]);
+    expect(cutPlan.diagnostics).toContainEqual(expect.objectContaining({ code: "missing_start" }));
+    const emptyPlan = chronicleEventProjectionPlan(context, t, undefined, cutPlan.completedHqReviews);
+    expect(emptyPlan.suppressedEventIds.has(start!.eventId)).toBe(false);
+    expect(emptyPlan.suppressedEventIds.has(middle!.eventId)).toBe(false);
+    expect(Object.keys(emptyPlan.actionUseByEventId).map(Number)).toEqual([start!.eventId]);
+    expect(emptyPlan.actionUseByEventId[end!.eventId]).toBeUndefined();
+    const standalone = chronicleEventProjectionPlan(context, t);
+    expect(standalone.suppressedEventIds).toEqual(new Set([start!.eventId, middle!.eventId]));
+    expect(Object.keys(standalone.actionUseByEventId).map(Number)).toEqual([end!.eventId]);
+    expect(standalone.actionUseByEventId[end!.eventId]).toMatchObject({ clicks: 1, title: badge });
+    const fullPlan = chronicleSequencePresentation(context, cards, locale);
+    expect(fullPlan.completedHqReviews).toHaveLength(1);
+    expect(chronicleEventProjectionPlan(context, t, undefined, fullPlan.completedHqReviews)).toEqual(standalone);
+    const gap = chronicleEventProjectionPlan([start!, end!], t);
+    expect(gap.suppressedEventIds.size).toBe(0);
+    expect(gap.actionUseByEventId[end!.eventId]).toBeUndefined();
+    for (const mode of ["simple", "full"] as const) {
+      const render = (events: PublicGameEvent[]) => renderToStaticMarkup(
+        <IntlProvider locale={locale} messages={messages} timeZone="UTC"><ChroniclePanel events={events} turnContextEvents={context} side={side} cardDetailsById={{}} cardPresentationsById={cards} displayMode="text-card" detailMode={mode} cardLanguage={locale} onFocusCard={() => {}} /></IntlProvider>,
+      );
+      const clipped = render(visible);
+      const complete = render(context);
+      for (const [html, count] of [[clipped, 0], [complete, 1]] as const) {
+        const text = accessibleCreditText(html);
+        expect(text.split(doneText)).toHaveLength(2);
+        expect(text).not.toContain(startText);
+        expect(text).not.toContain(shownText);
+        expect(markupAttributes(html, "span", "aria-label").filter(label => label === badge)).toHaveLength(count);
+        for (const id of [493, 432]) expect(text).not.toContain(cards[id]!.title);
+        for (const id of f.targetIds) expect(html).not.toContain(id);
+      }
+    }
+  }
+});

@@ -1884,6 +1884,29 @@ Alle drei gezielten Sprachfälle (DE/EN/FR) bestanden bei Dot und lokal in
 beiden Detailstufen. Die unabhängige Abnahme umfasst statisches Markup.
 Browser, Socket und Datenbank bleiben offen. Der Produktcode ist unverändert.
 
+**CHR-05bc.3 · Gemeinsame Pilotprüfung und einmalige Auswertung.**
+Der sichtbare Verlauf entscheidet über zulässige Beleggruppen; der längere
+Zugkontext liefert weiterhin Züge und Klicks. `chronicleSequencePresentation`
+gibt den geprüften HQ-Plan an `chronicleEventProjectionPlan` weiter, auch
+als leere Liste. Der vorher unbedingte zweite Shared-Sammlerlauf fällt im
+Panel weg; der eigenständige Aufruf ohne Plan prüft wie bisher vollständig.
+Die gemeinsame Ergebnisliste für Suche und anschließende Inspektion bleibt
+unverändert. Kein neuer Ausgabezweig, keine Produktzeileneinsparung.
+
+HQ: mit 0/1/2 Karten und privater Fünfer-Teilmenge belegen die abgenommenen
+Teilprüfungen Zahlung, Aktionsmarke und Sichtgrenze; die neue gezielte
+Gegenprobe verwendet einen vollständigen Kontext bei einzig sichtbarem
+Abschluss. Seine Fakten bleiben sichtbar, ohne geerbte Aktionsmarke oder
+Unterdrückung. Suche: zwei Funde, Mischung, kostenlose Pico-Installation,
+Verbleib der zweiten Karte und eigenständige private Inspektion bleiben am
+rollenden Fenster und im Replay belegt. Beide Piloten erfüllen die
+fachlichen Kernkriterien im geprüften Ausschnitt (6/6 gezielte Webfälle).
+Weitere gültige Nachweise für Zusatzfolgen, Lücken, Widersprüche, doppelte
+Belege, Wiederholung und kontrollierte Revisionen gelten fort; diese
+Revisionen sind kein nativer Undo. Lokale Codex-Abnahme, echter Undo mit
+ersetztem Suffix, Browser/Socket, Datenbank und vollständige Zahlungsprüfung
+bleiben ausdrücklich getrennt; keine Gesamtprojektabnahme.
+
 ## Herkunft des Piloten und Abgleich
 
 **D vom Erzeuger bis zur Anzeige** · Bei beiden Piloten prüft `events/build-event.ts` die einzelne legalAction.chronicleSequence über `readPublicChronicleSequence`. Im damaligen `event-projection.ts` gelangt stateHashAfter ins öffentliche Ereignis. D projiziert den Ausschnitt direkt in `buildSidePayload`, die Delta-Prüfung in `match-chronicle.ts` verwendet previousStateHash. Der Replaypfad redigiert je Seite. Das D-Panel erwartet Side, die Basis zusätzlich den Beobachter über ChronicleViewer. In D liefert `projectChronicleSequences` aus projection.ts die Angaben für sequencePresentation und sequenceOpeningCredits. `formatChronicleSequence` übersetzt den Verlauf, retainSequenceSupplement schützt Zusatzfolgen beim Ausblenden. Erst nach der Verdichtung prüft deliveredEvents nur eventId. Bei wiederholtem Ausspielen vor der Zielwahl kann dadurch das konkrete ICE entfallen. Diese Transport- und Identitätsannahmen nicht übernehmen. Für Aubrey nutzt D weiterhin die bisherige Serverfortschreibung.
