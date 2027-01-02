@@ -1,5 +1,6 @@
 import type { RunEconomy } from "../corp/defense/agenda-run-economy";
-import { reviewRunEconomy } from "./corp-run-economy-review";
+import { successfulRunIncome } from "../corp/defense/run-payment-review";
+import { reviewRunEconomy, sustainedPressure } from "./corp-run-economy-review";
 import { compareFundedDefense, type DefenseComparison } from "./corp-funded-window";
 import { drawInventory } from "../corp/hand-management/stock-draw-terms";
 import { beatsHeldDraw, compareStockIncome, preparedHand, reviewHandDraws } from "./corp-hand-outlook";
@@ -1459,9 +1460,30 @@ export function preparePlanCompetition(
         s.input.profileId === "corp-maestro-v0.1-hard"
         ? compareScoreInvestments(windows, offers, priced.rows)
         : undefined;
+      const money = experiment && windows && offers.find(({ outlook }) =>
+        outlook!.steps.length && outlook!.steps.every(s => s.type === "gain_credit"));
+      const baseline = money && money.outlook!.after;
+      const referenceWindow = baseline && windows?.get(baseline);
+      const report = referenceWindow && runs.get(referenceWindow);
+      const pressure = baseline && baseline.attack && report && windows
+        ? offers.map(({ outlook }, k) => {
+            const end = outlook!.after;
+            const a = end.attack, b = baseline.attack!;
+            if (!a || a.terminal || b.terminal || end.ice <= baseline.ice ||
+                a.maximum !== b.maximum || a.exposure !== b.exposure ||
+                a.hq !== b.hq || a.rd !== b.rd || a.remote !== b.remote ||
+                priced.rows[k]!.hold?.counted || priced.rows[k]!.schedule ||
+                fortContribution(forts?.[k]) || readiness?.[k]) return;
+            const window = windows.get(end);
+            const current = window?.complete && runs.get(window);
+            if (current && window.complete)
+              return sustainedPressure(report, current,
+                successfulRunIncome(window.projectedView.opponent.rig));
+          }) : undefined;
       const scores = priced.rows.map(
         (row, k) =>
           row.total +
+          (pressure?.[k]?.value ?? 0) +
           (fortContribution(forts?.[k]) ?? 0) +
           (readiness?.[k]?.value ?? 0) +
           (tempo?.[k]?.value ?? 0) +
@@ -1556,8 +1578,10 @@ export function preparePlanCompetition(
             : {}),
           ...(tempo?.[slot] ? { handTempo: tempo[slot] } : {}),
           ...(scoreTrade ? { scoreTrade } : {}),
+          ...(pressure?.[slot] ? { pressure: pressure[slot] } : {}),
           components: {
             ...components,
+            ...(pressure?.[slot] ? { pressure: pressure[slot].value } : {}),
             ...(fortDelta !== undefined ? { fort: fortDelta } : {}),
             ...(readiness?.[slot] ? { readiness: readiness[slot].value } : {}),
             ...(tempo?.[slot] ? { handTempo: tempo[slot].value } : {}),

@@ -2,6 +2,7 @@ import type {
   AiDecisionInput,
   CorpRunnerWindowRiskProjection,
 } from "@netgrid/shared";
+import { linearResources } from "./corp-linear-comparison";
 import type { RunEconomy, RunLine } from "../corp/defense/agenda-run-economy";
 import {
   reviewOuterRez,
@@ -93,12 +94,38 @@ export type RunReview = {
   uncertain: boolean;
   direct: RunLine[];
   repeatedRd?: RunLine;
+  repeated?: RunEconomy["repeated"];
   versusCredit?: {
     index: number;
     rd: ReturnType<typeof compareCapacity>;
   };
   outerRez?: ReturnType<typeof reviewOuterRez>;
 };
+
+// Compare the cost of the same two breaches against taking credits.
+// The point bound already prices denied access. Price only incremental
+// cash on unchanged exposure, once for the strongest measured pressure.
+export function sustainedPressure(
+  base: RunEconomy,
+  end: RunEconomy,
+  income: number | null,
+) {
+  if (income === null || base.uncertain || end.uncertain ||
+      base.startingCredits !== end.startingCredits ||
+      base.startingClicks !== end.startingClicks) return;
+  let best;
+  for (const pair of end.repeated ?? []) {
+    const prior = base.repeated?.find(s => s.target === pair.target);
+    if (!prior) continue;
+    const net = (p: typeof pair) => Math.max(0, p.first + p.second - 2 * income);
+    const spent = net(pair) - net(prior);
+    if (spent <= 0 || !pair.second) continue;
+    // Cash above the existing liquidity horizon has no additional price.
+    const value = linearResources(spent, 0, 0).liquidity;
+    if (!best || value > best.value) best = { prior, pair, income, value };
+  }
+  return best;
+}
 
 // Private, conditional on attacking. Do not feed this evidence back into
 // the attack estimator, the committed plan, or the Runner's action list.

@@ -64,6 +64,35 @@ export type RezScenario = {
   selected: RunCharge["rezPlan"];
   stops: boolean;
 };
+export type RunPair = { target: string; first: number; second: number };
+// Same direct route twice, conditional on an unchanged rig and target.
+// The second payment starts with the first one's remaining breaker pools.
+// This measures tolls, never a second claim on the same agenda.
+export function recordRunPair(
+  lines: RunPair[],
+  target: string,
+  cash: number,
+  cost: number,
+  pay?: CorpAccessPayment,
+) {
+  if (cost < 0 || cash < cost) return;
+  const paid = pay?.(cash - cost);
+  if (pay && (!paid || paid.paymentSupportCreditsGained)) return;
+  const balance = paid ? paid.traceEligibleCredits : cash - cost;
+  if (balance < cost || balance > cash) return;
+  const again = pay?.(balance - cost, paid);
+  if (pay && (!again || again.paymentSupportCreditsGained)) return;
+  const left = again ? again.traceEligibleCredits : balance - cost;
+  if (left > balance || left < 0) return;
+  const prior = lines.find(s => s.target === target);
+  const first = cash - balance, second = balance - left;
+  if (!prior) lines.push({ target, first, second });
+  else if (first + second < prior.first + prior.second) {
+    prior.first = first;
+    prior.second = second;
+  }
+}
+
 export type RunEconomy = {
   rezScenarios?: RezScenario[];
   startingCredits: number;
@@ -71,6 +100,7 @@ export type RunEconomy = {
   maximum?: Line;
   exposure?: Line;
   direct: Map<string, Line>;
+  repeated?: RunPair[];
   twoClickCash?: number;
   directRd?: Line;
   repeatedRd?: Line;
