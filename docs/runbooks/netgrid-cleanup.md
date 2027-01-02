@@ -665,3 +665,31 @@ fehlende Ziele austragen. Bei Zugriffsfehlern oder neu belegten Pfaden
 den Eintrag offen lassen und Prüfdatum, Blocker und nächste Prüfung
 aktualisieren. Die Liste samt Kopf, parallele Ergänzungen, andere offene
 Einträge und benötigte Inventare, Quellabgleich- und Replay-Nachweise erhalten.
+
+### Gebundene Einzelentfernung im lokalen Tagesauftrag
+
+Bei einer Übergabe für den täglichen NETGRID-Auftrag die maschinenbezogenen
+Vorgaben im Hauptcheckout unter `docs/local/runbooks/netgrid-cleanup.md`
+beachten. Den Eintrag beim Abschluss an die ursprüngliche Windows-Identität
+binden. Der lokal installierte Stand von `scripts/cleanup-pending-deletions.ps1`
+prüft jeweils ein ausdrücklich genanntes Ziel. Der Auftrag vergleicht zuvor
+die installierte Version mit der freigegebenen SHA256. Änderungen am Quelltext
+aktualisieren weder die Installation noch deren Freigabe.
+
+Die versionierte PowerShell-Datei ist eine Vorlage. Für die lokale Kopie
+ausschließlich den wörtlichen Platzhalter `%USERPROFILE%` durch den geprüften
+absoluten Windows-Profilpfad ersetzen. UTF-8 ohne BOM und LF verwenden.
+Die Vorlage selbst erlaubt keine absoluten Löschziele. Vor dem Einsatz
+den erzeugten Stand gegen die lokal hinterlegte SHA256 prüfen.
+
+Bei geeigneten leeren, abgemeldeten Worktree-Resten, leeren temporären
+Jobordnern und SHA256-gebundenen temporären Hilfsdateien liefert die Vorschau
+mit `-Target` die Identität und einen Prüfwert. Erst nach den vollständigen
+Einzelprüfungen im Tagesauftrag denselben Eintrag mit `-Execute -ReviewHash`
+verwenden. Der Windows-Aufruf entfernt nur das geprüfte Objekt über sein
+offenes Handle. Die gesonderte Ergebnisprüfung und die Pflege der Liste
+verbleiben beim Auftrag. Bei einer Ablehnung erhalten. Für andere Fälle
+gelten die jeweiligen bisherigen Verfahren.
+
+Gezielte Windows-Prüfung mit `scripts/test-cleanup-pending-deletions.ps1`.
+Sie verwendet eine eigene Liste, synthetische Reste und temporäre Pfade.
