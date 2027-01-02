@@ -986,49 +986,55 @@ Quellabwurf und Bereinigung sollen ihn in unverändertem Kontext gemeinsam
 nutzen. Die Prüfung des konkreten Gruppenschritts bleibt eigenständig.
 
 
-### CHR-05a.5c – Einmaliger Suchbeleg und Bereinigung erklärter Folgen
+### CHR-05a.5c – Suchbeleg und Bereinigung erklärter Folgen
 
-Die Einzelansicht verwendet die einmal streng gelesenen lokalen Fakten
-für Titel, Installationspreis und Quellabwurf sowie für die Entfernung
-der erklärten Angaben. Die Frageauflösung verwendet denselben bereits
-geprüften lokalen Beleg aus der bestehenden ereignisgebundenen Auswertung.
-Shared liefert nur das identische öffentliche Ereignis derselben gültigen
-Revision; die Gruppenformatierung prüft weiterhin ihren konkreten
-`step.part`. Abweichende Sicht, Sprache oder Katalogauswertung bleiben
-getrennt. Ein beschädigter Effektbezug beansprucht keinen Quellabwurf als bereits
-erklärte Folge.
+Die Einzelansicht verwendet denselben streng gelesenen Suchbeleg für
+Titel, Preis, Quellabwurf und Bereinigung. Die Frageauflösung nutzt den
+lokalen Beleg der aktuellen Projektion. Alle vier Zugriffe erfolgen mit
+dem ursprünglichen Ereignisobjekt. Eine leere Belegmenge ist nur für ein
+gebundenes Ereignis gültig. Mehrdeutige IDs und veraltete Revisionen
+scheitern bereits in Shared. Der Gruppenschritt prüft sein eigenes
+`step.part`. Beschädigte Effektlisten beanspruchen keinen Quellabwurf.
 
-Die temporär instrumentierte native Gegenprobe in EN maß für jede
-der drei Sichten in der Suchöffnung einen Rückgang von sechs auf eine
-lokale Belegauswertung, beim Auflösen der drei Suchschritte von zwei
-auf eine Auswertung pro Ereignis. Die strenge Prüfung des konkreten Gruppenschritts
-ist weiterhin eigenständig. Sechs identische Bereinigungsblöcke sind
-durch einen gemeinsamen Baustein ersetzt: Suchbeleg, Inspektion,
-Stackvorlage, gewählte Offenlegung, direkte Stack-Installation und
-Agenda-Bereinigung. Die Entscheidung über beanspruchte Felder verbleibt
-beim jeweiligen Verbraucher. Fehlende, abweichende und gleiche Werte
-einschließlich null Credits und `false` bleiben fachlich unterschieden;
-Archives und temporäre Programme behalten die eigene Bereinigung.
+Suche, Inspektion, Stackvorlage, gewählte Offenlegung, direkte
+Stack-Installation und Agenda-Bereinigung verwenden dieselbe Funktion
+für wertgleiche Anzeigekopien. Jeder Verbraucher bestimmt weiterhin die
+erklärten Felder. Fehlende und abweichende Werte bleiben von null Credits
+und `false` unterscheidbar. Archives und temporäre Programme behalten
+ihre abweichende Behandlung.
 
-Die zusätzliche native Kombination des Ersatzteilkatalogs (Pool 3)
-findet 351 und 668, mischt und bietet nur die bezahlbare 668 an.
-Installation kostet zwei Credits, 351 bleibt in der Hand, Pool null.
-Der Endhash des Replays stimmt. Die drei Sichten in DE/EN/FR zeigen
-die unabhängigen Fakten einschließlich Schnitt, kontrollierter Lücke,
-gültiger Revision und Diagnose bei tatsächlich fehlendem Titel.
-Keine zusätzliche Darstellung oder Übersetzung. Dot: 27 gezielte
-Webfälle; lokale Abnahme noch offen.
+Beim Ersatzteilkatalog mit drei Credits kostet die Suche einen Credit.
+Von 351 und 668 ist nur 668 bezahlbar. Nach einer Mischung und der
+Installation für zwei Credits bleibt 351 auf der Hand, der Pool ist leer.
+Die Kombination benötigt keinen neuen Ausgabezweig und keine Übersetzung.
+Geprüft sind beide Spielseiten und Beobachter in DE/EN/FR, Replay-Endhash,
+Ausschnitt, Lücke, gültige Revision und fehlender Titel. Dot belegte
+27 gezielte Fälle. Die drei Sprachfälle der Gegenprobe bestanden nach
+der Korrektur bei Dot und lokal. Zehn identische TS2345 in unveränderten
+Webdateien auf Basis und Erstfassung wurden separat erfasst.
 
-| Vergleich | Modell (138 Dateien) | Panel | Summe |
-| --- | ---: | ---: | ---: |
-| Rückbaubeginn `ae5d873` | 28.298 | 1.044 | 29.342 |
-| `f8ee04e396` | 28.343 | 1.034 | 29.377 |
-| Paketbasis `75db9fa89b` | 28.305 | 1.034 | 29.339 |
-| Dot-Kandidat | 28.293 | 1.034 | 29.327 |
+Die instrumentierte EN-Gegenprobe zeigt für alle drei Sichten einen
+Rückgang der lokalen Belegauswertungen von sechs auf eine je Suchöffnung
+und von zwei auf eine pro Ereignis der Projektion. Eine Laufzeitmessung
+steht damit aus.
 
-N1 stellt den direkten Zugriff auf die bereits gebundenen lokalen Claims
-wieder her. Die vier Aufrufer verwenden die Originalobjekte derselben
-Projektion; leere gebundene Claims bleiben von einer fehlenden Bindung
-unterschieden. Die gemessenen Auswertungszahlen bleiben unverändert.
-Drei Produktpfade verlieren zwölf Zeilen und 430 Bytes. Keine Änderung
-an Panel, Engine, Shared, Sprachkatalogen oder Karten. Kein Laufzeitversprechen.
+| Vergleich | Modell (138 Dateien) | Panel | Summe | Bytes |
+| --- | ---: | ---: | ---: | ---: |
+| Rückbaubeginn `ae5d873` | 28.298 | 1.044 | 29.342 | 1.189.924 |
+| Letzte reguläre Prüfung `f8ee04e396` | 28.343 | 1.034 | 29.377 | 1.186.641 |
+| Paketbasis `75db9fa89b` | 28.305 | 1.034 | 29.339 | 1.184.333 |
+| Abgenommen `8bebfcbdcf` | 28.293 | 1.034 | 29.327 | 1.183.903 |
+
+Drei Produktdateien verlieren zusammen zwölf Zeilen und 430 Bytes.
+Zwei Testdateien wachsen um 135 Zeilen. Panel, Engine, Shared, Hilfen,
+Karten und Sprachkataloge bleiben unverändert. Gegenüber dem ursprünglichen
+Modell mit 25.677 Zeilen verbleiben 2.616 zusätzliche Zeilen.
+
+Die unabhängige Architekturprüfung bestätigt die gemeinsame Verwendung
+bei drei Installationspfaden, fünf Registrierungen und sechs Bereinigungen.
+Vor dem Familienwechsel bleibt eine Mehrfachauswertung zu klären.
+Die lokale Inspektionsdiagnose in `sequence-presentation.ts` liest
+denselben Beleg bis zu dreimal. Bei Inspektion und Stackvorlage prüfen
+Primärzuordnung und Ergebnisliste denselben akzeptierten Schritt erneut.
+Die nächste Gegenprüfung trennt diese Aufrufe von der eigenständigen
+Prüfung der Gruppenbindung in Shared.
