@@ -35,6 +35,88 @@ export function applyPublicRunPaymentContext(
   }
 }
 
+/** Bind the result to the previous native window, also when refusal cleaned up the run. */
+export function applyPostPassPaymentDecision(
+  before: GameState, state: GameState, action: RunPaymentAction, context: Record<string, unknown>,
+): void {
+  if (action.type !== "continue_run" || action.side !== "runner") return;
+  const p = action.payload;
+  const run = before.run;
+  const fort = p?.fortRunWindowAbility === "runner_pay_or_end_run_after_passing_ice_on_this_fort";
+  const strength = p?.postPassFutureStrengthAbility === "cancel_future_ice_strength_bonus";
+  const receipts = action.runCreditPayments?.filter(payment =>
+    payment.purpose === "postPassFortTax" || payment.purpose === "postPassFutureStrength") ?? [];
+  if (!fort && !strength) {
+    if (receipts.length) throw Error("public_post_pass_decision_unbound");
+    return;
+  }
+  if (!run || fort === strength) throw Error("public_post_pass_decision_unbound");
+  const pending = fort ? run.postPassPayOrEndRun : run.postPassCancellableFutureIceStrength;
+  if (!pending) throw Error("public_post_pass_decision_unbound");
+  const kind = fort ? "postPassFortTax" : "postPassFutureStrength";
+  const decision = p?.decision;
+  const opening = p?.runnerCostPenaltySupportWindowOpened === true;
+  const paid = decision === "pay" && !opening;
+  const credits = paid ? p?.paidCredits : 0;
+  if (typeof credits !== "number" || !Number.isSafeInteger(credits) || credits < 0 ||
+      (opening && decision !== "pay") ||
+      (!paid && !opening && decision !== (fort ? "end_run" : "continue")) ||
+      receipts.length !== (credits > 0 ? 1 : 0) ||
+      receipts.some(receipt => receipt.purpose !== kind || !("runId" in receipt) || receipt.runId !== run.runId || receipt.amount !== credits) ||
+      (state.run?.runId !== run.runId && (strength || paid || opening)))
+    throw Error("public_post_pass_payment_unbound");
+  const common = { runId: run.runId, serverId: pending.serverId, paidCredits: credits };
+  if (fort && "sourceDefinitionIds" in pending) {
+    const ending = !opening && !paid && state.run !== undefined;
+    const cleanup = state.pendingRunEndTrashContinuation;
+    const window = state.eventModificationWindow;
+    const imminent = state.imminentEvent;
+    const suspended = state.pendingRunEndCreditRewards?.suspendedChoice;
+    const gain = state.pendingCorpCreditGainReplacement;
+    const choice = suspended ?? state.pendingChoice;
+    if ((ending && (state.run?.runId !== run.runId ||
+        before.pendingRunEndTrashContinuation !== undefined || before.eventModificationWindow !== undefined ||
+        cleanup?.runId !== run.runId || !cleanup.activeSourceCardId ||
+        !window || window.side !== "runner" || window.kind !== "prevent" || window.eventType !== "runner_installed_trash" ||
+        window.windowId !== state.stateVersion || window.createdAtStateVersion !== window.windowId ||
+        imminent?.eventId !== window.eventId || imminent.modificationWindowId !== window.windowId ||
+        imminent.payload.targetCardIds !== cleanup.activeSourceCardId ||
+        p?.eventModificationWindowOpened !== true || p.eventModificationWindowId !== window.windowId ||
+        choice?.choiceId !== `v120_choice_${window.windowId}` ||
+        choice.side !== window.side || choice.source !== `v120.event_modification.${window.kind}` ||
+        choice.stateVersion !== window.createdAtStateVersion ||
+        (suspended && (before.pendingRunEndCreditRewards !== undefined || before.pendingCorpCreditGainReplacement !== undefined ||
+          gain?.sourceKind !== "run_effect" || gain.sourceReason !== "unsuccessful_run" ||
+          gain.runId !== run.runId || gain.serverId !== pending.serverId ||
+          state.activeSide !== "corp" || state.pendingChoice?.side !== "corp")))) ||
+        (paid && (credits <= 0 || credits !== Math.max(0, Math.floor(pending.amount)))) ||
+        (opening !== Boolean(state.run?.postPassPayOrEndRun)))
+      throw Error("public_post_pass_fort_outcome_unbound");
+    context.postPassPaymentDecision = {
+      ...common, kind: "postPassFortTax", causeDefinitionIds: [...pending.sourceDefinitionIds].sort((a,b)=>a-b),
+      outcome: opening ? "pending" : paid ? "continued" : ending ? "ending" : "ended",
+    } satisfies PublicEventPayload["postPassPaymentDecision"];
+    context.fortRunWindowAbility = p!.fortRunWindowAbility;
+    context.decision = decision;
+    if (!opening) context.paidCredits = credits;
+    context.serverId = pending.serverId;
+    context.serverLabel = publicServerLabel(state, pending.serverId);
+    if (ending) {
+      delete context.runDestination;
+      delete context.runDestinationIcePosition;
+    }
+  } else if (strength && "sourceDefinitionId" in pending) {
+    if ((paid && credits !== Math.max(0, Math.floor(pending.paymentAmount))) ||
+        opening !== Boolean(state.run?.postPassCancellableFutureIceStrength) ||
+        state.run?.futureEncounterIceStrengthBonus !== Math.max(0, Math.floor(run.futureEncounterIceStrengthBonus ?? 0) - (paid ? Math.max(0, Math.floor(pending.amount)) : 0)))
+      throw Error("public_post_pass_strength_outcome_unbound");
+    context.postPassPaymentDecision = {
+      ...common, kind: "postPassFutureStrength", causeDefinitionIds: [pending.sourceDefinitionId],
+      outcome: opening ? "pending" : paid ? "prevented" : "allowed", strength: pending.amount,
+    } satisfies PublicEventPayload["postPassPaymentDecision"];
+  } else throw Error("public_post_pass_decision_unbound");
+}
+
 export function applyPublicRunStartAndAccessContext(
   state: GameState,
   legalAction: LegalAction & Pick<PublicEventPayload, "runStartReorderWindow" | "runStartReorder">,

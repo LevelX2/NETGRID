@@ -1,3 +1,4 @@
+import { applyPostPassPaymentDecision } from "./public-run-context";
 import { actionCreditCost } from "../../mechanics/action-cost";
 import { takeDamageLosses } from "../damage/damage-losses";
 import {
@@ -149,6 +150,7 @@ export function buildEventWithHost(
     legalAction,
     host.publicContext.deps,
   );
+  applyPostPassPaymentDecision(previousState, state, legalAction, actionContext);
   const subroutinePayments = legalAction.runCreditPayments?.filter(payment => payment.purpose === "subroutine");
   if (subroutinePayments?.length) {
     const runId = previousState.run?.runId;

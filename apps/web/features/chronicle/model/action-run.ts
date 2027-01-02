@@ -284,47 +284,6 @@ export function describeContinueRun(facts: EventFacts, item: EventDraft): void {
     return;
   }
   if (
-    stringValue(payload.postPassFutureStrengthAbility) ===
-    "cancel_future_ice_strength_bonus"
-  ) {
-    const source =
-      titleForDefinitionId(sourceDefinitionId) ??
-      sourceTitle ??
-      item.cardTitle ??
-      "Coyote";
-    const decision = stringValue(payload.decision);
-    const paymentAmount =
-      numberValue(payload.paidCredits) ??
-      numberValue(payload.paymentAmount) ??
-      0;
-    const strengthBonusAmount = numberValue(payload.strengthBonusAmount) ?? 1;
-    item.category = "run";
-    item.importance = "important";
-    item.visibility = "public";
-    item.cardDefinitionId = item.cardDefinitionId ?? sourceDefinitionId;
-    item.cardTitle = source;
-    if (decision === "pay") {
-      item.title = phrase(
-        subject,
-        `${creditText(paymentAmount)} beim Passieren von ${source} bezahlt`,
-      );
-      item.description = `Der +${strengthBonusAmount}-Stärke-Bonus von ${source} für alle weiteren ICE in diesem Run wurde verhindert.`;
-      item.chips.push(
-        source,
-        `${paymentAmount} ${creditLabel(paymentAmount)} bezahlt`,
-        "Folge-ICE-Bonus verhindert",
-      );
-      return;
-    }
-    item.title = phrase(
-      subject,
-      `den Stärke-Bonus von ${source} für spätere ICE zugelassen`,
-    );
-    item.description = `Alle weiteren ICE werden in diesem Run mit +${strengthBonusAmount} Stärke begegnet.`;
-    item.chips.push(source, `+${strengthBonusAmount} Stärke`, "Weitere ICE");
-    return;
-  }
-  if (
     stringValue(payload.corpPostPassIceAbility) === "return_passed_ice_to_hq"
   ) {
     const passedIceDefinitionId = cardDefinitionIdValue(

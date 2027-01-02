@@ -828,6 +828,7 @@ function resolvePostPassPayOrEndRun(
       amount,
       undefined,
       legalAction,
+      { action: legalAction, purpose: "postPassFortTax" },
     );
     if (payment.handled && payment.paid === false)
       return {
@@ -904,6 +905,7 @@ function resolvePostPassCancellableFutureStrength(
       amount,
       undefined,
       legalAction,
+      { action: legalAction, purpose: "postPassFutureStrength" },
     );
     if (payment.handled && payment.paid === false)
       return { handled: true, runContinues: false, stateChanged: true };

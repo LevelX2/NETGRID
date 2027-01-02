@@ -24,6 +24,7 @@ import en from "../../messages/en.json";
 import fr from "../../messages/fr.json";
 
 const messages = { de, en, fr };
+const postPassPresentations = { 74: { title: "Coyote" }, 128: { title: "Rasmin Bridger" }, 210: { title: "Bank" }, 583: { title: "Tokyo-Chiba Infighting" }, 35: { title: "Rent-I-Con" }, 541: { title: "Investment Firm" } };
 const presentations = { 642: { title: "Sibyl" }, 659: { title: "Iris" }, 210: { title: "Bank" }, 223: { title: "Cloak" } };
 const viewers = ["runner", "corp", "observer"] as const;
 const publicEvent = (e: GameEvent, side: typeof viewers[number]) =>
@@ -327,4 +328,188 @@ it("renders actual modal payment only after the funded Iris choice and never on 
       }
     }
   }
+});
+
+describe("post-pass payment decisions in the chronicle", () => {
+  it("renders both paid and refused post-pass decisions from settled sources only", () => {
+    // Byte-for-byte public event data captured from the named native Rasmin
+    // case (state versions 5→6); the extra fixtures below are controlled.
+    const nativeCombined = {"eventId":7,"type":"continue_run","stateVersionBefore":5,"stateVersionAfter":6,"turnSerial":1,"visibilityClass":"private_to_side","publicPayload":{"actor":"runner","actionType":"continue_run","label":"Run beenden","serverLabel":"Remote 1","result":"continued","serverId":"r1","unsuccessfulRunCorpCreditBonus":true,"corpCreditsGained":2,"corpCreditsAfter":12,"paidCredits":0,"endedRun":true,"sourceDefinitionId":583,"sourceDefinitionIds":"128","runPhase":"movement","eventModificationWindowOpened":true,"eventModificationKind":"prevent","eventModificationWindowId":6,"imminentEventId":"imminent_runner_trash_6","imminentEventType":"runner_installed_trash","affectedSide":"runner","redactedKind":"event_modification","trashPreventionTargetCount":1,"trashPreventionTargetDefinitionIds":"35","postPassPaymentDecision":{"runId":4,"serverId":"r1","paidCredits":0,"kind":"postPassFortTax","causeDefinitionIds":[128],"outcome":"ending"},"fortRunWindowAbility":"runner_pay_or_end_run_after_passing_ice_on_this_fort","decision":"end_run","abilityFamily":"run-access","abilityId":"run_end_trash_used_breaker","amounts":{"paidCredits":0,"corpCreditsAfter":12},"targets":{"sourceDefinitionId":583,"serverLabel":"Remote 1","redactedKind":"event_modification"},"visibility":{"class":"private_to_side","redactedKind":"event_modification"},"creditChanges":[{"side":"corp","before":10,"after":12}],"resolvedEffects":[{"effectId":0,"kind":"gain_credits","visibility":"public","side":"corp","amount":2,"reason":"unsuccessful_run","sourceCardInstanceId":"installed-position-v2:3","sourceDefinitionId":583,"sourceTitle":"Tokyo-Chiba Infighting","serverId":"r1","serverLabel":"Remote 1"}]}} as PublicGameEvent;
+    const nativeDebt = {"eventId":7,"type":"continue_run","stateVersionBefore":5,"stateVersionAfter":6,"turnSerial":1,"visibilityClass":"private_to_side","publicPayload":{"actor":"runner","actionType":"continue_run","label":"Run beenden","serverLabel":"Remote 1","result":"continued","serverId":"r1","unsuccessfulRunCorpCreditBonus":true,"corpCreditsGained":0,"corpCreditsAfter":10,"paidCredits":0,"endedRun":true,"sourceDefinitionId":583,"sourceDefinitionIds":"128","runPhase":"movement","eventModificationWindowOpened":true,"eventModificationKind":"prevent","eventModificationWindowId":6,"imminentEventId":"imminent_runner_trash_6","imminentEventType":"runner_installed_trash","affectedSide":"runner","redactedKind":"event_modification","trashPreventionTargetCount":1,"trashPreventionTargetDefinitionIds":"35","postPassPaymentDecision":{"runId":4,"serverId":"r1","paidCredits":0,"kind":"postPassFortTax","causeDefinitionIds":[128],"outcome":"ending"},"fortRunWindowAbility":"runner_pay_or_end_run_after_passing_ice_on_this_fort","decision":"end_run","abilityFamily":"run-access","abilityId":"run_end_trash_used_breaker","amounts":{"paidCredits":0,"corpCreditsAfter":10},"targets":{"sourceDefinitionId":583,"serverLabel":"Remote 1","redactedKind":"event_modification"},"visibility":{"class":"private_to_side","redactedKind":"event_modification"},"resolvedEffects":[{"effectId":0,"kind":"gain_credits","visibility":"public","side":"corp","amount":0,"reason":"unsuccessful_run","sourceCardInstanceId":"installed-position-v2:3","sourceDefinitionId":583,"sourceTitle":"Tokyo-Chiba Infighting","serverId":"r1","serverLabel":"Remote 1"}]}} as PublicGameEvent;
+    const nativeAllocation = {"eventId":7,"type":"continue_run","stateVersionBefore":5,"stateVersionAfter":6,"turnSerial":1,"visibilityClass":"private_to_side","publicPayload":{"actor":"runner","actionType":"continue_run","label":"Run beenden","serverLabel":"Remote 1","result":"continued","serverId":"r1","paidCredits":0,"endedRun":true,"sourceDefinitionId":128,"sourceDefinitionIds":"128","runPhase":"movement","eventModificationWindowOpened":true,"eventModificationKind":"prevent","eventModificationWindowId":6,"imminentEventId":"imminent_runner_trash_6","imminentEventType":"runner_installed_trash","affectedSide":"runner","redactedKind":"event_modification","trashPreventionTargetCount":1,"trashPreventionTargetDefinitionIds":"35","postPassPaymentDecision":{"runId":4,"serverId":"r1","paidCredits":0,"kind":"postPassFortTax","causeDefinitionIds":[128],"outcome":"ending"},"fortRunWindowAbility":"runner_pay_or_end_run_after_passing_ice_on_this_fort","decision":"end_run","creditGainReplacement":{"opened":{"choiceId":"investment_firm_credit_gain_6","requestedCredits":2,"reason":"unsuccessful_run","serverId":"r1","serverLabel":"Remote 1","sourceCardInstanceId":"installed-position-v2:3","sourceDefinitionId":583}},"chronicleParts":[{"originStateVersion":6,"startId":0,"step":0,"owner":"corp","sourceDefinitionId":583,"status":"open","receipt":{"kind":"creditGainOpened"}}],"abilityFamily":"run-access","abilityId":"run_end_trash_used_breaker","amounts":{"paidCredits":0},"targets":{"sourceDefinitionId":128,"serverLabel":"Remote 1","redactedKind":"event_modification"},"visibility":{"class":"private_to_side","redactedKind":"event_modification"}}} as PublicGameEvent;
+    for (const locale of languages) for (const side of viewers) {
+      const t = translator(locale);
+      const context = { translate: t, cardPresentationsById: postPassPresentations, runPayments: new RunPaymentScope() };
+      for (const [native, expectedGain] of [[nativeCombined, 2], [nativeDebt, 0]] as const) {
+        const item = formatChronicleEvent(native, side, context);
+        const effects = formatChronicleEffectItems(native, side, postPassPresentations, t, { ...context, eventItemSuppressed: false });
+        expect(item.diagnostic).toBeUndefined();
+        expect(item.cardDefinitionId).toBe(128);
+        expect(item.chips).toContain("Rasmin Bridger");
+        expect(item.title).toContain("Rent-I-Con");
+        expect(item.title).not.toContain("Tokyo-Chiba Infighting");
+        expect(effects).toHaveLength(1);
+        expect(effects[0]!.title).toContain("Tokyo-Chiba Infighting");
+        expect(effects[0]!.title).toContain(String(expectedGain));
+        expect(publicChronicleCardDefinitionIds(native)).toEqual(expect.arrayContaining([128,583,35]));
+      }
+      const allocated = formatChronicleEvent(nativeAllocation, side, context);
+      expect(allocated.diagnostic).toBeUndefined();
+      expect(allocated.cardDefinitionId).toBe(128);
+      expect(allocated.chips).toContain("Rasmin Bridger");
+      expect(allocated.title).toContain("Rent-I-Con");
+      expect(allocated.title).toContain("Tokyo-Chiba Infighting");
+      expect(allocated.title).toContain("Investment Firm");
+      expect(formatChronicleEffectItems(nativeAllocation, side, postPassPresentations, t, { ...context, eventItemSuppressed: false })).toEqual([]);
+      expect(publicChronicleCardDefinitionIds(nativeAllocation)).toEqual(expect.arrayContaining([128,35,541,583]));
+    }
+    // Controlled public-event variants. Native pay/refusal and replay are
+    // tested separately in the two existing Proteus Engine cases.
+    for (const kind of ["postPassFortTax", "postPassFutureStrength"] as const) {
+      const fort = kind === "postPassFortTax";
+      const cause = fort ? 128 : 74;
+      const decision = { kind, runId: 4, serverId: "rd", causeDefinitionIds: fort ? [128,128] : [74],
+        outcome: fort ? "continued" : "prevented", paidCredits: 2, ...(fort ? {} : { strength: 1 }) };
+      const receipt = { purpose: kind, runId: 4, amount: 2, poolCredits: 1, hiddenHostedCredits: 0,
+        temporaryCredits: 1, badPublicityCredits: 0, reserves: [] };
+      const event = { eventId: 9, stateVersionBefore: 8, stateVersionAfter: 9, type: "continue_run",
+        publicPayload: { actor: "runner", actionType: "continue_run", label: "continue_run",
+          serverId: "rd", serverLabel: "R&D", result: "continued", sourceDefinitionId: cause,
+          decision: "pay", paidCredits: 2, paymentAmount: 2,
+          ...(fort ? { fortRunWindowAbility: "runner_pay_or_end_run_after_passing_ice_on_this_fort" } :
+            { postPassFutureStrengthAbility: "cancel_future_ice_strength_bonus", strengthBonusAmount: 1,
+              futureEncounterIceStrengthBonus: 0 }),
+          postPassPaymentDecision: decision, runCreditPayments: [receipt] } } as PublicGameEvent;
+      for (const locale of languages) for (const side of viewers) {
+        const t = translator(locale);
+        const context = { translate: t, cardPresentationsById: postPassPresentations, runPayments: new RunPaymentScope() };
+        const item = formatChronicleEvent(event, side, context);
+        const effects = formatChronicleEffectItems(event, side, postPassPresentations, t, { ...context, eventItemSuppressed: false });
+        expect(item.diagnostic).toBeUndefined();
+        expect(item.title).toContain(fort ? "2 × Rasmin Bridger" : "Coyote");
+        const outcomeWords = {
+          de: [fort ? "der Run läuft weiter" : "+1 Stärke für spätere ICE in diesem Run verhindert", fort ? "der Run endet" : "+1 Stärke", "Finanzierung"],
+          en: [fort ? "the run continues" : "preventing +1 strength for later ICE", fort ? "the run ends" : "later ICE gain +1 strength", "opened funding"],
+          fr: [fort ? "le piratage continue" : "empêchant le bonus de +1", fort ? "le piratage prend fin" : "+1", "financement"],
+        }[locale];
+        expect(item.title).toContain(outcomeWords[0]);
+        expect(item.title).toContain(t("event.breakerPaymentPool", { amount: 1 }));
+        expect(item.title).toContain(t("event.breakerPaymentTemporary", { amount: 1 }));
+        expect(effects).toEqual([]);
+        expect(publicChronicleCardDefinitionIds(event)).toContain(cause);
+        const refused = structuredClone(event);
+        refused.publicPayload.postPassPaymentDecision = { ...refused.publicPayload.postPassPaymentDecision!,
+          outcome: fort ? "ended" : "allowed", paidCredits: 0 } as NonNullable<PublicGameEvent["publicPayload"]["postPassPaymentDecision"]>;
+        refused.publicPayload.decision = fort ? "end_run" : "continue";
+        refused.publicPayload.result = fort ? "ended" : "continued";
+        refused.publicPayload.paidCredits = 0;
+        delete refused.publicPayload.runCreditPayments;
+        if (!fort) refused.publicPayload.futureEncounterIceStrengthBonus = 1;
+        const refusal = formatChronicleEvent(refused, side, context);
+        expect(refusal.diagnostic).toBeUndefined();
+        expect(refusal.title).toContain(outcomeWords[1]);
+        expect(refusal.title).not.toContain(t("event.breakerPaymentTemporary", { amount: 1 }));
+        const pending = structuredClone(event);
+        pending.publicPayload.postPassPaymentDecision = { ...pending.publicPayload.postPassPaymentDecision!,
+          outcome: "pending", paidCredits: 0 };
+        pending.publicPayload.runnerCostPenaltySupportWindowOpened = true;
+        pending.publicPayload.runnerCostPenaltySupportWindowId = 9;
+        delete pending.publicPayload.paidCredits;
+        delete pending.publicPayload.runCreditPayments;
+        delete pending.publicPayload.futureEncounterIceStrengthBonus;
+        const offered = formatChronicleEvent(pending, side, context);
+        expect(offered.diagnostic).toBeUndefined();
+        expect(offered.title).toContain(outcomeWords[2]);
+        expect(offered.title).not.toContain(t("event.breakerPaymentTemporary", { amount: 1 }));
+        // Controlled variants mirror the two native refusal payloads from
+        // the named Rasmin engine case, with the original synthetic event ID.
+        if (fort) {
+          const closing = structuredClone(refused);
+          Object.assign(closing.publicPayload, {
+            postPassPaymentDecision: { ...closing.publicPayload.postPassPaymentDecision!, outcome: "ending" },
+            sourceDefinitionIds: "128,128", endedRun: true, result: "continued",
+            eventModificationWindowOpened: true, eventModificationKind: "prevent",
+            eventModificationWindowId: 9, imminentEventId: "imminent_runner_trash_9",
+            imminentEventType: "runner_installed_trash", affectedSide: "runner",
+            trashPreventionTargetCount: 1, trashPreventionTargetDefinitionIds: "35",
+            redactedKind: "event_modification", abilityFamily: "run-access", abilityId: "run_end_trash_used_breaker",
+            amounts: { paidCredits: 0 }, targets: { sourceDefinitionId: 128, redactedKind: "event_modification" },
+          });
+          const closingItem = formatChronicleEvent(closing, side, context);
+          expect(closingItem.diagnostic).toBeUndefined();
+          expect(closingItem.title).toContain({de:"Runende eingeleitet",en:"run ending initiated",fr:"fin du piratage engagée"}[locale]);
+          expect(closingItem.title).not.toContain(outcomeWords[0]);
+          expect(closingItem.title).toContain("Rent-I-Con");
+          expect(closingItem.cardDefinitionId).toBe(128);
+          expect(closingItem.chips).toContain("2 × Rasmin Bridger");
+          expect(publicChronicleCardDefinitionIds(closing)).toContain(128);
+          const awarded = structuredClone(refused);
+          Object.assign(awarded.publicPayload, {
+            sourceDefinitionId: 583, sourceDefinitionIds: "128,128",
+            unsuccessfulRunCorpCreditBonus: true, corpCreditsGained: 2, corpCreditsAfter: 12, endedRun: true,
+            targets: { sourceDefinitionId: 583 }, amounts: { paidCredits: 0, corpCreditsAfter: 12 },
+            resolvedEffects: [{ effectId: 0, kind: "gain_credits", visibility: "public", side: "corp",
+              amount: 2, reason: "unsuccessful_run", sourceDefinitionId: 583, sourceTitle: "Tokyo-Chiba Infighting", serverId: "rd" }],
+          });
+          const awardedItem = formatChronicleEvent(awarded, side, context);
+          expect(awardedItem.diagnostic).toBeUndefined();
+          expect(awardedItem.title).toContain("2 × Rasmin Bridger");
+          expect(awardedItem.cardDefinitionId).toBe(128);
+          expect(awardedItem.cardTitle).toBe("Rasmin Bridger");
+          expect(awardedItem.chips).not.toContain("Tokyo-Chiba Infighting");
+          const awardedEffects = formatChronicleEffectItems(awarded, side, postPassPresentations, t, { ...context, eventItemSuppressed: false });
+          expect(awardedEffects).toHaveLength(1);
+          expect(awardedEffects[0]!.title).toContain("Tokyo-Chiba Infighting");
+          expect(awardedEffects[0]!.title).toContain("2");
+          expect(publicChronicleCardDefinitionIds(awarded)).toEqual(expect.arrayContaining([128,583]));
+          for (const bad of [
+            { ...closing, publicPayload: { ...closing.publicPayload, eventModificationWindowOpened: false } },
+            { ...closing, publicPayload: { ...closing.publicPayload, eventModificationWindowId: 8 } },
+            { ...closing, publicPayload: { ...closing.publicPayload, imminentEventId: "imminent_runner_trash_8" } },
+            { ...awarded, publicPayload: { ...awarded.publicPayload, resolvedEffects: [] } },
+            { ...awarded, publicPayload: { ...awarded.publicPayload, sourceDefinitionIds: undefined, postPassPaymentDecision: { ...awarded.publicPayload.postPassPaymentDecision!, causeDefinitionIds: [589] } } },
+            { ...awarded, publicPayload: { ...awarded.publicPayload, resolvedEffects: [{ ...awarded.publicPayload.resolvedEffects![0]!, amount: 3 }] } },
+            { ...event, publicPayload: { ...event.publicPayload, paidCredits: 0, postPassPaymentDecision: { ...event.publicPayload.postPassPaymentDecision!, paidCredits: 0 }, runCreditPayments: undefined } },
+            { ...pending, publicPayload: { ...pending.publicPayload, runnerCostPenaltySupportWindowId: 8 } },
+            { ...pending, stateVersionBefore: 7 },
+            { ...event, publicPayload: { ...event.publicPayload, targets: { corpPostPassIceAbility: "return_passed_ice_to_hq" } } },
+            { ...event, publicPayload: { ...event.publicPayload, amounts: { sourceDefinitionId: 589 } } },
+            { ...event, publicPayload: { ...event.publicPayload, sourceDefinitionIds: "128,589" } },
+            { ...event, publicPayload: { ...event.publicPayload, sourceDefinitionIds: "128,0128" } },
+            { ...event, publicPayload: { ...event.publicPayload, targets: { sourceDefinitionIds: "128" } } },
+          ] as PublicGameEvent[]) {
+            expect(formatChronicleEvent(bad, side, context)).toMatchObject({ diagnostic: "post-pass-payment-invalid", visibility: "redacted" });
+            expect(publicChronicleCardDefinitionIds(bad)).toEqual([]);
+            expect(formatChronicleEffectItems(bad, side, postPassPresentations, t, { ...context, eventItemSuppressed: false })).toEqual([]);
+          }
+        }
+        const hosted = structuredClone(event);
+        hosted.publicPayload.runCreditPayments = [{ ...receipt, poolCredits: 0, temporaryCredits: 0,
+          hiddenHostedCredits: 1, reserves: [{ sourceDefinitionId: 210, amount: 1, remaining: 2, counterType: "recurring_credit" }] }];
+        const hostedItem = formatChronicleEvent(hosted, side, context);
+        expect(hostedItem.diagnostic).toBeUndefined();
+        expect(hostedItem.title).toContain(t("event.breakerPaymentHidden", { amount: 1 }));
+        expect(hostedItem.title).toContain("Bank");
+        expect(hostedItem.title).toContain(outcomeWords[0]);
+        const publicity = structuredClone(event);
+        publicity.publicPayload.runCreditPayments = [{ ...receipt, temporaryCredits: 0, badPublicityCredits: 1 }];
+        expect(formatChronicleEvent(publicity, side, context).title)
+          .toContain(t("event.breakerPaymentBadPublicity", { amount: 1 }));
+        const malformed = [
+          { ...event, publicPayload: { ...event.publicPayload, runCreditPayments: undefined } },
+          { ...event, publicPayload: { ...event.publicPayload, runCreditPayments: [receipt, receipt] } },
+          { ...event, publicPayload: { ...event.publicPayload, runCreditPayments: [{ ...receipt, runId: 3 }] } },
+          { ...event, publicPayload: { ...event.publicPayload, postPassPaymentDecision: undefined } },
+          { ...event, publicPayload: { ...event.publicPayload, passedIceDefinitionId: 589 } },
+          { ...event, publicPayload: { ...event.publicPayload, targets: { passedIceDefinitionId: 589 } } },
+          { ...event, publicPayload: { ...event.publicPayload, corpPostPassIceAbility: "return_passed_ice_to_hq" } },
+        ] as PublicGameEvent[];
+        for (const bad of malformed) {
+          expect(formatChronicleEvent(bad, side, context)).toMatchObject({ diagnostic: "post-pass-payment-invalid", visibility: "redacted" });
+          expect(publicChronicleCardDefinitionIds(bad)).toEqual([]);
+          expect(formatChronicleEffectItems(bad, side, postPassPresentations, t, { ...context, eventItemSuppressed: false })).toEqual([]);
+        }
+      }
+    }
+  });
 });

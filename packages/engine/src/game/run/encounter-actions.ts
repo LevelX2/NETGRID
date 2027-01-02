@@ -1179,7 +1179,10 @@ function postPassPayOrEndRunActions(
     sourceDefinitionIds: pending.sourceDefinitionIds.join(","),
     sourceCardIds: pending.sourceCardInstanceIds.join(","),
     passedIceId: pending.passedIceId,
-    passedIceDefinitionId: host.cards.definitionFor(pending.passedIceId).id,
+    ...(host.cards.cardInstanceFor(pending.passedIceId).faceup ||
+      host.cards.cardInstanceFor(pending.passedIceId).rezzed
+      ? { passedIceDefinitionId: host.cards.definitionFor(pending.passedIceId).id }
+      : {}),
     serverId: pending.serverId,
     ...(serverLabel ? { serverLabel } : {}),
     paymentAmount: amount,

@@ -419,9 +419,20 @@ export type PublicRunCreditPayment = {
       temporaryCredits: number;
       badPublicityCredits: number;
     } & (
-      | { purpose: "jackOut" | "encounterTax" }
+      | { purpose: "jackOut" | "encounterTax" | "postPassFortTax" | "postPassFutureStrength" }
       | { purpose: "subroutine"; sourceDefinitionId: CardDefinitionId; subroutineIndexes: number[] }
     )
+);
+
+/** Actual decision in a post-pass window, independent of the funding receipt. */
+export type PublicPostPassPaymentDecision = {
+  runId: RunId;
+  serverId: Exclude<ServerId, "new_remote">;
+  causeDefinitionIds: CardDefinitionId[];
+  paidCredits: number;
+} & (
+  | { kind: "postPassFortTax"; outcome: "pending" | "continued" | "ending" | "ended" }
+  | { kind: "postPassFutureStrength"; outcome: "pending" | "prevented" | "allowed"; strength: number }
 );
 
 export type PublicCreditGainWindow = {
@@ -577,6 +588,7 @@ export type PublicEventPayload = Partial<AccessProgress> & {
   paymentSupport?: { gainEffectId: number; paidCredits: number };
   /** Payment order within this event, independent of the action's actor. */
   runCreditPayments?: PublicRunCreditPayment[];
+  postPassPaymentDecision?: PublicPostPassPaymentDecision;
   /** Active run before a settled subroutine payment, even if the action ends it. */
   subroutinePaymentRunId?: RunId;
   breakCostReceipt?: PublicBreakCostReceipt;

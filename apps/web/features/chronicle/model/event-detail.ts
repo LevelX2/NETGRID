@@ -74,6 +74,7 @@ import {
 } from "./event-details/access";
 import {
   postPassDerezDetail,
+  postPassDecisionDetail,
   rezSubtypeDetail,
   rezAndTrashDetail,
   passIceProgramTrashDetail,
@@ -248,6 +249,11 @@ function drawTaxReactionDetail(facts: EventDetailContext): ChronicleDetail | und
 function baseEventDetail(
   facts: EventDetailContext,
 ): ChronicleDetail | undefined {
+  const postPass = postPassDecisionDetail(facts);
+  if (postPass) {
+    const prevention = preventionDetail(facts);
+    return appendEventDetail(postPass, prevention?.title ? { title: prevention.title } : undefined);
+  }
   if (facts.action === "jack_out") return passAndRunContinuationDetail(facts);
   let after: ChronicleDetail | undefined;
   for (const present of BASE_DETAIL_PRESENTERS) {
@@ -473,8 +479,11 @@ export function chronicleEventDetail(
     ...completionDraw,
     ...(!action?.title && ["repair_card", "install_card"].includes(facts.action) && { includeActionTitle: true }),
   });
+  const credit = creditDecisionDetail(facts);
+  // A run-end allocation may interrupt a post-pass refusal but owns only
+  // its own title, not the already bound cost causes or primary run chips.
   const primary = appendEventDetail(
-    appendEventDetail(withCompletionDraw, creditDecisionDetail(facts)),
+    appendEventDetail(withCompletionDraw, p.postPassPaymentDecision ? (credit?.title ? { title: credit.title } : undefined) : credit),
     automaticDamagePreventionDetail(facts),
   );
   const onRez =

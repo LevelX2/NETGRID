@@ -520,7 +520,7 @@ export function spendRunnerRunCredits(
   legalAction?: LegalAction,
   // Capture the result independently of eligibility for payment support.
   receipt?: { action: LegalAction } & (
-    | { purpose: "jackOut" | "encounterTax" }
+    | { purpose: "jackOut" | "encounterTax" | "postPassFortTax" | "postPassFutureStrength" }
     | Pick<Extract<PublicRunCreditPayment, { purpose: "subroutine" }>, "purpose" | "sourceDefinitionId" | "subroutineIndexes">
   ),
 ): RunnerRunCreditSpendResult {

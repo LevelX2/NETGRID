@@ -3,6 +3,7 @@ import {
   isRemoteServerId,
   isRunId,
   isRunnerPaymentWindowId,
+  isEventWindowId,
   isPublicResolvedGameEffectId,
   publicEventIdentity,
   type CardDefinitionId,
@@ -33,7 +34,7 @@ export function hasRunPaymentContext(event: PublicGameEvent) {
   const p = event.publicPayload;
   return (
     p.runCreditPayments !== undefined ||
-    hasSubroutinePaymentContext(event) ||
+    hasSubroutinePaymentContext(event) || hasPostPassPaymentContext(event) ||
     p.jackOutAvoidedProgramTrashDefinitionIds !== undefined ||
     ((p.actionType ?? event.type) === "jack_out" &&
       (p.jackOutAdditionalCost !== undefined ||
@@ -54,7 +55,7 @@ function amount(value: unknown, min = 0) {
 type RunPayment = RunnerReservePayment &
   (
     | { purpose: "startTax"; causeDefinitionIds: CardDefinitionId[] }
-    | { purpose: "jackOut" | "encounterTax"; runId: RunId }
+    | { purpose: "jackOut" | "encounterTax" | "postPassFortTax" | "postPassFutureStrength"; runId: RunId }
     | { purpose: "subroutine"; runId: RunId; sourceDefinitionId: CardDefinitionId; subroutineIndexes: number[] }
   );
 
@@ -185,11 +186,106 @@ function validateSubroutinePayments(event: PublicGameEvent, payments: Subroutine
   if (paid.size) throw Error("chronicle_subroutine_payment_missing");
 }
 
-/** Neutral diagnostic for a malformed payment, before exposing receipt card names. */
-export function subroutinePaymentProblem(event: PublicGameEvent, scope?: RunPaymentScope): boolean {
-  if (!hasSubroutinePaymentContext(event)) return false;
-  try { runCreditPayments(event, scope); return false; }
-  catch { return true; }
+const isPostPassPurpose = (purpose: unknown) =>
+  purpose === "postPassFortTax" || purpose === "postPassFutureStrength";
+
+function hasPostPassPaymentContext(event: PublicGameEvent) {
+  const p = event.publicPayload;
+  return p.postPassPaymentDecision !== undefined ||
+    p.fortRunWindowAbility === "runner_pay_or_end_run_after_passing_ice_on_this_fort" ||
+    p.postPassFutureStrengthAbility === "cancel_future_ice_strength_bonus" ||
+    (Array.isArray(p.runCreditPayments) && p.runCreditPayments.some(r => isPostPassPurpose(r?.purpose)));
+}
+
+/** Validate the native decision, not a quoted price or an inferred balance. */
+function validatePostPassPayment(event: PublicGameEvent, payments: readonly RunPayment[]) {
+  if (!hasPostPassPaymentContext(event)) return;
+  const p = event.publicPayload, d = p.postPassPaymentDecision;
+  const fort = d?.kind === "postPassFortTax";
+  const opening = d?.outcome === "pending";
+  const paid = d?.outcome === "continued" || d?.outcome === "prevented";
+  const ending = d?.outcome === "ending";
+  // A run-end reward owns its own source. The Fort's price causes come
+  // solely from the typed decision, even if the public action source changed.
+  const source = p.sourceDefinitionId;
+  const gain = fort && (ending || d?.outcome === "ended") && p.unsuccessfulRunCorpCreditBonus === true &&
+    Array.isArray(p.resolvedEffects) && p.resolvedEffects.some(effect =>
+      effect?.kind === "gain_credits" && effect.visibility === "public" &&
+      effect.side === "corp" && effect.reason === "unsuccessful_run" &&
+      effect.serverId === d.serverId && effect.sourceDefinitionId === source &&
+      typeof effect.amount === "number" && effect.amount === p.corpCreditsGained && Number.isSafeInteger(effect.amount) && effect.amount >= 0 &&
+      isPublicResolvedGameEffectId(effect.effectId) &&
+      p.resolvedEffects!.filter(row => row?.effectId === effect.effectId).length === 1);
+  // Compare only the actual single-source alias and cause list used by the
+  // existing generic card collector; a same-definition cause may recur.
+  const sourceAliases = [p.targets, p.amounts];
+  const causes = Array.isArray(d?.causeDefinitionIds) ? [...d.causeDefinitionIds].sort((a,b)=>a-b) : [];
+  const listedCauses = (value: unknown) => {
+    if (value === undefined) return true;
+    const ids = typeof value === "string" ? cardDefinitionIdsFromCsv(value) : value;
+    return Array.isArray(ids) &&
+      ids.length === causes.length && ids.every(isCardDefinitionId) &&
+      [...ids].sort((a,b)=>a-b).every((id,i)=>id === causes[i]);
+  };
+  const debit = payments.filter(r => isPostPassPurpose(r.purpose));
+  if (!d || (!fort && d.kind !== "postPassFutureStrength") ||
+      Object.keys(d).length !== (fort ? 6 : 7) ||
+      p.actor !== "runner" || event.type !== "continue_run" || p.actionType !== "continue_run" ||
+      p.corpPostPassIceAbility !== undefined || p.targets?.corpPostPassIceAbility !== undefined ||
+      p.passedIceId !== undefined || p.sourceCardIds !== undefined ||
+      p.targets?.passedIceId !== undefined || p.targets?.sourceCardIds !== undefined ||
+      p.targets?.passedIceDefinitionId !== undefined || p.amounts?.passedIceDefinitionId !== undefined ||
+      (p.passedIceDefinitionId !== undefined && (fort || p.passedIceDefinitionId !== p.sourceDefinitionId)) ||
+      ((opening || ending) && event.stateVersionAfter !== event.stateVersionBefore + 1) ||
+      (opening && (!isRunnerPaymentWindowId(p.runnerCostPenaltySupportWindowId) ||
+        p.runnerCostPenaltySupportWindowId !== event.stateVersionAfter)) ||
+      (ending && (p.endedRun !== true || p.eventModificationWindowOpened !== true ||
+        p.eventModificationKind !== "prevent" || p.imminentEventType !== "runner_installed_trash" ||
+        p.affectedSide !== "runner" || !isEventWindowId(p.eventModificationWindowId) ||
+        p.eventModificationWindowId !== event.stateVersionAfter ||
+        p.imminentEventId !== `imminent_runner_trash_${event.stateVersionAfter}` ||
+        p.runDestination !== undefined || p.runDestinationIcePosition !== undefined)) ||
+      !isRunId(d.runId) || d.serverId !== p.serverId ||
+      (d.serverId !== "hq" && d.serverId !== "rd" && d.serverId !== "archives" && !isRemoteServerId(d.serverId)) ||
+      !Array.isArray(d.causeDefinitionIds) || !d.causeDefinitionIds.length ||
+      !d.causeDefinitionIds.every(isCardDefinitionId) ||
+      !isCardDefinitionId(source) || (!d.causeDefinitionIds.includes(source) && (!gain || p.sourceDefinitionIds === undefined)) ||
+      !listedCauses(p.sourceDefinitionIds) ||
+      sourceAliases.some(alias => (alias?.sourceDefinitionId !== undefined && alias.sourceDefinitionId !== source) ||
+        !listedCauses(alias?.sourceDefinitionIds)) ||
+      (paid ? p.paidCredits !== d.paidCredits : p.paidCredits !== undefined && p.paidCredits !== 0) ||
+      (p.amounts?.paidCredits !== undefined && p.amounts.paidCredits !== d.paidCredits) ||
+      opening !== (p.runnerCostPenaltySupportWindowOpened === true) ||
+      p.decision !== (paid || opening ? "pay" : fort ? "end_run" : "continue") ||
+      p.result !== (d.outcome === "ended" ? "ended" : "continued") ||
+      (fort ? p.fortRunWindowAbility !== "runner_pay_or_end_run_after_passing_ice_on_this_fort" ||
+        p.postPassFutureStrengthAbility !== undefined || !["pending","continued","ending","ended"].includes(d.outcome) || (paid && d.paidCredits <= 0)
+        : p.postPassFutureStrengthAbility !== "cancel_future_ice_strength_bonus" ||
+        p.fortRunWindowAbility !== undefined || d.causeDefinitionIds.length !== 1 ||
+        !["pending","prevented","allowed"].includes(d.outcome) ||
+        amount(d.strength, 1) !== p.strengthBonusAmount ||
+        (!opening && (typeof p.futureEncounterIceStrengthBonus !== "number" ||
+          !Number.isSafeInteger(p.futureEncounterIceStrengthBonus) || p.futureEncounterIceStrengthBonus < 0 ||
+          (d.outcome === "allowed" && p.futureEncounterIceStrengthBonus < d.strength)))) ||
+      amount(d.paidCredits) !== (paid ? d.paidCredits : 0) ||
+      debit.length !== (paid && d.paidCredits > 0 ? 1 : 0) ||
+      debit.some(r => r.purpose !== d.kind || !("runId" in r) ||
+        r.runId !== d.runId || r.total !== d.paidCredits))
+    throw Error("chronicle_post_pass_payment_unbound");
+}
+
+/** Neutral diagnostic before any receipt card references or effects are exposed. */
+export function runDecisionPaymentProblem(event: PublicGameEvent, scope?: RunPaymentScope) {
+  const postPass = hasPostPassPaymentContext(event);
+  if (!postPass && !hasSubroutinePaymentContext(event)) return undefined;
+  try { runCreditPayments(event, scope); return undefined; }
+  catch { return postPass ? "post-pass-payment-invalid" as const : "subroutine-payment-invalid" as const; }
+}
+
+export function postPassPayment(event: PublicGameEvent, scope?: RunPaymentScope) {
+  if (!hasPostPassPaymentContext(event)) return;
+  const debit = runCreditPayments(event, scope).find(r => isPostPassPurpose(r.purpose));
+  return { decision: event.publicPayload.postPassPaymentDecision!, debit };
 }
 
 /** One funding description per settled debit. Grouped funding is labelled with
@@ -223,7 +319,7 @@ function readPayment(
     !receipt ||
     (receipt.purpose !== "startTax" &&
       receipt.purpose !== "jackOut" &&
-      receipt.purpose !== "encounterTax" && receipt.purpose !== "subroutine") ||
+      receipt.purpose !== "encounterTax" && receipt.purpose !== "subroutine" && !isPostPassPurpose(receipt.purpose)) ||
     !Array.isArray(receipt.reserves)
   )
     throw Error("chronicle_run_payment_invalid");
@@ -296,6 +392,10 @@ function readPayment(
       throw Error("chronicle_subroutine_payment_unbound");
     return { ...debit, purpose: receipt.purpose, runId, sourceDefinitionId: receipt.sourceDefinitionId, subroutineIndexes: indexes };
   }
+  if (isPostPassPurpose(receipt.purpose) &&
+      (Object.keys(receipt).length !== 8 ||
+        receipt.reserves.some(row => Object.keys(row).length !== 4)))
+    throw Error("chronicle_post_pass_payment_unbound");
   return { ...debit, purpose: receipt.purpose, runId };
 }
 
@@ -308,6 +408,7 @@ export function runCreditPayments(event: PublicGameEvent, scope?: RunPaymentScop
   if (raw !== undefined && (!Array.isArray(raw) || !raw.length))
     throw Error("chronicle_run_payment_invalid");
   const payments = raw?.map((r) => readPayment(event, r)) ?? [];
+  validatePostPassPayment(event, payments);
   validateSubroutinePayments(event, payments.filter((r): r is SubroutinePayment => r.purpose === "subroutine"));
   const entries = payments.filter((r) => r.purpose === "encounterTax");
   if (
@@ -539,9 +640,9 @@ export function runCreditPaymentText(
   scope?: RunPaymentScope,
 ) {
   // Encounter entry has its own Runner item, even on a Corp rez event.
-  // Subroutines render the debit at their bound resolution, not again here.
+  // Subroutines and post-pass decisions render the debit at their bound resolution, not again here.
   return runCreditPayments(event, scope)
-    .filter((p) => p.purpose !== "encounterTax" && p.purpose !== "subroutine")
+    .filter((p) => p.purpose !== "encounterTax" && p.purpose !== "subroutine" && !isPostPassPurpose(p.purpose))
     .map((payment) => {
       if (payment.purpose !== "startTax")
         return runnerReservePaymentText(payment, name, t);

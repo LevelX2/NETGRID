@@ -1,6 +1,7 @@
 import { actionWithOutcomes } from "../wording";
 import { runTargetInHeading, chronicleServerLabel } from "../chronicle-public-location";
-import { jackOutProgramOutcome, runCauses, runCreditPaymentText } from "../run-credit-payment";
+import { jackOutProgramOutcome, postPassPayment, runCauses, runCreditPaymentText } from "../run-credit-payment";
+import { runnerReservePaymentSources } from "../credit-payment";
 import { rezPayment } from "../rez-payment";
 import { cardDefinitionIdsFromCsv } from "../../../cards/card-definition-id";
 import { FORGED_ACTIVATION_ORDERS_ID } from "../card-ids";
@@ -297,6 +298,28 @@ export function passIceProgramTrashDetail(facts: EventDetailContext): ChronicleD
   };
 }
 
+// A bound payment decision is the primary outcome even when run-end
+// cleanup opens a separate prevention window in the same event.
+export function postPassDecisionDetail(facts: EventDetailContext): ChronicleDetail | undefined {
+  const { context, name, say, t } = facts;
+  const postPass = postPassPayment(facts.event, context.runPayments);
+  if (postPass) {
+    const { decision, debit } = postPass;
+    const source = runCauses(decision.causeDefinitionIds, name);
+    const key = decision.outcome === "pending" ? "postPassFunding"
+      : decision.kind === "postPassFortTax"
+        ? decision.outcome === "continued" ? "fortPassPaid" : decision.outcome === "ending" ? "fortPassEnding" : "fortPassEnded"
+        : decision.outcome === "prevented" ? "futureStrengthPrevented" : "futureStrengthAllowed";
+    const { cardDefinitionId: _id, cardTitle: _title, ...result } = say(key, { source, amount: decision.paidCredits,
+      ...("strength" in decision && { strength: decision.strength }) }, undefined, "run");
+    if (debit && debit.total !== debit.poolCredits)
+      result.title = result.title.replace(/\.$/, "") + " (" + runnerReservePaymentSources(debit, name, t).join(", ") + ").";
+    const first = decision.causeDefinitionIds[0]!;
+    return { ...result, replaceCardContext: true, chips: [source],
+      ...(decision.causeDefinitionIds.every(id => id === first) && { cardDefinitionId: first, cardTitle: name(first)! }) };
+  }
+}
+
 export function passAndRunContinuationDetail(
   facts: EventDetailContext,
 ): ChronicleDetail | undefined {
@@ -328,18 +351,6 @@ export function passAndRunContinuationDetail(
           ? "postPassPaid"
           : "postPassLeft",
       { amount: known(n("paidCredits", "paymentAmount")) },
-      undefined,
-      "run",
-    );
-  if (s("postPassFutureStrengthAbility") === "cancel_future_ice_strength_bonus")
-    return say(
-      s("decision") === "pay"
-        ? "futureStrengthPrevented"
-        : "futureStrengthAllowed",
-      {
-        amount: known(n("paidCredits", "paymentAmount")),
-        strength: known(n("strengthBonusAmount")),
-      },
       undefined,
       "run",
     );

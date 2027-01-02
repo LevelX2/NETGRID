@@ -2294,12 +2294,31 @@ describe("Proteus PRO006 Simple Corp ICE Resolver", () => {
     );
     expect(continued.runner.credits).toBe(state.runner.credits);
     expect(continued.run?.futureEncounterIceStrengthBonus).toBe(1);
+    expect(continued.eventLog.at(-1)?.publicPayload.runCreditPayments).toBeUndefined();
+    expect(continued.eventLog.at(-1)?.publicPayload.postPassPaymentDecision).toMatchObject({
+      kind: "postPassFutureStrength", runId: state.run!.runId, serverId: "rd",
+      causeDefinitionIds: [COYOTE], outcome: "allowed", paidCredits: 0, strength: 1,
+    });
     const continuedReplay = replayEvents(
       initial,
       continued.eventLog.slice(replayStart),
     );
     expect(continuedReplay.ok).toBe(true);
     expect(hashState(continuedReplay.state)).toBe(hashState(continued));
+    // Controlled starting funds, but the selected action and debit are native.
+    const mixed = structuredClone(state);
+    mixed.run!.badPublicityCredits = 1;
+    const mixedPaid = apply(mixed, "runner", action => action.payload?.decision === "pay");
+    expect(mixedPaid.runner.credits).toBe(mixed.runner.credits - 1);
+    expect(mixedPaid.run?.badPublicityCredits).toBe(0);
+    expect(mixedPaid.run?.futureEncounterIceStrengthBonus).toBe(0);
+    expect(mixedPaid.eventLog.at(-1)?.publicPayload.runCreditPayments).toEqual([{
+      purpose: "postPassFutureStrength", runId: state.run!.runId, amount: 2, poolCredits: 1,
+      temporaryCredits: 0, hiddenHostedCredits: 0, badPublicityCredits: 1, reserves: [],
+    }]);
+    const mixedReplay = replayEvents(mixed, mixedPaid.eventLog.slice(mixed.eventLog.length));
+    expect(mixedReplay.ok).toBe(true);
+    expect(hashState(mixedReplay.state)).toBe(hashState(mixedPaid));
     state = apply(
       state,
       "runner",
@@ -2315,6 +2334,14 @@ describe("Proteus PRO006 Simple Corp ICE Resolver", () => {
       paidCredits: 2,
       strengthBonusAmount: 1,
       futureEncounterIceStrengthBonus: 0,
+    });
+    expect(state.eventLog.at(-1)?.publicPayload.runCreditPayments).toEqual([{
+      purpose: "postPassFutureStrength", runId: state.run!.runId, amount: 2, poolCredits: 2,
+      temporaryCredits: 0, hiddenHostedCredits: 0, badPublicityCredits: 0, reserves: [],
+    }]);
+    expect(state.eventLog.at(-1)?.publicPayload.postPassPaymentDecision).toMatchObject({
+      kind: "postPassFutureStrength", runId: state.run!.runId, serverId: "rd",
+      causeDefinitionIds: [COYOTE], outcome: "prevented", paidCredits: 2, strength: 1,
     });
     const replay = replayEvents(initial, state.eventLog.slice(replayStart));
     expect(replay.ok).toBe(true);

@@ -188,11 +188,15 @@ describe("Proteus Public Fort Pass Windows", () => {
   const hiddenPayloadMarkers =
     /"cardInstances"|"privatePayload"|"grip"|"stack"|"hq"\s*:|"rd"\s*:/;
 
-  function proteusFortPassGame(seed: string): GameState {
-    const corpOverrideIds = new Set([LESLEY, RASMIN, AGENDA, ICE]);
+  function proteusFortPassGame(seed: string, rasmin = false): GameState {
+    const corpOverrideIds = new Set([LESLEY, RASMIN, AGENDA, ICE, ...(rasmin ? [583] : [])]);
     return createGameAfterSetup({
       seed,
-      runnerDeck: ONR_V1_6_2_RUNNER_DECK,
+      runnerDeck: rasmin ? {
+        ...ONR_V1_6_2_RUNNER_DECK,
+        cards: [{ id: 35, quantity: 1 }, { id: 250, quantity: 1 },
+          ...ONR_V1_6_2_RUNNER_DECK.cards.filter(card => card.id !== 35 && card.id !== 250)],
+      } : ONR_V1_6_2_RUNNER_DECK,
       corpDeck: {
         ...ONR_V1_6_2_CORP_DECK,
         id: `${seed}_corp`,
@@ -201,6 +205,7 @@ describe("Proteus Public Fort Pass Windows", () => {
           { id: RASMIN, quantity: 1 },
           { id: AGENDA, quantity: 1 },
           { id: ICE, quantity: 1 },
+          ...(rasmin ? [{ id: 583, quantity: 1 }] : []),
           ...ONR_V1_6_2_CORP_DECK.cards.filter(
             (card) => !corpOverrideIds.has(card.id),
           ),
@@ -314,17 +319,29 @@ describe("Proteus Public Fort Pass Windows", () => {
   });
 
   it("forces Rasmin Bridger pay-or-end-run after each passed ICE", () => {
-    let state = proteusFortPassGame("proteus-phase-1d-rasmin");
+    let state = proteusFortPassGame("proteus-phase-1d-rasmin", true);
     state = apply(state, "corp", (action) => action.type === "mandatory_draw");
     state.runner.credits = 2;
     state.corp.credits = 10;
     const rasminId = putCorpRootInRemote(state, RASMIN);
-    putCorpIceOnServer(state, "r1", ICE);
+    const ice = putCorpIceOnServer(state, "r1", ICE);
     setRezzed(state, rasminId);
     const initial = structuredClone(state);
     const replayStart = state.eventLog.length;
 
+    // Controlled hidden twins: same physical position, another ICE definition.
+    const twin = structuredClone(initial);
+    const alternate = Object.values(twin.cardInstances).find(card =>
+      card.definitionId !== ICE && CARD_DEFINITIONS_BY_ID[card.definitionId]?.type === "ice")!;
+    expect(alternate).toBeDefined();
+    twin.cardInstances[ice]!.definitionId = alternate.definitionId;
+    const twinPending = startRunAndPassUnrezzedIce(twin);
     state = startRunAndPassUnrezzedIce(state);
+    const currentOffers = (value: GameState) => getPlayerView(value, "runner").legalActions
+      .filter(action => action.payload?.fortRunWindowAbility === "runner_pay_or_end_run_after_passing_ice_on_this_fort");
+    expect(currentOffers(state)).toEqual(currentOffers(twinPending));
+    expect(currentOffers(state).every(action => action.payload?.passedIceDefinitionId === undefined)).toBe(true);
+    const paymentRunId = state.run!.runId;
     expect(getLegalActions(state, "corp")).toEqual([]);
     const payAction = mustAction(
       state,
@@ -372,6 +389,189 @@ describe("Proteus Public Fort Pass Windows", () => {
     });
     expect(endResult.ok).toBe(true);
     expect(endResult.state.run).toBeUndefined();
+    expect(endResult.state.eventLog.at(-1)?.publicPayload.runCreditPayments).toBeUndefined();
+    expect(endResult.state.eventLog.at(-1)?.publicPayload.postPassPaymentDecision).toMatchObject({
+      kind: "postPassFortTax", runId: paymentRunId, serverId: "r1", causeDefinitionIds: [RASMIN],
+      outcome: "ended", paidCredits: 0,
+    });
+    // Controlled prior usage of a temporary breaker; the refusal and the
+    // prevention decision below are real legal actions.
+    const cleanup = structuredClone(broke);
+    const rent = installRunnerProgramForTest(cleanup, 35);
+    const joan = installRunnerProgramForTest(cleanup, 250);
+    cleanup.runner.memoryUsed += 1; // Rent-I-Con uses two MU.
+    cleanup.run!.runEndTrashUsedBreakerIdsThisRun = [rent];
+    const closing = apply(cleanup, "runner", action => action.payload?.decision === "end_run");
+    expect(closing.run?.runId).toBe(paymentRunId);
+    expect(closing.pendingRunEndTrashContinuation?.activeSourceCardId).toBe(rent);
+    expect(closing.eventLog.at(-1)?.publicPayload).toMatchObject({
+      postPassPaymentDecision: { kind: "postPassFortTax", outcome: "ending", paidCredits: 0 },
+      eventModificationWindowOpened: true,
+    });
+    const closingPayload = closing.eventLog.at(-1)!.publicPayload;
+    expect(closingPayload.runCreditPayments).toBeUndefined();
+    expect(closingPayload.runDestination).toBeUndefined();
+    expect(closingPayload.runDestinationIcePosition).toBeUndefined();
+    expect(closingPayload.passedIceDefinitionId).toBeUndefined();
+    expect(closingPayload.passedIceId).toBeUndefined();
+    expect(JSON.stringify(closingPayload)).not.toContain(ice);
+    expect(getLegalActions(closing, "runner").every(action => action.type === "resolve_choice")).toBe(true);
+    const prevent = closing.pendingChoice!.options.find(option => option.metadata?.sourceCardInstanceId === joan);
+    expect(prevent).toBeDefined();
+    let closed = applyChoice(closing, "runner", prevent!.id);
+    if (closed.pendingChoice) closed = applyChoice(closed, "runner", rent);
+    expect(closed.run).toBeUndefined();
+    expect(closed.pendingRunEndTrashContinuation).toBeUndefined();
+    expect(closed.runner.rig.programs).toContain(rent);
+    const noPrevention = applyChoice(closing, "runner", "pass");
+    expect(noPrevention.run).toBeUndefined();
+    expect(noPrevention.runner.rig.programs).not.toContain(rent);
+    const declineReplay = replayEvents(cleanup, noPrevention.eventLog.slice(cleanup.eventLog.length));
+    expect(declineReplay.ok).toBe(true);
+    expect(hashState(declineReplay.state)).toBe(hashState(noPrevention));
+    const cleanupTwin = structuredClone(cleanup);
+    cleanupTwin.cardInstances[ice]!.definitionId = alternate.definitionId;
+    const twinClosing = apply(cleanupTwin, "runner", action => action.payload?.decision === "end_run");
+    expect(twinClosing.eventLog.at(-1)?.publicPayload).toEqual(closingPayload);
+    const twinClosed = applyChoice(twinClosing, "runner", "pass");
+    const cleanupTwinReplay = replayEvents(cleanupTwin, twinClosed.eventLog.slice(cleanupTwin.eventLog.length));
+    expect(cleanupTwinReplay.ok).toBe(true);
+    expect(hashState(cleanupTwinReplay.state)).toBe(hashState(twinClosed));
+    const cleanupReplay = replayEvents(cleanup, closed.eventLog.slice(cleanup.eventLog.length));
+    expect(cleanupReplay.ok).toBe(true);
+    expect(hashState(cleanupReplay.state)).toBe(hashState(closed));
+
+    const reward = structuredClone(broke);
+    const tokyo = putCorpRootInRemote(reward, 583);
+    setRezzed(reward, tokyo);
+    const rewarded = apply(reward, "runner", action => action.payload?.decision === "end_run");
+    expect(rewarded.run).toBeUndefined();
+    expect(rewarded.corp.credits).toBe(reward.corp.credits + 2);
+    expect(rewarded.eventLog.at(-1)?.publicPayload).toMatchObject({
+      sourceDefinitionId: 583, corpCreditsGained: 2,
+      postPassPaymentDecision: { kind: "postPassFortTax", causeDefinitionIds: [RASMIN], outcome: "ended", paidCredits: 0 },
+      resolvedEffects: expect.arrayContaining([expect.objectContaining({kind: "gain_credits", side: "corp", sourceDefinitionId: 583, amount: 2, reason: "unsuccessful_run"})]),
+    });
+    const rewardedPayload = rewarded.eventLog.at(-1)!.publicPayload;
+    expect(rewardedPayload.runCreditPayments).toBeUndefined();
+    expect(rewardedPayload.passedIceDefinitionId).toBeUndefined();
+    expect(rewardedPayload.passedIceId).toBeUndefined();
+    expect(JSON.stringify(rewardedPayload)).not.toContain(ice);
+    const rewardTwin = structuredClone(reward);
+    rewardTwin.cardInstances[ice]!.definitionId = alternate.definitionId;
+    const twinRewarded = apply(rewardTwin, "runner", action => action.payload?.decision === "end_run");
+    expect(twinRewarded.eventLog.at(-1)?.publicPayload).toEqual(rewardedPayload);
+    for (const side of ["runner", "corp"] as const) {
+      expect(getPlayerView(twinClosing, side, {publicTable: true}).publicEvents.at(-1))
+        .toEqual(getPlayerView(closing, side, {publicTable: true}).publicEvents.at(-1));
+      expect(getPlayerView(twinRewarded, side, {publicTable: true}).publicEvents.at(-1))
+        .toEqual(getPlayerView(rewarded, side, {publicTable: true}).publicEvents.at(-1));
+    }
+    const rewardTwinReplay = replayEvents(rewardTwin, twinRewarded.eventLog.slice(rewardTwin.eventLog.length));
+    expect(rewardTwinReplay.ok).toBe(true);
+    expect(hashState(rewardTwinReplay.state)).toBe(hashState(twinRewarded));
+    const rewardReplay = replayEvents(reward, rewarded.eventLog.slice(reward.eventLog.length));
+    expect(rewardReplay.ok).toBe(true);
+    expect(hashState(rewardReplay.state)).toBe(hashState(rewarded));
+
+    // Two independent consequences of the same real refusal (controlled setup).
+    const combined = structuredClone(cleanup);
+    setRezzed(combined, putCorpRootInRemote(combined, 583));
+    const combinedClosing = apply(combined, "runner", action => action.payload?.decision === "end_run");
+    expect(combinedClosing.run?.runId).toBe(paymentRunId);
+    expect(combinedClosing.corp.credits).toBe(combined.corp.credits + 2);
+    expect(combinedClosing.eventLog.at(-1)?.publicPayload).toMatchObject({
+      sourceDefinitionId: 583, corpCreditsGained: 2,
+      eventModificationWindowOpened: true,
+      postPassPaymentDecision: { kind: "postPassFortTax", causeDefinitionIds: [RASMIN], outcome: "ending", paidCredits: 0 },
+      resolvedEffects: expect.arrayContaining([expect.objectContaining({kind: "gain_credits", side: "corp", sourceDefinitionId: 583, amount: 2, reason: "unsuccessful_run"})]),
+    });
+    const combinedClosed = applyChoice(combinedClosing, "runner", "pass");
+    expect(combinedClosed.run).toBeUndefined();
+    const combinedReplay = replayEvents(combined, combinedClosed.eventLog.slice(combined.eventLog.length));
+    expect(combinedReplay.ok).toBe(true);
+    expect(hashState(combinedReplay.state)).toBe(hashState(combinedClosed));
+
+    const debt = structuredClone(combined);
+    debt.actionEconomy = { ...debt.actionEconomy, corpCreditForfeitDebt: { remaining: 2 } };
+    const debtClosing = apply(debt, "runner", action => action.payload?.decision === "end_run");
+    expect(debtClosing.corp.credits).toBe(debt.corp.credits);
+    expect(debtClosing.eventLog.at(-1)?.publicPayload).toMatchObject({
+      sourceDefinitionId: 583, corpCreditsGained: 0,
+      resolvedEffects: expect.arrayContaining([expect.objectContaining({kind: "gain_credits", side: "corp", sourceDefinitionId: 583, amount: 0, reason: "unsuccessful_run"})]),
+    });
+    const debtClosed = applyChoice(debtClosing, "runner", "pass");
+    expect(debtClosed.run).toBeUndefined();
+    const debtReplay = replayEvents(debt, debtClosed.eventLog.slice(debt.eventLog.length));
+    expect(debtReplay.ok).toBe(true);
+    expect(hashState(debtReplay.state)).toBe(hashState(debtClosed));
+
+    const allocation = structuredClone(combined);
+    addRezzedCorpRootForTest(allocation, 541, "r2", "rasmin_investment");
+    const allocatedOpening = apply(allocation, "runner", action => action.payload?.decision === "end_run");
+    expect(allocatedOpening.run?.runId).toBe(paymentRunId);
+    expect(allocatedOpening.corp.credits).toBe(allocation.corp.credits);
+    expect(allocatedOpening.pendingRunEndCreditRewards?.suspendedChoice?.side).toBe("runner");
+    expect(allocatedOpening.pendingChoice?.side).toBe("corp");
+    expect(allocatedOpening.eventLog.at(-1)?.publicPayload).toMatchObject({
+      postPassPaymentDecision: { kind: "postPassFortTax", causeDefinitionIds: [RASMIN], outcome: "ending", paidCredits: 0 },
+      creditGainReplacement: { opened: { sourceDefinitionId: 583, requestedCredits: 2, reason: "unsuccessful_run", serverId: "r1" } },
+      eventModificationWindowOpened: true,
+    });
+    expect(allocatedOpening.eventLog.at(-1)?.publicPayload.runCreditPayments).toBeUndefined();
+    expect(allocatedOpening.eventLog.at(-1)?.publicPayload.resolvedEffects?.some(effect => effect.kind === "gain_credits")).not.toBe(true);
+    expect(getLegalActions(allocatedOpening, "corp").some(action => action.type === "resolve_choice")).toBe(true);
+    expect(getLegalActions(allocatedOpening, "runner")).toEqual([]);
+    const allocated = applyChoice(allocatedOpening, "corp", "redirect_0");
+    expect(allocated.corp.credits).toBe(allocation.corp.credits + 2);
+    expect(allocated.run?.runId).toBe(paymentRunId);
+    expect(allocated.pendingChoice?.side).toBe("runner");
+    expect(getLegalActions(allocated, "runner").some(action => action.type === "resolve_choice")).toBe(true);
+    const allocatedClosed = applyChoice(allocated, "runner", "pass");
+    expect(allocatedClosed.run).toBeUndefined();
+    expect(allocatedClosed.corp.credits).toBe(allocation.corp.credits + 2);
+    const allocationReplay = replayEvents(allocation, allocatedClosed.eventLog.slice(allocation.eventLog.length));
+    expect(allocationReplay.ok).toBe(true);
+    expect(hashState(allocationReplay.state)).toBe(hashState(allocatedClosed));
+    // All three new combinations preserve the concealed passed ICE and no
+    // Runner credit debit (including each actual later allocation/answer).
+    for (const [before, opening, terminal, allocate] of [
+      [combined, combinedClosing, combinedClosed, false],
+      [debt, debtClosing, debtClosed, false],
+      [allocation, allocatedOpening, allocatedClosed, true],
+    ] as const) {
+      const publicResult = opening.eventLog.at(-1)!.publicPayload;
+      expect(publicResult.runCreditPayments).toBeUndefined();
+      expect(publicResult.passedIceDefinitionId).toBeUndefined();
+      expect(publicResult.passedIceId).toBeUndefined();
+      expect(JSON.stringify(publicResult)).not.toContain(ice);
+      const alternateBefore = structuredClone(before);
+      alternateBefore.cardInstances[ice]!.definitionId = alternate.definitionId;
+      const alternateOpening = apply(alternateBefore, "runner", action => action.payload?.decision === "end_run");
+      expect(alternateOpening.eventLog.at(-1)?.publicPayload).toEqual(publicResult);
+      for (const side of ["runner", "corp"] as const)
+        expect(getPlayerView(alternateOpening, side, {publicTable: true}).publicEvents.at(-1))
+          .toEqual(getPlayerView(opening, side, {publicTable: true}).publicEvents.at(-1));
+      const alternatePrevention = allocate ? applyChoice(alternateOpening, "corp", "redirect_0") : alternateOpening;
+      const alternateTerminal = applyChoice(alternatePrevention, "runner", "pass");
+      expect(alternateTerminal.eventLog.slice(alternateBefore.eventLog.length).map(event => event.publicPayload))
+        .toEqual(terminal.eventLog.slice(before.eventLog.length).map(event => event.publicPayload));
+      expect(terminal.eventLog.slice(before.eventLog.length).every(event => !event.publicPayload.runCreditPayments)).toBe(true);
+      const alternateReplay = replayEvents(alternateBefore, alternateTerminal.eventLog.slice(alternateBefore.eventLog.length));
+      expect(alternateReplay.ok).toBe(true);
+      expect(hashState(alternateReplay.state)).toBe(hashState(alternateTerminal));
+    }
+
+    const refusedReplay = replayEvents(broke, endResult.state.eventLog.slice(broke.eventLog.length));
+    expect(refusedReplay.ok).toBe(true);
+    expect(hashState(refusedReplay.state)).toBe(hashState(endResult.state));
+    const twinBroke = structuredClone(twinPending);
+    twinBroke.runner.credits = 0;
+    const twinEnded = apply(twinBroke, "runner", action => action.payload?.decision === "end_run");
+    expect(twinEnded.eventLog.at(-1)?.publicPayload).toEqual(endResult.state.eventLog.at(-1)?.publicPayload);
+    const twinEndReplay = replayEvents(twinBroke, twinEnded.eventLog.slice(twinBroke.eventLog.length));
+    expect(twinEndReplay.ok).toBe(true);
+    expect(hashState(twinEndReplay.state)).toBe(hashState(twinEnded));
 
     state = apply(
       state,
@@ -386,6 +586,24 @@ describe("Proteus Public Fort Pass Windows", () => {
       sourceDefinitionId: RASMIN,
       amounts: { paidCredits: 1 },
     });
+    expect(state.eventLog.at(-1)?.publicPayload.runCreditPayments).toEqual([{
+      purpose: "postPassFortTax", runId: paymentRunId, amount: 1, poolCredits: 1,
+      temporaryCredits: 0, hiddenHostedCredits: 0, badPublicityCredits: 0, reserves: [],
+    }]);
+    expect(state.eventLog.at(-1)?.publicPayload.postPassPaymentDecision).toMatchObject({
+      kind: "postPassFortTax", runId: paymentRunId, serverId: "r1", causeDefinitionIds: [RASMIN],
+      outcome: "continued", paidCredits: 1,
+    });
+    const twinPaid = apply(twinPending, "runner", action => action.payload?.decision === "pay");
+    expect(twinPaid.eventLog.slice(replayStart).map(event => event.publicPayload))
+      .toEqual(state.eventLog.slice(replayStart).map(event => event.publicPayload));
+    const twinReplay = replayEvents(twin, twinPaid.eventLog.slice(replayStart));
+    expect(twinReplay.ok).toBe(true);
+    expect(hashState(twinReplay.state)).toBe(hashState(twinPaid));
+    for (const side of ["runner", "corp"] as const) {
+      expect(getPlayerView(twinPaid, side, {publicTable: true}).publicEvents.at(-1))
+        .toEqual(getPlayerView(state, side, {publicTable: true}).publicEvents.at(-1));
+    }
     expect(JSON.stringify(state.eventLog.at(-1)?.publicPayload)).not.toMatch(
       hiddenPayloadMarkers,
     );
