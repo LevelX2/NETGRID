@@ -139,8 +139,11 @@ it("prices an independent score against a generic P2 search without a preceding 
   });
   expect(win.schedule).toMatchObject({ kind: "next", access: 0, jointRez: 7 });
   const others = rows!.filter((r) => r.index !== c.selected);
+  const exposed = others.filter((r) => c.options[r.index]!.exposedInstall);
+  expect(exposed.length).toBeGreaterThan(0);
+  for (const row of exposed) expect(row.attack.exposure).toBeGreaterThan(win.attack.exposure);
   expect(
-    others.every(
+    others.filter((r) => !c.options[r.index]!.exposedInstall).every(
       (r) =>
         r.attack.exposure === win.attack.exposure &&
         r.attack.maximum === win.attack.maximum,

@@ -236,7 +236,10 @@ it("H keeps both last-click schedules when only one agenda fits the joint reserv
   const { summary } = diagnose(opening, "Maestro");
   const c = summary.probe.search!.strategicChoice!;
   const { rows } = validateCompetitionPriceReceipt(c);
-  const rejected = rows!.find((r) => r.schedule?.points === 3)!;
+  const rejected = rows!.find((r) => r.schedule?.points === 3 && c.bindings[r.index]!.site === "r1")!;
+  const other = rows!.find((r) => r.schedule?.points === 3 && c.bindings[r.index]!.site === "new_remote")!;
+  expect(other.hold).toMatchObject({ counted: true, site: { status: "protected" } });
+  expect(other.schedule).toMatchObject({ kind: "second", free: 4, jointRez: 5 });
   // A nominal four-point clock has no vacant defended site. It cannot
   // fund the five-counter project or erase its real shortfall.
   expect(rejected).toMatchObject({

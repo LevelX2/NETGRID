@@ -185,14 +185,14 @@ it("isolates search from the saved plan in the two-project fork", () => {
           expect(actual.a.id).toBe(agenda.a.id);
         } else {
           expect(actual.a.type).toBe(
-            method === "reference" ? "gain_credit" : "advance_card",
+            method === "guided" ? "advance_card" : "gain_credit",
           );
           expect(actual.winner?.total).toBe(8);
           const advance = actual
             .rows!.flatMap((r) => r.endings ?? [])
             .filter((e) => e.path[0] === "advance_card");
           expect(Math.max(...advance.map((e) => e.total))).toBe(
-            method === "reference" ? 7 : 8,
+            method === "guided" ? 8 : 7,
           );
           expect(
             advance.some(
@@ -200,7 +200,7 @@ it("isolates search from the saved plan in the two-project fork", () => {
                 e.path.join() === "advance_card,advance_card,gain_credit" &&
                 e.total === 8,
             ),
-          ).toBe(method !== "reference");
+          ).toBe(method === "guided");
         }
         run.finish(actual.state);
       }

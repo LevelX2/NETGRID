@@ -2260,6 +2260,14 @@ ein Auftrag an Verteidigung oder Wirtschaft. Eine bestehende Bindung
 der konkreten Agenda an ihren Verteidigungsauftrag bleibt erhalten.
 Oldboys Auswahl verwendet weiterhin die regulären Projekte.
 
+Haben zwei Orte für dieselbe physische Agenda denselben Preis, Termin,
+Entwicklungsbedarf, Zugriff, Abwehrbedarf, freien Betrag und dasselbe
+Risiko, führt das eindeutig zugehörige Wertungsprojekt den Vergleich.
+Beide Preise bleiben einzeln sichtbar. Eine abgelehnte Finanzierung
+lässt sich so über den gleichwertigen Neubau nicht umgehen. Der Einbau
+an einem anderen Ort gilt auch beim Haltevergleich nicht als Verbleib
+dieser Kopie in HQ. Andere Agenden behalten ihre eigenen Zeitfenster.
+
 Ist der Schutz des Einbaus wegen eines ausstehenden Abwurfs noch offen,
 darf Maestro die [private Zugvorschau](corp-agenda-risk-projection.md)
 nutzen. Dazu müssen die Schutzanfrage und die Einbauaktion zusammenpassen,

@@ -50,6 +50,8 @@ export type Price = {
   // A placement may tie on the measured board while having no priced
   // activation or future use. It must not restore a strictly worse prior.
   optionalPlacement?: true;
+  // Slot of the admitted score project for this exact physical agenda.
+  sameAgendaProject?: number;
   lastStart?: { credits: number; turns: number };
   siteUse?: {
     route: number;
@@ -364,6 +366,24 @@ export function leadingPlanPrices<T extends Pick<Price, "total">>(
   return rows.filter((r) => best - r.total <= 1e-9);
 }
 
+// At the same price and risk the independently measured site cannot
+// bypass a rejection of the bound project for the very same agenda.
+// Retain both prices for explanation and all non-equivalent alternatives.
+function distinctInstallations(rows: Price[], reference: number) {
+  return rows.filter(row => {
+    if (row.index === reference || row.sameAgendaProject === undefined) return true;
+    const project = rows.find(p => p.index === row.sameAgendaProject);
+    const a = row.schedule, b = project?.schedule;
+    return !project?.contested || row.total !== project.total ||
+      !a || !b || a.kind !== b.kind || a.points !== b.points ||
+      a.advance !== b.advance || a.access !== b.access ||
+      a.jointRez !== b.jointRez || a.free !== b.free ||
+      row.attack.terminal !== project.attack.terminal ||
+      row.attack.maximum !== project.attack.maximum ||
+      row.attack.exposure !== project.attack.exposure;
+  });
+}
+
 // Keep every binding and measured result. Only the leading commands enter
 // a tie once. A tied incumbent keeps its own execution rights, even if a
 // different plan quotes precisely the same current invocation.
@@ -372,7 +392,7 @@ export function leadingCommandPrices(
   reference: number,
   commands?: readonly number[],
 ) {
-  const leaders = leadingPlanPrices(rows);
+  const leaders = leadingPlanPrices(distinctInstallations(rows, reference));
   if (!commands) return leaders;
   const representatives = new Map<number, Price>();
   for (const row of leaders) {
@@ -1847,7 +1867,7 @@ export function eligiblePlanPrices(
   reference: number,
   comparison?: SwitchContext,
 ) {
-  const transfer = transferRankingRows(rows, reference);
+  const transfer = transferRankingRows(distinctInstallations(rows, reference), reference);
   const prior = rows.find((row) => row.index === reference);
   const rejected: { index: number; reason: string }[] = [];
   if (!prior || !comparison)
