@@ -5259,11 +5259,58 @@ Die Messung hält die Bewertung auf dem Stand von `d0f80676bc`.
 Die spätere Änderung der Rangfolge auf `main` in `3ba2c55984` ist
 in diesen Messungen noch nicht enthalten.
 
-**Verbleibender Aufwand.** Die längste geprüfte Entscheidung dauert
-noch rund 44 Sekunden. Als Nächstes lohnt es sich, die Zeit für die
-Darstellung der sichtbaren Karten und für die Prognose nach dem Rez
-innerhalb einer einzelnen Sicht getrennt zu messen. Jede Gegenprobe muss weiterhin andere
-Einbauorte, Finanzierung und unbekannte Informationen auseinanderhalten.
+**Kosten der Kartensichten und ICE-Prognosen.** Am 02.01.2027 wurden
+auf `87008effdc` nach dem Abgleich mit `main` (`59b4993f6f`) Manhunt 138,
+TRQ 25/117 und TRQ 12/128 mit der normalen Bewertung A nachgestellt.
+Aktion, zuständiges Modul, Zufallszähler und Folgehash stimmten mit der
+Referenz überein. Die drei Replays bestanden. Die folgenden Zähler
+erfassen nur die Ausführung von `chooseAiAction`. Die Instrumentierung im
+Speicher diente der Aufteilung des Aufwands. Für einen Zeitvergleich
+gelten weiterhin die getrennten Messungen ohne Instrumentierung.
+
+| Stellung | Spielersichten | Aufrufe für bekannte Karten | Vollständige Prognosen nach dem Rez innerhalb der Sicht |
+| --- | ---: | ---: | ---: |
+| Manhunt 138 | 3.843 | 357.832 | 33.219 |
+| TRQ 25/117 | 1.930 | 169.024 | 13.587 |
+| TRQ 12/128 | 1.893 | 216.202 | 18.335 |
+
+Innerhalb der Sicht entfielen rund 35 % der gemessenen Zeit auf die
+direkte Kartenaufbereitung und 22 % auf die Prognose nach dem Rez.
+Die Zeit der dort erneut aufgebauten Karten zählt nur zur Prognose.
+Die Anteile beziehen sich auf die Erzeugung der Sichten. Der Zeitgewinn
+für die ganze Entscheidung muss gesondert gemessen werden.
+
+**Mögliche Änderungen und Gegenproben.** Die 3.009 Prognosen zum
+Agendaeinbau aus 197 Ausgangssichten lieferten 6.018 Bretter, je eines
+unmittelbar nach dem Einbau und im Fenster des Runners.
+
+1. Innerhalb jedes Bretts stimmten die beiden Archivdarstellungen der
+   Corp überein. In der [Spielersicht](../../../packages/engine/src/game/view/player-view-projection.ts)
+   könnte die Engine die Grunddaten derselben Archivkarte einmal erzeugen.
+   Zusätze für die Darstellung im Fort und die Sichtrechte beider Seiten
+   müssen getrennt bleiben. Bei der [Prognose nach dem Rez](../../../packages/engine/src/game/view/visible-post-rez-run-quote.ts)
+   benötigt die [Run-Auskunft](../../../packages/engine/src/game/view/visible-run-quote.ts)
+   nur Kennung, Definition, Sichtbarkeit, Aktivierung und tatsächliche
+   Stärke. Die vollständige Kartensicht erst bei zusätzlichem Bedarf
+   erzeugen. Variable Stärke, Subtypen, Rez-Effekte und der bezahlte
+   Vergleich mit dem Brecher brauchen eigene Gegenproben.
+2. Für dieselbe Ausgangssicht, dieselbe physische Agenda und denselben
+   Zeitpunkt wurde jeder weitere Einbauort mit dem ersten verglichen.
+   In allen 4.492 Vergleichen waren die sichtbaren ICE der belegten
+   ICE-Reihen einschließlich 39.456 Angaben zur Rez-Prognose identisch.
+   Die Archive unterschieden sich 856-mal, durchweg in TRQ 25/117.
+   Eine gemeinsame ICE-Berechnung lohnt die Prüfung. Die Übereinstimmung
+   der fertigen Daten belegt noch keine sichere Vorbedingung. Die Engine
+   muss vorab ausschließen, dass etwa ein verdrängtes Asset den Rez-Preis,
+   die Stärke oder die Finanzierung ändert. Den Zielort und die tatsächliche
+   Fortbelegung in jeder Variante eigenständig prüfen.
+3. Der [Anbieter der Risikoprognose](../../../packages/ai/src/runtime/corp-agenda-risk-quote-input.ts)
+   erzeugte für die 3.009 Einbauten zusammen rund 270 Millionen Zeichen
+   JSON. Die [Aufbereitung der KI-Eingabe](../../../packages/ai/src/input-dto/legal-action-payload.ts)
+   liest diese Texte und schreibt die geprüften Angaben erneut.
+   Für interne Übergaben die direkte Prüfung typisierter Daten erwägen.
+   Aktionsbindung, Sichtfilter, Inhalt und Reihenfolge der an die KI
+   übergebenen Auskünfte müssen erhalten bleiben.
 
 Die [Prüfung der Zahlungswege](../../../packages/ai/src/runtime/corp-score-protection-assessment.test.ts),
 der [Abruf der Risiken](../../../packages/ai/src/simulation/meister-opening-risk.native.test.ts)
