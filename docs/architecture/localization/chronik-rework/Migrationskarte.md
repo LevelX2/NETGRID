@@ -1905,23 +1905,23 @@ Für `medium` gelten die früheren Nachweise. Kontrollierte Revisionen belegen
 noch keine Rücknahme über den Server. Browser, Socket, Datenbank und die
 vollständige Zahlungsprüfung bleiben getrennt zu prüfen.
 
-**CHR-05bc.4 · Rücknahme nach privater Einsicht.**
-Vier gezielte native Dienstfälle (HQ-Durchsicht und Pico, jeweils Standard
-und lokale Testoption) verwenden den vollständig nativ vorbereiteten
-Verlauf bis zur offenen Runner-Entscheidung. Der Dienst erzeugt den
-Abschluss und den Rücknahmesnapshot selbst. Im Standardprofil bleibt der
-Abschluss erhalten; nur der gesperrte Undo-Versuch wird vermerkt. Bei
-`allowHiddenInfoUndo: true` wird die offene Entscheidung wiederhergestellt.
-Die früheren Ereignisse behalten ihre ursprüngliche Revision; erst der
-erneute Abschluss benutzt dieselbe Ereignis-ID mit höherer Revision.
-Auch eine andere gültige private Pico-Reihenfolge ändert den öffentlichen
-Abschlussbeleg nicht. Beide Spielersichten und die separate
-Beobachterprojektion binden die erneuerte Dreiergruppe an denselben Anfang
-und enthalten keine unzulässigen privaten Kartenidentitäten oder
-Reihenfolgen. Der Nachweis nutzt `InMemoryMatchStorage` und manuelle
-KI-Taktung; keine Socket-, Browser-, Datenbank- oder allgemeine
-Undo-Abnahme. Produktpfade, Konfiguration, Sichtregeln und Kataloge
-bleiben unverändert. Lokale Codex-Abnahme steht aus.
+**CHR-05bc.4 · Rücknahme nach privater Einsicht.** Vier gezielte
+Dienstfälle prüfen HQ-Durchsicht und Pico jeweils mit Standardeinstellung
+und mit der lokalen Option `allowHiddenInfoUndo: true`. Der native Verlauf
+reicht bis zur offenen Runner-Entscheidung. Der Dienst erzeugt den
+Abschluss und den zugehörigen Snapshot.
+
+Standardmäßig bleibt der Abschluss erhalten. Der Dienst vermerkt den
+gesperrten Rücknahmeversuch. Mit lokaler Freigabe stellt er die offene
+Entscheidung wieder her. Die früheren Ereignisse behalten ihre Revision.
+Der erneute Abschluss erhält dieselbe Ereignis-ID mit höherer Revision.
+Eine andere gültige private Pico-Reihenfolge ändert den öffentlichen
+Abschlussbeleg nicht.
+
+Beide Spielersichten und die separate Beobachterprojektion binden die
+Gruppe an denselben Anfang. Die vier Fälle bestanden bei Dot und lokal.
+Die unabhängige Abnahme gilt für `InMemoryMatchStorage` mit manueller
+KI-Taktung. Socket, Browser und Datenbank bleiben offen.
 
 ## Herkunft des Piloten und Abgleich
 
