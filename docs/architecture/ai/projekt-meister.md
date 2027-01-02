@@ -11,6 +11,10 @@ Das [Ergebnis der gemeinsamen Abnahme](#ergebnis-der-gemeinsamen-abnahme)
 gilt für die geprüfte Fassung mit den Korrekturen zu Neubau und Pflichtabwurf.
 Die [sechs Anforderungen aus TRQ 20](#sechs-anforderungen-aus-trq-20)
 sind teilweise geprüft. Die Rückholung der Sirene bleibt offen.
+Die [Rechenzeit der Planprüfung](#rechenzeit-der-planprüfung) sank durch
+die Änderungen an Kartensichten, ICE und Agendaeinbau in neun nachgestellten
+Entscheidungen zunächst um 7,8 %. Mit der neuen Fortbewertung schwanken
+die Zeiten erheblich. Ein stabiler Zeitgewinn bleibt dort offen.
 Die Arbeit an Syntax und Qualität der [KI-Hints](#was-kartenhinweise-deckanalyse-und-spielplanung-entscheiden)
 ist für die Prüfung von Fortbau und Wertung zurückgestellt.
 Darauf baut die [mehrzügige Siegplanung mit First Blood](#zusammenarbeit-mit-first-blood)
@@ -5198,9 +5202,9 @@ Die gespeicherten Auswahlfenster werden aus dem jeweiligen echten
 Zustand geprüft. Replay und StateHash gelten innerhalb der erreichten
 Folgen. Unter paralleler Prüflast dauerten einzelne Entscheidungen
 auffällig lange, etwa 44 Sekunden bei TRQ 12/128, 42 Sekunden bei TRQ 25/117
-und 77 Sekunden bei Manhunt 138. Vor einem größeren Vergleich diese
-Stellungen einzeln ohne Diagnose vermessen und die Suche bei fester
-Wahl und festem Zufallsverbrauch prüfen. Die [Zeitgrenzen](#vorbereitung-der-schlussprüfung-in-etappe-6)
+und 77 Sekunden bei Manhunt 138. Die [Einzelmessung](#rechenzeit-der-planprüfung)
+prüft diese Stellungen ohne Zusatzdiagnose und mit einem Abgleich von Wahl und
+Zufallsverbrauch. Die [Zeitgrenzen](#vorbereitung-der-schlussprüfung-in-etappe-6)
 bleiben bestehen. Keine Serie wurde gestartet.
 
 Die privaten Messwerte und Prüfwege liegen im Hauptcheckout unter
@@ -5208,6 +5212,232 @@ Die privaten Messwerte und Prüfwege liegen im Hauptcheckout unter
 in `Pruefwerte.json` und `Pruefwege.json`. Die frühere
 [gemeinsame Prüfung](#gemeinsame-prüfung-auf-main) bleibt als
 Vergleich für die unveränderten Gegenwege erhalten.
+
+### Rechenzeit der Planprüfung
+
+Am 02.01.2027 wurden neun gespeicherte Entscheidungen mit Maestros
+normaler Bewertung A in drei Fassungen verglichen. Auf die gemeinsame
+Abnahme bei `b81e9ec67a` folgten die Änderungen im Planer bei `a991bda7a2`
+und in der Engine bei `29b69e77af`. Die übrigen Änderungen zwischen diesen
+Messständen betreffen nur die Dokumentation.
+
+**Was der Planer einspart.** Ein einzelner Run durch dieselbe Folge
+aktiver ICE kann in mehreren Rechnungen vorkommen. Defense verwendet
+das Ergebnis mit allen Zahlungswegen bei gleichen Eingaben innerhalb
+des Strategievergleichs erneut. Die Freigabe und das gemeinsame Budget
+für die ICE bleiben an jede Variante gebunden. Bei der Prüfung einer
+Folgestellung fragt Maestro das Zugriffsrisiko von Entwicklung und
+Zugende [bei Bedarf](controller-contract.md#corporation-ki) ab.
+Die Auskunft zum Agendaeinbau bleibt sofort verfügbar. Die Zählung
+ergab 4.740 solche Auskünfte für Folgestellungen.
+Bei der Zuordnung nach Version und Aktionskennung war für jeden
+Einbau eine entsprechende Nachfrage zu sehen. Score kann bei einer
+erneuten Prüfung desselben Einbaus
+den [Schutz und den Vergleich mit HQ](corp-plan-contracts.md#bezahlbare-schutzvarianten)
+für dieselbe Finanzierung erneut nutzen. Die Planmodule entscheiden
+weiterhin selbst, ob der Weg in ihrer jeweiligen Variante zulässig ist.
+
+**Ergebnis.** Bei 221 bewerteten oder begründet zurückgestellten Aktionen
+stimmten der vollständige Strategievergleich, die gewählte Aktion,
+das zuständige Modul, Schritt, Route, Planbindung, Zufallszähler und
+Folgehash je Stellung überein. Das Replay bestätigte alle neun Übergänge.
+Die Suche hat dieselben Budgets und dieselbe Tiefe. In der getrennten
+Zählung sanken die Risikoprognosen für Entwicklung von 262 auf 32 und
+für Zugende von 614 auf 307. In der optimierten Fassung ließen sich
+329.780 von 345.778 Anfragen zum einzelnen Run mit aktivem ICE aus
+vorhandenen Ergebnissen beantworten. Von 10.809 Schutzprüfungen nach einem
+Agendaeinbau konnten 4.298 ein vorhandenes Ergebnis nutzen. Bei den
+7.859 Vergleichen des künftigen Zugriffs waren es 3.236.
+
+**Sekunden je Entscheidung.** Eine Messung pro Stellung und Fassung mit
+Node 24.22.3 und einem Vitest-Worker. Gleiche Reihenfolge in zwei Gruppen
+mit zwei und sieben Stellungen. Jede Messung umfasst allein den Aufruf
+von `chooseAiAction` mit der damaligen Corp-Sicht und dem vorherigen
+Planstand. Import, Rekonstruktion aus der schreibgeschützten Spielablage,
+Befehlsausführung, Replay und zusätzliche Planungsdiagnose liegen
+außerhalb der Zeitmessung. Die letzte Spalte zählt die geprüften Aktionen.
+Die Summen verwenden ungerundete Messwerte.
+
+| Stellung | Abnahme | Nach Planprüfung | Nach Engine-Änderung | Aktionen |
+| --- | ---: | ---: | ---: | ---: |
+| TRQ 12/40 | 1,06 | 0,79 | 0,77 | 9 |
+| Manhunt/138 | 76,05 | 51,49 | 44,34 | 36 |
+| TRQ 12/128 | 42,77 | 29,16 | 26,29 | 28 |
+| TRQ 25/117 | 35,68 | 22,83 | 22,77 | 29 |
+| Manhunt/132 | 52,19 | 37,78 | 33,94 | 31 |
+| TRQ 25/161 | 0,81 | 0,77 | 0,75 | 27 |
+| TRQ 12/49 | 3,87 | 3,15 | 3,00 | 13 |
+| Manhunt/108 | 12,67 | 10,50 | 10,61 | 23 |
+| TRQ 12/129 | 18,46 | 12,99 | 13,10 | 25 |
+| Gesamt | 243,55 | 169,46 | 155,57 | 221 |
+
+Die Stichprobe enthält gezielt lange Entscheidungen. Die erste Änderung
+sparte 30,4 % der Zeit, die zweite weitere 8,2 %. Gegenüber der Abnahme
+sank die Gesamtdauer um 36,1 %. Im zweiten Vergleich dauerten Manhunt 108
+und TRQ 12/129 jeweils rund 0,11 Sekunden länger. Einzelmessungen erlauben
+keine sichere Aussage über so kleine Unterschiede. Eine
+[Aussage über die Antwortzeiten am warmen Server](#entscheidungen-vor-dem-spielvergleich)
+erfordert die dafür vorgesehene Lastmessung. Auch die Spielstärke
+bleibt offen. Die Simulationsserie bleibt pausiert.
+
+**Warum ein ICE in HQ Zeit kostet.** Im Profil von Manhunt 138 entfiel
+rund ein Drittel der Stichproben auf die Prognose zum Agendaeinbau
+einschließlich der Folgeaufrufe. Die Engine ermittelte nach dem
+probeweisen Einbau einer Agenda auch die möglichen Positionen des ICE
+in HQ, die Kosten der Aktivierung und den Schutz des jeweiligen Forts.
+Das wiederholte sich für dieselbe Karte, wenn nur die Entwicklung dieser
+Agenda oder das Zugende zur Prüfung stand. Die Einbauangebote für den
+*Datenwall* entstanden in Manhunt 138 bei 1.363 Aufrufen, nach der
+Änderung bei 348. Beim *Kristallwall* in TRQ 12/128 sank die Anzahl von
+848 auf 264. Jeder Aufruf kann mehrere Einbauorte prüfen. In TRQ 25/117
+liegt kein ICE in HQ. Dort blieb die Laufzeit nahezu gleich. Für einen
+Fehler in der Regelumsetzung einer einzelnen Karte gibt es hier keinen
+Beleg.
+
+**Folgeaktionen und Spielersichten.** Die [Engine](../engine/README.md#aufwand-je-aktion)
+spart den nächsten HQ-Einbau ausschließlich in internen Prüfungen aus,
+die ihn nicht verwenden. Bei einem tatsächlich wählbaren nächsten Schritt
+bleiben alle Einbauorte erhalten. Jede erreichte Stellung erhält weiter
+ihre eigene Sicht. Die Projektion spart unnötige Textersetzungen bei der
+Zuordnung sichtbarer Kartenkennungen. In der getrennten Zählung zu den
+drei Stellungen blieb die Anzahl der erzeugten Sichten mit 4.012, 2.008
+und 2.023 gleich.
+
+Bei einer zusätzlichen Gegenprobe wurde für dieselben Zwischenstände
+jeweils auch das volle Angebot erzeugt. Alle 5.075 Corp-Sichten
+ohne Aktionsliste und die darin benötigten Angebote für Zugende,
+Virusentfernung, Entwicklung und Wertung stimmten überein. In
+7.003 weiteren Prüfungen der Entwicklung waren ebenfalls alle
+Entwicklungs- und Wertungsangebote gleich. Über alle neun Stellungen sparte
+die Engine in diesen beiden Prüfungen 62.286 einzelne Einbauangebote
+ein. Ein Einbauort zählt dabei jedes Mal, wenn die Engine ihn erneut
+für eine Karte prüft.
+Der getrennte Vergleich mit Planungsdiagnose bestätigte die 221
+Aktionsbewertungen einschließlich der zurückgestellten Alternativen.
+Die Messung hält die Bewertung auf dem Stand von `d0f80676bc`.
+Die spätere Änderung der Rangfolge auf `main` in `3ba2c55984` ist
+in diesen Messungen noch nicht enthalten.
+
+**Kosten der Kartensichten und ICE-Prognosen.** Am 02.01.2027 wurden
+auf `87008effdc` nach dem Abgleich mit `main` (`59b4993f6f`) Manhunt 138,
+TRQ 25/117 und TRQ 12/128 mit der normalen Bewertung A nachgestellt.
+Aktion, zuständiges Modul, Zufallszähler und Folgehash stimmten mit der
+Referenz überein. Die drei Replays bestanden. Die folgenden Zähler
+erfassen nur die Ausführung von `chooseAiAction`. Die Instrumentierung im
+Speicher diente der Aufteilung des Aufwands. Für einen Zeitvergleich
+gelten weiterhin die getrennten Messungen ohne Instrumentierung.
+
+| Stellung | Spielersichten | Aufrufe für bekannte Karten | Vollständige Prognosen nach dem Rez innerhalb der Sicht |
+| --- | ---: | ---: | ---: |
+| Manhunt 138 | 3.843 | 357.832 | 33.219 |
+| TRQ 25/117 | 1.930 | 169.024 | 13.587 |
+| TRQ 12/128 | 1.893 | 216.202 | 18.335 |
+
+Innerhalb der Sicht entfielen rund 35 % der gemessenen Zeit auf die
+direkte Kartenaufbereitung und 22 % auf die Prognose nach dem Rez.
+Die Zeit der dort erneut aufgebauten Karten zählt nur zur Prognose.
+Die Anteile beziehen sich auf die Erzeugung der Sichten. Die Zeiten
+für die ganze Entscheidung stehen unten im gesonderten Vergleich.
+
+**Umsetzung und Grenzen.** Bei der Corp kommt eine abgelegte Karte in
+der eigenen Ablage und im Archiv vor. Die Engine bereitet ihre
+Grunddaten einmal auf. Die Sicht des Runners behält die Prüfung der
+offenen Karten und der Kosten zum Stehlen. Für das ICE nach einem
+probeweisen Rez genügen der Run-Auskunft die Kennungen, Sichtbarkeit,
+Aktivierung und Stärke im neuen Zustand. Für den bezahlten Vergleich
+mit einem Brecher liest die Engine auch die Untertypen aus der
+vollständigen Karte.
+
+In der Ausgangsmessung ergaben 3.009 Prognosen zum Agendaeinbau aus
+197 Ausgangssichten insgesamt 6.018 Bretter, je eines nach dem Einbau
+und im Runner-Fenster. Für jede physische Agenda wurde je Zeitpunkt
+jeder weitere Einbauort mit dem ersten verglichen. Alle 4.492
+Vergleiche zeigten dieselben ICE-Reihen einschließlich 39.456 Angaben
+zur Rez-Prognose. In TRQ 25/117 änderte sich aber 856-mal das Archiv.
+
+Die [Engine](../engine/README.md#aufwand-je-aktion) vergleicht deshalb
+die Zustände nach der jeweiligen Ausführung. Sie berechnet die beiden
+betroffenen Forts neu. Bei Neubau, geänderter Ablage oder abweichenden
+Ressourcen werden auch alle anderen ICE neu berechnet. In der getrennten
+Zählung mit Planungsdiagnose einschließlich der Eingabeaufbereitung
+für Manhunt 138 und TRQ 12/128 ließen sich bei 2.344 Brettern
+11.266 ICE-Reihen mit 24.846 einzelnen ICE übernehmen. In TRQ 25/117
+gab es keine Übernahme. Die Gegenprobe mit den *Datenmaurern* vor dem
+Austausch und danach ergibt für das ICE vor F&E zwei bzw. vier Credits
+in beiden Zeitfenstern und bei umgekehrter Prüfreihenfolge.
+
+Vor der [Sichtprüfung](corp-plan-contracts.md#bezahlbare-schutzvarianten)
+entfällt für diese Einbauten das Schreiben und Wiedereinlesen von
+zusammen rund 270 Millionen JSON-Zeichen der Ausgangsmessung. Die
+geprüften Daten werden weiterhin für den Planer und für gespeicherte
+Eingaben im bisherigen Format ausgegeben.
+
+**Nachprüfung der vier Optimierungen.** Ausgangspunkt war `c5145e66ab`
+mit dem Stand von `main` bis `84a51499a4`. Die vier Änderungen stehen
+in `7672f2730e`. Die nachträgliche Übernahme der Änderungen zu Fortbau
+und Wertung aus `3d98bb7f3f` ergab `13761715c8`. Für die Gegenprobe auf
+diesem Stand wurden nur die Produktionsdateien der vier Optimierungen
+im Speicher auf ihren vorherigen Stand gesetzt.
+
+Die neue Bewertung von Fortbau und Wertung verändert in acht der
+neun Fälle den aufgezeichneten Strategievergleich. Die gewählten Aktionen
+bleiben in diesen Stellungen gleich. Bei jeweils fester Bewertung
+stimmen mit und ohne die vier Optimierungen alle 221 Aktionsbewertungen
+einschließlich der zurückgestellten Alternativen, die Planbindungen, die
+Aktionen, die Zufallszähler und die Folgezustandshashes überein. Alle
+neun Replays bestanden. Die gemeinsame Abfrage verändert die interne
+Aufrufreihenfolge. Daher wurden je Entscheidung die Prüfsummen aller
+Spielersichten sortiert und mit allen Wiederholungen verglichen. Über
+die neun Entscheidungen ergab sich für beide Vergleiche dieselbe Menge
+von 13.524 Sichten. Alle 631 geprüften KI-Eingaben vor der Ergänzung um
+Deckprofil und Gedächtnis stimmten auch in der Reihenfolge überein.
+
+**Sekunden je Entscheidung bei gleicher Bewertung.** Pro Fassung ein
+Prozess mit einem Vitest-Worker, Node 24.22.3, dieselben neun
+Entscheidungen in der angegebenen Reihenfolge. Gemessen wurde allein
+`chooseAiAction` ohne Planungsdiagnose. Für jede der beiden Bewertungen
+stehen die Mittelwerte zweier Messungen je Fassung mit umgekehrter
+Reihenfolge im zweiten Durchgang. Die Summen beruhen auf ungerundeten
+Messwerten.
+
+| Stellung | Erste Fassung | Optimiert | Neue Fortbewertung | Optimiert |
+| --- | ---: | ---: | ---: | ---: |
+| TRQ 12/40 | 0,34 | 0,36 | 0,35 | 0,34 |
+| Manhunt/138 | 21,28 | 19,49 | 21,80 | 22,82 |
+| TRQ 12/128 | 11,75 | 10,87 | 12,34 | 11,37 |
+| TRQ 25/117 | 10,85 | 9,99 | 10,45 | 10,05 |
+| Manhunt/132 | 15,78 | 14,60 | 14,92 | 15,64 |
+| TRQ 25/161 | 0,37 | 0,34 | 0,35 | 0,37 |
+| TRQ 12/49 | 1,39 | 1,32 | 1,47 | 1,37 |
+| Manhunt/108 | 5,03 | 4,80 | 4,97 | 4,46 |
+| TRQ 12/129 | 6,26 | 5,62 | 5,96 | 5,25 |
+| Gesamt | 73,06 | 67,37 | 72,60 | 71,67 |
+
+Bei der ersten Bewertung sank die Gesamtzeit im Mittel um 7,8 %.
+Die einzelne Entscheidung TRQ 12/40 dauerte im Mittel 14 Millisekunden
+länger. Bei der neuen Fortbewertung brauchte die bisherige Fassung
+73,13 und 72,07 Sekunden, die optimierte 78,00 und 65,34 Sekunden.
+Für Manhunt 138 schwankte schon die optimierte Fassung zwischen
+19,06 und 26,59 Sekunden. Im zweiten Durchgang betrug die zusätzlich
+gemessene CPU-Zeit des ausführenden Threads 71,06 bzw. 64,64 Sekunden.
+Im Mittel sank die verstrichene Zeit um 1,3 %. Die Ursache der Schwankung
+ist offen. Der Unterschied der Mittelwerte belegt für die neue Bewertung
+noch keinen stabilen Vorteil. Die früheren 36,1 % beruhen auf einem
+separaten Vergleich mit anderer Gruppierung und anderem Bewertungsstand.
+Die Prozentwerte lassen sich nicht addieren.
+Antwortzeiten am laufenden Server und Spielstärke bleiben offen.
+Die Simulationsserie bleibt pausiert.
+
+Messwerte und Prüfwege dieser Gegenüberstellung liegen lokal unter
+`docs/Berichte/Projekt-Meister/Kartensichten-7672f2730e/` im Hauptcheckout.
+
+Die [Prüfung der Zahlungswege](../../../packages/ai/src/runtime/corp-score-protection-assessment.test.ts),
+der [Abruf der Risiken](../../../packages/ai/src/simulation/meister-opening-risk.native.test.ts)
+und die [Gegenproben mit anderer Reserve und anderem Fort](../../../packages/ai/src/corp/score/agenda-risk-facts.native.test.ts)
+sichern die Grenzen der Wiederverwendung. Die privaten Messwerte
+und Prüfwege liegen im Hauptcheckout unter
+`docs/Berichte/Projekt-Meister/Ausfuehrungsoptimierung-b81e9ec67a/` und
+`docs/Berichte/Projekt-Meister/Folgepruefungen-d0f80676bc/`.
 
 ### Nachprüfung der vier Übergaben
 

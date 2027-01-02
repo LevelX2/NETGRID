@@ -99,9 +99,76 @@ function sanitizePublicReserveTradeWindow(
   return clean;
 }
 
+// Native projections have not crossed a serialization boundary. Apply the
+// very same binding and visibility checks as for a stored input, then encode
+// only the sanitized quote in its canonical position in the payload.
+function agendaInstallRiskJson(
+  action: LegalAction,
+  sanitizeProjectedView: ProjectedViewSanitizer,
+  native?: CorpAgendaInstallRiskProjection,
+): string | undefined {
+  const raw = action.payload?.corpAgendaInstallRiskProjectionJson;
+  if (native === undefined && raw === undefined) return;
+  if (
+    action.side !== "corp" ||
+    action.type !== "install_card" ||
+    action.payload?.placement !== "root" ||
+    (native !== undefined && raw !== undefined)
+  )
+    throw new Error("Invalid Corp agenda-install risk quote surface.");
+  let quote: CorpAgendaInstallRiskProjection;
+  if (native !== undefined) quote = native;
+  else if (typeof raw === "string") quote = JSON.parse(raw);
+  else throw new Error("Invalid Corp agenda-install risk quote surface.");
+  if (
+    quote?.schemaVersion !== CORP_AGENDA_INSTALL_RISK_VERSION ||
+    quote.actionId !== action.actionId ||
+    quote.stateVersion !== action.expiresAtStateVersion ||
+    quote.agendaCardId !== action.source ||
+    quote.targetServerId !== action.payload.serverId ||
+    typeof quote.complete !== "boolean"
+  )
+    throw new Error("Invalid Corp agenda-install risk quote binding.");
+  const binding = {
+    schemaVersion: quote.schemaVersion,
+    stateVersion: quote.stateVersion,
+    actionId: quote.actionId,
+    agendaCardId: quote.agendaCardId,
+    targetServerId: quote.targetServerId,
+  };
+  if (quote.complete) {
+    if (
+      quote.projectedView?.side !== "corp" ||
+      quote.projectedView.stateVersion !== quote.stateVersion + 1
+    )
+      throw new Error("Invalid Corp agenda-install risk quote projection.");
+    const projectedView = sanitizeProjectedView(quote.projectedView);
+    return JSON.stringify({
+      ...binding,
+      complete: true,
+      projectedServerId: quote.projectedServerId,
+      projectedView,
+      runnerWindow: sanitizeCorpRunnerWindowRisk(
+        quote.runnerWindow,
+        projectedView,
+        sanitizeProjectedView,
+      ),
+    });
+  } else {
+    if (typeof quote.reason !== "string")
+      throw new Error("Missing Corp agenda-install risk boundary.");
+    return JSON.stringify({
+      ...binding,
+      complete: false,
+      reason: quote.reason,
+    });
+  }
+}
+
 export function sanitizeLegalActionPayload(
   action: LegalAction,
   sanitizeProjectedView: ProjectedViewSanitizer,
+  nativeInstall?: CorpAgendaInstallRiskProjection,
 ): NonNullable<LegalAction["payload"]> {
   const payload = action.payload as Record<string, unknown> | undefined;
   if (!payload && action.abilityRef && "sourceAbilityId" in action.abilityRef)
@@ -131,8 +198,14 @@ export function sanitizeLegalActionPayload(
     payload.damageRecipient !== "corp"
   )
     throw new Error("Invalid Engine damage recipient.");
+  const install = agendaInstallRiskJson(action, sanitizeProjectedView, nativeInstall);
   const result: NonNullable<LegalAction["payload"]> = {
-    ...sanitizeAllowedPrimitiveRecord(payload, LEGAL_ACTION_PAYLOAD_KEYS),
+    ...sanitizeAllowedPrimitiveRecord(
+      install === undefined
+        ? payload
+        : { ...payload, corpAgendaInstallRiskProjectionJson: install },
+      LEGAL_ACTION_PAYLOAD_KEYS,
+    ),
   };
   // Keep the internal grant origin available only to the current Corp
   // installation/forfeiture owner; unrelated Runner grant DTOs stay unchanged.
@@ -347,61 +420,6 @@ export function sanitizeLegalActionPayload(
             quote.runnerWindow, quote.stateVersion, sanitizeProjectedView
           ),
         } : {}),
-      });
-    }
-  }
-  if (payload.corpAgendaInstallRiskProjectionJson !== undefined) {
-    if (
-      action.side !== "corp" ||
-      action.type !== "install_card" ||
-      action.payload?.placement !== "root" ||
-      typeof payload.corpAgendaInstallRiskProjectionJson !== "string"
-    )
-      throw new Error("Invalid Corp agenda-install risk quote surface.");
-    const quote = JSON.parse(
-      payload.corpAgendaInstallRiskProjectionJson,
-    ) as CorpAgendaInstallRiskProjection;
-    if (
-      quote?.schemaVersion !== CORP_AGENDA_INSTALL_RISK_VERSION ||
-      quote.actionId !== action.actionId ||
-      quote.stateVersion !== action.expiresAtStateVersion ||
-      quote.agendaCardId !== action.source ||
-      quote.targetServerId !== payload.serverId ||
-      typeof quote.complete !== "boolean"
-    )
-      throw new Error("Invalid Corp agenda-install risk quote binding.");
-    const binding = {
-      schemaVersion: quote.schemaVersion,
-      stateVersion: quote.stateVersion,
-      actionId: quote.actionId,
-      agendaCardId: quote.agendaCardId,
-      targetServerId: quote.targetServerId,
-    };
-    if (quote.complete) {
-      if (
-        quote.projectedView?.side !== "corp" ||
-        quote.projectedView.stateVersion !== quote.stateVersion + 1
-      )
-        throw new Error("Invalid Corp agenda-install risk quote projection.");
-      const projectedView = sanitizeProjectedView(quote.projectedView);
-      result.corpAgendaInstallRiskProjectionJson = JSON.stringify({
-        ...binding,
-        complete: true,
-        projectedServerId: quote.projectedServerId,
-        projectedView,
-        runnerWindow: sanitizeCorpRunnerWindowRisk(
-          quote.runnerWindow,
-          projectedView,
-          sanitizeProjectedView,
-        ),
-      });
-    } else {
-      if (typeof quote.reason !== "string")
-        throw new Error("Missing Corp agenda-install risk boundary.");
-      result.corpAgendaInstallRiskProjectionJson = JSON.stringify({
-        ...binding,
-        complete: false,
-        reason: quote.reason,
       });
     }
   }

@@ -1703,6 +1703,33 @@ describe("PlayerView projection", () => {
     ).not.toHaveProperty("lifecycleMarkers");
   });
 
+  it("keeps the Corp's two Archives lists distinct and the Runner's pile filtered", () => {
+    const state = createGameAfterSetup({
+      seed: "archives-list",
+      runnerDeck: DEMO_DECKS.demo_runner_001,
+      corpDeck: DEMO_DECKS.demo_corp_001,
+    });
+    const agenda = moveCorpCardToArchives(state, 588, true);
+    const hidden = moveCorpCardToArchives(state, 596, false);
+    const before = hashState(state);
+    const corp = getPlayerView(state, "corp");
+    const pile = corp.servers.find((fort) => fort.id === "archives")!.root;
+    expect(pile).toEqual(
+      [hidden, agenda].map((id) => visibleCorpCard(state, id, "corp", "root")),
+    );
+    expect(corp.own.heapOrArchives).toEqual(pile);
+    expect(corp.own.heapOrArchives).not.toBe(pile);
+    expect(corp.own.heapOrArchives[0]).not.toBe(pile[0]);
+    const runner = getPlayerView(state, "runner");
+    expect(runner.servers.find((fort) => fort.id === "archives")!.root).toEqual([
+      expect.objectContaining({
+        definitionId: 588,
+        effectiveStealCostQuote: expect.objectContaining({ serverId: "archives" }),
+      }),
+    ]);
+    expect(hashState(state)).toBe(before);
+  });
+
   it("does not leak hidden Corp card titles into the Runner view or public events", () => {
     let state = toRunnerTurn(
       createGameAfterSetup({

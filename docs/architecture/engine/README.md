@@ -289,6 +289,53 @@ Runner-Abfrage werden die verfügbaren Credits für Installieren, Runstart,
 Events und Kostensupport jeweils höchstens einmal berechnet. Diese Werte
 gelten nur für die einzelne Abfrage.
 
+Bei einer reinen [Risikoprognose](../../../packages/engine/src/game/view/corp-action-risk-projection.ts)
+in der Corp-Hauptphase und beim [Entwickeln und Werten einer festgelegten Agenda](../../../packages/engine/src/game/view/corp-score-development-quote.ts)
+lässt der reguläre Aktionsgenerator weitere Einbauten aus HQ im
+Folgezustand aus. Sind Aktionen an besondere Bedingungen gebunden,
+prüft er weiterhin auch die Einbauten. Sie können darüber entscheiden,
+ob eine andere Aktion zulässig ist. Die Sicht entsteht mit derselben
+Projektion wie beim vollständigen Menü. Die eingeschränkte Liste bleibt
+privat. Spieler, weitere Planentscheidungen und die ausdrückliche Suche
+nach einem Agendaeinbau erhalten das vollständige Angebot.
+
+Bei der Risikoprognose hält die Engine die eingeschränkte Liste innerhalb
+der laufenden Berechnung unter einem eigenen Schlüssel. Für die erneute
+Prüfung durch `applyAction` darf [die Engine](../../../packages/engine/src/game/legal-actions.ts) daraus
+ausschließlich ein passendes Zugende lesen. Dazu muss derselbe Zustand
+einschließlich verborgener Zonen und Verlauf unverändert vorliegen.
+Ein geänderter Kreditbetrag oder eine neue Aktionsschuld bei gleicher
+Versionsnummer macht den Nachweis ungültig. Die [Gegenproben](../../../packages/engine/src/game/view/corp-board-continuation.test.ts)
+prüfen auch den Zugang zum vollständigen Menü im selben Rahmen.
+
+**Mehrere Einbauorte derselben Agenda.** Die
+[gemeinsame Abfrage](../../../packages/engine/src/game/view/corp-agenda-install-risk-quote.ts)
+verwendet die bekannte Kartenmenge der Corp aus einer Ausgangsstellung.
+Für jeden Einbau prüft sie Zahlung, Austausch und das mögliche
+Zugende über die normale Ausführung. Erst nach dem jeweiligen Übergang
+vergleicht die Engine die
+[Grundlage der ICE-Reihen](../../../packages/engine/src/game/view/agenda-install-ice.ts).
+Die beiden Hauptphasen haben getrennte Vergleichsstände. Verglichen wird
+der regelrelevante Zustand einschließlich der Karten, aller Mittel und der
+Fortreihenfolge. Ausgenommen sind das Ereignisjournal, die Position dieser
+verdeckten, inaktiven Agenda und die Liste der Fortaktivitäten. Letztere
+bestimmt die Zulässigkeit eines Runstarts. Die ICE-Auskünfte der beiden
+Hauptphasen ohne laufenden Run verwenden diese Angaben nicht.
+
+Nur bei Übereinstimmung darf die Engine ICE anderer Forts als unabhängige
+Kopien übernehmen. Beide Einbauorte, alle Fortinhalte und Angebote entstehen
+jeweils neu. Neue Forts, ein geändertes Archiv, ein Rez-Angebot und offene
+Wahlen schließen die Übernahme aus. Werden Ort der inaktiven Agenda,
+Fortaktivität oder Verlauf künftig für ICE anderer Forts relevant, muss
+der Vergleich diese Abhängigkeit vor der Freigabe berücksichtigen. Beim
+[Austausch der Datenmaurer](../../../packages/engine/src/game/view/corp-board-continuation.test.ts)
+verteuert sich das ICE vor F&E auch in der gemeinsamen Abfrage.
+
+Bei der [Zuordnung gegnerischer Karten](hidden-information-architecture.md#referenzen-auf-gegnerische-karten)
+entfällt das Ersetzen von Text, wenn keine Kartenkennung passt. Die
+Prüfung und das Ersetzen verwenden denselben Ausdruck mit Vorrang für die
+längste vollständige Kennung. Jede Zeichenkette beginnt an Position null.
+
 Für [Aktionsangebote](../../../packages/engine/src/game/turn/action-builders.ts)
 leitet `publicAbilityMetadata` die drei stabilen Felder `abilityFamily`,
 `abilityId` und `effectKind` aus dem ursprünglichen Payload ab.
@@ -296,8 +343,17 @@ Die Ereignisprojektion ermittelt zusätzlich öffentliche Beträge, Ziele
 und Sichtbarkeit. Die Aktions-ID verwendet weiterhin den ursprünglichen
 Payload. Die erneute Prüfung durch `applyAction` bleibt vollständig erhalten.
 
-Die [Kartensicht](../../../packages/engine/src/game/view/card-view.ts) teilt
-nur feste Zählerbeschriftungen und deren Reihenfolge. Beträge, Sichtrechte,
+Die [Kartensicht](../../../packages/engine/src/game/view/card-view.ts)
+ermittelt für die beiden Darstellungen der Corp-Ablage die Grunddaten
+einmal pro Sicht. Beide Listen enthalten eigene Karteneinträge.
+Installierte Karten am Archiv bleiben getrennt. Der Runner erhält
+ausschließlich die für ihn offenen Abwürfe und seine eigenen Angaben
+zum Stehlen. Nach einem [probeweisen Rez](../../../packages/engine/src/game/view/visible-post-rez-run-quote.ts)
+genügen der Run-Auskunft Identität, Sichtbarkeit, Aktivierung und die
+Stärke im erreichten Zustand. Der bezahlte Vergleich mit dem Brecher
+erhält weiterhin die ganze Karte mit den aktuellen Untertypen.
+
+Die Zähleranzeige teilt feste Beschriftungen und deren Reihenfolge. Beträge, Sichtrechte,
 Markierungen und Kreditquellen werden für die aktuelle Karte im jeweiligen
 Zustand ermittelt. Ein leerer erneuerbarer Pool im Rig kann weiterhin
 Kapazität und Auffrischung anzeigen. Jede Sicht erhält eigene Anzeigeobjekte.
