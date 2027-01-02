@@ -1,3 +1,4 @@
+import type { AgendaInstallIce } from "./agenda-install-ice";
 import { obligationDebtCreditsDue } from "../../mechanics/obligation-debt";
 import { visibleMismatchedPumpBreakerIds } from "./visible-pump-mismatch";
 import { visibleDeferredRunnerDamage } from "./visible-deferred-runner-damage";
@@ -125,6 +126,7 @@ export function buildPlayerViewProjection(
     includeCorpRemotePlanning?: boolean | "placement";
     includeRunnerRootObservations?: boolean;
   } = {},
+  agendaIce?: AgendaInstallIce,
 ): PlayerView {
   const accessProgress = state.run?.breach
     ? accessProgressForBreach(state.run.breach)
@@ -171,6 +173,13 @@ export function buildPlayerViewProjection(
     state.timingPoint === "runner_action.main" &&
     (options.includeRunnerRootObservations === true ||
       agendaPoints(state, "corp") >= state.agendaPointsToWin - 2);
+  // Discarded cards are not installed roots. Only the Corp sees both
+  // copies of its discard pile. The Runner needs its own visibility filter
+  // and steal quotes, and installed Archives upgrades stay separate.
+  const ownArchives = runnerSide
+    ? []
+    : state.corp.archives.map((id) => visibleOwnCard(state, id));
+  const iceRows = agendaIce?.(state, legalActions);
   const visibleServers = state.corp.servers.map((server) => {
     const statuses = visibleServerStatuses(state, server.id);
     const includeRunnerRootObservations =
@@ -188,7 +197,7 @@ export function buildPlayerViewProjection(
       side === "corp"
         ? visibleCorpAdvancePlanQuote(state, server.id, legalActions)
         : undefined;
-    const ice = server.ice.map((id) => {
+    const ice = iceRows?.get(server.id) ?? server.ice.map((id) => {
       const rezIceActions = rezIceActionsBySource.get(id) ?? [];
       const visibleIce = visibleCorpCard(state, id, side, "ice");
       const effectiveRunQuote = visibleEffectiveIceRunQuote(
@@ -383,6 +392,7 @@ export function buildPlayerViewProjection(
           : {}),
       };
     });
+    iceRows?.set(server.id, ice);
     const corpApproachRezComposition =
       side === "corp" && state.run?.attackedServerId === server.id
         ? quoteCorpApproachRezComposition(state, ice)
@@ -467,7 +477,9 @@ export function buildPlayerViewProjection(
       ice,
       root:
         server.id === "archives"
-          ? visibleCorpArchives(state, side)
+          ? runnerSide
+            ? visibleCorpArchives(state, "runner")
+            : ownArchives.map((card) => ({ ...card }))
           : installedRoot,
       ...(server.id === "archives" && installedRoot.length
         ? { archivesInstalledRoot: installedRoot }
@@ -1035,9 +1047,7 @@ export function buildPlayerViewProjection(
             };
           }),
           stackOrRdCount: state.corp.rd.length,
-          heapOrArchives: state.corp.archives.map((id) =>
-            visibleOwnCard(state, id),
-          ),
+          heapOrArchives: ownArchives,
           scoreArea: state.corp.scoreArea.map((id) =>
             visibleOwnCorpScoredAgenda(state, id),
           ),

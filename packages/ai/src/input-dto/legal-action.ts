@@ -37,6 +37,7 @@ import {
   type Cost,
   type EncounterActionTargets,
   type LegalAction,
+  type CorpAgendaInstallRiskProjection,
   type TargetRequirement,
 } from "@netgrid/shared";
 import { validateRunnerMaintenanceHandRepairQuote } from "../actions/runner-maintenance-hand-repair-facts";
@@ -76,6 +77,7 @@ import { sanitizeCorpRootInstallOptionQuotes } from "./install-quotes";
 export function sanitizeAction(
   action: LegalAction,
   sanitizeProjectedView: ProjectedViewSanitizer,
+  nativeInstall?: CorpAgendaInstallRiskProjection,
 ): LegalAction {
   const scoreDevelopment = sanitizeCorpScoreDevelopmentQuote(action);
   const drawHorizon = currentCorpDrawHorizonQuote(action);
@@ -138,7 +140,7 @@ export function sanitizeAction(
   const archivesInstallQuote = sanitizeCorpArchivesRootInstallQuote(action);
   const payload =
     action.payload || action.abilityRef
-      ? sanitizeLegalActionPayload(action, sanitizeProjectedView)
+      ? sanitizeLegalActionPayload(action, sanitizeProjectedView, nativeInstall)
       : undefined;
   const executionParameters = currentActionExecutionParameters({
     ...action,

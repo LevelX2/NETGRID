@@ -20,7 +20,10 @@ export { quoteRunnerPublicityCloseout } from "./game/view/runner-publicity-close
 export { quoteRunnerTraceExit } from "./game/view/runner-trace-exit-quote";
 export { quoteRunnerAccessAgendaImpact } from "./game/view/runner-access-agenda-impact-quote";
 export { quoteRunnerInstalledAgendaScores } from "./game/view/runner-installed-agenda-score-quote";
-export { quoteCorpAgendaInstallRisk } from "./game/view/corp-agenda-install-risk-quote";
+export {
+  quoteCorpAgendaInstallRisk,
+  quoteCorpAgendaInstallRisks,
+} from "./game/view/corp-agenda-install-risk-quote";
 export { quoteCorpScoreDevelopment } from "./game/view/corp-score-development-quote";
 export { quoteCorpVirusRemovals } from "./game/view/corp-virus-removal-quote";
 export {

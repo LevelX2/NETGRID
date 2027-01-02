@@ -48,7 +48,10 @@ import {
 export function visibleEffectiveIceRunQuote(
   state: GameState,
   iceId: CardInstanceId,
-  visibleIce: VisibleCard,
+  visibleIce: Pick<
+    VisibleCard,
+    "instanceId" | "known" | "definitionId" | "rezzed" | "strength"
+  >,
   conditionalEncounterStrength?: number,
   prospectiveRunEffect?: RunEncounterStrengthEffect,
 ): VisibleEffectiveIceRunQuote | undefined {

@@ -316,6 +316,42 @@ describe("native agenda-install risk facts", () => {
     expect(JSON.stringify(sanitized)).not.toContain('"opponent":{"gripOrHq"');
   });
 
+  it("binds the native projection to its exact offer and emits the same filtered payload as JSON", () => {
+    const game = agendaRiskFixture({ name: "risk-native-payload" });
+    game.installIce();
+    const input = game.input();
+    const offer = input.legalActions.find(
+      (action) => action.payload?.corpAgendaInstallRiskProjectionJson !== undefined,
+    )!;
+    const quote = quoteCorpAgendaInstallRisk(game.state, offer);
+    if (!quote?.complete || !quote.runnerWindow.complete) throw Error("fixture");
+    for (const view of [quote.projectedView, quote.runnerWindow.projectedView])
+      Object.assign(view.opponent, { gripOrHq: [{ secret: "hidden-card" }] });
+
+    const action = structuredClone(offer);
+    delete action.payload!.corpAgendaInstallRiskProjectionJson;
+    const actions = input.legalActions.map((a) => a === offer ? action : a);
+    const frame = {
+      ...input,
+      legalActions: actions,
+      playerView: { ...input.playerView, legalActions: actions },
+    };
+    const native = new Map([[action, quote]]);
+    const clean = buildAiDecisionInputDto(frame, native);
+    expect(JSON.stringify(clean)).not.toContain("hidden-card");
+    expect(clean.legalActions.find((a) => a.actionId === offer.actionId)?.payload)
+      .toStrictEqual(offer.payload);
+    expect(() => buildAiDecisionInputDto(frame, new Map([
+      [action, { ...quote, targetServerId: "r99" }],
+    ]))).toThrow(/agenda-install risk quote binding/);
+
+    action.payload!.corpAgendaInstallRiskProjectionJson = JSON.stringify(quote);
+    expect(() => buildAiDecisionInputDto(frame, native)).toThrow(
+      /agenda-install risk quote surface/,
+    );
+    expect(JSON.stringify(buildAiDecisionInputDto(frame))).toBe(JSON.stringify(clean));
+  });
+
   it("returns an explicit failure for a stale native projection request", () => {
     const game = agendaRiskFixture({ name: "risk-facts-native-stale" });
     const action = game

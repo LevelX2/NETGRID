@@ -7,7 +7,7 @@ import {
   getPlayerView,
   quoteAgendaPurgeArchivesProtection,
   quoteCorpRestrictedCreditRoute,
-  quoteCorpAgendaInstallRisk,
+  quoteCorpAgendaInstallRisks,
   quoteCorpScoreDevelopment,
   quoteCorpVirusRemovals,
   quoteCorpActionRisk,
@@ -248,11 +248,11 @@ function buildAiDecisionInputInFrame(
   playerView.legalActions = deferredNormalAdvanceActions(
     playerView.legalActions,
   );
-  const riskQuotedActions = collectCorpAgendaInstallRiskQuotes(
+  const { actions: riskQuotedActions, nativeInstalls } = collectCorpAgendaInstallRiskQuotes(
     playerView,
     {
       action: (action) => actionRisk(state, action),
-      agenda: (action) => quoteCorpAgendaInstallRisk(state, action),
+      agendas: (actions) => quoteCorpAgendaInstallRisks(state, actions),
       score: (action) => quoteCorpScoreDevelopment(state, action),
     },
     reviewActions,
@@ -352,7 +352,7 @@ function buildAiDecisionInputInFrame(
     decisionId,
     actionNumber,
     profileId,
-  });
+  }, nativeInstalls);
   const ownDeckCapabilities = buildDeckCapabilityProfile({
     side,
     playerView,
