@@ -178,7 +178,7 @@ export function encounterTaxChronicleItem(
   translate: ChronicleTranslate,
   context: Omit<ChronicleContext, "side"> = {},
 ): ChronicleItem | undefined {
-  const tax = encounterTax(event);
+  const tax = encounterTax(event, context.runPayments);
   if (!tax || (tax.status === "pending" && context.encounterFundingSettled))
     return;
   const name = (id: typeof tax.source) => publicCardTitle(id, cardPresentationsById);

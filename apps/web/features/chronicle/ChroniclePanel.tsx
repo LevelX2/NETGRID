@@ -43,7 +43,7 @@ import {
   chronicleRunGroupFromEvent,
   chronicleRunGroupLabel,
 } from "./model/grouping";
-import { encounterTax, runStartFunding } from "./model/run-credit-payment";
+import { RunPaymentScope, encounterTax, runStartFunding } from "./model/run-credit-payment";
 import { formatChronicleResultList, formatExposureReaction, stackInspectionLocalActionUse, revealedStackInstallLocalActionUse, chosenExposureLocalActionUse, agendaPurgeLocalActionUse, agendaPurgePaymentRows, localResultOwners, localResultPresentation, type chronicleResultListPresentation } from "./model/result-list";
 import { chronicleSequencePresentation } from "./model/sequence-presentation";
 import { chronicleTurnWindows, turnStartSuccessor, windowTurns } from "./model/turn-windows";
@@ -266,9 +266,11 @@ export function chronicleContextByEventId(
     translate?: ChronicleTranslate;
     projectionPlan?: ChronicleEventProjectionPlan;
     turns?: ReturnType<typeof windowTurns>;
+    runPayments?: RunPaymentScope;
   } = {},
 ): Record<MatchEventId, Omit<ChronicleContext, "side">> {
   const language = options.cardLanguage ?? "en";
+  const runPayments = options.runPayments ?? new RunPaymentScope();
   const cardPresentationsById = {
     ...catalogCardPresentationsFor(Object.values(detailsById)),
     ...options.cardPresentationsById,
@@ -277,7 +279,7 @@ export function chronicleContextByEventId(
     ...Object.keys(cardPresentationsById)
       .map(Number)
       .filter(isCardDefinitionId),
-    ...events.flatMap(publicChronicleCardDefinitionIds),
+    ...events.flatMap(event => publicChronicleCardDefinitionIds(event, runPayments)),
   ]);
   for (const definitionId of presentationDefinitionIds) {
     const title = publicCardTitle(
@@ -305,6 +307,7 @@ export function chronicleContextByEventId(
       return [
         event.eventId,
         {
+          runPayments,
           cardPresentationsById,
           cardTitle,
           cardText: card?.text ?? null,
@@ -398,6 +401,7 @@ export function ChroniclePanel({
     );
     // The full history supplies turns and clicks. Index the actual displayed
     // events: the visible window may start inside a folded pair.
+    const runPayments = new RunPaymentScope();
     const contextByEventId = chronicleContextByEventId(
       windows.flat(),
       cardDetailsById,
@@ -406,6 +410,7 @@ export function ChroniclePanel({
         translate,
         projectionPlan,
         turns,
+        runPayments,
         ...(cardPresentationsById ? { cardPresentationsById } : {}),
       },
     );
@@ -421,6 +426,7 @@ export function ChroniclePanel({
         index,
         turnStartSuccessor(segments, index, turns),
         sequences.resultLists,
+        runPayments,
       ),
     );
   }, [
@@ -654,10 +660,11 @@ function chronicleEntriesWithRunGroups(
   partialTurn: number,
   successor: ReturnType<typeof turnStartSuccessor>,
   resultLists: ReturnType<typeof chronicleResultListPresentation>,
+  runPayments: RunPaymentScope,
 ): GroupedEntry[] {
   const entries: GroupedEntry[] = [];
   const { openings: runOpenings, settledExits, settledEntries, hasRunnerStart } =
-    chronicleRunOpenings(events);
+    chronicleRunOpenings(events, runPayments);
   let activeRun: ReturnType<typeof chronicleRunGroupFromEvent> = null;
   let lastVisibleRun: ReturnType<typeof chronicleRunGroupFromEvent> = null;
   let runEndPending = false;
@@ -837,7 +844,7 @@ function chronicleEntriesWithRunGroups(
         cardReferences:
           item.visibility === "redacted"
             ? []
-            : [...new Set([...publicChronicleCardDefinitionIds(event), ...(item.resultLines?.flatMap(line=>line.cardDefinitionIds)??[])])].flatMap(
+            : [...new Set([...publicChronicleCardDefinitionIds(event, runPayments), ...(item.resultLines?.flatMap(line=>line.cardDefinitionIds)??[])])].flatMap(
                 (definitionId) => {
                   const title = publicCardTitle(
                     definitionId,
@@ -881,7 +888,7 @@ function chronicleEntriesWithRunGroups(
 }
 
 /** Only contiguous support and the bound opening share a real start’s control. */
-function chronicleRunOpenings(events: readonly PublicGameEvent[]) {
+function chronicleRunOpenings(events: readonly PublicGameEvent[], runPayments: RunPaymentScope) {
   type Run = NonNullable<ReturnType<typeof chronicleRunGroupFromEvent>>;
   const openings = new Map<PublicGameEvent, Run>();
   let hasRunnerStart = false;
@@ -891,7 +898,7 @@ function chronicleRunOpenings(events: readonly PublicGameEvent[]) {
     const run = chronicleRunGroupFromEvent(event);
     const exit = event.publicPayload.runCreditPayments?.some((p) => p.purpose === "jackOut");
     const entry = event.publicPayload.runnerCostPenaltySupportWindowId !== undefined
-      ? encounterTax(event) : undefined;
+      ? encounterTax(event, runPayments) : undefined;
     if (!run && !exit && entry?.status !== "paid") continue;
     if (run) {
       openings.set(event, run);
@@ -916,7 +923,7 @@ function chronicleRunOpenings(events: readonly PublicGameEvent[]) {
             previous.publicPayload.serverId === event.publicPayload.serverId)
           settledExits.add(previous);
         else if (entry?.status === "paid") {
-          const opening = encounterTax(previous);
+          const opening = encounterTax(previous, runPayments);
           if (
             opening?.status === "pending" &&
             opening.source === entry.source &&

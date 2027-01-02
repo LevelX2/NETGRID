@@ -172,7 +172,7 @@ export function encounterAndSubroutineDetail(
       "run",
     );
     if (b("endedRun") === false)
-      result.title += subroutinePaymentFunding(facts.event,paymentSource,index,name,t);
+      result.title += subroutinePaymentFunding(facts.event,paymentSource,index,name,t,facts.context.runPayments);
     return { ...result, cardDefinitionId:paymentSource, cardTitle:paymentSourceTitle,
       chips:[paymentSourceTitle] };
   }

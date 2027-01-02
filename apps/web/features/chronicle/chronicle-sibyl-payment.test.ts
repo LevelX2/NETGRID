@@ -1,3 +1,4 @@
+import { RunPaymentScope } from "./model/run-credit-payment";
 import { withChroniclePresentationForTest } from "../../../../tests/fixtures/chronicle-presentation";
 import { toPublicEventForSide, validateGameState, replayEvents, hashState } from "@netgrid/engine";
 import { createTranslator } from "use-intl/core";
@@ -31,10 +32,10 @@ const languages = ["de", "en", "fr"] as const;
 const translator = (locale: typeof languages[number]) => createTranslator({
   locale, messages: messages[locale], namespace: "Chronicle", onError: error => { throw error; },
 }) as unknown as ChronicleTranslate;
-function rendered(event: PublicGameEvent, side: typeof viewers[number], translate: ChronicleTranslate) {
-  const item = formatChronicleEvent(event, side, { translate, cardPresentationsById: presentations });
+function rendered(event: PublicGameEvent, side: typeof viewers[number], translate: ChronicleTranslate, runPayments = new RunPaymentScope()) {
+  const item = formatChronicleEvent(event, side, { translate, cardPresentationsById: presentations, runPayments });
   const eventItemSuppressed = !item.diagnostic && shouldSuppressChronicleEventItem(event, undefined, item.hasProjectedOutcome);
-  const effects = formatChronicleEffectItems(event, side, presentations, translate, { eventItemSuppressed });
+  const effects = formatChronicleEffectItems(event, side, presentations, translate, { eventItemSuppressed, runPayments });
   return [...(eventItemSuppressed ? [] : [item]), ...effects];
 }
 
@@ -159,11 +160,62 @@ it("renders mixed native funding and one controlled aggregate without allocating
       const reserve=t("event.breakerPaymentSource",{amount:1,source:"Cloak"})+` (${t("event.breakerReserveLeft",{remaining:2})})`;
       const hidden=t("event.breakerPaymentHidden",{amount:1}),pool=t("event.breakerPaymentPool",{amount:1});
       const funding=t("event.breakerPayment",{amount:5,sources:[reserve,hidden,pool,temporary,bad].join(", ")});
+      if (side==="runner" && locale==="de") {
+        let evaluations=0;
+        // Test-only observer: non-enumerable getter counts readPayment,
+        // not recursive Object.entries in the independent card collector.
+        // This copy is never serialized or used as native game input.
+        const observed=Object.defineProperty({...aggregate},"poolCredits",{
+          enumerable:false,get(){evaluations++;return aggregate.poolCredits;},
+        });
+        const observedEvent={...combined,publicPayload:{...combined.publicPayload,runCreditPayments:[observed]}};
+        const runPayments=new RunPaymentScope();
+        expect(publicChronicleCardDefinitionIds(observedEvent,runPayments)).toContain(223);
+        const preload=evaluations;
+        const primary=formatChronicleEvent(observedEvent,side,{translate:t,cardPresentationsById:presentations,runPayments});
+        const afterPrimary=evaluations;
+        const eventItemSuppressed=!primary.diagnostic && shouldSuppressChronicleEventItem(observedEvent,undefined,primary.hasProjectedOutcome);
+        const effects=formatChronicleEffectItems(observedEvent,side,presentations,t,{eventItemSuppressed,runPayments});
+        const afterEffects=evaluations;
+        const observedItems=[...(eventItemSuppressed?[]:[primary]),...effects];
+        for(const _item of observedItems) expect(publicChronicleCardDefinitionIds(observedEvent,runPayments)).toContain(223);
+        expect(observedItems.map(i=>i.title)).toEqual([first,second+` · Sibyl (${number(0)}, ${number(1)}): ${funding}`,refused]);
+        console.log("CHR-05a.7 complete reads (preload, primary, effects, references; cumulative)",preload,afterPrimary,afterEffects,evaluations);
+        expect([preload,afterPrimary,afterEffects,evaluations]).toEqual([1,1,1,1]);
+
+        // Same number, both a fresh projected object and a different
+        // history revision. Neither can inherit the earlier valid result.
+        const invalidReceipt=Object.defineProperty({...aggregate,hiddenHostedCredits:2},"poolCredits",{
+          enumerable:false,get(){evaluations++;return aggregate.poolCredits;},
+        });
+        const projected={...observedEvent,publicPayload:{...observedEvent.publicPayload,runCreditPayments:[invalidReceipt]}};
+        const revised={...projected,historyRevision:(projected.historyRevision??0)+1};
+        for(const [index,changed] of [projected,revised].entries()) {
+          expect(publicChronicleCardDefinitionIds(changed,runPayments)).toEqual([]);
+          expect(rendered(changed,side,t,runPayments).map(i=>[i.diagnostic,i.title,i.visibility]))
+            .toEqual([["subroutine-payment-invalid",t("panel.sequenceInvalid",{eventId:changed.eventId}),"redacted"]]);
+          expect(publicChronicleCardDefinitionIds(changed,runPayments)).toEqual([]);
+          expect(evaluations).toBe(index+2);
+        }
+        // A truly independent request does not share the scoped lookup.
+        expect(publicChronicleCardDefinitionIds(observedEvent)).toContain(223);
+        expect(evaluations).toBe(4);
+        expect(publicChronicleCardDefinitionIds(observedEvent,runPayments)).toContain(223);
+        expect(evaluations).toBe(4);
+        console.log("CHR-05a.7 distinct projection, revision, independent consumer each adds one read:",evaluations);
+      }
       const combinedItems=rendered(combined,side,t);
       expect(combinedItems.map(i=>i.title)).toEqual([first,second+` · Sibyl (${number(0)}, ${number(1)}): ${funding}`,refused]);
       expect(publicChronicleCardDefinitionIds(combined)).toContain(223);
       const separately=rendered({...combined,publicPayload:{...combined.publicPayload,runCreditPayments:[split,separate]}},side,t);
       expect(separately.map(i=>i.title)).toEqual([first+` (${temporary}, ${bad})`,second+` (${reserve}, ${hidden}, ${pool})`,refused]);
+      // Another controlled combination: true separate payments with a
+      // pure pool debit, a mixed debit and an unrelated refusal.
+      const poolOnly:PublicRunCreditPayment={...split,poolCredits:2,temporaryCredits:0,badPublicityCredits:0};
+      const pooled={...combined,publicPayload:{...combined.publicPayload,runCreditPayments:[poolOnly,separate]}};
+      const pooledScope=new RunPaymentScope();
+      expect(rendered(pooled,side,t,pooledScope).map(i=>i.title)).toEqual([first,second+` (${reserve}, ${hidden}, ${pool})`,refused]);
+      expect(publicChronicleCardDefinitionIds(pooled,pooledScope)).toContain(223);
       const {runCreditPayments: _missing, ...withoutReceipt} = combined.publicPayload;
       const forgedReserve = {...aggregate.reserves[0]!,sourceCardInstanceId:"private-forged"};
       const corrupt:PublicGameEvent[] = [

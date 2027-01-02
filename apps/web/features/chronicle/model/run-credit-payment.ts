@@ -60,6 +60,24 @@ type RunPayment = RunnerReservePayment &
 
 type SubroutinePayment = Extract<RunPayment, { purpose: "subroutine" }>;
 
+/** One presentation computation, bound to actual event objects, including
+ * projected copies. Only this reader produces the results, never a caller.
+ * Keep translated text and catalog lookups outside this scope. */
+export class RunPaymentScope {
+  #checked = new WeakMap<PublicGameEvent, { payments: readonly RunPayment[] } | { error: unknown }>();
+
+  static read(scope: RunPaymentScope, event: PublicGameEvent): readonly RunPayment[] {
+    let checked = scope.#checked.get(event);
+    if (!checked) {
+      try { checked = { payments: runCreditPayments(event) }; }
+      catch (error) { checked = { error }; }
+      scope.#checked.set(event, checked);
+    }
+    if ("error" in checked) throw checked.error;
+    return checked.payments;
+  }
+}
+
 function isPaidSubroutine(effect: PublicResolvedGameEffect | undefined) {
   return effect?.kind === "resolve_subroutine" &&
     (effect.subroutineType === "end_the_run_unless_runner_pays" ||
@@ -168,9 +186,9 @@ function validateSubroutinePayments(event: PublicGameEvent, payments: Subroutine
 }
 
 /** Neutral diagnostic for a malformed payment, before exposing receipt card names. */
-export function subroutinePaymentProblem(event: PublicGameEvent): boolean {
+export function subroutinePaymentProblem(event: PublicGameEvent, scope?: RunPaymentScope): boolean {
   if (!hasSubroutinePaymentContext(event)) return false;
-  try { runCreditPayments(event); return false; }
+  try { runCreditPayments(event, scope); return false; }
   catch { return true; }
 }
 
@@ -182,8 +200,9 @@ export function subroutinePaymentFunding(
   index: number | undefined,
   name: (id: CardDefinitionId) => string | undefined,
   t: ChronicleTranslate,
+  scope?: RunPaymentScope,
 ): string {
-  const payment = runCreditPayments(event).find((p): p is SubroutinePayment =>
+  const payment = runCreditPayments(event, scope).find((p): p is SubroutinePayment =>
     p.purpose === "subroutine" && p.sourceDefinitionId === source &&
     index !== undefined && p.subroutineIndexes.includes(index));
   if (!payment || index !== payment.subroutineIndexes.at(-1)) return "";
@@ -280,7 +299,8 @@ function readPayment(
   return { ...debit, purpose: receipt.purpose, runId };
 }
 
-export function runCreditPayments(event: PublicGameEvent): RunPayment[] {
+export function runCreditPayments(event: PublicGameEvent, scope?: RunPaymentScope): readonly RunPayment[] {
+  if (scope) return RunPaymentScope.read(scope, event);
   if (!hasRunPaymentContext(event)) return [];
   const p = event.publicPayload;
   const action = p.actionType ?? event.type;
@@ -356,7 +376,7 @@ export function runCreditPayments(event: PublicGameEvent): RunPayment[] {
   return payments;
 }
 
-export function encounterTax(event: PublicGameEvent) {
+export function encounterTax(event: PublicGameEvent, scope?: RunPaymentScope) {
   const p = event.publicPayload;
   if (
     p.encounterTaxForFutureIce === undefined &&
@@ -366,7 +386,7 @@ export function encounterTax(event: PublicGameEvent) {
     !p.runCreditPayments?.some((r) => r.purpose === "encounterTax")
   )
     return;
-  const payment = runCreditPayments(event).find(
+  const payment = runCreditPayments(event, scope).find(
     (r) => r.purpose === "encounterTax",
   );
   const due = amount(p.encounterTaxForFutureIce, 1);
@@ -516,10 +536,11 @@ export function runCreditPaymentText(
   event: PublicGameEvent,
   name: (id: CardDefinitionId) => string | undefined,
   t: ChronicleTranslate,
+  scope?: RunPaymentScope,
 ) {
   // Encounter entry has its own Runner item, even on a Corp rez event.
   // Subroutines render the debit at their bound resolution, not again here.
-  return runCreditPayments(event)
+  return runCreditPayments(event, scope)
     .filter((p) => p.purpose !== "encounterTax" && p.purpose !== "subroutine")
     .map((payment) => {
       if (payment.purpose !== "startTax")

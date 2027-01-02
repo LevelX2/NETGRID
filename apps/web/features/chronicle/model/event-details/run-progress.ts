@@ -372,7 +372,7 @@ export function passAndRunContinuationDetail(
     );
   if (action === "jack_out") {
     const grouped = runTargetInHeading(context.runGroupServerId, facts.p);
-    const payments = runCreditPaymentText(facts.event, name, t);
+    const payments = runCreditPaymentText(facts.event, name, t, facts.context.runPayments);
     const avoided = jackOutProgramOutcome(facts.event, name, t);
     if (avoided) payments.push(avoided.outcome);
     if (b("runnerCostPenaltySupportWindowOpened") === true)

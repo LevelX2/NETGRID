@@ -894,6 +894,8 @@ export function formatSemanticChronicleEvent(
           side,
           translate,
           context.cardPresentationsById,
+          undefined,
+          context.runPayments,
         );
         explicitTitle = endRunItem.title;
         detailChips = endRunItem.chips.filter(
@@ -1423,7 +1425,7 @@ export function formatSemanticChronicleEvent(
   if (replacement) {
     const standalone = result.hasProjectedOutcome === false;
     const resolved = replacement.resolvedEffect
-      ? formatSemanticChronicleEffect(event, replacement.resolvedEffect, side, translate, context.cardPresentationsById).title
+      ? formatSemanticChronicleEffect(event, replacement.resolvedEffect, side, translate, context.cardPresentationsById, undefined, context.runPayments).title
       : replacement.resolved;
     if (resolved) replaceTitle(standalone ? resolved : resolved + " · " + result.title);
     if (replacement.opened) appendOutcome(replacement.opened);

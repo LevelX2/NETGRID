@@ -1,3 +1,4 @@
+import type { RunPaymentScope } from "./run-credit-payment";
 import { isTurnStartTagRollEffect } from "./chronicle-turn-start-order";
 import type { PublicGameEvent, PublicResolvedGameEffect } from "@netgrid/shared";
 import type { PublicCardPresentationsById } from "../../cards/public-card-presentation";
@@ -14,6 +15,7 @@ export function formatChronicleEffect(
   t: ChronicleTranslate,
   cards?: PublicCardPresentationsById,
   runGroupServerId?: string | null,
+  runPayments?: RunPaymentScope,
 ): ChronicleItem {
   if (isNegativeBreakerTrash(effect)) {
     return {
@@ -26,7 +28,7 @@ export function formatChronicleEffect(
   if (effect.kind === "resolve_subroutine" && effect.subroutineType === "deflect_run" &&
       effect.visibility === "public")
     return deflectionItem(event, effect, side, cards, t, runGroupServerId);
-  const item = formatSemanticChronicleEffect(event, effect, side, t, cards, runGroupServerId);
+  const item = formatSemanticChronicleEffect(event, effect, side, t, cards, runGroupServerId, runPayments);
   if (isTurnStartTagRollEffect(effect)) return item;
   return { ...item, ...chronicleEffectDetail(event, effect, item, side, t, cards, runGroupServerId) };
 }
