@@ -4,6 +4,7 @@ export { scoreSchedule, scoringTurns } from "../corp/score/score-funding-windows
 export type ScoreSchedule = ReturnType<typeof scoreSchedule> & {
   points: number;
   jointRez: number;
+  newInstallation?: true;
   cover?: NonNullable<ReturnType<typeof import("../corp/defense/agenda-cover").agendaCover>>;
   progress?: { counters: number; remainingInHq: number };
   opportunity?: {

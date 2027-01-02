@@ -250,8 +250,15 @@ Zugriffsobergrenze noch die Entscheidungen im laufenden Run.
 
 Im [Stellungsvergleich](../../../packages/ai/src/simulation/corp-linear-comparison.ts)
 erhält ein frei erreichbares Projekt keinen Entwicklungsvorschuss.
-Bei zwei oder mehr offenen Runner-Zügen steht zusätzlich der Einbauklick
-auf dem Spiel. Eine bezahlbare Ausweichverteidigung kann diesen Verlust
+Bei einer gewöhnlichen Wertung im nächsten Zug hängt der verbleibende
+Zeitvorteil davon ab, welchen Anteil seines verfügbaren Geldes der Runner
+tatsächlich einsetzen müsste. Wiederkehrende Mittel sind bereits verrechnet.
+Der Anteil ist keine Zugriffswahrscheinlichkeit. Der ungesicherte Teil
+des neuen Einbauklicks zählt einmal als Risiko. Bei einer zusätzlichen
+offenen Agenda gilt das auch, wenn eine andere den Wertungstermin liefert.
+Verbrauchte Brecher, verlorene Aktionen und Siegtermine behalten ihre
+bisherige Rechnung. Bei zwei oder mehr offenen Runner-Zügen steht
+weiterhin der Einbauklick auf dem Spiel. Eine bezahlbare Ausweichverteidigung kann diesen Verlust
 mindern, auch wenn sie mit dem Schutz der Zentrale konkurriert. Die
 gemeinsame Rechnung weist die Agenda dann weiterhin als erreichbar aus.
 

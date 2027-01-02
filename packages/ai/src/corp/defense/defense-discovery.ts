@@ -66,6 +66,7 @@ import {
 import { archivesHasVisibleKnownAgenda } from "../../runtime/visible-server-agenda-facts";
 import { corpFastAdvanceRace } from "./visible-free-break";
 import { corpScoreFundingMilestone } from "../score/corp-score-funding";
+import { corpFundedCentralProtectionReserve } from "./corp-server-protection-reserve";
 import { scoreQuotedResourceCost } from "../score/score-quoted-resource-cost";
 import { corpScorePriorityClass } from "../score/corp-score-priority";
 import {
@@ -1723,31 +1724,36 @@ export function buildCorpDefenseProtectionSignals({
       // In the reviewed single-ICE list a speculative search for another
       // copy cannot claim the draw. Current direct defense is still evaluated.
       if (!need || corpFastAdvanceRace(input)) return [];
-      // An unknown ICE draw must not spend the last clicks of an installed
-      // agenda's funded closeout. Compare the whole path, including its head.
+      // An unknown ICE draw must not spend the last clicks of a funded
+      // closeout. A conversion from HQ also has to preserve central cash.
+      // Direct Defense routes stay in the comparison.
       if (
         scoreProjects.some((project) => {
-          if (
-            project.phase !== "advance_agenda" ||
-            !project.feasible ||
-            !project.sameTurnCloseout ||
-            !project.sameTurnConversionResourceCost
-          )
+          const { phase, agendaInstanceId, serverId } = project;
+          const advancing = phase === "advance_agenda";
+          const converting = input.profileId === "corp-maestro-v0.1-hard" &&
+            (phase === "install_agenda" || phase === "convert_agenda");
+          if ((!advancing && !converting) || !project.feasible ||
+              !project.sameTurnCloseout || !project.sameTurnConversionResourceCost)
             return false;
           const cost = scoreQuotedResourceCost(project, input);
-          return (
-            cost !== undefined &&
-            cost.credits <= input.playerView.own.credits &&
-            cost.clicks <= input.playerView.own.clicks &&
-            cost.clicks > need.remainingActionCapacity &&
-            input.legalActions.some(
-              (head) =>
-                head.type === "advance_card" &&
-                head.source === project.agendaInstanceId &&
-                head.expiresAtStateVersion === input.playerView.stateVersion &&
-                project.actionIds?.includes(head.actionId),
-            )
-          );
+          const { own, servers, stateVersion } = input.playerView;
+          if (!cost || cost.clicks > own.clicks || cost.clicks <= need.remainingActionCapacity)
+            return false;
+          const reserve = advancing ? 0 : corpFundedCentralProtectionReserve(input, agendaInstanceId);
+          if (cost.credits + reserve > own.credits) return false;
+          if (phase === "convert_agenda" && !servers.some(site =>
+              site.id === serverId && site.root.some(card =>
+                card.type === "agenda" && card.instanceId === agendaInstanceId)))
+            return false;
+          return input.legalActions.some((head) => {
+            if (head.expiresAtStateVersion !== stateVersion ||
+                !project.actionIds?.includes(head.actionId)) return false;
+            if (advancing) return head.type === "advance_card" && head.source === agendaInstanceId;
+            if (phase === "install_agenda") return head.type === "install_card" &&
+              head.source === agendaInstanceId && head.payload?.serverId === serverId;
+            return true;
+          });
         })
       )
         return [];

@@ -2416,6 +2416,17 @@ Ziele haben.
 
 ## Deckstrategie für finanzierte Wertungsforts und Markentransfer
 
+**Vorbereitung für den Folgezug.** Maestro prüft über `scorePreparation`
+den Transfer vorhandener Marken und aktivierbare Effekte, die für einen
+Klick mehrere Marken auf ein Ziel legen. Bei unbekanntem Pflichtzug zählt
+der Anteil erreichbarer Agenden am nachvollziehbaren Restbestand in F&E.
+Bei einem bekannten Ziel genügt dessen Bedarf. Der freie Vergleich bewertet
+den belegten Fortschritt bis höchstens zum Wert eines Klicks. Entfernungskosten,
+verbleibende Klicks, Finanzierung und andere Schutzreserven begrenzen ihn.
+Eine weiter nutzbare Reserve wird beim bloßen Vergleich eines Ersatzeinbaus
+nicht vorzeitig ausgezahlt. Für den Abschluss braucht Score erneut einen
+ausführbaren Engine-Pfad. Siehe [Neon Escrow](projekt-meister.md#fort-und-beschleunigung-bei-neon-escrow).
+
 `buildCorpDeckPlaybook` verbindet die primären und sekundären Strategien des
 Deckprofils mit den Fähigkeiten und Stückzahlen der eigenen Karten. Bei
 `corp.remote_scoring` prüft die KI die Kombination aus ICE, Mietkauf und
@@ -4532,6 +4543,12 @@ Agenda- oder Assetaktion. Sein Step fordert den gebundenen Provider an.
 
 ## 4. `corp.defend_servers`
 
+**Wertung und Nachzug.** Eine spekulative Suche nach ICE beansprucht
+bei Maestro keinen unverzichtbaren Klick eines finanzierten, von der
+Engine bestätigten Abschlusses. Das gilt auch beim Einbau aus HQ und
+beim anschließenden Beschleunigen, wenn die Zentralenreserve gedeckt ist.
+Konkrete Verteidigungsaktionen bleiben im Vergleich.
+
 **Zusätzliche zentrale Schicht.** Vor einem weiteren dringenden Einbau
 auf F&E oder HQ vergleicht die [Verteidigung](../../../packages/ai/src/corp/defense/corp-terminal-agenda-defense.ts)
 die erreichbaren Zugriffschancen. Sie berücksichtigt verfügbare Geldklicks
@@ -4555,6 +4572,12 @@ inneren Alternative vor. Die isolierte
 `unrezzedOuterContinuation` bleibt an das Auslassen der genannten ICE
 gebunden. Die Engine bietet jeden tatsächlichen Rez separat an. Siehe
 [Kontrollstellungen](projekt-meister.md#zweite-p2-schutzschicht-vor-fe).
+
+Wenn auch die innere Schicht den Zugriff sicher zulässt, kann Maestro
+die aktuelle Schicht einer Zentrale für sich bewerten. Der feste Rez muss
+dem Runner auf dem Zugriffsweg mindestens denselben Betrag an normalen
+Credits kosten. Der innere Preis bleibt reserviert. Diese Rechnung
+belegt keine gemeinsame Wirkung. Die nächste Begegnung wird neu geprüft.
 
 Bei `end_the_run_unless_runner_pays` prüft die
 [gemeinsame Schutzrechnung](../../../packages/ai/src/runtime/corp-score-protection-assessment.ts)

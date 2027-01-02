@@ -30,6 +30,8 @@ Der [Vergleich nach zehn Einzelabnahmen](#vergleich-nach-zehn-einzelabnahmen)
 zeigt zwei geänderte Einbauorte und offene Fragen zur Folgeentscheidung.
 Nach einem [freien Geldklick](#sofortige-wertung-nach-freiem-einkommen)
 erreicht die sofortige Wertung auch ohne Zeitdruck auf HQ den Vergleich.
+Die [Nachstellung mit Neon Escrow](#fort-und-beschleunigung-bei-neon-escrow)
+prüft Fortschutz, vorbereitete Beschleunigung und zwei bezahlbare Aktivierungen.
 Bei [Golden Loop 5](#beschleunigung-beim-behalten-der-agenda) erkennt
 Maestro die beschleunigte Wertung aus HQ und behält die Agenda.
 Die [17 Credits für HQ bei 72](#alle-credits-für-den-schutz-von-hq)
@@ -1905,6 +1907,55 @@ beginnen jeweils an der genannten Stellung.
 Die Stellungen belegen die jeweilige Entscheidung und die geprüften
 Folgen. Wie oft Maestro gegen unterschiedliche Runner tatsächlich wertet,
 bleibt offen.
+
+#### Fort und Beschleunigung bei Neon Escrow
+
+In `match_e1bb9a7071f45d8c` gewann R&D Express 8:4. Für 24 einzelne
+Entscheidungen wurden die Corp-Sicht, der vorherige Planstand sowie die
+legalen Aktionen und Kosten abgeglichen. Gegenüber der Nachstellung auf
+`b98eb3ed84` ändern sich zehn erste Aktionen. Schon die Ausgangsfassung
+weicht bei 38, 78 und 104 vom gespielten Zug ab. Die Stellungen sind
+unabhängig voneinander. Eine geänderte 57 führt also nicht zur alten 59.
+
+- **Fortschutz.** Bei 59 bleibt die zweite Agenda in HQ, bei 77 auch
+  *Feindliche Übernahme*. Bei 103 nimmt Maestro zunächst Geld, bei 104
+  legt er den Datenwall 2.0 vor F&E. Bei 16 und 37 bleibt der geschützte
+  Einbau von *Personalabbau* erhalten. In der Gegenprobe mit demselben
+  Wall und Code Gate kippt die Wahl durch sichtbare Brecher und Guthaben.
+  Maßgeblich ist der [bezahlbare Weg durchs Fort](corp-agenda-risk-projection.md#belastbarkeit-eines-wertungsforts).
+- **Vorbereitung.** Bei 31 und 57 entwickelt Maestro *Scheinoperationen*.
+  Bei 89 kommt *Niederlassung Chicago* ins Fort, bei 122 und 127
+  *Scheinoperationen* anstelle von Nachtschicht bzw. BBS-Flüsterkampagne.
+  Die [Vorbereitung](corp-plan-contracts.md#deckstrategie-für-finanzierte-wertungsforts-und-markentransfer)
+  stützt sich auf Kartenfunktionen, erreichbare Termine und den bekannten
+  Restbestand. In der Gegenprobe zu Chicago genügen sechs Credits und drei
+  Folgeklicks. Mit fünf Credits oder zwei Klicks entfällt der Vorschuss.
+- **Rez bei 119.** Mit 26 Credits aktiviert Maestro die Zwickmühle vor
+  F&E. Im nachgestellten Run genügen sechs Credits für sie und *Keeper*.
+  Von 13 Runner-Credits bleiben sieben. Mit fünf Corp-Credits spart
+  Maestro für *Keeper*, dem Runner bleiben neun. Der zusätzliche Preis
+  garantiert keinen Stopp.
+
+**Kontrollierte Fortsetzungen.** Der Runner passt, die nächste Pflichtkarte
+ist vorgegeben. Ab 57 bleibt *Projekt Zürich* zunächst in HQ. Mit zwei
+vorbereiteten Marken, Teamumstrukturierung und Transfer gelingt die Wertung
+im Folgezug. Ab 89 nutzt Maestro Chicago für *Feindliche Übernahme*. Im
+Original kam dort der Transaktionsfälscher. Ab 127 entwickelt er zweimal
+und wertet nach dem passenden Nachzug mit Teamumstrukturierung und
+Transaktionsfälscher. Die vorbereiteten Marken braucht diese Folge nicht.
+Engine, Replay und Zustandsvergleich bestätigen die geprüften Abläufe.
+Von 58 gezielten Prüfungen bestehen 55, darunter alle neun neuen Fälle.
+Die drei Abweichungen zur zweiten F&E-Priorität mit Codeknacker bei
+drei oder vier Credits treten bereits auf dem unveränderten Ausgangsstand auf.
+
+**Offen.** Bei 133 behält HQ Vorrang. Bei 105 und 134 liegen mehrere
+Alternativen gemeinsam vorn. Die Gleichstandsregel behält den schwächeren
+Agendaeinbau bei, in 134 verdrängt er weiterhin die BBS-Flüsterkampagne.
+Bei 135 fehlt der Entwicklung ein bewertetes Projekt. Vor weiterem
+Feintuning Angebot, Preis und endgültige Auswahl getrennt prüfen. Neue
+Partien sollen Gegenbeispiele und bisher ungenutzte Decks liefern.
+Eine gelernte Bewertung lässt sich daran später im direkten Vergleich
+prüfen. Die Nachstellungen allein belegen keine höhere Siegquote.
 
 #### Drei Prüfstellungen aus Golden Loop
 

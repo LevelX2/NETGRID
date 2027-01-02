@@ -123,6 +123,9 @@ export function scoresForDefense(
       if (maestro && (schedule.access === 1 || defended)) {
         const cover = agendaCover(current, site, ledger.get(risk)!, schedule.access, afterSaving);
         if (cover) schedule.cover = cover;
+        if (!input.playerView.servers.some(s => s.id === site.id &&
+          visibleInstalledRoot(s).some(c => c.instanceId === card.instanceId)))
+          schedule.newInstallation = true;
       }
       if (maestro && defended) {
         schedule.progress = {

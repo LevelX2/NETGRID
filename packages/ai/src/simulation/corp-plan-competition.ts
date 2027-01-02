@@ -1,3 +1,6 @@
+import { scorePreparation } from "../corp/score/score-preparation";
+import { linearResources } from "./corp-linear-comparison";
+import { planningCardByDefinitionId } from "@netgrid/cards/planning";
 import type { RunEconomy } from "../corp/defense/agenda-run-economy";
 import { successfulRunIncome } from "../corp/defense/run-payment-review";
 import { reviewRunEconomy, sustainedPressure } from "./corp-run-economy-review";
@@ -288,7 +291,10 @@ function finalClick(
       }
       // A voluntary root rez has its own measured Runner window and
       // defense invoice. Keep it alongside the contested installation.
-      if (ownEndpoints && move.type === "rez_card" &&
+      if ((ownEndpoints || (compareFree && separateProjects && (existing.length > 0 ||
+          view.servers.some(site => site.root.some(card =>
+            card.instanceId === move.source && card.counterBankPreparationQuote))))) &&
+          move.type === "rez_card" &&
           move.payload?.rootRez === true && root?.known && !root.terminal) {
         separateBudgets = true;
         continue;
@@ -309,6 +315,18 @@ function finalClick(
             (after.advancementCounters ?? 0) > (before.advancementCounters ?? 0);
         })
       ) {
+        separateBudgets = true;
+        continue;
+      }
+      // A fully resolved counter distribution with no agenda on the
+      // board cannot disqualify the other measured last-click endings.
+      if (compareFree && separateProjects && move.type === "play_operation" &&
+          !existing.length && root?.known && !root.terminal &&
+          root.view.own.clicks === 0 && root.view.stateVersion === view.stateVersion + 2 &&
+          view.own.gripOrHq.some(c => c.instanceId === move.source && c.definitionId &&
+            planningCardByDefinitionId(c.definitionId)?.engine.abilities?.some(a =>
+              a.kind === "on_play" && a.effects.length === 1 &&
+              a.effects[0]?.kind === "distribute_advancement_counters"))) {
         separateBudgets = true;
         continue;
       }
@@ -1480,9 +1498,48 @@ export function preparePlanCompetition(
               return sustainedPressure(report, current,
                 successfulRunIncome(window.projectedView.opponent.rig));
           }) : undefined;
+      const setup = experiment && windows && scoreHorizon ? scorePreparation(s.input) : undefined;
+      const preparations = setup && windows && offers.map(({outlook},k) => {
+        const path = outlook!, end = path.after;
+        const window = windows!.get(end);
+        if (!window?.complete || end.agendas || end.overload ||
+            path.stop !== "turn_complete" || priced.rows[k]!.hold?.counted) return;
+        const index = slots[extra[k - first.length]?.option ?? k]!;
+        const head = currentLegalActionsById(s.input).get(entries[index]!.binding.action);
+        if (!head || (head.type !== "install_card" && head.type !== "advance_card")) return;
+        for (const site of window.projectedView.servers) {
+          const info = setup.get(head.source + ":" + site.id);
+          if (!info) continue;
+          const placed = site.root.find(c => c.instanceId === head.source);
+          if (!placed) continue;
+          const gained = Math.min(info.target, placed.advancementCounters ?? 0) - info.ready;
+          if (gained < 0 || (head.type === "advance_card" && gained === 0)) continue;
+          const wasActive = s.input.playerView.servers.some(s =>
+            s.root.some(c => c.instanceId === head.source && c.rezzed));
+          const paidRez = placed.rezzed && !wasActive ? placed.rezCost ?? 0 : 0;
+          const remaining = info.cost - gained - paidRez;
+          if (end.free < remaining || window.projectedView.own.credits < remaining + info.reserve) continue;
+          // At most one future action. Charge only actual progress, scaled
+          // by remaining matching draws and the cost of removing the tool.
+          const progress = (Number(head.type === "install_card") + gained) /
+            (Number(head.type === "install_card") + info.target - info.ready);
+          const effort = info.protected ? 1 : info.price / (1 + info.price);
+          const value = linearResources(0,1,0).clicks * progress * effort * info.hits / info.stock;
+          return { hits: info.hits, stock: info.stock, target: info.target, progress, value };
+        }
+      });
+      // The best existing agenda cannot pay for putting a second copy
+      // into a free access. Its own schedule was not the credited one.
+      const exposedExtra = priced.rows.map((row,k) => {
+        const plan = targetClocks.get(offers[k]!.outlook!.after)?.schedule;
+        return experiment && plan?.newInstallation && plan !== row.schedule &&
+          plan.cover?.kind === "open" ? -linearResources(0,1,0).clicks : 0;
+      });
       const scores = priced.rows.map(
         (row, k) =>
           row.total +
+          exposedExtra[k]! +
+          (preparations?.[k]?.value ?? 0) +
           (pressure?.[k]?.value ?? 0) +
           (fortContribution(forts?.[k]) ?? 0) +
           (readiness?.[k]?.value ?? 0) +
@@ -1576,11 +1633,14 @@ export function preparePlanCompetition(
           ...(priced.rows[slot]!.demand
             ? { demand: priced.rows[slot]!.demand }
             : {}),
+          ...(preparations?.[slot] ? { scoreSetup: preparations[slot] } : {}),
           ...(tempo?.[slot] ? { handTempo: tempo[slot] } : {}),
           ...(scoreTrade ? { scoreTrade } : {}),
           ...(pressure?.[slot] ? { pressure: pressure[slot] } : {}),
           components: {
             ...components,
+            ...(exposedExtra[slot] ? { exposedExtra: exposedExtra[slot] } : {}),
+            ...(preparations?.[slot] ? { scoreSetup: preparations[slot].value } : {}),
             ...(pressure?.[slot] ? { pressure: pressure[slot].value } : {}),
             ...(fortDelta !== undefined ? { fort: fortDelta } : {}),
             ...(readiness?.[slot] ? { readiness: readiness[slot].value } : {}),

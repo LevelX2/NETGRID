@@ -1,5 +1,6 @@
 import type { AiDecisionInput } from "@netgrid/shared";
 import type { ActionSemanticCandidate } from "../../action-semantic-candidate-types";
+import { scorePreparation } from "./score-preparation";
 import { readCorpCounterBankPreparationQuote } from "../../plans/corp-counter-bank-preparation-quote";
 import type { CorpScoreProjectSignal } from "../../plans/corp-score-contracts";
 import { corpSameTurnScoreConversionPaths } from "../../plans/tactical-plan-corp-score-conversion";
@@ -57,6 +58,10 @@ export function withCorpCounterBankReplacementPreparation(
     !quote ||
     !card.definitionId ||
     quote.advancementCounters === 0 ||
+    // An alternative install is not a decision to abandon the prepared
+    // transfer. Leave the install intact, without a speculative liquidation.
+    (!project.sameTurnCloseout &&
+      scorePreparation(input)?.has(card.instanceId + ":" + project.serverId)) ||
     corpSameTurnScoreConversionPaths(input).some(
       (path) => (path.reservedAdvancementCounters[card.instanceId] ?? 0) > 0,
     )

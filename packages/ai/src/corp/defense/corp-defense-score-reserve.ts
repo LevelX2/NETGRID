@@ -301,13 +301,26 @@ export function assessCorpExactIceRezAgainstScoreReserves(params: {
         (route.currentEncounterDefense?.activationCredits ?? 0);
       // A zero-resource current defense can keep the cash milestone on its
       // own merit; this does not certify the conditional inner composition.
-      // Paid heads must additionally preserve that quote's skipped-ICE scope.
       const independentFreeHead =
         route.totalRezCredits === 0 &&
         (route.currentEncounterDefense?.activationCredits ?? 0) === 0 &&
         route.quote.mandatoryAdditionalCosts.agendaPoints === 0;
+      // Price only this encounter. A conditional inner quote reserves cash,
+      // never proves that both encounters will occur. Requote on approach.
+      const exchange = route.resourceExchange;
+      const independentTax =
+        input.profileId === "corp-maestro-v0.1-hard" &&
+        exchange?.layeredCentralPathTax === true &&
+        route.quote.costKind === "fixed" &&
+        route.quote.mandatoryAdditionalCosts.agendaPoints === 0 &&
+        route.totalRezCredits > 0 &&
+        exchange.runnerNormalCreditsLostOnAccessPath >= route.totalRezCredits &&
+        betterInner.after.runnerAccessSuccessProbability.numerator ===
+          betterInner.after.runnerAccessSuccessProbability.denominator &&
+        !route.stateCostOpportunity && !params.restrictedCreditFunding &&
+        !route.iceRezPayment && !view.own.installRezOnlyCredits;
       const preservesReserve =
-        (independentFreeHead ||
+        (independentFreeHead || independentTax ||
           betterInner.requiresUnrezzedIceIds?.includes(
             route.sourceCardInstanceId,
           ) !== true) &&

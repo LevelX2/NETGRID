@@ -92,7 +92,14 @@ export function agendaCover(
           !quote.protection.spentBreakerIds?.length &&
           !quote.protection.runnerActionsLost)
         ? { kind: "open" as const }
-        : { kind: "reachable" as const };
+        : {
+            kind: "reachable" as const,
+            // Only cash left after the engine has allocated reusable pools.
+            cashSpent: Math.max(0, credits - quote.protection.runnerCreditsRemainingOnBestAccessPath),
+            available: credits,
+            consumesBreaker: !!quote.protection.spentBreakerIds?.length,
+            actionsLost: quote.protection.runnerActionsLost ?? 0,
+          };
     }
     if (!quote.fundedProtection) return { kind: "single" as const };
     for (const cost of quote.selectedRezCosts) {

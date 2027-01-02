@@ -1,3 +1,4 @@
+import { scorePreparation } from "./score-preparation";
 import {
   currentCorpPlaybook,
   deckAgendaRequirements,
@@ -110,7 +111,8 @@ function counterBankInstallProjects(
       if (hasSecure && !secure) return [];
       const target = secure
         ? counterTarget
-        : exposedInstallTarget(input, candidate, serverId, card);
+        : scorePreparation(input)?.get(card.instanceId + ":" + serverId)?.target ??
+          exposedInstallTarget(input, candidate, serverId, card);
       if (target === undefined) return [];
       return [
         counterBankProject({
@@ -330,11 +332,12 @@ function counterBankAdvanceProjects(
   return installed.flatMap((bank) => {
     const { card, quote, serverId } = bank;
     const secure = counterBankRemoteIsSecure(input, serverId);
-    const target = secure ? counterTarget : exposedBankTarget(input, bank);
+    const setup = scorePreparation(input)?.get(card.instanceId + ":" + serverId);
+    const target = setup?.target ?? (secure ? counterTarget : exposedBankTarget(input, bank));
     if (target === undefined || quote.advancementCounters >= target) {
       return [];
     }
-    if (!secure && !hasTransferConsumer(input, target)) return [];
+    if (!secure && !setup && !hasTransferConsumer(input, target)) return [];
     const advance = candidates.find(
       (candidate) =>
         candidate.semanticActionType === "score.advance_card" &&
@@ -629,6 +632,7 @@ function counterBankLiquidationProjects(
       bank.quote.advancementCounters <
         bank.quote.cashout.advancementCounterCost ||
       counterBankRemoteIsSecure(input, bank.serverId) ||
+      scorePreparation(input)?.has(bank.card.instanceId + ":" + bank.serverId) ||
       exposedBankTarget(input, bank) !== undefined ||
       (bank.card.rezzed !== true &&
         currentAmbushes.some(

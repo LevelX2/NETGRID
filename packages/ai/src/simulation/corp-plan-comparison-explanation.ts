@@ -492,6 +492,7 @@ export function validateCompetitionPriceReceipt(c: Receipt) {
                 row.siteUse.balance < 0 ||
                 rows.find((r) => r.index === row.siteUse!.route)?.schedule
                   ?.points !== row.siteUse.points)) ||
+            row.components.scoreSetup !== row.scoreSetup?.value ||
             row.components.scoreCost !== row.scoreTrade?.correction ||
             (row.scoreTrade && (row.schedule?.kind !== (row.scoreTrade.kind === "same_date" ? "next" : "second") ||
               row.scoreTrade.correction > 0 ||

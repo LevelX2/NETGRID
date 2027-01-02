@@ -308,6 +308,19 @@ export function priceScheduledScore(
       : ("win_second" as const)
     : plan.kind;
   const cover = plan.cover;
+  // Price the installation once, on the line that spends it. A runner
+  // who can already pay keeps the initiative. Only the fraction of the
+  // visible budget actually consumed can support a timing advantage.
+  if (!win && plan.kind === "next" &&
+      (cover?.kind === "open" || (cover?.kind === "reachable" &&
+        !cover.consumesBreaker && !cover.actionsLost && cover.cashSpent !== undefined))) {
+    const pressure = cover.kind === "reachable" && cover.available
+      ? Math.min(1, cover.cashSpent / cover.available) : 0;
+    const investment = plan.newInstallation ? click : 0;
+    bonus.timing = pressure * bonus.timing * (1 - discount) - (1 - pressure) * investment;
+    bonus.potential *= pressure * (1 - discount);
+    return { kind, schedule: plan, ...priceDevelopment(plan.kind, bonus, 1, 0) };
+  }
   if (cover?.kind === "open" || cover?.kind === "alternative" ||
       (cover?.kind === "reachable" && plan.kind === "second")) {
     // At full direct exposure no delayed development is secured. Two
