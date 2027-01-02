@@ -2044,6 +2044,22 @@ Aufdeckung, Junkyard- oder Test-Spin-Migration. Lokale unabhängige Paketabnahme
 werden getrennt geführt; [Prüfung](Messung.md),
 [detaillierter Auftrag](https://chatgpt.com/space/page_91379adbb8988191b3c4f5cdc1336ff8).
 
+**CHR-05a.6 · Gemeinsame Feldbereinigung.** Beide Familien entfernen
+ihre vollständig beanspruchten Anzeigefelder über `removeClaimedValue` in
+`result-list.ts`: auch abweichende oder ausschließlich verschachtelte
+Kopien in `targets` und `amounts` entfallen. Verschachtelte Objekte werden
+nur bei tatsächlich zu entfernendem Eintrag kopiert. Die davon getrennte
+Regel `removeExplainedValue` entfernt nur wertgleiche Kopien eines
+vorhandenen flachen Belegs. Feldlisten, Phasenbedingungen und strenge
+Leser auf den ursprünglichen Daten bleiben unverändert. Zwei lokale
+Bereinigungen verwenden einen gemeinsamen Owner; die Installationsphase
+wird in diesem Pfad nur einmal geprüft. Kontrollierte Kombinationen
+aus echten Abschlüssen mit zwei gleich hohen unabhängigen Folgen und
+konfligierenden Anzeigekopien lassen tatsächliche Archivbewegung bzw.
+gesondert belegten MU-Abwurf und beide Effekte sichtbar, jedoch keine
+unbelegte Installation oder Zielidentität. Sechs gezielte Sprachfälle
+(DE/EN/FR, drei Sichten) auf Basis und Kandidat grün; lokale Abnahme offen.
+
 **CHR-06b.15 (P2): unmittelbare Runner-Rücknahme nach Grip.**
 Junkyard BBS und Microtech Backup Drive verwenden denselben atomaren
 `runnerGripReturn`-Beleg, parametrisiert durch Heap oder Quelle als Host.

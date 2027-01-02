@@ -129,6 +129,12 @@ function removeExplainedValue(payload: PublicGameEvent["publicPayload"], key: ke
   if (payload.amounts?.[key] === value) { payload.amounts = { ...payload.amounts }; delete payload.amounts[key]; }
   delete payload[key];
 }
+/** Remove a wholly owned display field, even when only a conflicting mirror exists. */
+function removeClaimedValue(payload: PublicGameEvent["publicPayload"], key: keyof PublicGameEvent["publicPayload"]) {
+  if (payload.targets?.[key] !== undefined) { payload.targets = { ...payload.targets }; delete payload.targets[key]; }
+  if (payload.amounts?.[key] !== undefined) { payload.amounts = { ...payload.amounts }; delete payload.amounts[key]; }
+  delete payload[key];
+}
 /** Remove only the migrated primary facts; independent effects/choices remain. */
 export function withoutRevealedSearchInstallPrimary(event: ChoiceEvent): ChoiceEvent {
   return stripSearchInstallPrimary(event, revealedSearchInstallPart(event));
@@ -957,10 +963,7 @@ export function chronicleResultListPresentation(
     }
     if(event.corpArchivesRecoveryPrimaryHandled){
       const native=byId.get(event.eventId)??event;
-      const claim=(key:keyof PublicGameEvent["publicPayload"])=>{
-        if(payload.targets?.[key]!==undefined){payload.targets={...payload.targets};delete payload.targets[key];}
-        if(payload.amounts?.[key]!==undefined){payload.amounts={...payload.amounts};delete payload.amounts[key];}
-        delete payload[key];};
+      const claim=(key:keyof PublicGameEvent["publicPayload"])=>removeClaimedValue(payload,key);
       // These old movement/activation fields belong only to this current
       // receipt. The untouched local reader, not the legacy renderer, owns
       // the independently proven payment and movement in damaged claims.
@@ -980,18 +983,13 @@ export function chronicleResultListPresentation(
     if(event.temporaryProgramInstallPrimaryHandled){
       const native=byId.get(event.eventId)??event,p=native.publicPayload,local=claims.temporaryProgramInstallPrimary;
       const phase=local?.receipt.kind==="temporaryProgramInstall"?local.receipt.phase:undefined;
-      const claim=(key:keyof PublicGameEvent["publicPayload"])=>{
-        if(payload.targets?.[key]!==undefined){payload.targets={...payload.targets};delete payload.targets[key];}
-        if(payload.amounts?.[key]!==undefined){payload.amounts={...payload.amounts};delete payload.amounts[key];}
-        delete payload[key];};
+      const claim=(key:keyof PublicGameEvent["publicPayload"])=>removeClaimedValue(payload,key);
       if(p.hiddenZoneAction==="p3_38_stack_or_trash_program_install_source_choice"||p.hiddenZoneAction==="p3_38_stack_or_trash_program_install_source_selected"||p.hiddenZoneAction==="p3_38_stack_or_trash_program_install"||p.hiddenZoneAction==="temporary_program_install_end_turn_return")claim("hiddenZoneAction");
       // Current primary aliases must not feed legacy inference. Actual independent
       // facts are validated against the untouched local payload by Shared.
       if(phase==="installed"||p.hiddenZoneAction==="p3_38_stack_or_trash_program_install"){
         for(const key of ["installedProgramDefinitionId","publicRevealDefinitionId","publicRevealKind","revealKind","searchReveal","searchDestination","searchShuffleAfter","shuffled","selectedCount","temporaryInstall"] as const)claim(key);
         if(p.abilityId==="runner_program_trash_before_install"||phase==="installed"&&local?.receipt.kind==="temporaryProgramInstall"&&local.receipt.phase==="installed"&&local.receipt.muTrashedDefinitionIds.length){claim("trashedCount");claim("trashedCardDefinitionIds");}
-      }
-      if(phase==="installed"||p.hiddenZoneAction==="p3_38_stack_or_trash_program_install"){
         claim("cardDefinitionId");
         if(!readTemporaryProgramInstallLocal(native)){claim("sourceDefinitionId");claim("sourceTitle");claim("title");}
       }
