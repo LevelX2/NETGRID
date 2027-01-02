@@ -25,6 +25,7 @@ import { safestFundedHold } from "../defense/corp-agenda-window-alternatives";
 
 const custodyRiskKey = Symbol("corp-agenda-funded-hold");
 const waitWindowRiskKey = Symbol("corp-agenda-wait-window-risk");
+const installedWindowRiskKey = Symbol("corp-agenda-installed-window-risk");
 
 type KnownRisk = Extract<CorpAgendaWindowRisk, { knowledge: "known" }>;
 export function corpScoreHasCurrentContestedInstallAdmission(
@@ -615,15 +616,33 @@ export function compareCorpAgendaInstallWindow(
       conditionalPostScoreCredits;
   }
   if (observation) observation.notes.access ??= new WeakMap();
-  // A later pass may carry a different observer. Bind the private
-  // receipt to the cached evaluation, never reconstruct a missing path.
-  const after = assessBoundCorpRunnerWindowRisk(
+  // A competing site or a contested score can reopen discovery on this
+  // same input. Only the exact native window and the same reserve share
+  // a result. An observer needs its own access paths and payment receipts.
+  const measure = () => assessBoundCorpRunnerWindowRisk(
     input,
     projection.runnerWindow,
     reservedScoreCredits,
     undefined,
     observation?.notes,
   );
+  let after: CorpAgendaWindowRisk;
+  if (observation) {
+    after = measure();
+  } else {
+    const byWindow = decisionDerivedValue(input, installedWindowRiskKey, () =>
+      new WeakMap<typeof projection.runnerWindow, Map<number, CorpAgendaWindowRisk>>(),
+    );
+    const window = projection.runnerWindow;
+    let prices = byWindow.get(window);
+    if (!prices) {
+      prices = new Map();
+      byWindow.set(window, prices);
+    }
+    const previous = prices.get(reservedScoreCredits);
+    after = previous ?? measure();
+    if (!previous) prices.set(reservedScoreCredits, after);
+  }
   // Only release the last-click hold for a fully protected destination.
   // An exposed installation still requires its own contested comparison.
   const priceHold =

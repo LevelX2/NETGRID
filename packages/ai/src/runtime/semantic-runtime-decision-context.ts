@@ -5,6 +5,7 @@ import {
   type PlanFirstLiveDependencies,
 } from "./plan-first-live-runtime";
 import { withDecisionDerivedCache } from "../decision-derived-cache";
+import { withAccessCalculations } from "./corp-score-protection-assessment";
 
 export type SemanticRuntimeDecisionContextDependencies =
   PlanFirstLiveDependencies;
@@ -23,9 +24,10 @@ export function createSemanticRuntimeDecisionContext(
     input: AiDecisionInput,
     options: AiDecisionRuntimeOptions,
   ): AiDecision {
-    return withDecisionDerivedCache(() => {
-      return choosePlanFirstLiveAction(input, options, dependencies);
-    });
+    const choose = () => choosePlanFirstLiveAction(input, options, dependencies);
+    return withDecisionDerivedCache(() =>
+      withAccessCalculations(choose, options.corpStrategyRequest !== undefined),
+    );
   }
 
   return { chooseSemanticRuntimeAction };

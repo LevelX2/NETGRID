@@ -25,6 +25,7 @@ import { corpRunnerRiskWindowViews, corpRunnerWindowProjectionIsBound } from "./
 import { decisionDerivedValue } from "../../decision-derived-cache";
 
 const installRiskProjectionKey = Symbol("corp-agenda-install-risk-projections");
+const installProtectionKey = Symbol("corp-agenda-install-protection");
 
 // Only the identity is shared. The immediate install and the Runner window
 // are distinct Engine views, with their own card state and resources.
@@ -182,12 +183,33 @@ export function assessCorpAgendaInstallProtection(
   if (!projection.complete) return unknown(projection.reason);
   const views = corpRunnerRiskWindowViews(projection.runnerWindow);
   if (!views.length) return unknown(projection.runnerWindow.complete ? "runner_window_unknown" : projection.runnerWindow.reason);
+  // Alternative owner frames can revisit the very same installation.
+  // Keep the source, the target and all public response branches bound
+  // to the parsed Engine projection. Financing remains part of the key.
+  const installations = decisionDerivedValue(input, installProtectionKey, () =>
+    new WeakMap<CorpAgendaInstallRiskProjection, Map<string, CorpFundedScoreProtectionAssessment>>(),
+  );
+  let costs = installations.get(projection);
+  if (!costs) {
+    costs = new Map();
+    installations.set(projection, costs);
+  }
+  const key = JSON.stringify([
+    scoreReserve,
+    maximumRunnerAccessSuccessProbability,
+    allowNextTurnFunding,
+  ]);
+  const hit = costs.get(key);
+  if (hit) return { ...binding, assessment: hit };
   const assessments = views.map((view) => assessAgendaInstallInWindow(
     input, action, projection, view, scoreReserve, maximumRunnerAccessSuccessProbability, allowNextTurnFunding,
   ));
-  if (assessments.length === 1) return { ...binding, assessment: assessments[0]! };
-  const common = commonAgendaInstallProtection(assessments);
-  return common ? { ...binding, assessment: common } : unknown("public_reserve_trade_protection_differs_or_unknown");
+  const assessment = assessments.length === 1
+    ? assessments[0]
+    : commonAgendaInstallProtection(assessments);
+  if (!assessment) return unknown("public_reserve_trade_protection_differs_or_unknown");
+  costs.set(key, assessment);
+  return { ...binding, assessment };
 }
 
 function commonAgendaInstallProtection(

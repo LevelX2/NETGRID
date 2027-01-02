@@ -134,6 +134,53 @@ describe("native agenda-install risk facts", () => {
     );
   });
 
+  it("reuses the same install calculation but reprices a changed reserve and destination", () => {
+    const game = agendaRiskFixture({ name: "risk-facts-owner-review", credits: 12 });
+    game.installIce();
+    const input = game.input();
+    const placement = (site: string) => input.legalActions.find(
+      (a) => a.payload?.corpAgendaInstallRiskProjectionJson && a.payload.serverId === site,
+    )!;
+    const covered = placement("r1");
+    const open = placement("new_remote");
+    expect(open.source).toBe(covered.source);
+    const cash = input.playerView.own.credits;
+    const protection = (action: typeof covered, credits: number) =>
+      assessCorpAgendaInstallProtection(
+        input, action,
+        { creditBreakdown: [{ reserveId: "other", credits }], hardClickReserve: 0 },
+        { numerator: 0, denominator: 1 },
+      ).assessment;
+    const reference = protection(covered, 0);
+    expect(reference).toMatchObject({ knowledge: "known", fundedProtection: true });
+    const first = withDecisionDerivedCache(() => {
+      const priced = protection(covered, 0);
+      expect(priced).toEqual(reference);
+      expect(protection(covered, 0)).toBe(priced);
+      expect(protection(covered, cash)).toMatchObject({ fundedProtection: false });
+      expect(protection(open, 0)).toMatchObject({ fundedProtection: false });
+
+      const window = compareCorpAgendaInstallWindow(input, covered, 0);
+      const again = compareCorpAgendaInstallWindow(input, covered, 0);
+      if (window.knowledge !== "known" || again.knowledge !== "known")
+        throw Error("missing covered window");
+      expect(again.after).toBe(window.after);
+      expect(compareCorpAgendaInstallWindow(input, covered, cash + 1)).toMatchObject({
+        knowledge: "unknown", reason: "agenda_install:invalid_window_budget",
+      });
+      const unprotected = compareCorpAgendaInstallWindow(input, open, 0);
+      if (unprotected.knowledge !== "known") throw Error(unprotected.reason);
+      // R&D can dominate the joint maximum in both cases. Check the
+      // physical destination of this copy and its own access probability.
+      expect(window.after.servers.find((s) => s.serverId === "r1")?.accessProbability)
+        .toEqual({ numerator: 0, denominator: 1 });
+      expect(unprotected.after.servers.find((s) => s.serverId === "r2")?.accessProbability)
+        .toEqual({ numerator: 1, denominator: 1 });
+      return priced;
+    });
+    expect(withDecisionDerivedCache(() => protection(covered, 0))).not.toBe(first);
+  });
+
   it("binds a newly created remote to the real native target", () => {
     const game = agendaRiskFixture({ name: "risk-facts-new-remote" });
     const input = game.input();

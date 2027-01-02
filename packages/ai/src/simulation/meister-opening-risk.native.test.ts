@@ -111,6 +111,64 @@ it("keeps all actions for matching and only prices requested risks on the certif
   verifyReplay(state, after);
 });
 
+it("keeps development and completion facts while deferring their independent risks", () => {
+  const { state, input, quote } = projectedFork();
+  const install = input.legalActions.find(
+    (a) => a.type === "install_card" && a.payload?.serverId === "new_remote" &&
+      input.playerView.own.gripOrHq.some(
+        (c) => c.instanceId === a.source && c.type === "agenda",
+      ),
+  )!;
+  const head = install.actionId;
+  const start = quote({ kind: "start", head });
+  if (start.kind !== "step" || !start.value.known) throw Error("missing install");
+  const after = play(state, read(state, "corp", "install_card", install.source, "new_remote"));
+  const asked: string[] = [];
+  const exchange: ForecastQuote = (r) => {
+    if (r.kind === "risk") asked.push(r.actionId);
+    return structuredClone(quote(structuredClone(r)));
+  };
+  function compare(
+    board: typeof state,
+    path: number[],
+    type: "advance_card" | "end_turn",
+  ) {
+    const review = readPlanReview(input, exchange, head, path);
+    const full = buildAiDecisionInput(board, "corp", {
+      ownDeckSnapshot: corp,
+      profileId: input.profileId,
+      difficulty: input.difficulty,
+    });
+    const action = review.legalActions.find(
+      (a) => a.type === type &&
+        a.source === (type === "advance_card" ? install.source : "game_rule"),
+    )!;
+    const expected = full.legalActions.find((a) => a.actionId === action.actionId)!;
+    const field = type === "advance_card" ? "corpScoreDevelopmentQuote" : "corpTurnCompletionQuote";
+    expect(expected[field]).toBeDefined();
+    expect(action[field]).toEqual(expected[field]);
+    expect(action.payload).not.toHaveProperty("corpActionRiskProjectionJson");
+    expect(hasCorpActionRiskProjection(review, action)).toBe(true);
+    expect(asked).toEqual([]);
+    const risk = readCorpActionRiskProjection(full, expected);
+    for (const list of [review.legalActions, review.playerView.legalActions]) {
+      const current = list.find((a) => a.actionId === action.actionId)!;
+      expect(readCorpActionRiskProjection(review, current)).toEqual(risk);
+    }
+    expect(asked.splice(0)).toEqual([action.actionId]);
+    return action;
+  }
+  const advance = compare(after, [], "advance_card");
+  const step = start.value.continuations.find(
+    (o) => o.type === "advance_card" &&
+      quote({ kind: "matches", action: advance, handle: o.handle }).value === true,
+  )!;
+  quote({ kind: "next", handle: step.handle });
+  const end = play(after, read(after, "corp", "advance_card", install.source));
+  compare(end, [step.handle], "end_turn");
+  verifyReplay(state, end);
+});
+
 it("rejects foreign, missing and stale risks even when two paths have the same version", () => {
   const { state, input, quote, head } = projectedFork();
   const first = readPlanReview(input, quote, head, []);

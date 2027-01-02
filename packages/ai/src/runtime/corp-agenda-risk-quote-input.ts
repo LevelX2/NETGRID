@@ -38,20 +38,15 @@ export function collectCorpAgendaInstallRiskQuotes(
       view.own.gripOrHq.some(
         (card) => card.instanceId === action.source && card.type === "agenda",
       );
-    // A projected plan review needs all legal alternatives, but not every
-    // next Runner window. Keep score and completion inputs fully quoted.
-    if (
-      reviewActions &&
-      !agenda &&
-      action.type !== "advance_card" &&
-      action.type !== "end_turn"
-    ) {
-      reviewActions.set(action.actionId, action);
-      return { ...action, payload: { ...action.payload } };
-    }
+    // Score consumes the agenda's native installation during discovery.
+    // For every other action a review can ask for its Runner window later,
+    // independently of the current advancement and turn-completion facts.
+    const deferred = reviewActions && !agenda;
+    if (deferred) reviewActions.set(action.actionId, action);
     const projection = agenda ? quotes.agenda(action) : undefined;
-    const native = agenda ? undefined : quotes.action(action);
-    if (!agenda && !native) throw new Error("corp_action_risk_quote_missing");
+    const native = agenda || deferred ? undefined : quotes.action(action);
+    if (!agenda && !deferred && !native)
+      throw new Error("corp_action_risk_quote_missing");
     if (agenda && !projection)
       throw new Error("corp_agenda_install_risk_quote_missing");
     const score = agenda || action.type === "advance_card"

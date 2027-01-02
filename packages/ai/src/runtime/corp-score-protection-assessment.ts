@@ -520,6 +520,53 @@ function encounterStrengthBranches(
   return branches;
 }
 
+type AccessCalculation = {
+  assessment: CorpScoreProtectionAssessment;
+  routes: ReturnType<CorpAccessPathLedger["get"]>;
+};
+
+// Only the direct run calculation is shared. Each owner still supplies the
+// complete native facts and prices its own rez subset and funding constraints.
+class AccessCalculations {
+  readonly results = new Map<string, AccessCalculation>();
+  private readonly equipment = new Map<string, number>();
+
+  // Identical rigs and ICE also arrive as separate projections across the
+  // worker boundary. Intern their full DTOs, not just card IDs or strengths.
+  private equipmentId(cards: readonly unknown[]) {
+    const json = JSON.stringify(cards);
+    const id = this.equipment.get(json);
+    if (id !== undefined) return id;
+    const next = this.equipment.size;
+    this.equipment.set(json, next);
+    return next;
+  }
+
+  key(input: CorpScoreProtectionAssessmentInput, paths: boolean) {
+    const { runnerRig, serverIce, ...terms } = input;
+    return JSON.stringify([
+      paths,
+      this.equipmentId(runnerRig),
+      this.equipmentId(serverIce),
+      terms,
+    ]);
+  }
+}
+
+let activeCalculations: AccessCalculations | undefined;
+
+// Synchronous like the plan comparison. A nested decision owns its own
+// scope, even when it is resolving a discard in a projected position.
+export function withAccessCalculations<T>(compare: () => T, enabled = true): T {
+  const previous = activeCalculations;
+  activeCalculations = enabled ? new AccessCalculations() : undefined;
+  try {
+    return compare();
+  } finally {
+    activeCalculations = previous;
+  }
+}
+
 export const UNQUOTED_IN_RUN_INSTALL =
   "publicRunnerInRunStackInstallUnquoted:true";
 
@@ -533,6 +580,27 @@ export const UNQUOTED_IN_RUN_INSTALL =
  * closed instead of being silently treated as protection.
  */
 export function assessCorpScoreProtection(
+  input: CorpScoreProtectionAssessmentInput,
+  paths?: CorpAccessPathLedger,
+): CorpScoreProtectionAssessment {
+  const cache = activeCalculations;
+  if (!cache || !input.serverIce.some((ice) => ice.rezzed))
+    return calculateAccess(input, paths);
+
+  const key = cache.key(input, !!paths);
+  const hit = cache.results.get(key);
+  if (hit) {
+    if (paths && hit.routes && hit.assessment.knowledge === "known")
+      paths.set(hit.assessment, hit.routes);
+    return hit.assessment;
+  }
+  const assessment = calculateAccess(input, paths);
+  const routes = assessment.knowledge === "known" ? paths?.get(assessment) : undefined;
+  cache.results.set(key, { assessment, routes });
+  return assessment;
+}
+
+function calculateAccess(
   input: CorpScoreProtectionAssessmentInput,
   paths?: CorpAccessPathLedger,
 ): CorpScoreProtectionAssessment {
