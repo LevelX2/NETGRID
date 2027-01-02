@@ -987,10 +987,25 @@ export class SqliteMatchStorage implements MultiplayerStorage {
       )
     )
       return;
+    this.tryMeasureMatch(record.match.matchId);
+  }
+
+  // Capture is independent of both match persistence and retention. Explicit
+  // reconciliation jobs still receive errors from reconcilePerformance.
+  private tryMeasureMatch(
+    matchId: string,
+    interruptionReason?: "maintenance_cleanup",
+  ) {
     try {
-      this.reconcilePerformance(record.match.matchId, this.performanceTarget);
+      if (!this.performanceTarget)
+        throw Error("performance_target_unavailable");
+      this.reconcilePerformance(
+        matchId,
+        this.performanceTarget,
+        undefined,
+        interruptionReason,
+      );
     } catch (error) {
-      // The match is committed. A failed transfer remains subject to the deletion gate.
       reportPerformanceFailure(error);
     }
   }
@@ -4828,11 +4843,8 @@ export class SqliteMatchStorage implements MultiplayerStorage {
             row.status === "finished" ||
             row.status === "forfeited")
         ) {
-          if (!this.performanceTarget) throw Error("performance_target_unavailable");
-          this.reconcilePerformance(
+          this.tryMeasureMatch(
             matchId,
-            this.performanceTarget,
-            undefined,
             row.status === "active" ? "maintenance_cleanup" : undefined,
           );
         }

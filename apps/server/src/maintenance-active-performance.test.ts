@@ -1,8 +1,8 @@
-import { mkdtemp } from "node:fs/promises";
+import { mkdtemp, rm } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { DatabaseSync } from "node:sqlite";
-import { expect, it } from "vitest";
+import { expect, it, vi } from "vitest";
 import { getLegalActions, hashState } from "@netgrid/engine";
 import { MultiplayerService } from "./multiplayer";
 import { SqliteMatchStorage } from "./storage-sqlite";
@@ -92,12 +92,13 @@ it.each(["runner", "corp"] as const)(
       }
     } finally {
       service.closeStorage();
+      await rm(root, { recursive: true, force: true });
     }
   },
   60000,
 );
 
-it("keeps the entire confirmed selection when an active game's measurement is invalid", async () => {
+it("deletes the confirmed selection and measures the next active game after a hash mismatch", async () => {
   const root = await mkdtemp(join(tmpdir(), "netgrid-active-cleanup-invalid-"));
   const dbPath = join(root, "match.sqlite");
   const storage = new SqliteMatchStorage({
@@ -131,26 +132,43 @@ it("keeps the entire confirmed selection when an active game's measurement is in
         measureStoredGame(record, storage, "maintenance_cleanup")?.status,
       ).toBe("interrupted");
     }
-    // Break the second match so a prior DELETE in the same selection must roll back.
+    // The failed measurement must not prevent the next one.
     db.prepare(
       "UPDATE matches SET state_hash = 'invalid' WHERE match_id = ?",
-    ).run(valid.matches[1]!.matchId);
+    ).run(valid.matches[0]!.matchId);
     const preview = await storage.maintenanceCleanupPreview(filters);
-    await expect(
-      service.storageMaintenanceCleanupApply({
+    const log = vi.spyOn(console, "error").mockImplementation(() => {});
+    try {
+      const result = await service.storageMaintenanceCleanupApply({
         filters: preview.filters,
         previewId: preview.previewId,
-      }),
-    ).rejects.toThrow("performance_journal_mismatch");
-    expect(
-      db.prepare("SELECT match_id FROM matches ORDER BY match_id").all(),
-    ).toEqual(
-      valid.matches
-        .map((match) => ({ match_id: match.matchId }))
-        .sort((a, b) => a.match_id.localeCompare(b.match_id)),
-    );
+      });
+      expect(result?.deletedCount).toBe(2);
+      expect(log).toHaveBeenCalledWith(
+        JSON.stringify({
+          component: "deck-performance",
+          reason: "performance_journal_mismatch",
+        }),
+      );
+    } finally {
+      log.mockRestore();
+    }
+    expect(storage.performanceInventory()).toEqual([]);
+    const measurements = new DatabaseSync(join(root, "measurements.sqlite"), {
+      readOnly: true,
+    });
+    try {
+      expect(
+        measurements
+          .prepare("SELECT COUNT(*) AS n FROM deck_performance_games")
+          .get()?.n,
+      ).toBe(1);
+    } finally {
+      measurements.close();
+    }
   } finally {
     db.close();
     service.closeStorage();
+    await rm(root, { recursive: true, force: true });
   }
 }, 60000);

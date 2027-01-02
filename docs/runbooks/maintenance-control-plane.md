@@ -280,14 +280,15 @@ auch gegenüber kooperativ laufenden KI-Batches. Sie wartet deren laufenden
 geändert hat: die Vorschau erneut laden und den aktuellen Zuschnitt prüfen.
 Die vorhandene Vorschau wird nicht still an die neue Lage angepasst.
 
-Bei aktivierter Deckmessung sichert die bestätigte manuelle Löschung eines
-bereits begonnenen aktiven Spiels dessen bisherigen Verlauf als
-`interrupted` mit Grund `maintenance_cleanup`. Der Spielzustand und das
+Bei aktivierter Deckmessung versucht der Server vor der bestätigten manuellen
+Löschung eines begonnenen aktiven Spiels, dessen bisherigen Verlauf als
+`interrupted` mit Grund `maintenance_cleanup` zu sichern. Der Spielzustand und das
 Ergebnis werden dafür nicht umgeschrieben. Diese Beobachtung zählt nicht
 zur Deckwertung. Journal, Endhash, Deckbindung und gespeicherter Code-Stand
-werden vor der Löschung weiterhin geprüft. Schlägt die Messung eines
-ausgewählten Spiels fehl, bleibt die gesamte Auswahl in der Spiel-Datenbank
-erhalten. Außerhalb dieses ausdrücklich bestätigten Löschpfads werden aktive
+werden für die Messung geprüft. Wie bei der
+[automatischen Bereinigung](netgrid-cleanup.md#automatische-spielbereinigung-im-backend)
+protokolliert der Server Messfehler und löscht die bestätigte Auswahl
+einschließlich der betroffenen Partie. Außerhalb dieses Löschpfads werden aktive
 Spiele weiterhin nicht als abgeschlossene Messung gespeichert.
 
 ## Betriebsprüfung
