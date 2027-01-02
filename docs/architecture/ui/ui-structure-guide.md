@@ -2073,13 +2073,27 @@ Zugriff erhält kein zweites konkurrierendes Fenster für sein Stehl-Ergebnis.
 Bestätigungspflichtige Stufen halten lokales KI-Pacing an. Bereits eintreffende
 Serverereignisse werden geordnet gepuffert; der Serverzustand bleibt autoritativ.
 
-Bei *Personalabbau* öffnet erst das [bestätigte Ergebnis der HQ-Auswahl](../engine/public-event-payload-architecture.md#auswahlbeginn-und-effektergebnis)
-die Ansicht „HQ-Agenden vorgezeigt“. Sie zeigt jede öffentlich vorgezeigte
-Agenda einzeln, auch mehrere Exemplare derselben Karte. Bei leerer Auswahl
-bleibt das Fenster geschlossen. Solange der Runner die vorgezeigten
-HQ-Agenden ansieht, wartet der Webclient mit dem nächsten automatischen
-Bot-Schritt. „Ansehen beenden“ bestätigt die Ansicht lokal. Die Wertung,
-die Credits und das Mischen in F&E sind zu diesem Zeitpunkt bereits erfolgt.
+Wenn eine Seite der anderen Karten vorzeigt, öffnet `nextOpponentReveal`
+für die Gegenseite ein gemeinsames Fenster pro Ergebnis. „Ansehen beenden“
+bestätigt alle Karten darin, einschließlich mehrfacher Exemplare. Weitere
+offene Ergebnisse folgen in Ereignisreihenfolge. Der nächste automatische
+Bot-Schritt wartet auf die Bestätigung. Sie gilt lokal pro Partie, Seite und
+Ereignisrevision und bleibt auch nach langen Zugriffsfolgen erhalten.
+
+Bei *Personalabbau* und *Konzernverhandlungszentrum* öffnet erst das
+[bestätigte Ergebnis der HQ-Auswahl](../engine/public-event-payload-architecture.md#auswahlbeginn-und-effektergebnis)
+die Ansicht „HQ-Agenden vorgezeigt“. Bei *Personalabbau* sind die Wertung,
+die Credits und das Mischen in F&E zu diesem Zeitpunkt bereits erfolgt.
+
+Für Archiv-Rücknahmen, hinterlegte Operationen, Stack-Suchen, die Auswahl
+aus den obersten Stack-Karten und vorgezeigte Hardware aus der Hand liest
+`opponentCardReveal` ausschließlich die freigegebenen Ergebnisse der
+Spielersicht. Bei *Pakt mit Viacox* liefert der für die Korp sichtbare
+Würfeleffekt die vorgezeigte Handkarte. Bei *Ersatz laut Stückliste* gehört
+das Fenster zum Vorzeigen des gewählten Upgrades. Ein späterer Abschluss
+der Installation öffnet es kein zweites Mal. Private Suchen, leere Auswahlen
+und abgelehnte Angebote öffnen kein Fenster. Eigene Sichtungsentscheidungen
+wie bei *Wundertüte* behalten ihren vorhandenen Dialog.
 
 Auf schmalen Bildschirmen bleibt der Schließen-Knopf neben der Überschrift.
 Kartenbreite, Ereignissymbol und Abstände sind kompakter; die Kartenbreite

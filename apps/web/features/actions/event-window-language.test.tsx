@@ -33,6 +33,7 @@ import {
   exposeReviewFromLatestEvent,
   gypsyScheduleAnalyzerRevealFromPendingChoice,
   hqAgendaRevealFromLatestEvent,
+  nextOpponentReveal,
   securityPurgeRevealFromLatestEvent,
 } from "./access-review-derivation";
 import { useMatchPresentation } from "../match-session/useMatchPresentation";
@@ -49,6 +50,9 @@ const view = getPlayerView(
 const noop = () => undefined;
 // Distinct FR source titles exercise the binding even for cards without a FR printing.
 const titles = {
+  1003: { de: "Tresor für Notfallpläne", en: "Contingency Plans Storage Vault", fr: "Coffre des plans d’urgence" },
+  500: { de: "Tagschicht", en: "Day Shift", fr: "Équipe de jour" },
+  507: { de: "Nachtschicht", en: "Night Shift", fr: "Équipe de nuit" },
   406: { de: "Personalabbau", en: "Corporate Downsizing", fr: "Dégraissage de la Corpo" },
   426: { de: "Projekt Babylon", en: "Project Babylon", fr: "Projet Babylone" },
   66: { de: "Projekt Zürich", en: "Project Zurich", fr: "Projet Zurich" },
@@ -509,6 +513,22 @@ describe("event-window card names follow the card language", () => {
               'data-testid="successful-run-outcome-dismiss"',
             );
           }
+        });
+
+        it("shows all stored operations in one localized confirmation", () => {
+          const stored = event(6, {
+            scoredAgendaHostedOperationStage: "stored",
+            scoredAgendaHostedOperationHostDefinitionId: 1003,
+            scoredAgendaHostedOperationCount: 2,
+            scoredAgendaHostedOperationDefinitionIds: "500,507",
+          });
+          const shown = nextOpponentReveal([stored], [], {}, "runner")!;
+          const markup = renderWindow(accessNode(shown), locale, cardLanguage);
+          expect(markup).toContain(titles[1003][cardLanguage]);
+          expect(markup.split(messages[locale].Actions.access.review.finishViewing)).toHaveLength(2);
+          expect(markupElementTexts(markup, "div", {
+            name: "class", value: "exposeReviewCardText",
+          })).toEqual([titles[500][cardLanguage], titles[507][cardLanguage]]);
         });
 
         it("localizes source names in HQ, Security Purge and stepwise R&D reveals", () => {

@@ -1,7 +1,12 @@
 "use client";
 
 import { useCallback, useMemo, useSyncExternalStore } from "react";
-import type { MatchEventId, PublicGameEvent, Side } from "@netgrid/shared";
+import type {
+  MatchEventId,
+  PublicEventIdentity,
+  PublicGameEvent,
+  Side,
+} from "@netgrid/shared";
 import type { AccessPresentationIdentity } from "../../app/access-reveal-ui";
 import {
   EMPTY_PRESENTATION_DISMISSALS,
@@ -52,6 +57,11 @@ export function useMatchPresentationDismissals(
     dismissAccessEvent: useCallback(
       (identity: AccessPresentationIdentity) =>
         requireStore().dismissAccess(identity),
+      [requireStore],
+    ),
+    dismissCardReveal: useCallback(
+      (identity: PublicEventIdentity) =>
+        requireStore().dismissCardReveal(identity),
       [requireStore],
     ),
     dismissExposeReview: (eventId: MatchEventId) =>
