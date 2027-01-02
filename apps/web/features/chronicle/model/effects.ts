@@ -8,7 +8,7 @@ import { publicityTradeItem } from "./chronicle-runner-bad-publicity";
 import { activatedRun } from "./activated-run";
 import { isNegativeBreakerTrash } from "./accessed-ice-installation";
 import { germanChronicleTranslate } from "./german-chronicle";
-import { runStartLoss, subroutinePaymentProblem } from "./run-credit-payment";
+import { RunPaymentScope, runStartLoss, subroutinePaymentProblem } from "./run-credit-payment";
 import { paymentSupport } from "./payment-support";
 import { endTurnSourceTrash } from "./leave-play-payment";
 import type { PublicGameEvent } from "@netgrid/shared";
@@ -56,7 +56,8 @@ export function formatChronicleEffectItems(
     nextEvent?: PublicGameEvent | undefined;
   },
 ): ChronicleItem[] {
-  if (breakCostReceiptProblem(event) || subroutinePaymentProblem(event)) return [];
+  const runPayments = context.runPayments ?? new RunPaymentScope();
+  if (breakCostReceiptProblem(event) || subroutinePaymentProblem(event, runPayments)) return [];
   // A malformed fort receipt must not silently disappear in the generic
   // numeric effect parser, or collapse two physical sources by one ID.
   const rawEffects = event.publicPayload.resolvedEffects;
@@ -160,7 +161,7 @@ export function formatChronicleEffectItems(
   let afterRunStart = 0;
   for (const effect of displayedEffects) {
     const item = turnEndTrashItems.find(item => item.id === `${event.eventId}:effect:${effect.effectId}`)
-      ?? formatChronicleEffect(event, effect, side, t, cardPresentationsById, context.runGroupServerId);
+      ?? formatChronicleEffect(event, effect, side, t, cardPresentationsById, context.runGroupServerId, runPayments);
     if (item.visibility === "public") {
       if (effect.kind === "add_tags" && effect.amount && effect.amount > 0)
         item.impact = { kind: "tag_gain", amount: effect.amount };
@@ -176,7 +177,7 @@ export function formatChronicleEffectItems(
   }
   const cards = cardPresentationsById;
   const trade = context.eventItemSuppressed ? publicityTradeItem(event, cards, t) : undefined;
-  const tax = encounterTaxChronicleItem(event, side, cards, t, context);
+  const tax = encounterTaxChronicleItem(event, side, cards, t, { ...context, runPayments });
   const pass = insideJobAutoPassChronicleItem(event, side, cards, t, context.runGroupServerId);
   const tags = rollReceipts.hasResult || turnStartTagRollOwnsReceived(event, rollReceipts.received) ? undefined : tagGainChronicleItem(event, side, effects, cards, t);
   if (tax || pass || tags || accessDamage)

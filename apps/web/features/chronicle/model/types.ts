@@ -4,6 +4,7 @@ import type {
   CardDefinitionId,
   PublicGameEvent,
 } from "@netgrid/shared";
+import type { RunPaymentScope } from "./run-credit-payment";
 import type { ChronicleCardTextReference } from "../chronicle-card-references";
 import type { PublicCardPresentationsById } from "../../cards/public-card-presentation";
 
@@ -29,6 +30,7 @@ export type ChronicleViewer = Side | "observer";
 export type ChronicleContext = {
   side: ChronicleViewer;
   translate?: ChronicleTranslate;
+  runPayments?: RunPaymentScope;
   cardPresentationsById?: PublicCardPresentationsById;
   cardTitle?: string | null;
   cardText?: string | null;

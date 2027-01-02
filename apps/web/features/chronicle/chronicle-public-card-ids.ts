@@ -1,4 +1,4 @@
-import { subroutinePaymentProblem } from "./model/run-credit-payment";
+import { RunPaymentScope, subroutinePaymentProblem } from "./model/run-credit-payment";
 import { readRunRewind } from "./model/chronicle-run-rewind";
 import { payloadAbilityId } from "../actions/action-payload";
 import {
@@ -28,11 +28,13 @@ import { traceLinkPaymentSources } from "./model/trace-link-payment-chronicle";
 
 export function publicChronicleCardDefinitionIds(
   event: ChoiceEvent,
+  // Also used as an Array.flatMap callback by independent consumers.
+  scopeOrIndex?: RunPaymentScope | number,
 ): CardDefinitionId[] {
   // A damaged break receipt is represented by its own neutral diagnostic.
   // This collector is also called before formatting, including sound cues.
   const rewind = readRunRewind(event);
-  if (breakCostReceiptProblem(event) || rewind === "invalid" || subroutinePaymentProblem(event)) return [];
+  if (breakCostReceiptProblem(event) || rewind === "invalid" || subroutinePaymentProblem(event, scopeOrIndex instanceof RunPaymentScope ? scopeOrIndex : undefined)) return [];
   const breakCost = breakCostReceipt(event);
   const ids = new Set<CardDefinitionId>();
   const raw=event.ownPayload??event.publicPayload;

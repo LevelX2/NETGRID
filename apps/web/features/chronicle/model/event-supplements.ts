@@ -129,7 +129,7 @@ export function chronicleEventSupplement(
   const beforeRun: string[] = [];
   const payments = (p.actionType ?? event.type) === "jack_out"
     ? []
-    : runCreditPaymentText(event, name, t);
+    : runCreditPaymentText(event, name, t, context.runPayments);
   // A start tax is settled before the action is spent, also on resumption.
   // A marker may then remove its breaker before the first run effect.
   const grant = presentation.runActionReceipt;

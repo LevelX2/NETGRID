@@ -1,4 +1,4 @@
-import { subroutinePaymentFunding } from "./run-credit-payment";
+import { subroutinePaymentFunding, type RunPaymentScope } from "./run-credit-payment";
 import { isTurnStartTagRollEffect, readTurnStartTagRollResult } from "./chronicle-turn-start-order";
 import { readOneShotTagAvoidance } from "./chronicle-tag-shield";
 import { assertFortVirusCounterEffectKind, delayedInstallCounterOutcomeTitle, fortVirusCounterOutcomeTitle, isFortVirusCounterEffect } from "./event-details/counters";
@@ -40,6 +40,7 @@ export function formatSemanticChronicleEffect(
   translate: ChronicleTranslate,
   cardPresentationsById?: PublicCardPresentationsById,
   runGroupServerId?: string | null,
+  runPayments?: RunPaymentScope,
 ): ChronicleItem {
   if (isFortVirusCounterEffect(effect)) assertFortVirusCounterEffectKind(effect);
   if (isTurnStartTagRollEffect(effect)) {
@@ -127,7 +128,7 @@ export function formatSemanticChronicleEffect(
   const funding = paidCredits > 0 &&
     (payOrEndRun || subroutineType === "trash_installed_program_unless_runner_pays")
     ? subroutinePaymentFunding(event, sourceDefinitionId, subroutineIndex,
-        id => publicCardTitle(id, cardPresentationsById), translate)
+        id => publicCardTitle(id, cardPresentationsById), translate, runPayments)
     : "";
   if (payOrEndRun && !paidCredits && !positiveIntegerValue(effect.amount))
     throw Error("chronicle_unpaid_subroutine_cost_missing");
