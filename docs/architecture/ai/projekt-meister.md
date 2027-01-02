@@ -11,6 +11,9 @@ Das [Ergebnis der gemeinsamen Abnahme](#ergebnis-der-gemeinsamen-abnahme)
 gilt für die geprüfte Fassung mit den Korrekturen zu Neubau und Pflichtabwurf.
 Die [sechs Anforderungen aus TRQ 20](#sechs-anforderungen-aus-trq-20)
 ergänzen die offenen Prüfungen zu Nachzug, Rückholung, Fortbau und Zugriffsrisiko.
+Die [Rechenzeit der Planprüfung](#rechenzeit-der-planprüfung) ist in neun
+nachgestellten Entscheidungen insgesamt um 30 % gesunken. Einige
+Antworten brauchen weiterhin mehrere Dutzend Sekunden.
 Als Nächstes Syntax und Qualität der [KI-Hints](#was-kartenhinweise-deckanalyse-und-spielplanung-entscheiden)
 festlegen und anschließend an ausgewählten Kartenfamilien prüfen.
 Darauf baut die [mehrzügige Siegplanung mit First Blood](#zusammenarbeit-mit-first-blood)
@@ -5097,9 +5100,9 @@ Die gespeicherten Auswahlfenster werden aus dem jeweiligen echten
 Zustand geprüft. Replay und StateHash gelten innerhalb der erreichten
 Folgen. Unter paralleler Prüflast dauerten einzelne Entscheidungen
 auffällig lange, etwa 44 Sekunden bei TRQ 12/128, 42 Sekunden bei TRQ 25/117
-und 77 Sekunden bei Manhunt 138. Vor einem größeren Vergleich diese
-Stellungen einzeln ohne Diagnose vermessen und die Suche bei fester
-Wahl und festem Zufallsverbrauch prüfen. Die [Zeitgrenzen](#vorbereitung-der-schlussprüfung-in-etappe-6)
+und 77 Sekunden bei Manhunt 138. Die [Einzelmessung](#rechenzeit-der-planprüfung)
+prüft diese Stellungen ohne Zusatzdiagnose und mit einem Abgleich von Wahl und
+Zufallsverbrauch. Die [Zeitgrenzen](#vorbereitung-der-schlussprüfung-in-etappe-6)
 bleiben bestehen. Keine Serie wurde gestartet.
 
 Die privaten Messwerte und Prüfwege liegen im Hauptcheckout unter
@@ -5107,6 +5110,84 @@ Die privaten Messwerte und Prüfwege liegen im Hauptcheckout unter
 in `Pruefwerte.json` und `Pruefwege.json`. Die frühere
 [gemeinsame Prüfung](#gemeinsame-prüfung-auf-main) bleibt als
 Vergleich für die unveränderten Gegenwege erhalten.
+
+### Rechenzeit der Planprüfung
+
+Am 02.01.2027 wurden neun gespeicherte Entscheidungen mit Maestros
+normaler Bewertung A vor und nach der Optimierung verglichen. Ausgangspunkt
+ist die integrierte Abnahme bei `b81e9ec67a`, der optimierte Code steht
+in `a991bda7a2`. Die Ergänzungen zu TRQ 20 dazwischen betreffen nur den Text.
+
+**Was der Planer einspart.** Ein einzelner Run durch dieselbe Folge
+aktiver ICE kann in mehreren Rechnungen vorkommen. Defense verwendet
+das Ergebnis mit allen Zahlungswegen bei gleichen Eingaben innerhalb
+des Strategievergleichs erneut. Die Freigabe und das gemeinsame Budget
+für die ICE bleiben an jede Variante gebunden. Bei der Prüfung einer
+Folgestellung fragt Maestro das Zugriffsrisiko von Entwicklung und
+Zugende [bei Bedarf](controller-contract.md#corporation-ki) ab.
+Die Auskunft zum Agendaeinbau bleibt sofort verfügbar. Die Zählung
+ergab 4.740 solche Auskünfte für Folgestellungen.
+Bei der Zuordnung nach Version und Aktionskennung war für jeden
+Einbau eine entsprechende Nachfrage zu sehen. Score kann bei einer
+erneuten Prüfung desselben Einbaus
+den [Schutz und den Vergleich mit HQ](corp-plan-contracts.md#bezahlbare-schutzvarianten)
+für dieselbe Finanzierung erneut nutzen. Die Planmodule entscheiden
+weiterhin selbst, ob der Weg in ihrer jeweiligen Variante zulässig ist.
+
+**Ergebnis.** Bei 221 bewerteten oder begründet zurückgestellten Aktionen
+stimmten der vollständige Strategievergleich, die gewählte Aktion,
+das zuständige Modul, Schritt, Route, Planbindung, Zufallszähler und
+Folgehash je Stellung überein. Das Replay bestätigte alle neun Übergänge.
+Die Suche hat dieselben Budgets und dieselbe Tiefe. In der getrennten
+Zählung sanken die Risikoprognosen für Entwicklung von 262 auf 32 und
+für Zugende von 614 auf 307. In der optimierten Fassung ließen sich
+329.780 von 345.778 Anfragen zum einzelnen Run mit aktivem ICE aus
+vorhandenen Ergebnissen beantworten. Von 10.809 Schutzprüfungen nach einem
+Agendaeinbau konnten 4.298 ein vorhandenes Ergebnis nutzen. Bei den
+7.859 Vergleichen des künftigen Zugriffs waren es 3.236.
+
+**Sekunden je Entscheidung.** Eine Messung pro Stellung und Fassung mit
+Node 24.22.3 und einem Vitest-Worker. Gleiche Reihenfolge in zwei Gruppen
+mit zwei und sieben Stellungen. Jede Messung umfasst allein den Aufruf
+von `chooseAiAction` mit der damaligen Corp-Sicht und dem vorherigen
+Planstand. Import, Rekonstruktion aus der schreibgeschützten Spielablage,
+Befehlsausführung, Replay und zusätzliche Planungsdiagnose liegen
+außerhalb der Zeitmessung. Die letzte Spalte zählt die geprüften Aktionen.
+Die Summen verwenden ungerundete Messwerte.
+
+| Stellung | Vorher | Nachher | Aktionen |
+| --- | ---: | ---: | ---: |
+| TRQ 12/40 | 1,06 | 0,79 | 9 |
+| Manhunt/138 | 76,05 | 51,49 | 36 |
+| TRQ 12/128 | 42,77 | 29,16 | 28 |
+| TRQ 25/117 | 35,68 | 22,83 | 29 |
+| Manhunt/132 | 52,19 | 37,78 | 31 |
+| TRQ 25/161 | 0,81 | 0,77 | 27 |
+| TRQ 12/49 | 3,87 | 3,15 | 13 |
+| Manhunt/108 | 12,67 | 10,50 | 23 |
+| TRQ 12/129 | 18,46 | 12,99 | 25 |
+| Gesamt | 243,55 | 169,46 | 221 |
+
+Die Stichprobe enthält gezielt lange Entscheidungen. Die Gesamtdauer
+sank um 30 %. Schwankungen einzelner Messungen sind möglich. Eine
+[Aussage über die Antwortzeiten am warmen Server](#entscheidungen-vor-dem-spielvergleich)
+erfordert die dafür vorgesehene Lastmessung. Auch die Spielstärke
+bleibt offen. Die Simulationsserie bleibt pausiert.
+
+**Verbleibender Aufwand.** Im CPU-Profil zu Manhunt 138 nach den ersten
+beiden Änderungen entfielen rund 31 % der Stichproben auf die native
+Prognose zum Agendaeinbau einschließlich der nachgelagerten Aufrufe.
+Vor weiteren Änderungen die Erzeugung der Corp-Sicht und der legalen
+Folgeaktionen innerhalb einer einzelnen Engine-Projektion auf doppelte
+Arbeit prüfen. Unterschiedliche legale Wege behalten eigene Ergebnisse.
+Ein kleineres Suchbudget würde eine eigene Spielstärkeprüfung erfordern.
+
+Die [Prüfung der Zahlungswege](../../../packages/ai/src/runtime/corp-score-protection-assessment.test.ts),
+der [Abruf der Risiken](../../../packages/ai/src/simulation/meister-opening-risk.native.test.ts)
+und die [Gegenproben mit anderer Reserve und anderem Fort](../../../packages/ai/src/corp/score/agenda-risk-facts.native.test.ts)
+sichern die Grenzen der Wiederverwendung. Die privaten Messwerte
+und Prüfwege liegen im Hauptcheckout unter
+`docs/Berichte/Projekt-Meister/Ausfuehrungsoptimierung-b81e9ec67a/`.
 
 ### Nachprüfung der vier Übergaben
 

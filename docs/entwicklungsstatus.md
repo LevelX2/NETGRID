@@ -28,6 +28,10 @@ at practical response times while preserving Oldboy’s selection rules.
 The [inventory](architecture/ai/projekt-meister.md#bestandsaufnahme-der-zehn-module)
 covers all ten Corp plan modules. All ten have passed individual and
 [joint technical review](architecture/ai/projekt-meister.md#ergebnis-der-gemeinsamen-abnahme).
+[Execution time](architecture/ai/projekt-meister.md#rechenzeit-der-planprüfung)
+fell by 30% across nine selected decisions with the same strategy
+comparisons and outcomes. Slow decisions still take tens of seconds.
+Server response times and playing strength remain to be tested.
 The next step is to define the vocabulary and quality criteria for card
 hints before testing them on selected card families.
 [Hand and agenda management](architecture/ai/projekt-meister.md#einzelabnahme-von-hand-und-agenden)
