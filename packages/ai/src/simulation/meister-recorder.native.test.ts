@@ -15,7 +15,7 @@ import {
   explainPlanCompetition,
   validateCompetitionPriceReceipt,
 } from "./corp-plan-comparison-explanation";
-import { deck } from "./corp-strategy-choice.test-support";
+import { deck, openingDeck } from "./corp-strategy-choice.test-support";
 import { diagnose } from "./meister-money-clicks.test-support";
 
 // Two native opening clicks. The vote includes both central installations,
@@ -171,30 +171,39 @@ it.each(["reference", "uniform"] as const)(
   },
 );
 
-// Free comparison on the final click. The agenda quote does not include
-// a multi-step search vector, even though its selected plan has P3.
+// Use the short opening without acceleration. Verify that the recorder
+// binds the last-click score plan independently of the HQ recommendation.
 it("records a free last-click agenda choice with its own risk proof", () => {
-  const corp = deck("standard_corp_trq10_a3_2");
+  const corp = openingDeck(455);
   const batches: CorpStrategyBatch[] = [];
   const placed = new Map<number, string>();
   const game = simulateAiGame({
     matchId: "meister-count-c45ec4e3-038",
-    seed: "d24e3a17a7eb62bebc90b1294235b010972e1fb886a6aed803cee999379c0d4f",
+    seed: "be3236504cda103b38e1768f0a4412099318f497c3354f9577eb66467e90d2d4",
     simulationRngSeed:
       "07658d3e6e192b26f057bd3e07a4fc22f0adf3b6f1daa203535adb2dddde7f34",
-    maxActions: 56,
+    maxActions: 6,
     rulesFormatId: "unlimited",
     replayPolicy: "always",
     corpDifficulty: "hard",
     runnerDifficulty: "hard",
     corpProfileId: "corp-maestro-v0.1-hard",
-    deckSnapshots: { corp, runner: deck("standard_runner_bit_denial_lock") },
-    corpOrderTrial: { ...maestroPlanCompetition, searchMethod: "uniform" },
+    deckSnapshots: {
+      corp,
+      runner: deck("standard_runner_ice_destruction_runner"),
+    },
+    corpOrderTrial: { ...maestroPlanCompetition, searchMethod: "reference" },
     corpDecisionDetails: true,
     corpStrategyCapture: (b) => batches.push(b),
-    diagnosticAppliedActionCapture({ actionIndex, stateAfter, legalAction }) {
+    diagnosticAppliedActionCapture({
+      actionIndex,
+      stateBefore,
+      stateAfter,
+      legalAction,
+    }) {
       if (
         legalAction.type === "install_card" &&
+        stateBefore.corp.clicks === 1 &&
         stateAfter.cardInstances[legalAction.source]?.definitionId === 401 &&
         stateAfter.corp.servers.some((s) => s.root.includes(legalAction.source))
       )
@@ -210,18 +219,18 @@ it("records a free last-click agenda choice with its own risk proof", () => {
     const c = w.domain?.search.strategicChoice;
     return (
       placed.has(w.index) &&
-      w.kind === "priority" &&
-      c?.competition?.basis === "agenda" &&
+      w.kind === "plan" &&
+      c?.competition?.basis === "delta" &&
       c.competition.reason === "change"
     );
   })!;
   expect(w).toBeDefined();
   const c = w.domain!.search.strategicChoice!;
-  expect(c.independentComparison).toBeUndefined();
+  expect(c.independentComparison).toBe(true);
   expect(c.block).toBeNull();
   const selected = c.bindings[c.selected]!;
   expect(selected).toMatchObject({
-    priority: "P3",
+    priority: "P4",
     site: "new_remote",
     action: placed.get(w.index),
   });
@@ -264,7 +273,7 @@ it("requires the actual comparison proof when leaving an unpriced HQ search", ()
   start.turnSerial = start.corpDevelopment.turnSerial = 8;
   RealEngineFixtureBuilder.forState(start)
     .withCorpHqSize(0)
-    .withCorpCredits(13)
+    .withCorpCredits(3)
     .withRunnerCredits(11)
     .withCorpIceOnServer("hq", 456)
     .withRezzedCorpIceOnServer("rd", 449)

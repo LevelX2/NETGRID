@@ -99,6 +99,7 @@ function nextTurn(state: GameState) {
 }
 
 const acceleration = {
+  operations: 1,
   counters: 2,
   operationCredits: 5,
   remaining: 1,

@@ -477,10 +477,23 @@ function lateSupport() {
 }
 it("joint defense compares the late wall support and its separate rez", () => {
   const state = lateSupport();
-  const { move, r } = inspect(state);
+  const { move, r, c, legal } = inspect(state);
   expect(move).toMatchObject({ definition: 572, target: "rd" });
   expect(r.reason).toBe("change");
-  expect(r.rows).toHaveLength(13);
+  const winner = r.rows!.find((row) => row.index === c.selected)!;
+  for (const definition of [529, 572, 424]) {
+    const alternatives = legal.filter(
+      (a) => a.definition === definition && a.type === "install_card",
+    );
+    expect(alternatives.length).toBeGreaterThan(0);
+    for (const action of alternatives) {
+      const row = r.rows!.find(
+        (row) => c.bindings[row.index]!.action === action.id,
+      )!;
+      expect(row).toBeDefined();
+      if (action.id !== move.id) expect(row.total).toBeLessThan(winner.total);
+    }
+  }
   const id = state.corp.hq.find(
     (i) => state.cardInstances[i]!.definitionId === 529,
   )!;

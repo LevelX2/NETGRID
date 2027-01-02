@@ -692,6 +692,38 @@ export function protectedAdvanceTie(
   options: readonly CentralOption[],
 ) {
   const best = leadingPlanPrices(rows);
+  // A generic search cannot improve a score already completed before
+  // the Runner acts. If all best lines finish it with the same resources
+  // and risk, the sole funding start keeps the installation site open.
+  const cash = best.filter(r => options[r.index]!.outlook?.steps[0]?.type === "gain_credit");
+  if (best.length > 1 && cash.length === 1) {
+    const paid = cash[0]!;
+    const end = options[paid.index]!.outlook!.after;
+    if (!paid.attack.terminal &&
+        rows.every(r => r.attack.maximum >= paid.attack.maximum &&
+          r.attack.exposure >= paid.attack.exposure) &&
+        best.every(r => {
+          const path = options[r.index]!.outlook;
+          return path?.stop === "turn_complete" &&
+            path.steps.at(-1)?.type === "score_agenda" &&
+            path.after.points > path.before.points &&
+            path.after.points === end.points && path.after.free === end.free &&
+            path.after.cash === end.cash && path.after.agendas === 0 &&
+            path.before.agendas === 0 && !r.attack.terminal &&
+            r.attack.maximum === paid.attack.maximum &&
+            r.attack.exposure === paid.attack.exposure &&
+            r.hqTransfer !== "unproved" && r.protected !== false;
+        }))
+      return {
+        method: "completed_score" as const,
+        target: "turn_complete" as const,
+        selected: paid.index,
+        linearLeaders: best.map(r => r.index),
+        comparisons: best.filter(r => r !== paid).map(r => ({
+          against: r.index, criterion: "same_score", delta: 0,
+        })),
+      };
+  }
   const direct = best.filter(r => options[r.index]!.investment === "advance_card");
   if (best.length < 2 || direct.length !== 1) return;
   const winner = direct[0]!;

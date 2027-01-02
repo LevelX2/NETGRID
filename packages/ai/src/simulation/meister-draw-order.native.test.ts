@@ -142,7 +142,7 @@ it.each([
           third.comparison.options[third.comparison.selected]!.outlook!.after
             .attack,
         ).toMatchObject({ hq: 0, rd: 0, rez: 5 });
-      } else {
+      } else if (top === 432) {
         expect(third.action).toMatchObject({
           definition: 502,
           type: "play_operation",
@@ -151,28 +151,41 @@ it.each([
           kind: "plan",
           continuation: true,
         });
+      } else {
+        // The extra exposed site is measured at the actual last click.
+        // Its lower HQ exposure beats the earlier payout projection.
+        expect(third.action).toMatchObject({
+          definition: 405,
+          target: "new_remote",
+        });
+        expect(third.resolution).toMatchObject({
+          kind: "plan",
+          continuation: false,
+          replan: "scheduled_information_boundary",
+        });
+        const c = third.comparison;
+        const rows = c.competition!.rows!;
+        const selected = rows.find((row) => row.index === c.selected)!;
+        const payout = rows.find(
+          (row) =>
+            c.options[row.index]!.outlook!.steps[0]!.type === "play_operation",
+        )!;
+        expect(payout.demand).toMatchObject({ target: 5, free: 7, price: 0 });
+        expect(selected.attack.exposure).toBeLessThan(payout.attack.exposure);
+        expect(selected.total).toBeGreaterThan(payout.total);
+        expect(selected.schedule?.kind).toBe("second");
         if (top === 477) {
-          // The confirmed continuation now closes an actual cash gap.
-          const c = third.comparison;
-          const rows = c.competition!.rows!;
-          const selected = rows.find((row) => row.index === c.selected)!;
           const previous = rows.find((row) => row.index === c.reference)!;
-          expect(selected.demand).toMatchObject({
-            target: 5,
-            free: 7,
-            price: 0,
-          });
           expect(previous.demand).toMatchObject({
             target: 5,
             free: 4,
             price: 3,
           });
-          expect(selected.total - previous.total).toBe(3);
-          expect(c.competition).not.toHaveProperty("tieBreak");
+          expect(payout.total - previous.total).toBe(3);
         }
       }
       expect(third.after.corp.clicks).toBe(0);
-      expect(third.after.corp.credits).toBe(top === 451 ? 5 : 8);
+      expect(third.after.corp.credits).toBe(top === 432 ? 8 : 5);
       verifyReplay(start, third.after);
     } finally {
       releaseAiMatchRuntime(start.matchId);
