@@ -289,6 +289,30 @@ Runner-Abfrage werden die verfügbaren Credits für Installieren, Runstart,
 Events und Kostensupport jeweils höchstens einmal berechnet. Diese Werte
 gelten nur für die einzelne Abfrage.
 
+Bei einer reinen [Risikoprognose](../../../packages/engine/src/game/view/corp-action-risk-projection.ts)
+in der Corp-Hauptphase und beim [Entwickeln und Werten einer festgelegten Agenda](../../../packages/engine/src/game/view/corp-score-development-quote.ts)
+lässt der reguläre Aktionsgenerator weitere Einbauten aus HQ im
+Folgezustand aus. Sind Aktionen an besondere Bedingungen gebunden,
+prüft er weiterhin auch die Einbauten. Sie können darüber entscheiden,
+ob eine andere Aktion zulässig ist. Die Sicht entsteht mit derselben
+Projektion wie beim vollständigen Menü. Die eingeschränkte Liste bleibt
+privat. Spieler, weitere Planentscheidungen und die ausdrückliche Suche
+nach einem Agendaeinbau erhalten das vollständige Angebot.
+
+Bei der Risikoprognose hält die Engine die eingeschränkte Liste innerhalb
+der laufenden Berechnung unter einem eigenen Schlüssel. Für die erneute
+Prüfung durch `applyAction` darf [die Engine](../../../packages/engine/src/game/legal-actions.ts) daraus
+ausschließlich ein passendes Zugende lesen. Dazu muss derselbe Zustand
+einschließlich verborgener Zonen und Verlauf unverändert vorliegen.
+Ein geänderter Kreditbetrag oder eine neue Aktionsschuld bei gleicher
+Versionsnummer macht den Nachweis ungültig. Die [Gegenproben](../../../packages/engine/src/game/view/corp-board-continuation.test.ts)
+prüfen auch den Zugang zum vollständigen Menü im selben Rahmen.
+
+Bei der [Zuordnung gegnerischer Karten](hidden-information-architecture.md#referenzen-auf-gegnerische-karten)
+entfällt das Ersetzen von Text, wenn keine Kartenkennung passt. Die
+Prüfung und das Ersetzen verwenden denselben Ausdruck mit Vorrang für die
+längste vollständige Kennung. Jede Zeichenkette beginnt an Position null.
+
 Für [Aktionsangebote](../../../packages/engine/src/game/turn/action-builders.ts)
 leitet `publicAbilityMetadata` die drei stabilen Felder `abilityFamily`,
 `abilityId` und `effectKind` aus dem ursprünglichen Payload ab.

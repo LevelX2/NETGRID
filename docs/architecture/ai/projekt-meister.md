@@ -12,7 +12,7 @@ gilt für die geprüfte Fassung mit den Korrekturen zu Neubau und Pflichtabwurf.
 Die [sechs Anforderungen aus TRQ 20](#sechs-anforderungen-aus-trq-20)
 ergänzen die offenen Prüfungen zu Nachzug, Rückholung, Fortbau und Zugriffsrisiko.
 Die [Rechenzeit der Planprüfung](#rechenzeit-der-planprüfung) ist in neun
-nachgestellten Entscheidungen insgesamt um 30 % gesunken. Einige
+nachgestellten Entscheidungen insgesamt um 36 % gesunken. Einige
 Antworten brauchen weiterhin mehrere Dutzend Sekunden.
 Als Nächstes Syntax und Qualität der [KI-Hints](#was-kartenhinweise-deckanalyse-und-spielplanung-entscheiden)
 festlegen und anschließend an ausgewählten Kartenfamilien prüfen.
@@ -5114,9 +5114,10 @@ Vergleich für die unveränderten Gegenwege erhalten.
 ### Rechenzeit der Planprüfung
 
 Am 02.01.2027 wurden neun gespeicherte Entscheidungen mit Maestros
-normaler Bewertung A vor und nach der Optimierung verglichen. Ausgangspunkt
-ist die integrierte Abnahme bei `b81e9ec67a`, der optimierte Code steht
-in `a991bda7a2`. Die Ergänzungen zu TRQ 20 dazwischen betreffen nur den Text.
+normaler Bewertung A in drei Fassungen verglichen. Auf die gemeinsame
+Abnahme bei `b81e9ec67a` folgten die Änderungen im Planer bei `a991bda7a2`
+und in der Engine bei `29b69e77af`. Die übrigen Änderungen zwischen diesen
+Messständen betreffen nur die Dokumentation.
 
 **Was der Planer einspart.** Ein einzelner Run durch dieselbe Folge
 aktiver ICE kann in mehreren Rechnungen vorkommen. Defense verwendet
@@ -5155,39 +5156,79 @@ Befehlsausführung, Replay und zusätzliche Planungsdiagnose liegen
 außerhalb der Zeitmessung. Die letzte Spalte zählt die geprüften Aktionen.
 Die Summen verwenden ungerundete Messwerte.
 
-| Stellung | Vorher | Nachher | Aktionen |
-| --- | ---: | ---: | ---: |
-| TRQ 12/40 | 1,06 | 0,79 | 9 |
-| Manhunt/138 | 76,05 | 51,49 | 36 |
-| TRQ 12/128 | 42,77 | 29,16 | 28 |
-| TRQ 25/117 | 35,68 | 22,83 | 29 |
-| Manhunt/132 | 52,19 | 37,78 | 31 |
-| TRQ 25/161 | 0,81 | 0,77 | 27 |
-| TRQ 12/49 | 3,87 | 3,15 | 13 |
-| Manhunt/108 | 12,67 | 10,50 | 23 |
-| TRQ 12/129 | 18,46 | 12,99 | 25 |
-| Gesamt | 243,55 | 169,46 | 221 |
+| Stellung | Abnahme | Nach Planprüfung | Nach Engine-Änderung | Aktionen |
+| --- | ---: | ---: | ---: | ---: |
+| TRQ 12/40 | 1,06 | 0,79 | 0,77 | 9 |
+| Manhunt/138 | 76,05 | 51,49 | 44,34 | 36 |
+| TRQ 12/128 | 42,77 | 29,16 | 26,29 | 28 |
+| TRQ 25/117 | 35,68 | 22,83 | 22,77 | 29 |
+| Manhunt/132 | 52,19 | 37,78 | 33,94 | 31 |
+| TRQ 25/161 | 0,81 | 0,77 | 0,75 | 27 |
+| TRQ 12/49 | 3,87 | 3,15 | 3,00 | 13 |
+| Manhunt/108 | 12,67 | 10,50 | 10,61 | 23 |
+| TRQ 12/129 | 18,46 | 12,99 | 13,10 | 25 |
+| Gesamt | 243,55 | 169,46 | 155,57 | 221 |
 
-Die Stichprobe enthält gezielt lange Entscheidungen. Die Gesamtdauer
-sank um 30 %. Schwankungen einzelner Messungen sind möglich. Eine
+Die Stichprobe enthält gezielt lange Entscheidungen. Die erste Änderung
+sparte 30,4 % der Zeit, die zweite weitere 8,2 %. Gegenüber der Abnahme
+sank die Gesamtdauer um 36,1 %. Im zweiten Vergleich dauerten Manhunt 108
+und TRQ 12/129 jeweils rund 0,11 Sekunden länger. Einzelmessungen erlauben
+keine sichere Aussage über so kleine Unterschiede. Eine
 [Aussage über die Antwortzeiten am warmen Server](#entscheidungen-vor-dem-spielvergleich)
 erfordert die dafür vorgesehene Lastmessung. Auch die Spielstärke
 bleibt offen. Die Simulationsserie bleibt pausiert.
 
-**Verbleibender Aufwand.** Im CPU-Profil zu Manhunt 138 nach den ersten
-beiden Änderungen entfielen rund 31 % der Stichproben auf die native
-Prognose zum Agendaeinbau einschließlich der nachgelagerten Aufrufe.
-Vor weiteren Änderungen die Erzeugung der Corp-Sicht und der legalen
-Folgeaktionen innerhalb einer einzelnen Engine-Projektion auf doppelte
-Arbeit prüfen. Unterschiedliche legale Wege behalten eigene Ergebnisse.
-Ein kleineres Suchbudget würde eine eigene Spielstärkeprüfung erfordern.
+**Warum ein ICE in HQ Zeit kostet.** Im Profil von Manhunt 138 entfiel
+rund ein Drittel der Stichproben auf die Prognose zum Agendaeinbau
+einschließlich der Folgeaufrufe. Die Engine ermittelte nach dem
+probeweisen Einbau einer Agenda auch die möglichen Positionen des ICE
+in HQ, die Kosten der Aktivierung und den Schutz des jeweiligen Forts.
+Das wiederholte sich für dieselbe Karte, wenn nur die Entwicklung dieser
+Agenda oder das Zugende zur Prüfung stand. Die Einbauangebote für den
+*Datenwall* entstanden in Manhunt 138 bei 1.363 Aufrufen, nach der
+Änderung bei 348. Beim *Kristallwall* in TRQ 12/128 sank die Anzahl von
+848 auf 264. Jeder Aufruf kann mehrere Einbauorte prüfen. In TRQ 25/117
+liegt kein ICE in HQ. Dort blieb die Laufzeit nahezu gleich. Für einen
+Fehler in der Regelumsetzung einer einzelnen Karte gibt es hier keinen
+Beleg.
+
+**Folgeaktionen und Spielersichten.** Die [Engine](../engine/README.md#aufwand-je-aktion)
+spart den nächsten HQ-Einbau ausschließlich in internen Prüfungen aus,
+die ihn nicht verwenden. Bei einem tatsächlich wählbaren nächsten Schritt
+bleiben alle Einbauorte erhalten. Jede erreichte Stellung erhält weiter
+ihre eigene Sicht. Die Projektion spart unnötige Textersetzungen bei der
+Zuordnung sichtbarer Kartenkennungen. In der getrennten Zählung zu den
+drei Stellungen blieb die Anzahl der erzeugten Sichten mit 4.012, 2.008
+und 2.023 gleich.
+
+Bei einer zusätzlichen Gegenprobe wurde für dieselben Zwischenstände
+jeweils auch das volle Angebot erzeugt. Alle 5.075 Corp-Sichten
+ohne Aktionsliste und die darin benötigten Angebote für Zugende,
+Virusentfernung, Entwicklung und Wertung stimmten überein. In
+7.003 weiteren Prüfungen der Entwicklung waren ebenfalls alle
+Entwicklungs- und Wertungsangebote gleich. Über alle neun Stellungen sparte
+die Engine in diesen beiden Prüfungen 62.286 einzelne Einbauangebote
+ein. Ein Einbauort zählt dabei jedes Mal, wenn die Engine ihn erneut
+für eine Karte prüft.
+Der getrennte Vergleich mit Planungsdiagnose bestätigte die 221
+Aktionsbewertungen einschließlich der zurückgestellten Alternativen.
+Die Messung hält die Bewertung auf dem Stand von `d0f80676bc`.
+Die spätere Änderung der Rangfolge auf `main` in `3ba2c55984` ist
+in diesen Messungen noch nicht enthalten.
+
+**Verbleibender Aufwand.** Die längste geprüfte Entscheidung dauert
+noch rund 44 Sekunden. Als Nächstes lohnt es sich, die Zeit für die
+Darstellung der sichtbaren Karten und für die Prognose nach dem Rez
+innerhalb einer einzelnen Sicht getrennt zu messen. Jede Gegenprobe muss weiterhin andere
+Einbauorte, Finanzierung und unbekannte Informationen auseinanderhalten.
 
 Die [Prüfung der Zahlungswege](../../../packages/ai/src/runtime/corp-score-protection-assessment.test.ts),
 der [Abruf der Risiken](../../../packages/ai/src/simulation/meister-opening-risk.native.test.ts)
 und die [Gegenproben mit anderer Reserve und anderem Fort](../../../packages/ai/src/corp/score/agenda-risk-facts.native.test.ts)
 sichern die Grenzen der Wiederverwendung. Die privaten Messwerte
 und Prüfwege liegen im Hauptcheckout unter
-`docs/Berichte/Projekt-Meister/Ausfuehrungsoptimierung-b81e9ec67a/`.
+`docs/Berichte/Projekt-Meister/Ausfuehrungsoptimierung-b81e9ec67a/` und
+`docs/Berichte/Projekt-Meister/Folgepruefungen-d0f80676bc/`.
 
 ### Nachprüfung der vier Übergaben
 

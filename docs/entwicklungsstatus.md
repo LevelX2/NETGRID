@@ -29,8 +29,10 @@ The [inventory](architecture/ai/projekt-meister.md#bestandsaufnahme-der-zehn-mod
 covers all ten Corp plan modules. All ten have passed individual and
 [joint technical review](architecture/ai/projekt-meister.md#ergebnis-der-gemeinsamen-abnahme).
 [Execution time](architecture/ai/projekt-meister.md#rechenzeit-der-planprüfung)
-fell by 30% across nine selected decisions with the same strategy
-comparisons and outcomes. Slow decisions still take tens of seconds.
+fell by 36% across nine selected decisions with the same strategy
+comparisons and outcomes. The second change saved 8.2% by avoiding
+unused HQ installation offers during internal checks and reducing work
+in card reference projection. The slowest decision still took 44 seconds.
 Server response times and playing strength remain to be tested.
 The next step is to define the vocabulary and quality criteria for card
 hints before testing them on selected card families.
