@@ -1869,6 +1869,20 @@ Sprachfälle (DE/EN/FR) bestanden bei Dot und lokal in beiden Detailstufen.
 Die unabhängige Abnahme umfasst statisches Markup und Delta-Anwendung.
 Browser und Socket bleiben offen. Der Produktcode ist unverändert.
 
+**CHR-05b.2 · Private HQ-Teilmengen und Transport.** Dieselbe native
+Sechserhand führt über zwei verschiedene geordnete Fünferauswahlen zur
+identischen öffentlichen Chronik; die vorherige Installation bleibt
+Cursor-Anker. Die drei Übergänge je Variante und Spielseite liefern nach
+JSON-Übertragung sowohl mit dem Chronikdelta als auch mit View-Delta V1
+den frischen autorisierten Vollstand. Nur beim Wechsel der zuständigen
+Seite wird das passende private Angebot gesetzt und danach entfernt.
+Gespeicherte offene und abgeschlossene Stände sowie beide eigenen Replays
+stimmen; die Beobachtersicht bleibt separat. Die öffentlichen Quittungen
+und ihre einmalige Aktionsmarke enthalten keine ausgewählten HQ-Identitäten
+oder Reihenfolge. Drei gezielte Sprachfälle mit beiden Detailstufen bei Dot
+grün, lokale Codex-Abnahme offen. Statisches Panel, kein Browser-/Socket-Test;
+Produktcode unverändert.
+
 ## Herkunft des Piloten und Abgleich
 
 **D vom Erzeuger bis zur Anzeige** · Bei beiden Piloten prüft `events/build-event.ts` die einzelne legalAction.chronicleSequence über `readPublicChronicleSequence`. Im damaligen `event-projection.ts` gelangt stateHashAfter ins öffentliche Ereignis. D projiziert den Ausschnitt direkt in `buildSidePayload`, die Delta-Prüfung in `match-chronicle.ts` verwendet previousStateHash. Der Replaypfad redigiert je Seite. Das D-Panel erwartet Side, die Basis zusätzlich den Beobachter über ChronicleViewer. In D liefert `projectChronicleSequences` aus projection.ts die Angaben für sequencePresentation und sequenceOpeningCredits. `formatChronicleSequence` übersetzt den Verlauf, retainSequenceSupplement schützt Zusatzfolgen beim Ausblenden. Erst nach der Verdichtung prüft deliveredEvents nur eventId. Bei wiederholtem Ausspielen vor der Zielwahl kann dadurch das konkrete ICE entfallen. Diese Transport- und Identitätsannahmen nicht übernehmen. Für Aubrey nutzt D weiterhin die bisherige Serverfortschreibung.
