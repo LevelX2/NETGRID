@@ -638,7 +638,7 @@ export function describeStrategyLine(
     provider = strategicRole(h.moduleId);
   const exposure =
     independent && provider === "action"
-      ? exposedAgendaInstall(s.input, s.domain.scoreProjects, a)
+      ? exposedAgendaInstall(s.input, s.domain, a)
       : undefined;
   const activation =
     (provider === "defense" &&

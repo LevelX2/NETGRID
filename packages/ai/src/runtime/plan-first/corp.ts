@@ -829,6 +829,7 @@ function buildCorpDomain(
   });
   const {
     requiredScoreCreditFloor,
+    deferredInstallSites,
     scoreProjects: initialScoreProjects,
     deferredLastClickScoreProject: initialDeferredLastClickScoreProject,
     exactLastClickLiquidityHeadAvailable,
@@ -1197,6 +1198,7 @@ function buildCorpDomain(
   };
   return {
     ...taskTrial,
+    ...(deferredInstallSites.length ? { deferredInstallSites } : {}),
     ...(protectionOrders ? { protectionOrders } : {}),
     scoreProjects: [
       ...paidAdvancement,

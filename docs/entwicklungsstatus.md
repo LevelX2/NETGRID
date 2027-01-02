@@ -26,7 +26,10 @@ games show both the first signal and the last genuine choice in each case.
 [Meister](architecture/ai/projekt-meister.md) aims to improve Maestro’s play
 at practical response times while preserving Oldboy’s selection rules.
 The [inventory](architecture/ai/projekt-meister.md#bestandsaufnahme-der-zehn-module)
-covers all ten Corp plan modules. All ten have passed individual review.
+covers all ten Corp plan modules. All ten have passed individual and
+[joint technical review](architecture/ai/projekt-meister.md#ergebnis-der-gemeinsamen-abnahme).
+The next step is to define the vocabulary and quality criteria for card
+hints before testing them on selected card families.
 [Hand and agenda management](architecture/ai/projekt-meister.md#einzelabnahme-von-hand-und-agenden)
 assesses the hand impact of other plans’ actions and keeps cards needed
 for a funded scoring route. [Economy](architecture/ai/projekt-meister.md#einzelabnahme-der-wirtschaft)
@@ -79,9 +82,13 @@ accounts for the post-score payout and remaining defense, considers both
 orders of adding ICE and an agenda to a new remote, and identifies the
 last funded start for a scoring attempt. Its private forecast measures
 the surviving cards after the hand planner's actual discard selection.
-The BBS payout still works, although the free choice changed in one
-position. These checks cover individual decisions. Multi-turn planning
-with First Blood and strength testing remain separate steps.
+Maestro can also evaluate a new remote alongside the preferred site and
+use the hand planner's discard choice when the ordinary installation
+forecast ends at an unresolved hand limit. In 25 Manhunt positions this
+increased priced direct agenda installations from 144 to 242 out of 430.
+Five choices changed. Some decisions took over 40 seconds under concurrent
+test load. Playing strength and response times still need separate evaluation.
+The simulation series remains paused.
 After installing ICE, Maestro can now consider installing
 [an agenda in that fort](architecture/ai/projekt-meister.md#gemeinsame-gegenprobe-zum-korridor)
 even without a prior funding request. After taking a credit, Maestro
