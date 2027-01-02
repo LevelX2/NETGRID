@@ -259,7 +259,7 @@ export function projectedPlanReview(
       if (
         step.exposedInstall &&
         provider === "score" &&
-        exposedAgendaInstall(input, domain.scoreProjects, action)
+        exposedAgendaInstall(input, domain, action)
       )
         return null;
       if (

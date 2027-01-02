@@ -170,9 +170,9 @@ it.each(["early", "late"] as const)(
     const { summary: s, state } = diagnose(start, "Maestro");
     const c = s.probe.search!.strategicChoice!;
     const { rows } = validateCompetitionPriceReceipt(c);
-    function quote(def: number) {
+    function quote(def: number, target = "r1") {
       const move = s.legal.find(
-        (a) => a.definition === def && a.target === "r1",
+        (a) => a.definition === def && a.target === target,
       )!;
       return c.actionReviews!.find((r) => r.action === move.id)!;
     }
@@ -185,7 +185,22 @@ it.each(["early", "late"] as const)(
       theftWins: false,
     });
     expect(row.attack.terminal).toBe(true);
-    expect(quote(427).reason).toBe("missing_project_quote");
+    // Neither the exposed sibling nor its other site may inherit the
+    // contested conversion. Removing the active source still has no price.
+    for (const def of [405, 427]) {
+      const installed = quote(def);
+      const built = quote(def, "new_remote");
+      expect(installed.reason).toBe("priced");
+      expect(built.reason).toBe("priced");
+      const at = (slots: number[]) =>
+        rows!.find((r) => slots.includes(r.index))!;
+      expect(at(built.slots).total).toBe(at(installed.slots).total);
+      expect(at(built.slots).attack.terminal).toBe(true);
+      expect(quote(def, "r2").reason).toBe("unpriced_asset_loss");
+    }
+    const sibling = rows!.find((r) => quote(427).slots.includes(r.index))!;
+    expect(sibling.attack.terminal).toBe(true);
+    expect(sibling.contested).toBeUndefined();
     expect(c.block).toBeNull();
     if (stage === "early") {
       expect(c.options[row.index]!.outlook!.steps.map((x) => x.type)).toEqual([

@@ -1,3 +1,5 @@
+import { readCorpAgendaInstallRiskProjection } from "../corp/defense/agenda-install-risk-projection";
+import { createMaestroQuote } from "../runtime/maestro-forecast";
 import { readCorpActionRiskProjection } from "../corp/defense/corp-action-risk-projection";
 import { compareCorpAgendaInstallWindow } from "../corp/score/score-agenda-window-comparison";
 import { buildEngineDeck } from "@netgrid/decks";
@@ -58,6 +60,137 @@ function twoSites(swap: boolean, root?: number, agenda = false, cash = 14) {
   expect(validateGameState(opening).errors).toEqual([]);
   return { opening, safe, exposed };
 }
+
+it("keeps a deferred new site as a free, exposed install beside the preferred site", () => {
+  const opening = developmentPosition({
+    cards: [424, 405],
+    clicks: 2,
+    cash: 9,
+    multiAccess: false,
+  });
+  opening.turnSerial = opening.corpDevelopment.turnSerial = 22;
+  const first = diagnose(opening, "Maestro");
+  const reversed = diagnose(opening, "Maestro", corp, true, false, true);
+  expect(reversed.summary.choice).toBe(first.summary.choice);
+  expect(reversed.summary.after).toEqual(first.summary.after);
+  for (const { summary: s } of [first, reversed]) {
+    const c = s.probe.search!.strategicChoice!;
+    for (const source of opening.corp.hq) {
+      const prices = ["new_remote", "r1"].map((site) => {
+        const a = read(opening, "corp", "install_card", source, site);
+        const row = c.actionReviews!.find((r) => r.action === a.actionId)!;
+        expect(row.reason).toBe("priced");
+        expect(row.slots).toHaveLength(1);
+        const option = c.options[row.slots[0]!]!;
+        if (site === "new_remote")
+          expect(
+            s.probe.discovered!.find((p) => p.actions.includes(a.actionId)),
+          ).toMatchObject({ selection: { cut: "prepared_install" } });
+        expect(option).toMatchObject({
+          provider: "action",
+          exposedInstall: {
+            protected: false,
+            reason: "corp_score_protection_required",
+          },
+          outlook: {
+            stop: "turn_complete",
+            after: { window: "measured", attack: { remote: 1 } },
+          },
+        });
+        if (!("value" in row) || typeof row.value !== "number")
+          throw Error("missing install price");
+        return row.value;
+      });
+      // Corrosion gets through the existing Data Wall for free.
+      expect(prices[0]).toBe(prices[1]);
+    }
+  }
+  const install = read(
+    opening,
+    "corp",
+    "install_card",
+    location(opening, 424),
+    "new_remote",
+  );
+  const placed = play(opening, install);
+  expect(placed.corp.servers.find((s) => s.id === "r2")!.root).toContain(
+    install.source,
+  );
+  expect(placed.corp.servers.find((s) => s.id === "r1")!.root).toEqual([]);
+  verifyReplay(opening, play(placed, read(placed, "corp", "gain_credit")));
+});
+
+it.each([1, 2])(
+  "prices a pending discard only at the measured end of the install line (%i clicks)",
+  (clicks) => {
+    const opening = developmentPosition({
+      cards: [424, 405, 567, 529, 451, 582, 493],
+      clicks,
+      cash: 9,
+      multiAccess: false,
+    });
+    opening.turnSerial = opening.corpDevelopment.turnSerial = 22;
+    const source = location(opening, 424);
+    const install = read(opening, "corp", "install_card", source, "new_remote");
+    const { input, summary: s } = diagnose(opening, "Maestro");
+    const c = s.probe.search!.strategicChoice!;
+    const quote = readCorpAgendaInstallRiskProjection(
+      input,
+      input.legalActions.find((a) => a.actionId === install.actionId)!,
+    );
+    expect(quote).toMatchObject({
+      complete: true,
+      runnerWindow: { complete: false, reason: "pending_resolution" },
+    });
+    const row = c.actionReviews!.find((r) => r.action === install.actionId)!;
+    expect(row.reason).toBe("priced");
+    const selected = c.options[row.slots[0]!]!;
+    expect(selected).toMatchObject({
+      provider: "action",
+      exposedInstall: {
+        protected: false,
+        reason:
+          clicks === 1
+            ? "corp_last_click_score_install_deferred"
+            : "corp_score_protection_assessment_unknown",
+      },
+      outlook: {
+        stop: "turn_complete",
+        after: { window: "measured", hand: { size: 5, discards: 0 } },
+      },
+    });
+    expect(selected.outlook!.steps).toHaveLength(clicks);
+    expect(selected.outlook!.after.attack).toBeTruthy();
+    // The occupied budget at the existing site is a separate refusal.
+    const other = read(opening, "corp", "install_card", source, "r1");
+    expect(
+      s.probe.final!.find((p) => p.actions.includes(other.actionId)),
+    ).toMatchObject({ disposition: "corp_score_protection_funding_gap" });
+    expect(
+      c.actionReviews!.find((r) => r.action === other.actionId),
+    ).toMatchObject({ reason: "missing_project_quote" });
+    if (clicks === 1) {
+      const reply = createMaestroQuote(
+        opening,
+        input,
+        corp,
+      )({
+        kind: "start",
+        head: install.actionId,
+      });
+      expect(reply).toMatchObject({
+        kind: "step",
+        value: {
+          known: true,
+          runnerWindow: {
+            complete: true,
+            plannedDiscardCount: 1,
+          },
+        },
+      });
+    }
+  },
+);
 
 it.each([undefined, 567, 529])(
   "separates retaining an upgrade from replacing an asset (%s)",
@@ -557,7 +690,7 @@ it.each([false, true])(
       ).actionId;
       const f = opening.corp.servers.find((s) => s.id === safe)!;
       expect(c.actionReviews?.find((r) => r.action === id)).toMatchObject({
-        reason: cash === 8 ? "missing_project_quote" : "priced",
+        reason: cash === 8 ? "unpriced_asset_loss" : "priced",
         exchange: { server: safe, active: true, displaced: f.root[0] },
       });
       const command = placed.input.legalActions.find((a) => a.actionId === id)!;
@@ -590,7 +723,18 @@ it.each([false, true])(
       expect(wall(opening)).toMatchObject({ complete: true, finalCredits: 3 });
       if (cash === 8) {
         expect(funded).toBeUndefined();
-        expect(move(placed).target).toBe(exposed);
+        // The two different open sites now tie. A switch away from
+        // the unobserved draw needs a unique measured leader.
+        const existing = prices.find((x) => x.move.target === exposed)!.row;
+        const built = prices.find((x) => x.move.target === "new_remote")!.row;
+        expect(built.total).toBe(existing.total);
+        expect(built.schedule).toMatchObject({ kind: "second", access: 1 });
+        expect(c.competition).toMatchObject({
+          reason: "conditional_reference",
+          leaders: expect.arrayContaining([existing.index, built.index]),
+        });
+        expect(move(placed).type).toBe("draw_card");
+        expect(placed.state.corp.archives).not.toContain(f.root[0]);
         // This controlled line remains legal, but is one credit short after the run.
         const forced = play(
           opening,

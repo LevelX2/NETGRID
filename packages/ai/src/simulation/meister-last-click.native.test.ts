@@ -33,8 +33,33 @@ it.each([
         comparisonScope: "completed_search",
       });
       const { rows } = validateCompetitionPriceReceipt(c);
-      const projects = rows!.filter((r) => !!r.schedule);
+      const scheduled = rows!.filter((r) => !!r.schedule);
+      const projects = scheduled.filter((r) => r.protected);
       expect(projects.map((r) => r.schedule!.points).sort()).toEqual(points);
+      const open = scheduled.filter((r) => !r.protected);
+      expect(open.map((r) => r.schedule!.points).sort()).toEqual(points);
+      for (const exposed of open) {
+        const move = first.summary.legal.find(
+          (a) => a.id === c.bindings[exposed.index]!.action,
+        )!;
+        expect(move).toMatchObject({
+          type: "install_card",
+          target: "new_remote",
+        });
+        const sibling = projects.find((p) =>
+          first.summary.legal.some(
+            (a) =>
+              a.id === c.bindings[p.index]!.action && a.source === move.source,
+          ),
+        )!;
+        expect(exposed.schedule).toMatchObject({
+          access: 1,
+          points: sibling.schedule!.points,
+          advance: sibling.schedule!.advance,
+        });
+        expect(exposed.attack.maximum).toBe(sibling.schedule!.points);
+        expect(exposed.total).toBeLessThan(sibling.total);
+      }
       for (const row of projects) {
         const other = projects.find((r) => r !== row)!;
         expect(row).toMatchObject({
