@@ -223,11 +223,20 @@ describe("pairing 560: purpose-bound preparation and honest protection facts", (
       (s: any) => s.kind === "score_protection_staging_install",
     );
     expect(staging.length).toBeGreaterThan(0);
-    const glacier = staging.find((s: any) => s.sourceDefinitionId === 15);
-    expect(glacier).toBeDefined();
+    expect(staging.some((s: any) => s.sourceDefinitionId === 15)).toBe(false);
+    const source = input.playerView.own.gripOrHq.find(
+      (c: any) => c.definitionId === 15,
+    )!;
     const glacierAction = input.legalActions.find(
-      (action: any) => action.actionId === glacier.actionId,
-    );
+      (a: any) =>
+        a.type === "install_card" &&
+        a.source === source.instanceId &&
+        a.payload.serverId === "new_remote",
+    )!;
+    expect(input.playerView.own.agendaPoints).toBe(0);
+    expect(
+      glacierAction.payload.postInstallRezQuoteMandatoryAgendaPointCost,
+    ).toBe(1);
     expect(
       JSON.parse(glacierAction.payload.postInstallFortRunQuoteJson),
     ).toMatchObject({
@@ -246,11 +255,8 @@ describe("pairing 560: purpose-bound preparation and honest protection facts", (
       staging.map((s: { actionId: string }) => s.actionId).sort(),
     );
     expect(
-      slice.lines.find((l) => l.currentActionId === glacier.actionId),
-    ).toMatchObject({
-      rezReadyAfterLine: false,
-      campaignQuote: { nextMilestoneId: "score_remote_ice_staged_for_later_rez" },
-    });
+      slice.lines.some((l) => l.currentActionId === glacierAction.actionId),
+    ).toBe(false);
     // The point cost belongs to one source. Another affordable layer may
     // be ready in this same window without spending any agenda points.
     for (const line of slice.lines) {
@@ -290,23 +296,65 @@ describe("pairing 560: purpose-bound preparation and honest protection facts", (
     releaseAiMatchRuntime(input.matchId);
     const fundedInput = inputFor(fundedState, input);
     expect(fundedInput.playerView.own.agendaPoints).toBe(1);
+    const funded = choose({ input: fundedInput });
+    const fundedSignals = (
+      funded.portfolio.instances.find(
+        (p) => p.moduleId === "corp.defend_servers",
+      )!.moduleState as any
+    ).signals.filter((s: any) => s.kind === "score_protection_install");
+    expect(fundedSignals).toContainEqual(
+      expect.objectContaining({
+        actionId: glacierAction.actionId,
+        sourceDefinitionId: 15,
+      }),
+    );
     const fundedParams = {
       ...params,
       input: fundedInput,
+      defenseNeeds: fundedSignals,
       candidates: candidates(fundedInput),
       stateIdentity: buildPlanningStateIdentity(fundedInput),
     };
     const fundedSlice = buildCorpDefenseTurnPlanningSlice(fundedParams);
-    expect(fundedSlice.lines.map((l) => l.currentActionId).sort()).toEqual(
-      slice.lines.map((l) => l.currentActionId).sort(),
-    );
-    expect(fundedSlice.lines.every((line) => line.rezReadyAfterLine)).toBe(
-      true,
-    );
+    expect(
+      fundedSlice.lines.find(
+        (l) => l.currentActionId === glacierAction.actionId,
+      ),
+    ).toMatchObject({
+      rezReadyAfterLine: true,
+    });
+    // Exercise the line builder separately with a controlled staging
+    // request. Discovery already excludes this unfunded protection above.
+    const request = {
+      ...staging[0],
+      defenseId: "controlled-glacier-staging",
+      actionId: glacierAction.actionId,
+      sourceCardInstanceId: glacierAction.source,
+      sourceDefinitionId: 15,
+    };
+    const reprice = (context: typeof params) =>
+      buildCorpDefenseTurnPlanningSlice({ ...context, defenseNeeds: [request] })
+        .lines;
+    expect(reprice(params)).toMatchObject([
+      {
+        currentActionId: glacierAction.actionId,
+        rezReadyAfterLine: false,
+        campaignQuote: {
+          nextMilestoneId: "score_remote_ice_staged_for_later_rez",
+        },
+      },
+    ]);
+    expect(reprice(fundedParams)).toMatchObject([
+      {
+        currentActionId: glacierAction.actionId,
+        rezReadyAfterLine: true,
+        campaignQuote: { nextMilestoneId: "score_remote_ice_staged_rez_ready" },
+      },
+    ]);
     for (const a of fundedInput.legalActions)
       if (a.payload?.postInstallRezQuoteComplete)
         delete a.payload.postInstallRezQuoteMandatoryAgendaPointCost;
-    expect(() => buildCorpDefenseTurnPlanningSlice(fundedParams)).toThrow();
+    expect(() => reprice(fundedParams)).toThrow();
   });
   it.each(["missing", "incomplete", "drift"])(
     "does not admit bounded score staging from a %s after-install snapshot",

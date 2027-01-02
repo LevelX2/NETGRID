@@ -415,14 +415,17 @@ it.each([[424], [424, 493]].map((cards) => ({ cards })))(
     const { rows } = validateCompetitionPriceReceipt(receipt);
     if (cards.length === 1) {
       expect(receipt.competition!.reason).toBe("change");
-      expect(rows).toHaveLength(2);
+      expect(rows).toHaveLength(3);
+      const alternate = rows!.find(r => r.sameAgendaProject === slot)!;
+      expect(receipt.options[alternate.index]!.exposedInstall).toBeDefined();
+      expect(alternate.total).toBe(rows!.find(r => r.index === slot)!.total);
       expect(rows!.some((r) => r.index === receipt.reference)).toBe(false);
       expect(rows!.find((r) => r.index === slot)).toMatchObject({
         protected: false,
         contested: { next: true, funded: true, theftWins: false },
       });
       expect(rows!.find((r) => r.index === slot)!.total).toBeGreaterThan(
-        rows!.find((r) => r.index !== slot)!.total,
+        rows!.find((r) => r.index !== slot && r !== alternate)!.total,
       );
       expect(receipt.selected).toBe(slot);
       expect(summary.legal.find((a) => a.id === summary.choice)).toMatchObject({
@@ -489,9 +492,17 @@ it.each([582, 502])(
     );
     expect(candidates.map((r) => r.schedule!.points).sort()).toEqual([2, 3]);
     for (const candidate of candidates) {
+      const sources = rows!.filter((r) => r.sameAgendaProject === candidate.index);
+      expect(sources).toHaveLength(1);
+      const action = (index: number) =>
+        first.summary.legal.find((a) => a.id === c.bindings[index]!.action)!;
+      expect(action(sources[0]!.index)).toMatchObject({
+        source: action(candidate.index).source,
+        target: "new_remote",
+      });
       const kept = candidate.contested!.holdingWindows!;
       expect(kept.map((h) => h.index)).toEqual(
-        rows!.filter((r) => r !== candidate).map((r) => r.index),
+        rows!.filter((r) => r !== candidate && r.sameAgendaProject !== candidate.index).map((r) => r.index),
       );
       expect(kept.every((h) => h.window === "second")).toBe(true);
       expect(candidate.attack).toMatchObject({ maximum: 5, terminal: false });
@@ -629,7 +640,7 @@ it("J compares a contested agenda with the other install, never with itself", ()
   expect(elected.schedule?.points).toBe(3);
   expect(sibling.schedule?.points).toBe(2);
   const holdingIndexes = elected.contested!.holdingWindows!.map((h) => h.index);
-  const otherIndexes = rows!.filter((r) => r !== elected).map((r) => r.index);
+  const otherIndexes = rows!.filter((r) => r !== elected && r.sameAgendaProject !== elected.index).map((r) => r.index);
   const orderIndependent = (indexes: number[]) => [...indexes].sort((a, b) => a - b);
   expect(orderIndependent(holdingIndexes)).toEqual(orderIndependent(otherIndexes));
   expect(c.competition).toMatchObject({

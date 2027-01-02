@@ -359,7 +359,11 @@ it("H never borrows a different agenda's reserve or a defense disproved by Corro
   const tight = diagnose(finalChoice(cards, 6), "Maestro");
   const c = tight.summary.probe.search!.strategicChoice!;
   const { rows } = validateCompetitionPriceReceipt(c);
-  const installs = rows!.filter((r) => r.schedule);
+  const installs = rows!.filter((r) => r.contested);
+  const exposedSites = rows!.filter((r) => c.options[r.index]!.exposedInstall);
+  expect(exposedSites).toHaveLength(2);
+  for (const row of exposedSites)
+    expect(row.schedule).toMatchObject({ kind: "none", free: 1, access: 1 });
   expect(installs).toHaveLength(2);
   for (const row of installs)
     expect(row).toMatchObject({
@@ -378,9 +382,9 @@ it("H never borrows a different agenda's reserve or a defense disproved by Corro
         a.target === "r1" && (a.definition === 405 || a.definition === 424),
     ),
   ).toHaveLength(2);
-  const open = validateCompetitionPriceReceipt(r).rows!.filter(
-    (row) => row.schedule,
-  );
+  const prices = validateCompetitionPriceReceipt(r).rows!;
+  expect(prices.filter(row => row.schedule)).toHaveLength(4);
+  const open = prices.filter(row => r.bindings[row.index]!.additionalScore);
   expect(open).toHaveLength(2);
   for (const row of open) {
     expect(r.bindings[row.index]).toMatchObject({

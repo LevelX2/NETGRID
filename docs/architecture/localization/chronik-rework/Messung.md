@@ -984,3 +984,140 @@ Der Rückbau geht weiter. Bei einer gültigen Suchöffnung kann die
 Einzelansicht denselben lokalen Beleg bis zu sechsmal lesen. Titel,
 Quellabwurf und Bereinigung sollen ihn in unverändertem Kontext gemeinsam
 nutzen. Die Prüfung des konkreten Gruppenschritts bleibt eigenständig.
+
+
+### CHR-05a.5c – Suchbeleg und Bereinigung erklärter Folgen
+
+Die Einzelansicht verwendet denselben streng gelesenen Suchbeleg für
+Titel, Preis, Quellabwurf und Bereinigung. Die Frageauflösung nutzt den
+lokalen Beleg der aktuellen Projektion. Alle vier Zugriffe erfolgen mit
+dem ursprünglichen Ereignisobjekt. Eine leere Belegmenge ist nur für ein
+gebundenes Ereignis gültig. Mehrdeutige IDs und veraltete Revisionen
+scheitern bereits in Shared. Der Gruppenschritt prüft sein eigenes
+`step.part`. Beschädigte Effektlisten beanspruchen keinen Quellabwurf.
+
+Suche, Inspektion, Stackvorlage, gewählte Offenlegung, direkte
+Stack-Installation und Agenda-Bereinigung verwenden dieselbe Funktion
+für wertgleiche Anzeigekopien. Jeder Verbraucher bestimmt weiterhin die
+erklärten Felder. Fehlende und abweichende Werte bleiben von null Credits
+und `false` unterscheidbar. Archives und temporäre Programme behalten
+ihre abweichende Behandlung.
+
+Beim Ersatzteilkatalog mit drei Credits kostet die Suche einen Credit.
+Von 351 und 668 ist nur 668 bezahlbar. Nach einer Mischung und der
+Installation für zwei Credits bleibt 351 auf der Hand, der Pool ist leer.
+Die Kombination benötigt keinen neuen Ausgabezweig und keine Übersetzung.
+Geprüft sind beide Spielseiten und Beobachter in DE/EN/FR, Replay-Endhash,
+Ausschnitt, Lücke, gültige Revision und fehlender Titel. Dot belegte
+27 gezielte Fälle. Die drei Sprachfälle der Gegenprobe bestanden nach
+der Korrektur bei Dot und lokal. Zehn identische TS2345 in unveränderten
+Webdateien auf Basis und Erstfassung wurden separat erfasst.
+
+Die instrumentierte EN-Gegenprobe zeigt für alle drei Sichten einen
+Rückgang der lokalen Belegauswertungen von sechs auf eine je Suchöffnung
+und von zwei auf eine pro Ereignis der Projektion. Eine Laufzeitmessung
+steht damit aus.
+
+| Vergleich | Modell (138 Dateien) | Panel | Summe | Bytes |
+| --- | ---: | ---: | ---: | ---: |
+| Rückbaubeginn `ae5d873` | 28.298 | 1.044 | 29.342 | 1.189.924 |
+| Letzte reguläre Prüfung `f8ee04e396` | 28.343 | 1.034 | 29.377 | 1.186.641 |
+| Paketbasis `75db9fa89b` | 28.305 | 1.034 | 29.339 | 1.184.333 |
+| Abgenommen `8bebfcbdcf` | 28.293 | 1.034 | 29.327 | 1.183.903 |
+
+Drei Produktdateien verlieren zusammen zwölf Zeilen und 430 Bytes.
+Zwei Testdateien wachsen um 135 Zeilen. Panel, Engine, Shared, Hilfen,
+Karten und Sprachkataloge bleiben unverändert. Gegenüber dem ursprünglichen
+Modell mit 25.677 Zeilen verbleiben 2.616 zusätzliche Zeilen.
+
+Die unabhängige Architekturprüfung bestätigt die gemeinsame Verwendung
+bei drei Installationspfaden, fünf Registrierungen und sechs Bereinigungen.
+Vor dem Familienwechsel bleibt eine Mehrfachauswertung zu klären.
+Die lokale Inspektionsdiagnose in `sequence-presentation.ts` liest
+denselben Beleg bis zu dreimal. Bei Inspektion und Stackvorlage prüfen
+Primärzuordnung und Ergebnisliste denselben akzeptierten Schritt erneut.
+Die nächste Gegenprüfung trennt diese Aufrufe von der eigenständigen
+Prüfung der Gruppenbindung in Shared.
+
+### CHR-05a.5d – Stack-Belege einmal je Prüfung
+
+Die lokale Inspektionsdiagnose prüft jedes Rohteil einmal. Sie verwendet
+dieselben Fakten für Titel und Primärzuordnung. Bei Inspektion und
+öffentlicher Stackvorlage teilen sich beide Entscheidungen die Prüfung
+des akzeptierten Schritts. Die Primärzuordnung verlangt zusätzlich das
+identische Ereignis aus `history.eventAt(step.event)` und einen eindeutigen
+Anspruch. Bei künstlich verdoppelter ID ohne zweiten Rohteilanspruch bleibt
+der eigenständig belegte Listenteil ohne Primärzuordnung sichtbar.
+Lokale Rohteile, Shared und Gruppenformatierung prüfen jeweils ihren eigenen
+Beleg. Die Auswertung gilt ausschließlich für die jeweilige Sicht, Revision,
+Sprache und den benutzten Katalog.
+
+Pico betrachtet 591, 668, 227 und 668. Nur die zweite 668 geht auf die
+Hand. Die erste bleibt unter den drei privat geordneten Restkarten.
+Die Chronik zeigt einen Fund und null Credits für die Übernahme. Es
+wird nicht gemischt. Der Ablauf benötigt weder einen eigenen Ausgabezweig
+noch eine Übersetzung. Zehn per Namen ausgewählte Fälle bestanden bei Dot
+und lokal. Die Gegenprobe umfasst beide Spielseiten und Beobachter in
+DE/EN/FR, Replay-Endhash, Ausschnitt, kontrollierte Lücke und fehlenden
+Titel.
+
+Die temporäre Instrumentierung desselben EN-Verlaufs ergab je Sicht die
+folgenden Anzahlen von Belegauswertungen für die drei Phasen zusammen.
+
+| Projektion | Basis | Nach lokaler Bündelung | Abgenommen |
+| --- | ---: | ---: | ---: |
+| Pico, lokale Diagnose | 9 | 3 | 3 |
+| Pico, akzeptierter Schritt | 6 | 6 | 3 |
+| Pico, Shared | 3 | 3 | 3 |
+| Stackvorlage, lokaler Beleg | 3 | 3 | 3 |
+| Stackvorlage, akzeptierter Schritt | 6 | 6 | 3 |
+| Stackvorlage, Shared | 3 | 3 | 3 |
+
+In der Pico-Einzelansicht sank die Zahl von sieben über fünf auf vier,
+im Panel von 24 über 18 auf 15. Die unabhängigen Formatierungsschritte
+blieben erhalten. Diese Zählung erlaubt keine Aussage zur Laufzeit.
+
+| Vergleich | Modell (138 Dateien) | Panel | Summe | Bytes |
+| --- | ---: | ---: | ---: | ---: |
+| Rückbaubeginn `ae5d873` | 28.298 | 1.044 | 29.342 | 1.189.924 |
+| Letzte reguläre Prüfung `f8ee04e396` | 28.343 | 1.034 | 29.377 | 1.186.641 |
+| Paketbasis `a8d6234b7b` | 28.293 | 1.034 | 29.327 | 1.183.903 |
+| Abgenommen `0691f8b93e` | 28.288 | 1.034 | 29.322 | 1.184.033 |
+
+Die zwei Produktdateien verlieren zusammen fünf Zeilen und wachsen durch
+die ausdrückliche Schrittbindung um 130 Bytes. Die Testdatei wächst um
+76 Zeilen. Panel, Engine, Shared, Hilfen, Karten und Sprachkataloge
+bleiben unverändert.
+
+Die unabhängige Architekturprüfung nach sechs Paketen bestätigt den
+Rückbau. Seit der letzten regulären Prüfung entfallen 55 Produktzeilen,
+seit dem Neustart 20. Das Modell bleibt 2.611 Zeilen größer als zu Beginn
+des Projekts. Die damals noch getrennte Bereinigung der
+Anzeigefelder wurde in CHR-05a.6 zusammengeführt.
+
+### Einmalige Auswertung des sichtbaren Verlaufs
+
+Am Stand `969af6d802` ruft das Panel `projectChronicleSequences` beim
+gemeinsamen Aufbau von Darstellung und Aktionsmarken einmal statt zweimal
+auf. Der eigenständige Aufruf ohne Darstellungsplan benötigt weiterhin
+einen Durchlauf. Das ergibt sich aus den Aufrufpfaden. Eine Zeitersparnis
+wurde nicht gemessen.
+
+Gegenüber `e7623a7ae6` bleiben Modell und Panel bei 28.288 und 1.034
+Zeilen. Die explizite Prüfung auf `undefined` und die Einrückung erhöhen
+den Umfang um 15 auf 1.184.048 Bytes. Seit `ae5d873` entfallen damit
+20 Produktzeilen und 5.876 Bytes. Die beiden vorherigen Pilotprüfungen
+ergänzten netto 374 Testzeilen, die Kontextprobe weitere 60.
+
+### Gemeinsame Bereinigung von Anzeigefeldern
+
+Bei `7907a96791` teilen sich Archiv-Rücknahme und temporäre
+Programminstallation die vollständige Bereinigung eines Feldes. Die
+Installationsbedingung wird einmal ausgewertet. Gegenüber `d80efeb5d4`
+entfallen in `result-list.ts` zwei Zeilen und 87 Bytes. Die beiden
+Testdateien wachsen um 29 Zeilen. Die übrigen Produktschichten, Hilfen
+und Kataloge bleiben unverändert.
+
+Modell und Panel umfassen 28.286 plus 1.034 Zeilen, zusammen 29.320
+Zeilen und 1.183.961 Bytes. Gegenüber `e7623a7ae6` sind das zwei Zeilen
+und 72 Bytes weniger. Seit `ae5d873` entfallen 22 Zeilen und 5.963 Bytes.

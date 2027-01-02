@@ -44,23 +44,31 @@ it.each([false, true])(
       kind: "next",
     });
     const credit = read(root, "corp", "gain_credit");
-    const paths = first.summary.observation!.previews.filter(
+    const pending = first.summary.observation!.previews.filter(
       (p) =>
         p.path.join("/") === "gain_credit/gain_credit/install_card" &&
         p.followUps[1]?.server === "r1" &&
         choice.bindings[p.option]?.action === credit.actionId,
     );
-    expect(paths).toHaveLength(2);
-    expect(new Set(paths.map((p) => p.followUps[1]!.source))).toEqual(
+    expect(pending).toHaveLength(2);
+    expect(pending.every(p => p.visit === "pending" && p.stop === "budget")).toBe(true);
+    expect(new Set(pending.map((p) => p.followUps[1]!.source))).toEqual(
       new Set(root.corp.hq),
     );
     const once = play(root, credit);
+    // Both earlier paths were queued. Requote the two installations from
+    // the actual income prefix with their own measured holds.
+    const middle = diagnose(once, "Maestro", corp, true, false, reverse);
+    const paths = middle.summary.observation!.previews.filter(p =>
+      p.path.join("/") === "gain_credit/install_card" && p.followUps[0]?.server === "r1");
+    expect(paths).toHaveLength(2);
+    expect(new Set(paths.map(p => p.followUps[0]!.source))).toEqual(new Set(root.corp.hq));
     const twice = play(once, read(once, "corp", "gain_credit"));
     const last = diagnose(twice, "Maestro", corp, true, false, reverse);
     const live = last.summary.probe.search!.strategicChoice!;
     const prices = validateCompetitionPriceReceipt(live).rows!;
     for (const path of paths) {
-      const source = path.followUps[1]!.source;
+      const source = path.followUps[0]!.source;
       const points = source === agenda ? 3 : 2;
       expect(typeof path.visit).toBe("number");
       expect(path.stop).toBe("contested_increased_risk");
@@ -363,7 +371,7 @@ it.each([3, 5])(
     const { summary, state } = diagnose(root, "Maestro");
     const choice = summary.probe.search!.strategicChoice!;
     const rows = validateCompetitionPriceReceipt(choice).rows!;
-    expect(choice.competition?.basis).toBe("agenda");
+    expect(choice.competition?.basis).toBe("delta");
     const collect = rows.find((p) =>
       summary.legal.some(
         (a) =>

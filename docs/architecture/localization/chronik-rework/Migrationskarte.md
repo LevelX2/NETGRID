@@ -1854,6 +1854,75 @@ Zusätzliche Zeilen aus `effects.ts` außerhalb der Abbildung einzelner Effekte 
 2. **Angel Gibson** · Die Engine veröffentlicht über `public-run-context.ts` Quelle, abgeworfene Definition, Druckpreis, HQ-Anzahl und choose/empty, danach shown/done. Bei positivem count wählt die Korp privat die Karten aus. Der Runner sieht sie anschließend privat und bestätigt. Serverfenster, Delta und Replay brauchen nur die erlaubten Quittungen. Vor 05b.1 band `isCompletedDiscardPriceHqReview` drei benachbarte Schritte; D führte stattdessen `paid_hq_review` im Sequenzmodell. **05b.1 (Nacharbeit 1)** verwendet den vorhandenen typisierten Cursor mit verbindlicher aktueller Herkunft in beiden nativen Choices, Shared-Belegleser, neutrale History und akzeptierten vollständigen Ablauf. Fehlende oder beschädigte aktuelle Herkunft wird vor Offenlegung oder Abschluss abgelehnt; kein Ersatzpfad. `isCompletedDiscardPriceHqReview` prüft nur diese Gruppe; `projection.ts` verschiebt ihre einzige Aktionsmarke, `discardPriceHqChronicle` liest die fachlich geprüfte Quittung. Unabhängige Folgen, Ausschnitt und Diagnose bleiben separat. Einstieg `rip-angel-gibson-chronicle.test.tsx` und `rip-angel-gibson.native.test.ts`.
 3. **Ersatzteilkatalog** · `applyResolvedSearchToGripMoves` in der Suchauflösung, Mischen und `queueFoundGripInstall` führen von der Suche zur optionalen Installation. Auf der Basis lesen search-reveal und draws Einzelmeldungen, `isSupersededDrawInstallProgress` prüft die Fortsetzung. D führt `revealed_search_install` über Suchzustand und Installationswahl bis `chronicle-sequence-format.ts`. Die gemeinsame sichtbare Folge braucht bei zwei Credits den Suchpreis 1, beide vorgezeigten Handkarten, Mischen, kostenlose aktionsfreie Installation von Pico und Verbleib der F&E-Schnittstelle. Die folgende private Inspektion darf bei Fensterwechsel und Replay keine fremden Referenzen erzeugen. Einstieg `app/spare-parts-catalogue.test.tsx` und `tests/maintenance-window/spare-parts-catalogue/engine.test.ts`. CHR-05c.1 verwendet den gemeinsamen Cursor/Slot 7, den fachlichen Leser und die vorhandene Ergebnisliste statt der alten Suchfortschreibung. Die native Prüfung bindet Suchzahlung, leeren/einen/zwei Funde, tatsächliches Mischen, Verzicht/Unverfügbarkeit und den tatsächlichen Installationspreis einschließlich echter unterbrochener Zahlungsfortsetzung; FINAL-A scheiterte am legitimen Replay aus finanziertem Snapshot mit verkürztem Journal. Nacharbeit 1 bindet aktuelle Herkunft am tatsächlich geöffneten nativen Zahlungsfenster statt an ältere Journaleinträge; tatsächliche gekürzte und JSON-Fortsetzung sowie beide öffentlichen Abschlussfakten geprüft, 27 kontrollierte Herkunftsfehler (bisherige 20 plus 7) bleiben atomar abgelehnt. Die bisherigen übrigen Suchprofile und Picos eigene Sichtgrenze bleiben unverändert. Die gezielten Webproben behandeln beide Spieler/Beobachter, DE/EN/FR und alle drei Modi, Ausschnitte, kontrollierte Konflikte/Revisionen und unabhängige Folgen. Die Dot-Lieferprüfung ist keine lokale Codex-Abnahme.
 
+**CHR-05c.2 · Suche und Inspektion am 80er-Fenster.** Nach fünf
+Pilotereignissen und 75 Credit-Aktionen steht der Suchbeginn am Fensterrand.
+Fünf weitere Aktionen verdrängen die Pilotereignisse einzeln. Für beide
+Spielseiten liefern sechs aufeinanderfolgende Deltas jeweils den aktuellen
+Vollstand. Gespeicherter Verlauf, `publicHistoryPrefix` und Replay ergeben
+dieselbe zugelassene Chronik. Die Beobachtersicht wird separat projiziert.
+
+Im Panel erscheinen Aktionsmarke, Suchpreis, beide Funde, Mischung,
+aktionsfreie kostenlose Pico-Installation, gewählte Karte, Nullzahlung
+und Abschluss der Restordnung jeweils nur mit dem verbliebenen Beleg.
+Private Identitäten und Reihenfolge bleiben geschützt. Alle drei gezielten
+Sprachfälle (DE/EN/FR) bestanden bei Dot und lokal in beiden Detailstufen.
+Die unabhängige Abnahme umfasst statisches Markup und Delta-Anwendung.
+Browser und Socket bleiben offen. Der Produktcode ist unverändert.
+
+**CHR-05b.2 · Private HQ-Teilmengen und Transport.** Aus derselben
+Sechserhand wählt die Korp zweimal in getrennten Verläufen je fünf Karten.
+Die beiden Auswahlen unterscheiden sich. Die öffentliche Chronik bleibt für
+jede Perspektive gleich. Nur die Korp erhält die Auswahl, nur der Runner
+die anschließende private Ansicht. Nach Bestätigung endet das Angebot.
+
+Die Installation vor der Aktivierung liefert den Startpunkt für die Deltas.
+Bei allen drei Übergängen je Variante und Spielseite ergeben Chronikdelta
+und View-Delta V1 nach JSON-Übertragung den jeweiligen Vollstand. Der
+Wiedereinstieg aus gespeicherten JSON-Daten und beide Replays bestätigen
+die Sichtgrenzen. Die Aktivierung trägt genau eine Aktionsmarke.
+Alle drei gezielten Sprachfälle (DE/EN/FR) bestanden bei Dot und lokal in
+beiden Detailstufen. Die unabhängige Abnahme umfasst statisches Markup.
+Browser, Socket und Datenbank bleiben offen. Der Produktcode ist unverändert.
+
+**CHR-05bc.3 · Gemeinsame Pilotprüfung und einmalige Auswertung.**
+Der sichtbare Verlauf entscheidet, welche Belege zusammengehören.
+Der längere Zugkontext liefert Züge und Klicks. Das Panel übergibt den von
+`chronicleSequencePresentation` geprüften HQ-Plan an
+`chronicleEventProjectionPlan`. Auch eine leere Liste ist verbindlich.
+Nur der eigenständige Aufruf ohne Plan ermittelt die Gruppen selbst.
+
+- **HQ-Durchsicht.** Die bisherigen Nachweise decken 0, 1 und 2 Karten
+  sowie eine private Fünferauswahl ab. Ist bei vollständigem Zugkontext
+  nur der Abschluss sichtbar, bleibt dessen Aussage erhalten. Er übernimmt
+  keine Aktionsmarke aus dem ausgeblendeten Beginn.
+- **Suche und Inspektion.** Beide Funde, Mischung, kostenlose Installation,
+  Verbleib der anderen Karte und private Folge bleiben im rollenden Fenster
+  und im Replay an die jeweils sichtbaren Belege gebunden.
+
+Beide Kernfälle sind unabhängig abgenommen. Lokal und bei Dot bestanden
+sechs gezielte Fälle in DE/EN/FR mit den Detailstufen `simple` und `full`.
+Für `medium` gelten die früheren Nachweise. Kontrollierte Revisionen belegen
+noch keine Rücknahme über den Server. Browser, Socket, Datenbank und die
+vollständige Zahlungsprüfung bleiben getrennt zu prüfen.
+
+**CHR-05bc.4 · Rücknahme nach privater Einsicht.** Vier gezielte
+Dienstfälle prüfen HQ-Durchsicht und Pico jeweils mit Standardeinstellung
+und mit der lokalen Option `allowHiddenInfoUndo: true`. Der native Verlauf
+reicht bis zur offenen Runner-Entscheidung. Der Dienst erzeugt den
+Abschluss und den zugehörigen Snapshot.
+
+Standardmäßig bleibt der Abschluss erhalten. Der Dienst vermerkt den
+gesperrten Rücknahmeversuch. Mit lokaler Freigabe stellt er die offene
+Entscheidung wieder her. Die früheren Ereignisse behalten ihre Revision.
+Der erneute Abschluss erhält dieselbe Ereignis-ID mit höherer Revision.
+Eine andere gültige private Pico-Reihenfolge ändert den öffentlichen
+Abschlussbeleg nicht.
+
+Beide Spielersichten und die separate Beobachterprojektion binden die
+Gruppe an denselben Anfang. Die vier Fälle bestanden bei Dot und lokal.
+Die unabhängige Abnahme gilt für `InMemoryMatchStorage` mit manueller
+KI-Taktung. Socket, Browser und Datenbank bleiben offen.
+
 ## Herkunft des Piloten und Abgleich
 
 **D vom Erzeuger bis zur Anzeige** · Bei beiden Piloten prüft `events/build-event.ts` die einzelne legalAction.chronicleSequence über `readPublicChronicleSequence`. Im damaligen `event-projection.ts` gelangt stateHashAfter ins öffentliche Ereignis. D projiziert den Ausschnitt direkt in `buildSidePayload`, die Delta-Prüfung in `match-chronicle.ts` verwendet previousStateHash. Der Replaypfad redigiert je Seite. Das D-Panel erwartet Side, die Basis zusätzlich den Beobachter über ChronicleViewer. In D liefert `projectChronicleSequences` aus projection.ts die Angaben für sequencePresentation und sequenceOpeningCredits. `formatChronicleSequence` übersetzt den Verlauf, retainSequenceSupplement schützt Zusatzfolgen beim Ausblenden. Erst nach der Verdichtung prüft deliveredEvents nur eventId. Bei wiederholtem Ausspielen vor der Zielwahl kann dadurch das konkrete ICE entfallen. Diese Transport- und Identitätsannahmen nicht übernehmen. Für Aubrey nutzt D weiterhin die bisherige Serverfortschreibung.
@@ -1974,6 +2043,21 @@ Keine neue Hostingmechanik, Schutz-/Bad-Publicity-Abwehr, Archives-Breach-
 Aufdeckung, Junkyard- oder Test-Spin-Migration. Lokale unabhängige Paketabnahme bestanden; Commit- und Upstreamnachweise
 werden getrennt geführt; [Prüfung](Messung.md),
 [detaillierter Auftrag](https://chatgpt.com/space/page_91379adbb8988191b3c4f5cdc1336ff8).
+
+**CHR-05a.6 · Gemeinsame Feldbereinigung.** Archiv-Rücknahme und
+temporäre Programminstallation verwenden `removeClaimedValue` in
+`result-list.ts`. Gehört ein Anzeigefeld vollständig zum Hauptbeleg,
+entfallen auch abweichende oder ausschließlich verschachtelte Kopien
+in `targets` und `amounts`. Die ursprünglichen Daten bleiben für die
+fachliche Prüfung erhalten. Bei einem bereits erklärten einzelnen Wert
+entfernt `removeExplainedValue` dagegen nur wertgleiche Kopien.
+
+In den Gegenproben mit widersprüchlichen Kopien bleiben die belegte
+Archivbewegung beziehungsweise der belegte Abwurf für Speicherplatz
+und zwei gleich hohe unabhängige Effekte sichtbar. Eine unbelegte
+Installation oder falsche Zielidentität erscheint nicht. Die beiden
+gezielten Fälle bestanden bei Dot und lokal in DE/EN/FR für beide
+Spielseiten und Beobachter.
 
 **CHR-06b.15 (P2): unmittelbare Runner-Rücknahme nach Grip.**
 Junkyard BBS und Microtech Backup Drive verwenden denselben atomaren

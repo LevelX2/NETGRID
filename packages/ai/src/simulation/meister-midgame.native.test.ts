@@ -464,7 +464,10 @@ it("offers both midgame forts once in a free comparison, independent of legal ac
     if (!("searchCoverage" in prices))
       throw Error("missing comparison coverage");
     const coverage = prices.searchCoverage!;
-    expect(coverage.filter((c) => c.firstMeasured)).toHaveLength(16);
+    const exposed = receipt.options.findIndex(o => o.exposedInstall);
+    expect(receipt.bindings[exposed]!.site).toBe("new_remote");
+    expect(coverage[exposed]!.firstMeasured).toBe(true);
+    expect(coverage.filter((c) => c.firstMeasured)).toHaveLength(17);
     expect(coverage.reduce((sum, c) => sum + c.visits, 0)).toBeLessThanOrEqual(
       Math.max(24, coverage.length * 4),
     );
@@ -640,7 +643,7 @@ it("retains the midgame score owner's reasons after the gate must protect R&D", 
           expect(probe.search!.strategicChoice!.actionReviews).toContainEqual(
             expect.objectContaining({
               action: install.id,
-              reason: "missing_project_quote",
+              reason: "priced",
             }),
           );
         }

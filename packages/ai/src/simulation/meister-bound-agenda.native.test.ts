@@ -270,10 +270,17 @@ it.each([
         expect(c.selected).toBe(c.reference);
       }
       if (!offered) {
-        expect(
-          rows?.some((row) => c.bindings[row.index]!.action === installed.id) ??
-            false,
-        ).toBe(false);
+        // A measured exposed installation is independent of the bound
+        // scoring project. It cannot inherit its protection or win here.
+        const slot = c.bindings.indexOf(actions[0]!);
+        expect(c.options[slot]!.exposedInstall).toMatchObject({
+          protected: false,
+        });
+        expect(actions[0]!.additionalScore).toBeFalsy();
+        const exposed = rows!.find((row) => row.index === slot)!;
+        expect(exposed.schedule!.access).toBeGreaterThan(0);
+        expect(exposed.contested).toBeUndefined();
+        expect(c.selected).not.toBe(slot);
         return;
       }
       expect(actions[0]).toMatchObject({

@@ -28,6 +28,33 @@ export function deck(id: string) {
   );
 }
 
+// Controlled counterpart: Systematic Layoffs now correctly accelerates the
+// agendas held in HQ. The intended earlier-install tie requires no such
+// operation. Use a recovery operation inactive on turn one. With Fetch
+// 4.0.1 at R&D the free opening leaves both copies in HQ, but the
+// installation must justify extra exposure. Filter isolates equal risk.
+export function openingDeck(rdIce: 455 | 456) {
+  const historical = deck("standard_corp_trq10_a3_2");
+  const profile = classicFormatProfile("unlimited");
+  return createDeckSnapshot(
+    {
+      ...historical,
+      deckId: historical.sourceDeckId + "-no-score-acceleration-" + rdIce,
+      cards: historical.cards.map((entry) =>
+        entry.cardId === 516
+          ? { ...entry, cardId: 515 }
+          : entry.cardId === 456
+            ? { ...entry, cardId: rdIce }
+            : entry,
+      ),
+      createdAt: "2026-12-13",
+      updatedAt: "2026-12-13",
+    },
+    { profile, cardsById: RUNTIME_CARDS, requireAiSupported: true },
+    { rulesBaselineId: profile.rulesBaselineIds[0]! },
+  );
+}
+
 export const seed = "34c3d4545fb0ef9ea4ce54ed6f1e92a0";
 export const setup = {
   seed,

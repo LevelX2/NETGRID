@@ -112,10 +112,12 @@ it.each([
       try {
         const first = diagnose(start, "Maestro", golden, true, true, reverse);
         const { choice, credit, slots, visits } = creditReview(first.summary);
-        expect(first.summary.choice).toBe(credit.id);
-        expect(first.summary.owner).toBe("corp.economy");
-        expect(slots).toContain(choice.selected);
-        expect(choice.options[choice.selected]).toMatchObject({
+        const creditSlot = slots.find(
+          (i) => choice.options[i]?.outlook?.after.points === 4,
+        )!;
+        expect(creditSlot).toBeDefined();
+        expect(choice.bindings[creditSlot]!.action).toBe(credit.id);
+        expect(choice.options[creditSlot]).toMatchObject({
           role: "economy",
           funding: { kind: "liquidity" },
           outlook: {
@@ -132,34 +134,62 @@ it.each([
         });
         const end = visits.find(
           (p) =>
-            p.option === choice.selected &&
+            p.option === creditSlot &&
             p.stop === "turn_complete" &&
             p.path.at(-1) === "score_agenda" &&
             p.followUps[0]?.server === "r1" &&
             p.followUps.every((a) => a.source === agenda),
         )!;
         expect(end).toBeDefined();
-        const row = validateCompetitionPriceReceipt(choice).rows!.find(
-          (r) => r.index === choice.selected,
-        )!;
+        const rows = validateCompetitionPriceReceipt(choice).rows!;
+        const row = rows.find((r) => r.index === creditSlot)!;
         expect(Number.isFinite(row.total)).toBe(true);
-        expect(choice.bindings[choice.selected]!.need).toBeNull();
+        expect(choice.bindings[creditSlot]!.need).toBeNull();
         const price = row.endings!.find((e) => e.visit === end.visit)!;
         expect(price.excluded).toBeUndefined();
         expect(price.total).toBe(row.total);
-        let state = first.state;
-        const follow = ["install_card", "advance_card", "score_agenda"] as const;
-        for (const type of follow) {
-          const offered = read(
-            state,
-            "corp",
-            type,
-            agenda,
-            type === "install_card" ? "r1" : undefined,
+        expect(rows.find((r) => r.index === choice.selected)!.total).toBe(
+          row.total,
+        );
+        if (settings.later) {
+          expect(choice.competition).toMatchObject({
+            measuredSearch: "rd",
+            tieBreak: { method: "completed_score", selected: creditSlot },
+          });
+          const altered = {
+            ...choice,
+            options: choice.options.map((o, i) =>
+              i === creditSlot
+                ? { ...o, outlook: { ...o.outlook!, steps: o.outlook!.steps.slice(0, -1) } }
+                : o,
+            ),
+          };
+          expect(() => validateCompetitionPriceReceipt(altered)).toThrow(
+            "funded_search_anchor",
           );
+        }
+        const firstInstall = !settings.later;
+        expect(first.summary.choice).toBe(
+          firstInstall
+            ? read(start, "corp", "install_card", agenda, "new_remote").actionId
+            : credit.id,
+        );
+        let state = first.state;
+        const follow = [
+          firstInstall ? "gain_credit" : "install_card",
+          "advance_card",
+          "score_agenda",
+        ] as const;
+        for (const type of follow) {
           const next = diagnose(state, "Maestro", golden, true, true, reverse);
-          expect(next.summary.choice).toBe(offered.actionId);
-          expect(next.summary.owner).toBe("corp.score_agenda");
+          expect(
+            next.summary.legal.find((a) => a.id === next.summary.choice),
+          ).toMatchObject({
+            type,
+            ...(type !== "gain_credit" ? { source: agenda } : {}),
+          });
+          if (type !== "gain_credit")
+            expect(next.summary.owner).toBe("corp.score_agenda");
           state = next.state;
         }
         expect(state.corp.scoreArea).toContain(agenda);

@@ -1274,7 +1274,22 @@ describe("private strategic Corp observation", () => {
           operation: threshold.next!.source,
         });
         expect(threshold.uses).toMatchObject([
-          { kind: "prepare_immediate_operation", target: 5 },
+          {
+            kind: "prepare_immediate_operation",
+            owner: "corp.economy",
+            target: 5,
+            gap: 1,
+            priority: "P4",
+          },
+          {
+            kind: "parent_funding",
+            owner: "corp.defend_servers",
+            fort: "hq",
+            target: 7,
+            gap: 3,
+            priority: "P6",
+            line: { equalPriority: false },
+          },
         ]);
         expect(threshold.next).toMatchObject({
           type: "play_operation",
