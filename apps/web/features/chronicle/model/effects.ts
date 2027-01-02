@@ -8,7 +8,7 @@ import { publicityTradeItem } from "./chronicle-runner-bad-publicity";
 import { activatedRun } from "./activated-run";
 import { isNegativeBreakerTrash } from "./accessed-ice-installation";
 import { germanChronicleTranslate } from "./german-chronicle";
-import { runStartLoss } from "./run-credit-payment";
+import { runStartLoss, subroutinePaymentProblem } from "./run-credit-payment";
 import { paymentSupport } from "./payment-support";
 import { endTurnSourceTrash } from "./leave-play-payment";
 import type { PublicGameEvent } from "@netgrid/shared";
@@ -56,7 +56,7 @@ export function formatChronicleEffectItems(
     nextEvent?: PublicGameEvent | undefined;
   },
 ): ChronicleItem[] {
-  if (breakCostReceiptProblem(event)) return [];
+  if (breakCostReceiptProblem(event) || subroutinePaymentProblem(event)) return [];
   // A malformed fort receipt must not silently disappear in the generic
   // numeric effect parser, or collapse two physical sources by one ID.
   const rawEffects = event.publicPayload.resolvedEffects;

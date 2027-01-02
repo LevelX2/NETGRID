@@ -1121,3 +1121,37 @@ und Kataloge bleiben unverändert.
 Modell und Panel umfassen 28.286 plus 1.034 Zeilen, zusammen 29.320
 Zeilen und 1.183.961 Bytes. Gegenüber `e7623a7ae6` sind das zwei Zeilen
 und 72 Bytes weniger. Seit `ae5d873` entfallen 22 Zeilen und 5.963 Bytes.
+
+### Zahlungsquellen für Subroutinen
+
+Bei `48cd58ae2e` verwenden zwei Einzüge denselben Zahlungsbeleg und
+dieselbe Quellenanzeige. Die Entscheidung nennt den Preis einmal.
+Der zusätzliche Preischip entfällt. Eine gemeinsame Prüfung zählt
+Effektkennungen und Auflösungen je Quelle und Index in einem Durchgang
+pro Auswertung. Der gemeinsame Einzug für mehrere Indizes wurde mit
+kontrollierten Daten geprüft. Native Fälle belegen die Finanzierung,
+Zahlung und Ablehnung samt Replay. Die drei direkt von der letzten
+Korrektur betroffenen Webfälle bestanden bei Dot und lokal. Die
+unveränderten Nachweise aus den Vorstufen gelten weiter.
+
+| Stand | Modell | Panel | Zusammen | Bytes für Modell und Panel |
+|---|---:|---:|---:|---:|
+| Vor dem Paket `47d28b0b83` | 28.286 | 1.034 | 29.320 | 1.183.961 |
+| Nach dem Paket `48cd58ae2e` | 28.466 | 1.034 | 29.500 | 1.194.856 |
+
+Das Paket ergänzt netto 180 Modellzeilen, eine weitere Webzeile,
+13 Enginezeilen und vier Zeilen in Shared. Der Produktcode wächst um
+198 Zeilen und 12.431 Bytes, überwiegend für die Belegprüfung.
+Die drei Testdateien wachsen um 197 Zeilen. Server, Hilfen und
+Sprachkataloge bleiben unverändert. Dokumentation zählt separat.
+
+Die unabhängige Architekturprüfung nach neun Produktpaketen bestätigt
+den gemeinsamen Weg. Über alle betroffenen Produktschichten ergeben sich
+gegenüber `e7623a7ae6` insgesamt 196 zusätzliche Zeilen und 12.359 Bytes,
+seit `ae5d873` 176 zusätzliche Zeilen und 6.468 Bytes. Die vorherige
+Einsparung von 22 Zeilen im Rückbau ist damit aufgebraucht.
+
+Ereignis, Effekte, Kartenverweise, Finanzierung und Zusatztext können
+denselben Beleg erneut auswerten. Vor dem nächsten Zahlungszweck soll
+CHR-05a.7 diese Auswertung je Darstellung bündeln. Die Aufrufpfade
+belegen die Wiederholung. Eine Laufzeitmessung liegt nicht vor.

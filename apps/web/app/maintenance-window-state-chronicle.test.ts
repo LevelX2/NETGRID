@@ -357,7 +357,7 @@ describe("Maintenance Window state-action chronicle", () => {
                   subject: ctx.translate(
                     viewer === "runner" ? "actor.you" : "actor.runner",
                   ),
-                  source,
+                  source: `${source} (${ctx.translate("effect.numberedSubroutineChip", { number: 1 })})`,
                   amount: 4,
                 }),
               );

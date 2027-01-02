@@ -37,6 +37,18 @@ export function runnerReservePaymentText(
   if (total === 0) return t("event.breakerPaymentFree");
   if (total === poolCredits)
     return t("event.breakerPaymentPoolOnly", { amount: total });
+  return t("event.breakerPayment", {
+    amount: total,
+    sources: runnerReservePaymentSources(payment, name, t).join(", "),
+  });
+}
+
+/** The contribution list is reusable where the decision already states the price. */
+export function runnerReservePaymentSources(
+  payment: RunnerReservePayment,
+  name: (id: CardDefinitionId) => string | undefined,
+  t: ChronicleTranslate,
+) {
   const sources = payment.reserves.map((r) => {
     const source = name(r.definitionId);
     if (!source) throw Error("chronicle_runner_payment_source_missing");
@@ -54,15 +66,12 @@ export function runnerReservePaymentText(
   });
   for (const [amount, key] of [
     [payment.hiddenHostedCredits, "event.breakerPaymentHidden"],
-    [poolCredits, "event.breakerPaymentPool"],
+    [payment.poolCredits, "event.breakerPaymentPool"],
     [payment.temporaryCredits, "event.breakerPaymentTemporary"],
     [payment.badPublicityCredits, "event.breakerPaymentBadPublicity"],
   ] as const)
     if (amount > 0) sources.push(t(key, { amount }));
-  return t("event.breakerPayment", {
-    amount: total,
-    sources: sources.join(", "),
-  });
+  return sources;
 }
 
 /** The installation debit is one receipt. Only poolCredits moves the pool.
