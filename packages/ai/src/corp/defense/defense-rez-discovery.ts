@@ -13,7 +13,10 @@ import type { CorpScoreProjectSignal } from "../../plans/corp-score-contracts";
 import type { CorpPlanDomain } from "../../plans/corp-tactical-plan-contracts";
 import { candidateTargetIds } from "../../actions/action-candidate-facts";
 import { actionMatchesCurrentDecision } from "../../actions/current-legal-action";
-import { projectExactCorpIceRezRoute } from "../../runtime/corp-exact-ice-rez-route";
+import {
+  knownPaidRezFreePass,
+  projectExactCorpIceRezRoute,
+} from "../../runtime/corp-exact-ice-rez-route";
 import {
   isServerId,
   requireVisibleCandidateSource,
@@ -341,7 +344,14 @@ export function buildCorpRezDefenseSignals(
                   ? `corp_ice_rez_preserves_score_reserve_required:${scoreReserveAdmission?.requiredCreditsAfterRez ?? "unknown"}:opportunity:${scoreReserveAdmission?.opportunity.reason}:protected_servers:${scoreReserveAdmission?.opportunity.claims.map((c) => `${c.serverId}=${c.credits}`).join(",")}:unknown:${scoreReserveAdmission?.opportunity.unknownServerIds.join(",")}`
                   : currentRunBypassesIce(input.playerView.run, targetId)
                     ? "corp_ice_rez_current_encounter_automatically_passed"
-                    : "corp_ice_rez_resource_exchange_unknown",
+                    : knownPaidRezFreePass({
+                          input,
+                          candidate,
+                          sourceCard: visibleSource,
+                          targetServerId: rezServerId,
+                        })
+                      ? "corp_ice_rez_known_paid_free_pass"
+                      : "corp_ice_rez_resource_exchange_unknown",
       },
     ];
   }

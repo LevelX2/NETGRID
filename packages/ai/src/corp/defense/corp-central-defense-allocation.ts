@@ -23,6 +23,9 @@ export interface CorpCentralDefenseFraction {
 export interface CorpCentralDefenseAccessFacts {
   /** Exact probability that the Runner completes this access. */
   readonly successfulAccessProbability: CorpCentralDefenseFraction;
+  /** Every ordinary successful distinct-card access packet contains enough
+   * agenda points. This is conditional on access, not a stolen-point promise. */
+  readonly guaranteedTerminalSample?: boolean;
   /** Number of distinct cards the access can expose, before population capping. */
   readonly accessibleCardCount: number;
   /** Explicit so an omitted multiaccess fact cannot silently become false. */
@@ -73,6 +76,8 @@ export interface CorpCentralDefenseAllocationEvidence {
   readonly threat: CorpCentralDefenseThreat;
   readonly installedIceCount: number;
   readonly expectedAgendaLoss: CorpCentralDefenseFraction;
+  /** True only when the current access is certain and its ordinary packet is terminal. */
+  readonly guaranteedTerminalAccess?: boolean;
   readonly expectedTrashableLoss: CorpCentralDefenseFraction;
   readonly accessibleCardCount: number;
   readonly isMultiaccess: boolean;
@@ -207,6 +212,12 @@ function isValidFacts(facts: CorpCentralDefenseFacts): boolean {
   const { access, cards } = facts;
   if (!toFraction(access.successfulAccessProbability)) return false;
   if (
+    access.guaranteedTerminalSample !== undefined &&
+    (typeof access.guaranteedTerminalSample !== "boolean" ||
+      (access.guaranteedTerminalSample && facts.threat !== "terminal"))
+  )
+    return false;
+  if (
     !isSafeWhole(access.accessibleCardCount, 1) ||
     typeof access.isMultiaccess !== "boolean" ||
     !isSafeWhole(access.recentRunOrAccessEvents) ||
@@ -308,6 +319,9 @@ function evidenceFor(
     threat: facts.threat,
     installedIceCount: facts.installedIceCount,
     expectedAgendaLoss,
+    ...(facts.access.guaranteedTerminalSample !== undefined
+      ? { guaranteedTerminalAccess: guaranteesTerminalAccess(facts) }
+      : {}),
     expectedTrashableLoss,
     accessibleCardCount: Math.min(
       facts.access.accessibleCardCount,
@@ -321,13 +335,48 @@ function evidenceFor(
   };
 }
 
+function guaranteesTerminalAccess(facts: CorpCentralDefenseFacts): boolean {
+  const access = facts.access;
+  return (
+    access.guaranteedTerminalSample === true &&
+    access.successfulAccessProbability.numerator ===
+      access.successfulAccessProbability.denominator
+  );
+}
+
+function guaranteedTerminalComparison(
+  left: CorpCentralDefenseFacts,
+  right: CorpCentralDefenseFacts,
+) {
+  if (
+    left.access.guaranteedTerminalSample === undefined ||
+    right.access.guaranteedTerminalSample === undefined
+  )
+    return 0;
+  return (
+    Number(guaranteesTerminalAccess(left)) -
+    Number(guaranteesTerminalAccess(right))
+  );
+}
+
+function unblockedTerminalThreat(facts: CorpCentralDefenseFacts): boolean {
+  return (
+    facts.threat === "terminal" &&
+    (facts.access.guaranteedTerminalSample === undefined ||
+      facts.access.successfulAccessProbability.numerator > 0)
+  );
+}
+
 function compareFacts(
   left: CorpCentralDefenseFacts,
   right: CorpCentralDefenseFacts,
 ): number {
   const terminal =
-    Number(left.threat === "terminal") - Number(right.threat === "terminal");
+    Number(unblockedTerminalThreat(left)) -
+    Number(unblockedTerminalThreat(right));
   if (terminal !== 0) return terminal > 0 ? 1 : -1;
+  const guaranteed = guaranteedTerminalComparison(left, right);
+  if (guaranteed) return guaranteed;
   const firstAgendaCoverage =
     Number(requiresFirstAgendaCoverageBeforeFurtherLayering(left, right)) -
     Number(requiresFirstAgendaCoverageBeforeFurtherLayering(right, left));
@@ -404,7 +453,8 @@ function areNearTieFacts(
   if (
     left.cards.populationCardCount === 0 ||
     right.cards.populationCardCount === 0 ||
-    (left.threat === "terminal") !== (right.threat === "terminal") ||
+    unblockedTerminalThreat(left) !== unblockedTerminalThreat(right) ||
+    guaranteedTerminalComparison(left, right) !== 0 ||
     requiresFirstAgendaCoverageBeforeFurtherLayering(left, right) ||
     requiresFirstAgendaCoverageBeforeFurtherLayering(right, left) ||
     !lossesAreNear(

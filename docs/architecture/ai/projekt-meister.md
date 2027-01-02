@@ -10,7 +10,7 @@ welchen Verlust muss sie verhindern und welcher andere Siegweg bleibt offen?
 Das [Ergebnis der gemeinsamen Abnahme](#ergebnis-der-gemeinsamen-abnahme)
 gilt für die geprüfte Fassung mit den Korrekturen zu Neubau und Pflichtabwurf.
 Die [sechs Anforderungen aus TRQ 20](#sechs-anforderungen-aus-trq-20)
-ergänzen die offenen Prüfungen zu Nachzug, Rückholung, Fortbau und Zugriffsrisiko.
+sind teilweise geprüft. Die Rückholung der Sirene bleibt offen.
 Als Nächstes Syntax und Qualität der [KI-Hints](#was-kartenhinweise-deckanalyse-und-spielplanung-entscheiden)
 festlegen und anschließend an ausgewählten Kartenfamilien prüfen.
 Darauf baut die [mehrzügige Siegplanung mit First Blood](#zusammenarbeit-mit-first-blood)
@@ -1705,7 +1705,7 @@ Partie. Eine Zielquote für bestimmte Aktionen lässt sich daraus nicht ableiten
 
 Die 132 aufgezeichneten KI-Entscheidungen und die Gegenproben mit der Engine
 belegen die damalige Auswahl und die Ausführbarkeit einzelner Folgen.
-**Die Nachprüfung am gemeinsamen Stand ist offen.** Insbesondere den
+**Die Nachprüfung ist teilweise abgeschlossen.** Insbesondere den
 [freien Nachzug](#freier-nachzug-im-handmodul) und den riskanten
 Agendaeinbau erneut prüfen. Eine zugelassene Alternative, eine geänderte
 Wahl und ein besseres Spielergebnis sind drei getrennte Nachweise.
@@ -1788,6 +1788,49 @@ Wahl und ein besseres Spielergebnis sind drei getrennte Nachweise.
    vier Karten oder nur einer Agenda unter vier entfällt die Garantie.
    Bei sicher gestopptem Run entfällt der Zugriff. Bei Verlagerung die
    neuen Angriffsziele mitbewerten. Keine der Alternativen beweist einen Sieg.
+
+**Lokale Teilabnahme vom 02.01.2027.** Die Lieferung auf Basis
+`ad60141a67` ändert die Fortrechnung, die Begründung einer Rez-Ablehnung
+und die Priorität beim Schutz der Zentralen. 23 gezielte Prüfungen am
+zusammengeführten Stand bestanden, darunter der inzwischen auf 17
+gemessene Angebote korrigierte Vergleich im Mittelspiel. Die Prüfung
+der Quellstruktur, der Erreichbarkeit und der Karten-IDs war unauffällig.
+Die Entwicklungsstellungen prüfen einzelne Aussagen. Nur die drei
+Rez-Fenster wurden zusätzlich aus der Originalpartie neu entschieden.
+
+- **Nachzug und Wertungsversuch (1 und 4).** Bei zwei Handkarten und
+  34 Karten in F&E erreichen Nachzug und Grundgeld den Vergleich. Sechs
+  Agenden und 16 ICE bleiben im Deck. Beide Wege erhalten −9, Maestro
+  und Oldboy nehmen Geld. Der Wechsel der unbekannten obersten Karte
+  ändert die Wahl nicht. Offen bleibt der Nutzen einer gezogenen
+  Siegkomponente ohne bereits belegte Anschlusswertung. Beim
+  Wertungsversuch bleiben sechs bzw. sieben Credits. Akute HQ-Gefahr
+  verdrängt den Einbau bereits bei der Priorisierung. Ohne sie wird er
+  verglichen, im Gegenfall gewinnt der Schutz von F&E.
+- **Rückholung (2) bleibt offen.** Die kontrollierte Folge über die
+  Sirene ist mit 14 Restcredits ausführbar. In der freien Wahl fehlt
+  der anfordernde Plan. Die Prognose muss die konkrete Archivkarte
+  durch Auswahl und Einbau binden und den Preis je Umleitung sowie
+  direkten Angriff und Verlust der Sirene vor dem nächsten HQ-Run
+  gemeinsam bewerten.
+- **Fortreserve (3).** Bei Bedarf für die zweite Agenda und ohne
+  zurückgehaltenes ICE zählt die Wahrscheinlichkeit zweier Agendazüge
+  ohne Zurücklegen. Sie bleibt berechenbar, auch wenn die Schutzwirkung
+  von *Homewrecker* und *Rex* als Ersatz unbekannt ist. Dadurch entfällt
+  ein falscher Gleichstand. Die Geldwahl im Kontrollfall bleibt gleich.
+- **Datenwall (5).** Bei 49 und 70 erkennt die Verteidigung jetzt den
+  kostenlosen Durchbruch trotz kostenpflichtigem Rez. Bei 126 mit
+  mehreren ICE bleibt der Ressourcentausch ungeklärt. Maestro verzichtet
+  in allen drei Originalstellungen weiter auf den Rez. In der separaten
+  Gegenprobe verbraucht der erste Run den letzten wiederkehrenden Credit
+  und der zweite einen normalen Credit.
+- **HQ-Risiko (6).** Bei sicherem Zugang erhält eine unvermeidliche
+  siegbringende Punktemenge Vorrang vor einem möglichen Treffer. Zwei
+  Agenden unter vier HQ-Karten bei drei verschiedenen Zugriffen belegen
+  den Fall. Bei einem Interface oder einer Agenda weniger oder einem
+  gestoppten Run entfällt die Garantie. Die kontrollierte Verlagerung
+  beider Agenden schafft zwei neue Angriffsziele. Der umfassende
+  Vergleich mit der Rückholung aus Fall 2 bleibt offen.
 
 **Gemeinsames Abnahmekriterium.** Für jede Stellung vom damaligen
 Wissensstand aus festhalten, welche legale Folge das zuständige Modul
