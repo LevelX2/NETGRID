@@ -1096,3 +1096,17 @@ des Projekts. Bei der nächsten Änderung an der Archiv-Rücknahme oder
 temporären Programmen die gleiche Entfernung aller zugehörigen Aliase
 gemeinsam betrachten. Dort gilt eine andere Regel als für wertgleiche
 Anzeigekopien. Die übrigen Pilot- und Familienabnahmen bleiben offen.
+
+### Einmalige Auswertung des sichtbaren Verlaufs
+
+Am Stand `969af6d802` ruft das Panel `projectChronicleSequences` beim
+gemeinsamen Aufbau von Darstellung und Aktionsmarken einmal statt zweimal
+auf. Der eigenständige Aufruf ohne Darstellungsplan benötigt weiterhin
+einen Durchlauf. Das ergibt sich aus den Aufrufpfaden. Eine Zeitersparnis
+wurde nicht gemessen.
+
+Gegenüber `e7623a7ae6` bleiben Modell und Panel bei 28.288 und 1.034
+Zeilen. Die explizite Prüfung auf `undefined` und die Einrückung erhöhen
+den Umfang um 15 auf 1.184.048 Bytes. Seit `ae5d873` entfallen damit
+20 Produktzeilen und 5.876 Bytes. Die beiden vorherigen Pilotprüfungen
+ergänzten netto 374 Testzeilen, die Kontextprobe weitere 60.

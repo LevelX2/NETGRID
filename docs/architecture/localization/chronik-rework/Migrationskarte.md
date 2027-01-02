@@ -1885,27 +1885,25 @@ beiden Detailstufen. Die unabhängige Abnahme umfasst statisches Markup.
 Browser, Socket und Datenbank bleiben offen. Der Produktcode ist unverändert.
 
 **CHR-05bc.3 · Gemeinsame Pilotprüfung und einmalige Auswertung.**
-Der sichtbare Verlauf entscheidet über zulässige Beleggruppen; der längere
-Zugkontext liefert weiterhin Züge und Klicks. `chronicleSequencePresentation`
-gibt den geprüften HQ-Plan an `chronicleEventProjectionPlan` weiter, auch
-als leere Liste. Der vorher unbedingte zweite Shared-Sammlerlauf fällt im
-Panel weg; der eigenständige Aufruf ohne Plan prüft wie bisher vollständig.
-Die gemeinsame Ergebnisliste für Suche und anschließende Inspektion bleibt
-unverändert. Kein neuer Ausgabezweig, keine Produktzeileneinsparung.
+Der sichtbare Verlauf entscheidet, welche Belege zusammengehören.
+Der längere Zugkontext liefert Züge und Klicks. Das Panel übergibt den von
+`chronicleSequencePresentation` geprüften HQ-Plan an
+`chronicleEventProjectionPlan`. Auch eine leere Liste ist verbindlich.
+Nur der eigenständige Aufruf ohne Plan ermittelt die Gruppen selbst.
 
-HQ: mit 0/1/2 Karten und privater Fünfer-Teilmenge belegen die abgenommenen
-Teilprüfungen Zahlung, Aktionsmarke und Sichtgrenze; die neue gezielte
-Gegenprobe verwendet einen vollständigen Kontext bei einzig sichtbarem
-Abschluss. Seine Fakten bleiben sichtbar, ohne geerbte Aktionsmarke oder
-Unterdrückung. Suche: zwei Funde, Mischung, kostenlose Pico-Installation,
-Verbleib der zweiten Karte und eigenständige private Inspektion bleiben am
-rollenden Fenster und im Replay belegt. Beide Piloten erfüllen die
-fachlichen Kernkriterien im geprüften Ausschnitt (6/6 gezielte Webfälle).
-Weitere gültige Nachweise für Zusatzfolgen, Lücken, Widersprüche, doppelte
-Belege, Wiederholung und kontrollierte Revisionen gelten fort; diese
-Revisionen sind kein nativer Undo. Lokale Codex-Abnahme, echter Undo mit
-ersetztem Suffix, Browser/Socket, Datenbank und vollständige Zahlungsprüfung
-bleiben ausdrücklich getrennt; keine Gesamtprojektabnahme.
+- **HQ-Durchsicht.** Die bisherigen Nachweise decken 0, 1 und 2 Karten
+  sowie eine private Fünferauswahl ab. Ist bei vollständigem Zugkontext
+  nur der Abschluss sichtbar, bleibt dessen Aussage erhalten. Er übernimmt
+  keine Aktionsmarke aus dem ausgeblendeten Beginn.
+- **Suche und Inspektion.** Beide Funde, Mischung, kostenlose Installation,
+  Verbleib der anderen Karte und private Folge bleiben im rollenden Fenster
+  und im Replay an die jeweils sichtbaren Belege gebunden.
+
+Beide Kernfälle sind unabhängig abgenommen. Lokal und bei Dot bestanden
+sechs gezielte Fälle in DE/EN/FR mit den Detailstufen `simple` und `full`.
+Für `medium` gelten die früheren Nachweise. Kontrollierte Revisionen belegen
+noch keine Rücknahme über den Server. Browser, Socket, Datenbank und die
+vollständige Zahlungsprüfung bleiben getrennt zu prüfen.
 
 ## Herkunft des Piloten und Abgleich
 
