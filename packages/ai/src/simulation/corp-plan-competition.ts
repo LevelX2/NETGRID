@@ -1470,9 +1470,17 @@ export function preparePlanCompetition(
       );
 
       const compareTurns = freeComparison && independentActions && !transfer && !soleRd;
+      // During an HQ transfer the same ICE installation can lead to
+      // either a second layer or a payout. Keep the funded R&D response
+      // for the subsequent comparison of distinct first actions.
       const preferEqual = compareTurns
         ? (a: number, b: number) => freesCredits(offers[a]!.outlook!, offers[b]!.outlook!)
-        : undefined;
+        : transfer && independentActions && !soleRd
+          ? (a: number, b: number) =>
+              priced.rows[a]!.schedule?.opportunity?.rdFollowUp?.status === "funded" &&
+              priced.rows[b]!.schedule?.opportunity?.rdFollowUp?.status !== "funded" &&
+              freesCredits(offers[a]!.outlook!, offers[b]!.outlook!)
+          : undefined;
       // Preserve the incumbent and all measured holds as a common baseline.
       // Keep bindings distinct until their own endpoints have been checked.
       const measured = bestEndingSlots(first.length, extra, scores, preferEqual);

@@ -107,7 +107,7 @@ function congestion(
   return state;
 }
 it.each([2, 3])(
-  "turns a full agenda hand into five paid counters and a score if the Runner passes (clicks %i)",
+  "converts the proposed capacity project into five paid counters and a score after a pass (clicks %i)",
   (clicks) => {
     const start = congestion(clicks, 11 - clicks, "early", 8);
     const agenda = start.corp.hq.find(
@@ -123,7 +123,10 @@ it.each([2, 3])(
         i++
       ) {
         if (state.activeSide === "runner") state = passRunnerAndDraw(state);
-        const r = diagnose(state, "Maestro", corp, true, true);
+        // Isolate the module proposal up to placement. The free comparison
+        // below prices the alternative of holding the same agenda in HQ.
+        const placed = state.corp.servers.some((s) => s.root.includes(agenda));
+        const r = diagnose(state, "Maestro", corp, placed, true);
         const s = r.summary,
           x = s.legal.find((a) => a.id === s.choice)!;
         if (x.definition === 405) {
@@ -151,9 +154,26 @@ it.each([2, 3])(
 );
 
 it.each([false, true])(
-  "uses a payable wall on the last click even with the legal list reversed (%s)",
+  "prices the payable wall against holding the agenda with a visible breaker (reverse %s)",
   (reverse) => {
     const start = congestion(1, 10, "early", 8);
+    // Score proposes the affordable conversion. In the full comparison
+    // the visible breaker makes that installation worse than holding HQ.
+    const recommended = diagnose(
+      start,
+      "Maestro",
+      corp,
+      false,
+      false,
+      reverse,
+    ).summary;
+    expect(
+      recommended.legal.find((a) => a.id === recommended.choice),
+    ).toMatchObject({
+      type: "install_card",
+      definition: 405,
+      target: "r2",
+    });
     const { summary: s } = diagnose(
       start,
       "Maestro",
@@ -162,11 +182,16 @@ it.each([false, true])(
       false,
       reverse,
     );
-    expect(s.legal.find((a) => a.id === s.choice)).toMatchObject({
-      type: "install_card",
-      definition: 405,
-      target: "r2",
-    });
+    const c = s.probe.search!.strategicChoice!;
+    const rows = validateCompetitionPriceReceipt(c).rows!;
+    const offer = rows.find(
+      (r) => c.bindings[r.index]!.action === recommended.choice,
+    )!;
+    const winner = rows.find((r) => r.index === c.selected)!;
+    expect(offer.attack.exposure).toBe(2);
+    expect(winner.attack.exposure).toBe(0);
+    expect(winner.total).toBeGreaterThan(offer.total);
+    expect(s.legal.find((a) => a.id === s.choice)!.type).toBe("gain_credit");
   },
 );
 
@@ -188,7 +213,8 @@ it.each([8, 10])(
 it("reassesses the actual run on the exposed agenda", () => {
   const start = congestion(1, 10, "early", 8);
   try {
-    const laid = diagnose(start, "Maestro").state;
+    // Isolate the defensive response after the proposed placement.
+    const laid = diagnose(start, "Maestro", corp, false).state;
     const wait = diagnose(laid, "Maestro", corp, true, true).state;
     const run = play(wait, read(wait, "runner", "start_run", undefined, "r2"));
     const response = chooseRunDefense(run);

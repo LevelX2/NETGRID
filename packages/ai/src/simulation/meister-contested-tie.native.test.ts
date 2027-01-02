@@ -1,7 +1,6 @@
 import { beforeAll, expect, it } from "vitest";
 import { hashState } from "@netgrid/engine";
-import { classicFormatProfile, createDeckSnapshot } from "@netgrid/decks";
-import { RUNTIME_CARDS } from "../ai-hints";
+import { openingDeck, deck } from "./corp-strategy-choice.test-support";
 import { releaseAiMatchRuntime } from "../runtime/match-runtime-memory";
 import {
   explainCorpDecisions,
@@ -16,7 +15,6 @@ import {
   validateCompetitionPriceReceipt,
 } from "./corp-plan-comparison-explanation";
 import { rankCorpPlans, type Price } from "./corp-plan-ranking";
-import { deck } from "./corp-strategy-choice.test-support";
 import {
   diagnose,
   passRunnerAndDraw,
@@ -24,32 +22,6 @@ import {
 
 // Two copies of KI-Sicherheitsdirektoren. The last click can put either
 // one in a new fort or follow the existing recommendation to protect HQ.
-const historical = deck("standard_corp_trq10_a3_2");
-const profile = classicFormatProfile("unlimited");
-// Controlled counterpart: Systematic Layoffs now correctly accelerates the
-// agendas held in HQ. The intended earlier-install tie requires no such
-// operation. Use a recovery operation inactive on turn one. With Fetch
-// 4.0.1 at R&D the free opening leaves both copies in HQ, but the
-// installation must justify extra exposure. Filter isolates equal risk.
-function openingDeck(rdIce: 455 | 456) {
-  return createDeckSnapshot(
-    {
-      ...historical,
-      deckId: historical.sourceDeckId + "-no-score-acceleration-" + rdIce,
-      cards: historical.cards.map((entry) =>
-        entry.cardId === 516
-          ? { ...entry, cardId: 515 }
-          : entry.cardId === 456
-            ? { ...entry, cardId: rdIce }
-            : entry,
-      ),
-      createdAt: "2026-12-13",
-      updatedAt: "2026-12-13",
-    },
-    { profile, cardsById: RUNTIME_CARDS, requireAiSupported: true },
-    { rulesBaselineId: profile.rulesBaselineIds[0]! },
-  );
-}
 const corp = openingDeck(455);
 const config = {
   matchId: "meister-count-c45ec4e3-014",
