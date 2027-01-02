@@ -114,6 +114,14 @@ noch nicht terminiert; eine Terminänderung öffnet zunächst den Editor und
 wird erst nach der Serverbestätigung als neuer Termin angezeigt.
 Standardvorlauf und technische Paketdetails bleiben separat aufklappbar.
 
+Die Paketliste zeigt das Prüfergebnis des gewählten Kanals. Fehlt ein
+verifiziertes Paket, bleibt die Vorbereitung gesperrt. Beim erneuten Prüfen
+verschwindet die alte Meldung. Die Kanalwahl bleibt beim Planen und während
+des Serverwechsels auf derselben Seite erhalten. Ab der Prüfung der
+Spielstände bis zum Abschluss des Wechsels zeigt die Seite den Fortschritt
+des Auftrags und lädt keine neue Paketliste. Ein bestätigter Termin kann
+weiterhin geändert werden. Fehler des Wechsels bleiben im Verlauf sichtbar.
+
 Alle Maintenance-Passwortfelder bieten ein Augensymbol zum einzelnen Ein-
 und Ausblenden: Anmeldung, Bestätigung, aktuelles und neues Maintenance-
 Passwort sowie die Spielerpasswörter beim Moduswechsel und Zurücksetzen.

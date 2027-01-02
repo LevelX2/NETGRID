@@ -13,7 +13,7 @@ import { githubUpdateTime } from "./server-update-time";
 
 const catalogPath = "/api/account/admin/web-update/catalog";
 const channels = ["stable", "beta", "development"] as const;
-type Channel = (typeof channels)[number];
+export type UpdateChannel = (typeof channels)[number];
 type Release = {
   id: string;
   version: string;
@@ -25,7 +25,7 @@ type Release = {
   reason?: string;
 };
 type Catalog = {
-  channel: Channel;
+  channel: UpdateChannel;
   checkedAt: number | null;
   status: "unchecked" | "ready" | "failed";
   reason?: string;
@@ -52,7 +52,6 @@ export function githubUpdateReasonKey(code: string | undefined) {
     case "linux_game_asset_missing":
     case "package_missing":
     case "incomplete":
-    case "update_no_verified_packages":
       return "missing";
     case "expired":
     case "artifact_expired":
@@ -124,6 +123,8 @@ export function githubUpdateReasonKey(code: string | undefined) {
 }
 
 export function GithubServerUpdate({
+  channel,
+  onChannelChange,
   visible,
   csrfToken,
   blocked,
@@ -134,6 +135,8 @@ export function GithubServerUpdate({
   fetcher = fetch,
   onDirtyChange,
 }: {
+  channel: UpdateChannel;
+  onChannelChange: (next: UpdateChannel) => void;
   visible: boolean;
   csrfToken: string;
   blocked: boolean;
@@ -150,7 +153,6 @@ export function GithubServerUpdate({
   const t = useTranslations("Account.panel.update.github");
   const shared = useTranslations("Account.panel.update");
   const locale = useLocale() as AppLocale;
-  const [channel, setChannel] = useState<Channel>("stable");
   const [snapshot, setSnapshot] = useState<Catalog>();
   const [selection, setSelection] = useState("");
   const [timing, setTiming] = useState("15");
@@ -184,7 +186,7 @@ export function GithubServerUpdate({
     catalog?.status === "ready" &&
     release?.compatible === true;
 
-  async function load(next: Channel, refresh: boolean) {
+  async function load(next: UpdateChannel, refresh: boolean) {
     request.current?.abort();
     const controller = new AbortController();
     request.current = controller;
@@ -295,6 +297,11 @@ export function GithubServerUpdate({
   const submitting = pending === "prepare" || pending === "prepareAndSchedule";
   const transferring =
     download?.phase === "downloading" || download?.phase === "checking";
+  const showCatalog = !transferring && !submitting;
+  const showResult = showCatalog && !loading && !networkFailure;
+  const noVerifiedPackages =
+    catalog?.status === "failed" &&
+    catalog.reason === "update_no_verified_packages";
   const megabytes = new Intl.NumberFormat(appLocaleTag(locale), {
     maximumFractionDigits: 0,
   });
@@ -317,7 +324,7 @@ export function GithubServerUpdate({
               const next = channels.find((item) => item === event.target.value);
               if (!next) return;
               setSelection("");
-              setChannel(next);
+              onChannelChange(next);
             }}
           >
             {channels.map((item) => (
@@ -368,25 +375,27 @@ export function GithubServerUpdate({
           {t("refresh")}
         </button>
       </div>
-      {loading && <p role="status">{t("loading")}</p>}
-      {networkFailure && (
+      {showCatalog && loading && <p role="status">{t("loading")}</p>}
+      {showCatalog && networkFailure && (
         <p role="alert">{t(locked ? "forbidden" : "checkFailed")}</p>
       )}
-      {catalog?.status === "failed" && (
+      {showResult && noVerifiedPackages && (
+        <p role="status">{t("noVerifiedPackages", { channel: t(channel) })}</p>
+      )}
+      {showResult && catalog?.status === "failed" && !noVerifiedPackages && (
         <p role="alert">
           {t("checkFailed")} {t(githubUpdateReasonKey(catalog.reason))}
         </p>
       )}
-      {!loading && !networkFailure && catalog?.status === "unchecked" && (
+      {showResult && catalog?.status === "unchecked" && (
         <p role="status">{t("unchecked")}</p>
       )}
-      {!loading &&
-        !networkFailure &&
+      {showResult &&
         catalog?.status === "ready" &&
         !catalog.releases.some((item) => item.compatible) && (
           <p role="status">{t("noCompatible")}</p>
         )}
-      {catalog?.checkedAt != null && (
+      {showResult && catalog?.checkedAt != null && (
         <p className="updateMeta">
           {t("checkedAt", { date: displayDate(catalog.checkedAt) })}
         </p>
@@ -461,7 +470,7 @@ export function GithubServerUpdate({
           </>
         )}
       </div>
-      {!canAct && !transferring && !submitting && (
+      {!canAct && showCatalog && !(showResult && noVerifiedPackages) && (
         <p className="muted">
           {shared(
             loading

@@ -25,6 +25,7 @@ import {
 import {
   GithubServerUpdate,
   githubUpdateReasonKey,
+  type UpdateChannel,
   type UpdateDownload,
 } from "./GithubServerUpdate";
 
@@ -264,6 +265,7 @@ export function ServerUpdate({
   const acceptedRevision = useRef(-1);
   const operationGeneration = useRef(0);
   const [restricted, setRestricted] = useState(false);
+  const [channel, setChannel] = useState<UpdateChannel>("stable");
   const [githubDirty, setGithubDirty] = useState(false);
   const requestAction = pending ?? "";
   const [scheduleEditor, setScheduleEditor] = useState(false);
@@ -298,6 +300,7 @@ export function ServerUpdate({
     progress.current = undefined;
     acceptedRevision.current = -1;
     setPlan(undefined);
+    setChannel("stable");
     setOffline(false);
     setRestricted(true);
     return true;
@@ -445,12 +448,9 @@ export function ServerUpdate({
           : { minutes: Number(choice) };
     void send("schedule", { ...time, cancelConflicts });
   }
-  const blocked =
-    Boolean(pending) ||
-    offline ||
-    transferring ||
-    !plan ||
-    ![
+  const canPlan =
+    plan &&
+    [
       "idle",
       "prepared",
       "scheduled",
@@ -460,10 +460,13 @@ export function ServerUpdate({
       "failed",
       "rolledBack",
     ].includes(plan.phase);
+  const blocked = Boolean(pending) || offline || transferring || !canPlan;
   const targetReady = Boolean(plan?.target && plan.target !== plan.current);
   const scheduled = plan?.phase === "scheduled";
   const github = plan && (
     <GithubServerUpdate
+      channel={channel}
+      onChannelChange={setChannel}
       csrfToken={csrfToken}
       visible={visible}
       blocked={blocked || scheduled}
@@ -556,12 +559,15 @@ export function ServerUpdate({
             ) : null}
           </p>
         )}
-        {targetReady && !transferring && (!scheduled || scheduleEditor) && (
-          <>
-            {scheduleForm}
-            <p className="muted">{t("workflow.restartHelp")}</p>
-          </>
-        )}
+        {canPlan &&
+          targetReady &&
+          !transferring &&
+          (!scheduled || scheduleEditor) && (
+            <>
+              {scheduleForm}
+              <p className="muted">{t("workflow.restartHelp")}</p>
+            </>
+          )}
         {plan.matches.length > 0 && (
           <div className="updateMatches">
             <h3>{t("games", { count: plan.matches.length })}</h3>
@@ -614,6 +620,7 @@ export function ServerUpdate({
   const packageArea =
     plan &&
     !scheduled &&
+    (canPlan || plan.phase === "preparing") &&
     (targetReady &&
     !transferring &&
     plan.phase === "prepared" &&
