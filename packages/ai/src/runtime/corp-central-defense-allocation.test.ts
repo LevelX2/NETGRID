@@ -47,6 +47,83 @@ function input(
 }
 
 describe("allocateCorpCentralDefense", () => {
+  it("prioritizes a certain terminal packet over a merely possible one, never through a stopped access", () => {
+    const hq = central("hq", {
+      threat: "terminal",
+      cards: {
+        populationCardCount: 4,
+        agendaCardCount: 2,
+        agendaPointValue: 2,
+        importantTrashableCardCount: 0,
+      },
+    });
+    const rd = central("rd", {
+      threat: "terminal",
+      cards: {
+        populationCardCount: 4,
+        agendaCardCount: 2,
+        agendaPointValue: 6,
+        importantTrashableCardCount: 0,
+      },
+    });
+    const assured = {
+      ...hq,
+      access: {
+        ...hq.access,
+        accessibleCardCount: 3,
+        isMultiaccess: true,
+        guaranteedTerminalSample: true,
+      },
+    };
+    const possible = {
+      ...rd,
+      access: {
+        ...rd.access,
+        accessibleCardCount: 2,
+        isMultiaccess: true,
+        guaranteedTerminalSample: false,
+      },
+    };
+    expect(allocateCorpCentralDefense(input(assured, possible))).toMatchObject({
+      status: "known",
+      selectedServerId: "hq",
+      canonicalNearTieCandidateServerIds: [],
+      evidence: {
+        hq: { guaranteedTerminalAccess: true },
+        rd: { guaranteedTerminalAccess: false },
+      },
+    });
+    const blocked = {
+      ...assured,
+      access: {
+        ...assured.access,
+        successfulAccessProbability: { numerator: 0, denominator: 1 },
+      },
+    };
+    expect(allocateCorpCentralDefense(input(blocked, possible))).toMatchObject({
+      status: "known",
+      selectedServerId: "rd",
+      evidence: {
+        hq: {
+          guaranteedTerminalAccess: false,
+          expectedAgendaLoss: { numerator: 0, denominator: 1 },
+        },
+      },
+    });
+    const limited = {
+      ...assured,
+      access: {
+        ...assured.access,
+        accessibleCardCount: 2,
+        guaranteedTerminalSample: false,
+      },
+    };
+    expect(allocateCorpCentralDefense(input(limited, possible))).toMatchObject({
+      status: "known",
+      selectedServerId: "rd",
+    });
+  });
+
   it("prefers HQ when its exact agenda density has the larger expected loss", () => {
     const result = allocateCorpCentralDefense(
       input(

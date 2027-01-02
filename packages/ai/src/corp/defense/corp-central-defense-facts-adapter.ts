@@ -917,6 +917,16 @@ function factsFor(
   if (maximumAccessibleAgendaPointValue === undefined) return undefined;
   const { agendaPointCounts: _agendaPointCounts, ...publicCardFacts } = cards;
   void _agendaPointCounts;
+  // Only an ordinary breach whose current access depth is quoted by Engine
+  // can establish the lower bound. Extra optional direct run actions do not
+  // silently increase it. The current protection estimate is ICE-only;
+  // do not certify certainty across an additional unassessed root. Keep
+  // Oldboy's existing allocation unchanged.
+  const minimumOrdinaryPoints =
+    input.profileId === "corp-maestro-v0.1-hard" &&
+    visibleInstalledRoot(server).length === 0
+      ? minimumAgendaPointValueForAccesses(cards, quote.effectiveAccessCount)
+      : undefined;
   const accessHasMaterialValue =
     serverId === "hq"
       ? cards.agendaCardCount > 0 ||
@@ -957,6 +967,9 @@ function factsFor(
     installedIceCount: server.ice.length,
     access: {
       successfulAccessProbability,
+      ...(minimumOrdinaryPoints !== undefined
+        ? { guaranteedTerminalSample: minimumOrdinaryPoints >= matchpoint }
+        : {}),
       accessibleCardCount: accessCount,
       isMultiaccess: accessCount > 1,
       recentRunOrAccessEvents: pressure.events,
@@ -1054,6 +1067,30 @@ function sameCentralAccessProbabilityAcrossRunStartStrengths(
     commonProbability = branch.runnerAccessSuccessProbability;
   }
   return commonProbability;
+}
+
+/** Smallest agenda-point total in any ordinary distinct-card access packet.
+ * Non-agendas contribute zero; no card identity or draw order is inferred. */
+function minimumAgendaPointValueForAccesses(
+  cards: Inventory,
+  accessCount: number,
+) {
+  if (!Number.isSafeInteger(accessCount) || accessCount < 1) return undefined;
+  let remaining = Math.max(
+    0,
+    Math.min(accessCount, cards.populationCardCount) -
+      (cards.populationCardCount - cards.agendaCardCount),
+  );
+  let points = 0;
+  for (const [value, count] of [...cards.agendaPointCounts].sort(
+    ([a], [b]) => a - b,
+  )) {
+    const taken = Math.min(remaining, count);
+    points += value * taken;
+    remaining -= taken;
+    if (!remaining) break;
+  }
+  return remaining === 0 && Number.isSafeInteger(points) ? points : undefined;
 }
 
 function maximumAgendaPointValueForAccesses(

@@ -1,3 +1,4 @@
+import { subroutinePaymentFunding } from "../run-credit-payment";
 import type { EventDetailContext } from "../event-detail-context";
 import { type ChronicleDetail } from "../detail-types";
 import { chronicleRandomBreakOutcome } from "../chronicle-random-break";
@@ -159,12 +160,21 @@ export function encounterAndSubroutineDetail(
   if (n("payOrEndRunSubroutinePayment") !== undefined) {
     if (!sourceId || b("endedRun") === undefined)
       throw new Error("chronicle_subroutine_payment_result_missing");
-    return say(
+    const paymentSource = d("sourceDefinitionId"), index = n("subroutineIndex");
+    const paymentSourceTitle = name(paymentSource);
+    if (!paymentSource || !paymentSourceTitle || index === undefined)
+      throw Error("chronicle_subroutine_payment_result_missing");
+    const result = say(
       b("endedRun") === true ? "modePaymentDeclined" : "modePaymentPaid",
-      { amount: n("payOrEndRunSubroutinePayment")! },
+      { amount: n("payOrEndRunSubroutinePayment")!,
+        source: `${paymentSourceTitle} (${t("effect.numberedSubroutineChip",{number:index+1})})` },
       undefined,
       "run",
     );
+    if (b("endedRun") === false)
+      result.title += subroutinePaymentFunding(facts.event,paymentSource,index,name,t);
+    return { ...result, cardDefinitionId:paymentSource, cardTitle:paymentSourceTitle,
+      chips:[paymentSourceTitle] };
   }
 }
 

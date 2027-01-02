@@ -415,11 +415,13 @@ export type PublicRunCreditPayment = {
 } & (
   | { purpose: "startTax"; causeDefinitionIds: CardDefinitionId[] }
   | {
-      purpose: "jackOut" | "encounterTax";
       runId: RunId;
       temporaryCredits: number;
       badPublicityCredits: number;
-    }
+    } & (
+      | { purpose: "jackOut" | "encounterTax" }
+      | { purpose: "subroutine"; sourceDefinitionId: CardDefinitionId; subroutineIndexes: number[] }
+    )
 );
 
 export type PublicCreditGainWindow = {
@@ -575,6 +577,8 @@ export type PublicEventPayload = Partial<AccessProgress> & {
   paymentSupport?: { gainEffectId: number; paidCredits: number };
   /** Payment order within this event, independent of the action's actor. */
   runCreditPayments?: PublicRunCreditPayment[];
+  /** Active run before a settled subroutine payment, even if the action ends it. */
+  subroutinePaymentRunId?: RunId;
   breakCostReceipt?: PublicBreakCostReceipt;
   /** Source of the optional no-click action spent on this run, even on an immediate end. */
   optionalBonusRunSourceDefinitionId?: CardDefinitionId;

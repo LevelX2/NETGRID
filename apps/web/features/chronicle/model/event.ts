@@ -1,3 +1,4 @@
+import { subroutinePaymentProblem } from "./run-credit-payment";
 import { publicCardTitle } from "../../cards/public-card-presentation";
 import { readRunRewind, runRewindPresentationMissing } from "./chronicle-run-rewind";
 import { hasRevealedStackInstallClaim, type ChoiceEvent } from "./resolved-choices";
@@ -24,6 +25,11 @@ export function formatChronicleEvent(
 ): ChronicleItem {
   const normalized = { ...context, translate: context.translate ?? germanChronicleTranslate };
   const t = normalized.translate;
+  if (subroutinePaymentProblem(event)) return {
+    id:String(event.eventId),category:"system",importance:"important",visibility:"redacted",
+    diagnostic:"subroutine-payment-invalid",hasProjectedOutcome:true,
+    title:t("panel.sequenceInvalid",{eventId:event.eventId}),chips:[],cardDetailLines:[],groupLabel:t("category.system"),
+  };
   if (
     breakCostReceiptProblem(event, {
       cardPresentationsById: normalized.cardPresentationsById,

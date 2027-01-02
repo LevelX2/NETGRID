@@ -519,10 +519,10 @@ export function spendRunnerRunCredits(
   breakerId?: CardInstanceId,
   legalAction?: LegalAction,
   // Capture the result independently of eligibility for payment support.
-  receipt?: {
-    action: LegalAction;
-    purpose: Exclude<PublicRunCreditPayment["purpose"], "startTax">;
-  },
+  receipt?: { action: LegalAction } & (
+    | { purpose: "jackOut" | "encounterTax" }
+    | Pick<Extract<PublicRunCreditPayment, { purpose: "subroutine" }>, "purpose" | "sourceDefinitionId" | "subroutineIndexes">
+  ),
 ): RunnerRunCreditSpendResult {
   if (!Number.isSafeInteger(amount) || amount < 0)
     throw new Error("runner_run_credit_amount_invalid");
@@ -646,7 +646,9 @@ export function spendRunnerRunCredits(
   spendRunnerPoolCredits(host.state, remaining);
   if (receipt)
     recordRunCreditPayment(receipt.action, {
-      purpose: receipt.purpose,
+      ...(receipt.purpose === "subroutine"
+        ? { purpose: receipt.purpose, sourceDefinitionId: receipt.sourceDefinitionId, subroutineIndexes: receipt.subroutineIndexes }
+        : { purpose: receipt.purpose }),
       runId: run.runId,
       amount,
       poolCredits: remaining,
@@ -898,6 +900,7 @@ export function payEncounterSubroutineRunCost(
   host: RunDurationPaymentHost,
   legalAction: LegalAction | undefined,
   expectedPayment: number,
+  binding?: Pick<Extract<PublicRunCreditPayment, { purpose: "subroutine" }>, "sourceDefinitionId" | "subroutineIndexes">,
 ): RunTaxPaymentResult {
   if (expectedPayment <= 0) return { handled: false, paid: false, amount: 0 };
   const declaredPayment = Math.max(
@@ -920,6 +923,7 @@ export function payEncounterSubroutineRunCost(
     expectedPayment,
     undefined,
     legalAction,
+    legalAction && binding ? { action: legalAction, purpose: "subroutine", ...binding } : undefined,
   );
   if (payment.handled && payment.paid === false)
     return {

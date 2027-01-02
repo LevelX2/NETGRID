@@ -188,6 +188,7 @@ export function preparePayOrEndRunSubroutinePayment(
     runDurationPaymentHost(host.state),
     legalAction,
     expectedPayOrEndRunPayment + expectedPayOrTrashProgramPayment,
+    { sourceDefinitionId: iceDefinition.id, subroutineIndexes: [...paidPayOrEndRunIndexes, ...paidPayOrTrashProgramIndexes].sort((a,b) => a-b) },
   );
   if (payment.handled && payment.paid === false)
     return {

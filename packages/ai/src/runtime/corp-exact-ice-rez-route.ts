@@ -689,6 +689,63 @@ function readCostlessImmediateCorpIceCreditGain(params: {
     : undefined;
 }
 
+/** Diagnose a declined paid rez whose current encounter has a fully bound,
+ * state-preserving free answer. This is not a second admission policy. */
+export function knownPaidRezFreePass(params: {
+  input: AiDecisionInput;
+  candidate: ActionSemanticCandidate;
+  sourceCard: VisibleCard;
+  targetServerId: string;
+}): boolean {
+  const { input, candidate, sourceCard, targetServerId } = params;
+  const run = input.playerView.run;
+  const server = input.playerView.servers.find((s) => s.id === targetServerId);
+  const post = sourceCard.effectivePostRezRunQuote;
+  const exchange = exactRezActionResourceExchangeQuote(
+    sourceCard,
+    candidate.actionId,
+  );
+  const cost = readExactInstalledCorpIceRezQuote(params);
+  if (
+    !cost ||
+    cost.totalRezCredits <= 0 ||
+    cost.quote.costKind !== "fixed" ||
+    run?.phase !== "approach_ice" ||
+    run.position?.kind !== "ice" ||
+    run.attackedServerId !== targetServerId ||
+    run.position.serverId !== targetServerId ||
+    server?.ice.length !== 1 ||
+    server.ice[run.position.iceIndex]?.instanceId !== sourceCard.instanceId ||
+    post?.complete !== true ||
+    post.context !== "installed_post_rez" ||
+    post.cardId !== sourceCard.instanceId ||
+    post.iceDefinitionId !== sourceCard.definitionId ||
+    post.targetServerId !== targetServerId ||
+    post.projectedServerId !== targetServerId ||
+    post.expiresAtStateVersion !== input.playerView.stateVersion ||
+    post.paidEncounterDefense ||
+    post.creditGainOnRez ||
+    exchange?.complete !== true ||
+    exchange.cardId !== sourceCard.instanceId ||
+    exchange.targetServerId !== targetServerId ||
+    exchange.projectedServerId !== targetServerId ||
+    exchange.expiresAtStateVersion !== input.playerView.stateVersion ||
+    exchange.runnerBreak?.requiredCredits !== 0 ||
+    exchange.runnerBreak.canPayFromCurrentCredits !== true ||
+    exchange.runnerBreak.consumedCards.length ||
+    exchange.runnerBreak.randomConsequences?.length
+  )
+    return false;
+  return (
+    noIndependentPassDefense(server) &&
+    hasFreePublicBreak(
+      sourceCard,
+      post.effectiveRunQuote,
+      input.playerView.opponent.rig ?? [],
+    )
+  );
+}
+
 function readKnownCurrentRunAccessPathTax(params: {
   input: AiDecisionInput;
   sourceCard: VisibleCard;

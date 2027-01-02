@@ -1391,7 +1391,13 @@ Zugriffsmöglichkeiten im aktuellen Zustand maßgeblich.
 Die [gemeinsame Rechnung](corp-decision-diagnostics.md#früher-fortbau-und-ice-nachschub)
 verwendet höchstens eine frühere Nutzung. Ein bereits bewertetes Projekt
 bleibt außen vor. Mehrere freie Forts liefern Alternativen für denselben
-Klick. Knappheit durch verbautes ICE entsteht beim Bau. Eine vorhandene
+Klick. Knappheit durch verbautes ICE entsteht beim Bau. Ist ausschließlich
+der Bedarf einer zweiten Agenda zu bewerten und kein ICE in HQ verblieben,
+besteht das relevante Ereignis aus zwei Agendaziehungen ohne Zurücklegen.
+Die [gemeinsame Knappheitsrechnung](../../../packages/ai/src/simulation/corp-fort-value.ts)
+benötigt dann keine Schätzung der Ersatz-ICE im Restbestand. Deren unbekannte
+Wirkung bleibt unbekannt; bei anderen Bedarfen oder gehaltenem ICE bleibt die
+vollständige Prüfung erforderlich. Eine vorhandene
 Gelegenheit kann erhalten bleiben, früher erreichbar werden oder entfallen.
 Die [Gegenproben](projekt-meister.md#fortbau-und-freie-fortsetzung-in-etappe-2)
 trennen diese Fälle vom fehlenden Nachweis.
@@ -3922,6 +3928,26 @@ ist keine gemeinsame Rez-Zusage; der Funded-Protection-Dienst für gleichzeitige
 Rez-Teilmengen übernimmt sie nicht. Die native Fortsetzungsregression prüft
 Ablehnen des äußeren Rez, Bewegung, tatsächlichen inneren Rez und Begegnung
 gegen die vorausgehende Quote sowie Run- und Outer-Drift durch das KI-DTO.
+
+Der gemeinsame Defense-Vergleich unterscheidet bei einem kostenpflichtigen
+Rez die belegte kostenlose Passage von einem unbekannten Ressourcentausch.
+Der Ablehnungsgrund `corp_ice_rez_known_paid_free_pass` setzt die aktuelle
+gebundene vollständige Rez- und Brecherquote, einen zustandserhaltenden
+kostenlosen Weg für sämtliche Routinen und keine unabhängige Schutz- oder
+Rez-Folge voraus. Dadurch wird kein zusätzlicher Plankopf zugelassen.
+
+Die [Zentralenallokation](../../../packages/ai/src/corp/defense/corp-central-defense-allocation.ts)
+verwendet bei Maestro zusätzlich die kleinste Punktesumme jedes möglichen
+Pakets aus der gewöhnlichen, aktuell quotierten Zahl unterschiedlicher
+Zugriffe auf einen bekannten Bestand. Eine garantiert terminale Stichprobe
+bei sicherem sichtbaren Zugriff hat Vorrang vor einem nur möglichen Treffer;
+ein tatsächlich gestoppter Zugriff erhält diesen Vorrang nicht. Optionale
+weitere Zugriffspfade vergrößern nicht die untere Grenze. Ist eine zusätzliche
+Root-Wirkung nicht Teil der ICE-Schutzrechnung, wird die neue Garantie nicht
+behauptet. Dies ist ein Nachweis für die zugängliche Punktemenge unter den quotierten Bedingungen,
+kein versprochener Steal oder Sieg. Nach jeder Hand- oder Brettänderung
+werden Bestand, Zugriff und Schutz neu bewertet. Oldboys bisherige
+Allokation bleibt unverändert.
 
 Bei terminalem aktuellem Zugriff vergleicht der Defense-Owner auch partielle
 Schutzwirkungen der heutigen Rez-Alternativen: zuerst die exakte

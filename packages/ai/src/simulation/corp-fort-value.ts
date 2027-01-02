@@ -94,6 +94,17 @@ export type ReserveDemand =
   | "second_agenda"
   | "covered";
 
+/** Two distinct draws both hit an agenda. Independent of unknown replacement
+ * ICE stock, when there is no held replacement. */
+export function missingSecondAgendaReserve(cards: number, agendas: number) {
+  if (
+    ![cards, agendas].every((n) => Number.isSafeInteger(n) && n >= 0) ||
+    agendas > cards
+  )
+    throw Error("corp_fort:inventory");
+  return cards < 2 ? null : (agendas * (agendas - 1)) / (cards * (cards - 1));
+}
+
 // The draws that bring another agenda cannot also be replacement ICE.
 // Count the joint event without replacement, not a product of marginals.
 export function missingReserve(
@@ -115,7 +126,8 @@ export function missingReserve(
   const misses = cards - spares;
   const other = misses - agendas;
   const pairs = cards * (cards - 1);
-  if (demand === "second_agenda") return (agendas * (agendas - 1)) / pairs;
+  if (demand === "second_agenda")
+    return missingSecondAgendaReserve(cards, agendas);
   if (demand === "next_agenda")
     return (misses * (misses - 1) - other * (other - 1)) / pairs;
   return (misses * (misses - 1)) / pairs;

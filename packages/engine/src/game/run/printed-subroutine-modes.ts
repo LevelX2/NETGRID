@@ -391,6 +391,7 @@ export function resolvePrintedSubroutineChoice(
         effect.amount!,
         undefined,
         action,
+        { action, purpose: "subroutine", sourceDefinitionId: receipt.sourceDefinitionId, subroutineIndexes: [receipt.subroutineIndex] },
       );
       if (payment.handled && payment.paid === false) return;
       delete state.pendingChoice;
