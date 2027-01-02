@@ -1869,19 +1869,20 @@ Sprachfälle (DE/EN/FR) bestanden bei Dot und lokal in beiden Detailstufen.
 Die unabhängige Abnahme umfasst statisches Markup und Delta-Anwendung.
 Browser und Socket bleiben offen. Der Produktcode ist unverändert.
 
-**CHR-05b.2 · Private HQ-Teilmengen und Transport.** Dieselbe native
-Sechserhand führt über zwei verschiedene geordnete Fünferauswahlen zur
-identischen öffentlichen Chronik; die vorherige Installation bleibt
-Cursor-Anker. Die drei Übergänge je Variante und Spielseite liefern nach
-JSON-Übertragung sowohl mit dem Chronikdelta als auch mit View-Delta V1
-den frischen autorisierten Vollstand. Nur beim Wechsel der zuständigen
-Seite wird das passende private Angebot gesetzt und danach entfernt.
-Gespeicherte offene und abgeschlossene Stände sowie beide eigenen Replays
-stimmen; die Beobachtersicht bleibt separat. Die öffentlichen Quittungen
-und ihre einmalige Aktionsmarke enthalten keine ausgewählten HQ-Identitäten
-oder Reihenfolge. Drei gezielte Sprachfälle mit beiden Detailstufen bei Dot
-grün, lokale Codex-Abnahme offen. Statisches Panel, kein Browser-/Socket-Test;
-Produktcode unverändert.
+**CHR-05b.2 · Private HQ-Teilmengen und Transport.** Aus derselben
+Sechserhand wählt die Korp zweimal in getrennten Verläufen je fünf Karten.
+Die beiden Auswahlen unterscheiden sich. Die öffentliche Chronik bleibt für
+jede Perspektive gleich. Nur die Korp erhält die Auswahl, nur der Runner
+die anschließende private Ansicht. Nach Bestätigung endet das Angebot.
+
+Die Installation vor der Aktivierung liefert den Startpunkt für die Deltas.
+Bei allen drei Übergängen je Variante und Spielseite ergeben Chronikdelta
+und View-Delta V1 nach JSON-Übertragung den jeweiligen Vollstand. Der
+Wiedereinstieg aus gespeicherten JSON-Daten und beide Replays bestätigen
+die Sichtgrenzen. Die Aktivierung trägt genau eine Aktionsmarke.
+Alle drei gezielten Sprachfälle (DE/EN/FR) bestanden bei Dot und lokal in
+beiden Detailstufen. Die unabhängige Abnahme umfasst statisches Markup.
+Browser, Socket und Datenbank bleiben offen. Der Produktcode ist unverändert.
 
 ## Herkunft des Piloten und Abgleich
 
