@@ -2073,6 +2073,14 @@ Zugriff erhält kein zweites konkurrierendes Fenster für sein Stehl-Ergebnis.
 Bestätigungspflichtige Stufen halten lokales KI-Pacing an. Bereits eintreffende
 Serverereignisse werden geordnet gepuffert; der Serverzustand bleibt autoritativ.
 
+Bei *Personalabbau* öffnet erst das [bestätigte Ergebnis der HQ-Auswahl](../engine/public-event-payload-architecture.md#auswahlbeginn-und-effektergebnis)
+die Ansicht „HQ-Agenden vorgezeigt“. Sie zeigt jede öffentlich vorgezeigte
+Agenda einzeln, auch mehrere Exemplare derselben Karte. Bei leerer Auswahl
+bleibt das Fenster geschlossen. Solange der Runner die vorgezeigten
+HQ-Agenden ansieht, wartet der Webclient mit dem nächsten automatischen
+Bot-Schritt. „Ansehen beenden“ bestätigt die Ansicht lokal. Die Wertung,
+die Credits und das Mischen in F&E sind zu diesem Zeitpunkt bereits erfolgt.
+
 Auf schmalen Bildschirmen bleibt der Schließen-Knopf neben der Überschrift.
 Kartenbreite, Ereignissymbol und Abstände sind kompakter; die Kartenbreite
 berücksichtigt die dynamische Viewporthöhe. Der Dialog wahrt die Safe Areas,

@@ -5,6 +5,7 @@ import type { ApiSidePayload, CardDefinitionId, PublicGameEvent } from "@netgrid
 import { IntlProvider } from "use-intl/react";
 import { createTranslator } from "use-intl";
 import { describe, expect, it, vi } from "vitest";
+import { markupElementTexts } from "../../test-utils/markup";
 import type { AppLocale } from "../../i18n/locale";
 import de from "../../messages/de.json";
 import en from "../../messages/en.json";
@@ -48,6 +49,9 @@ const view = getPlayerView(
 const noop = () => undefined;
 // Distinct FR source titles exercise the binding even for cards without a FR printing.
 const titles = {
+  406: { de: "Personalabbau", en: "Corporate Downsizing", fr: "Dégraissage de la Corpo" },
+  426: { de: "Projekt Babylon", en: "Project Babylon", fr: "Projet Babylone" },
+  66: { de: "Projekt Zürich", en: "Project Zurich", fr: "Projet Zurich" },
   310: { de: "Lucidrin", en: "Lucidrine", fr: "Lucidrine stimulante" },
   1101: { de: "Geständnis", en: "Confession", fr: "Aveu" },
   1197: { de: "Aufputschmittel", en: "Booster", fr: "Stimulant" },
@@ -251,6 +255,58 @@ it.each(["accessFlatline", "repaymentFlatline"] as const)(
     }
   },
 );
+
+it("keeps every agenda shown by Corporate Downsizing visible to the Runner until confirmation", () => {
+  const scored = event(53, {
+    actor: "corp", actionType: "score_agenda", cardDefinitionId: 406,
+    hiddenZoneAction: "scored_agenda_hq_agenda_shuffle_credits_choice",
+  });
+  const result = {
+    actor: "corp", actionType: "resolve_choice",
+    hiddenZoneAction: "scored_agenda_hq_agenda_shuffle_credits",
+    sourceDefinitionId: 406, sourceTitle: titles[406].en,
+  };
+  const shown = event(54, {
+    ...result, publicRevealKind: "reveal", publicRevealDefinitionIds: "426,426,66",
+    publicRevealTitles: "Project Babylon||Project Babylon||Project Zurich",
+    shownCount: 3, combinedAgendaPoints: 4, gainedCredits: 8, shuffledIntoRndCount: 3,
+  });
+  const empty = event(54, { ...result, shownCount: 0, shuffledIntoRndCount: 0 });
+  const later = event(55, { actor: "corp", actionType: "gain_credit" });
+  function Probe({ events, locale }: { events: PublicGameEvent[]; locale: AppLocale }) {
+    const model = useMatchPresentation({
+      payload: {
+        matchStatus: "active", matchId: "downsizing", matchVersion: events.at(-1)!.eventId,
+        side: "runner", isPublic: false, opponentStatus: { side: "corp", connected: true },
+        playerView: buildMatchPlayerOffer({ ...view, publicEvents: events }),
+      },
+      locale, activeMatchIsGame: true, catalogDetailsById: {},
+      pendingAccessContinuationRef: { current: null },
+    });
+    expect(model.interactionPresentationBlocked).toBe(model.showAccessReveal);
+    return model.showAccessReveal ? accessNode(model.accessReveal!) : null;
+  }
+  vi.stubGlobal("window", { localStorage: { getItem: () => null } });
+  try {
+    for (const locale of ["de", "en", "fr"] as const) {
+      const render = (...events: PublicGameEvent[]) =>
+        renderWindow(<Probe events={events} locale={locale} />, locale, locale);
+      expect(render(scored)).toBe("");
+      expect(render(scored, empty)).toBe("");
+      const markup = render(scored, shown, later);
+      expect(markup).toContain(titles[406][locale]);
+      expect(markup).toContain(messages[locale].Actions.access.review.finishViewing);
+      const captions = markupElementTexts(markup, "div", {
+        name: "class", value: "exposeReviewCardText",
+      });
+      expect(captions).toEqual([
+        titles[426][locale], titles[426][locale], titles[66][locale],
+      ]);
+    }
+  } finally {
+    vi.unstubAllGlobals();
+  }
+});
 
 describe("event-window card names follow the card language", () => {
   for (const locale of ["de", "en", "fr"] as const) {

@@ -728,6 +728,7 @@ function isCorpHqAgendaRevealCandidateEvent(event: PublicGameEvent): boolean {
   const payload = event.publicPayload;
   if (payload.actionType !== "resolve_choice") return false;
   if (
+    payload.hiddenZoneAction !== "scored_agenda_hq_agenda_shuffle_credits" &&
     payload.hiddenZoneAction !== "corp_hq_agenda_reveal" &&
     payload.hiddenZoneAction !==
       "v1917_corporate_negotiating_center_hq_agenda_reveal"

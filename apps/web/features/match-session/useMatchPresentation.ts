@@ -363,6 +363,9 @@ export function useMatchPresentation({
       : null;
   const interactionPresentationBlocked =
     outermostIceReviewOpen ||
+    (showAccessReveal &&
+      accessReveal?.kind === "hq_agenda_reveal" &&
+      accessReveal.viewerSide === "runner") ||
     interactionPresentationBlocksAi({
       damageOpen: Boolean(currentDamageImpact),
       accessOutcomeOpen: accessOutcomeAwaitingConfirmation,
