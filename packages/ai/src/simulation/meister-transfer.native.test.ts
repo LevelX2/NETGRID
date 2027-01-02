@@ -313,22 +313,11 @@ it.each([3, 4, 5])(
         (o) => o.score?.phase === "install_agenda",
       ),
     ).toBe(true);
-    if (requirement === 3) {
-      expect(free.state.corp.credits).toBe(7);
-      expect(
-        free.state.corp.hq.some(
-          (id) => free.state.cardInstances[id]?.definitionId === agenda,
-        ),
-      ).toBe(true);
-    } else {
-      expect(
-        free.state.corp.servers
-          .find((s) => s.id === "r1")
-          ?.root.some(
-            (id) => free.state.cardInstances[id]?.definitionId === agenda,
-          ),
-      ).toBe(true);
-    }
+    expect(free.summary.choice).toBe(move.actionId);
+    expect(free.state.corp.credits).toBe(installed.corp.credits);
+    expect(free.state.corp.servers.find((s) => s.id === "r1")!.root).toContain(
+      move.source,
+    );
     // Native next-turn counterpart: both branches see the same mandatory
     // draw after a declared Runner pass. Record legal timing only; neither
     // assumes that the opponent will give this free window in a real match.

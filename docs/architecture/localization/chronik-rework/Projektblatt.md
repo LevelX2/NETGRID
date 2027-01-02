@@ -41,15 +41,25 @@ Journal bleibt vollständig; es wird nicht durch die sichtbare Chronik ersetzt.
 | Gesamtgoal | Das persistente Gesamtgoal wurde vom Nutzer gelöscht. Die weitere Umsetzung erfolgt über den ausdrücklich neu beauftragten Dot-Paketzyklus; kein paralleles lokales Umsetzungsgoal |
 | Gesonderter Paketzyklus | Wiederaufnahme über den bestehenden 30-Minuten-Zyklus. Genau eine P2-Einheit für Dot, lokale Gegenprüfung und Rückintegration durch Codex. [Kernziel und Reihenfolge](#vorrang-für-gemeinsame-ergebnisbausteine-und-rückbau) führen vor dem weiteren Familienausbau. |
 | Letzte vollständig abgenommene sichtbare Chronikfunktion | CHR-06b.16 A: atomare öffentliche Heap→Rig-Installation im bestehenden direkten Installationsbeleg. Tatsächliche Quell-RFG, Aktivierung, Installationszahlung einschließlich Null, Host- und Zielplatzierung stehen einmal im gemeinsamen Ergebnislistenpfad; unabhängige Folgen bleiben erhalten. Drei Produktreviews und Paketabschluss unabhängig bestanden. Nach den aktuellen main-Abgleichen dieselben 40 Native-/Shared- und 41 Webfälle erneut grün; strikte 17/12 Einstiege mit 2462/2739 Dateien ohne Diagnose. [Nachweise und Grenzen](Messung.md). |
-| Aktuelles Arbeitspaket | [CHR-05a.5b](https://chatgpt.com/space/page_ab7e56bef9548191ae872f34370a101e) ist unabhängig abgenommen. Fünf Stellen nutzen dieselbe Registrierung lokaler Ergebnislisten. Die Diagnose verwendet die bereits geprüften Belege. Zwei ICE derselben Definition bleiben nach Ort unterscheidbar. CHR-05a.5c soll die mehrfachen Prüfungen derselben Suchöffnung und die wiederholte Bereinigung bereits erklärter Folgen zusammenführen. |
-| Produktumfang | Die unabhängige Architekturprüfung bestätigt den Rückbau um 38 Produktzeilen gegenüber `f8ee04e396`. Seit `ae5d873` sind Modell und Panel zusammen drei Zeilen und 5.591 Bytes kleiner. Das Modell hat 28.305 Zeilen in 138 Dateien, das Panel 1.034 Zeilen. Der Rückbau bleibt bis zur Prüfung des Suchpfads und der abschließenden Gegenprobe offen. [Messung](Messung.md). |
+| Aktuelles Arbeitspaket | [CHR-05a.6](https://chatgpt.com/space/page_84f69e795e8881918dfb9d452c14951b) ist unabhängig abgenommen. Archiv-Rücknahme und temporäre Programminstallation bereinigen ihre Anzeigefelder gemeinsam. CHR-04a.12.5 schließt als Nächstes den gemeinsamen Einzug für Subroutinen und die einzelne Zahlung nach einer Moduswahl an den bestehenden Beleg für Run-Zahlungen an. |
+| Produktumfang | Das Modell umfasst 28.286 Zeilen in 138 Dateien, das Panel 1.034 Zeilen. Zusammen sind das seit `ae5d873` 22 Zeilen und 5.963 Bytes weniger. Das Modell liegt noch 2.609 Zeilen über der ursprünglichen Basis. [Messung](Messung.md). |
 | Gesamtabdeckung | Offen; zusätzliche Familien, Pilot-Gesamtabnahmen, Bediennachweise, Modusrückbau und Abschlussaudit dürfen nicht aus Einzelpaketen abgeleitet werden |
 
 
-**Wie generisch ist die Chronik?** Die Gruppierung ist wiederverwendbar.
-Nach der Regelauflösung hängt die Ausgabe noch zu oft am gesamten Ablauf.
-Bei einer neuen Kombination bekannter Ergebnisse ist deshalb weiterhin
-mit Änderungen an mehreren zentralen Stellen zu rechnen.
+**Wie generisch ist die Chronik?** Die Gruppierung und mehrere sichtbare
+Ergebnisse sind wiederverwendbar. Drei Installationspfade teilen die
+Preisausgabe, Stack und Heap die Zielausgabe. Fünf Stellen greifen auf
+dieselbe Registrierung lokaler Ergebnisse zu. Sechs Stellen verwenden
+dieselbe Bereinigung wertgleicher Anzeigekopien. Zwei weitere Pfade teilen
+sich die vollständige Bereinigung eigener Felder. Suchbelege und
+Stack-Belege werden im jeweiligen Kontext gemeinsam ausgewertet.
+Die reguläre unabhängige Prüfung bestätigt diesen Rückbau. Neue
+Kombinationen bekannter Folgen müssen weiterhin ohne zusätzlichen
+Karten- oder Ablaufzweig auskommen. Die vollständige Abdeckung bleibt
+offen.
+
+**Ausgangsbefund vor dem Rückbau bei `ae5d873`.** Die folgenden Zahlen
+und Wiederholungen beschreiben den damaligen Stand.
 
 Die statische Gegenprüfung von `ae5d873` erfasst Quellkarten anhand der
 Effektarten in 1.014 CardSpec-Dateien und der zugehörigen Ausführungspfade.

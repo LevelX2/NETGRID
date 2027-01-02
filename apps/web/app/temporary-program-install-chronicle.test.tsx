@@ -92,6 +92,21 @@ it.each(['de','en','fr'] as const)('temporary program: bad primary, independentl
   const effects=[0,1].map(effectId=>({effectId,kind:'add_hosted_credits' as const,side:'runner' as const,visibility:'public' as const,sourceDefinitionId:223,amount:3,reason:'synthetic independent'}));const valid=mutate(final,{resolvedEffects:effects}),damaged=mutate(final,{chronicleParts:[],resolvedEffects:effects});const effectTitle=locale==='de'?'3 Credits auf '+u.card(223)+' gelegt.':locale==='en'?'Added 3 credits to '+u.card(223)+'.':'3 crédits placés sur '+u.card(223)+'.';
   for(const [input,event,suppressed] of [[[opening,selection,memory,valid],valid,true],[[damaged],damaged,false]] as const){const p=chronicleSequencePresentation(input,u.cards,locale).present(event);expect(p.publicPayload.resolvedEffects).toEqual(effects);expect(formatChronicleEffectItems(p,side,u.cards,u.t,{eventItemSuppressed:suppressed,omitTurnActorPrefix:true}).map(item=>({title:item.title,cardDefinitionId:item.cardDefinitionId}))).toEqual([0,1].map(()=>({title:effectTitle,cardDefinitionId:223})));}
   broken(damaged,['invalid_part'],local,[effectTitle,effectTitle,choiceHead]);u.structured([opening,selection,memory,valid],[{title:u.head,rows:full,ordinal:1}]);u.panel([opening,selection,memory,valid],side,full,[effectTitle,effectTitle,u.head],[1]);
+  // Controlled damage to the real install's reveal mirrors. The independent
+  // MU receipt and both equal effects survive; no unproved install remains.
+  const mirrors=mutate(valid,{targets:{...valid.publicPayload.targets,publicRevealDefinitionId:1033},
+    amounts:{...valid.publicPayload.amounts,publicRevealDefinitionId:596}});
+  const untouched=structuredClone(mirrors);
+  const presented=chronicleSequencePresentation([mirrors],u.cards,locale).present(mirrors);
+  expect(presented.publicPayload).not.toHaveProperty('publicRevealDefinitionId');
+  expect(presented.publicPayload.targets).not.toHaveProperty('publicRevealDefinitionId');
+  expect(presented.publicPayload.amounts).not.toHaveProperty('publicRevealDefinitionId');
+  expect(presented.publicPayload.resolvedEffects).toEqual(effects);
+  expect(formatChronicleEffectItems(presented,side,u.cards,u.t,{eventItemSuppressed:false,omitTurnActorPrefix:true}).map(item=>({title:item.title,cardDefinitionId:item.cardDefinitionId}))).toEqual([0,1].map(()=>({title:effectTitle,cardDefinitionId:223})));
+  broken(mirrors,['invalid_receipt'],[local[0]!],[effectTitle,effectTitle,choiceHead]);
+  expect(publicChronicleCardDefinitionIds(mirrors)).not.toContain(1033);
+  expect(publicChronicleCardDefinitionIds(mirrors)).not.toContain(596);
+  expect(mirrors).toEqual(untouched);
  }
 },60_000);
 

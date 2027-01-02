@@ -251,6 +251,20 @@ it.each(locales)("Archives→HQ: scoped invalid aliases, mirrors, local facts, i
    expect(chronicleSequencePresentation([opening,valid],u.cards,locale).present(valid).publicPayload.resolvedEffects).toEqual(effects);
    u.structured([opening,valid],[{title:head,rows:full,badge:action}]);u.panel([opening,valid],full,[effectTitle,effectTitle,head],[action]);
    u.structured([bad],[],badDiag);u.panel([bad],local,[effectTitle,effectTitle,choice],[],badDiag);
+   // Controlled damage: conflicting nested aliases of one owned field must
+   // neither displace the real movement nor merge independent equal effects.
+   const mirrors=mutate(valid,{targets:{...valid.publicPayload.targets,publicRevealDefinitionId:1033},
+     amounts:{...valid.publicPayload.amounts,publicRevealDefinitionId:596}});
+   const untouched=structuredClone(mirrors);
+   const displayed=chronicleSequencePresentation([mirrors],u.cards,locale).present(mirrors).publicPayload;
+   expect(displayed).not.toHaveProperty("publicRevealDefinitionId");
+   expect(displayed.targets).not.toHaveProperty("publicRevealDefinitionId");
+   expect(displayed.amounts).not.toHaveProperty("publicRevealDefinitionId");
+   expect(displayed.resolvedEffects).toEqual(effects);
+   broken(mirrors,local,[effectTitle,effectTitle,choice]);
+   expect(publicChronicleCardDefinitionIds(mirrors)).not.toContain(1033);
+   expect(publicChronicleCardDefinitionIds(mirrors)).not.toContain(596);
+   expect(mirrors).toEqual(untouched);
   }
  }
 },60_000);

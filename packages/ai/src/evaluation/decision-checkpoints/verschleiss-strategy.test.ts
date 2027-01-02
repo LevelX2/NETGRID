@@ -188,7 +188,8 @@ it.each([697, 705])(
       if (
         !projection.complete ||
         !projection.runnerWindow.complete ||
-        projection.runnerWindow.additionalActions !== 2
+        projection.runnerWindow.additionalActions !== 2 ||
+        !("equivalentNonAgendaDiscards" in projection.runnerWindow)
       )
         throw Error("missing discard proof");
       expect(projection.runnerWindow.equivalentNonAgendaDiscards).toEqual(

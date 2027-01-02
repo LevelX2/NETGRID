@@ -1,6 +1,14 @@
-import { getPlayerView, hashState, replayEvents } from "@netgrid/engine";
+import { buildMatchPlayerOffer, getPlayerView, hashState, isHiddenInfoBarrierEvent, replayEvents } from "@netgrid/engine";
 import { listPublicCardViews } from "@netgrid/cards/server";
-import type { PublicGameEvent } from "@netgrid/shared";
+import { applyMatchChronicleDelta, applyMatchViewDeltaV1, buildMatchChronicleDelta, buildMatchViewDeltaV1, DISCARD_PRICE_HQ_SELECT, DISCARD_PRICE_HQ_VIEW, matchChronicleCursor, type GameState, type PublicGameEvent, type Side } from "@netgrid/shared";
+import { buildSidePayload, visibleEventTail } from "../../server/src/multiplayer-payload";
+import { projectEngineEventToServerRecord, projectReplayEventsForPerspective } from "../../server/src/event-projection";
+import { advancePublicEventHistory, initialPublicEventHistory } from "../../server/src/public-event-history";
+import { spectatorEvent } from "../../server/src/spectator-view";
+import type { StoredMatch } from "../../server/src/multiplayer";
+import { createTranslator } from "use-intl/core";
+import { accessibleCreditText, markupAttributes } from "../test-utils/markup";
+import type { ChronicleTranslate } from "./chronicle";
 import { toPublicEvent } from "../../../packages/engine/src/game/view/public-event-view";
 import { renderToStaticMarkup } from "react-dom/server";
 import { IntlProvider } from "use-intl/react";
@@ -325,3 +333,227 @@ it.each([
     }
   },
 );
+
+it.each(["de", "en", "fr"] as const)("keeps private HQ subsets isolated across deltas and rejoin in %s", locale => {
+  const targetCards = [493, 432, 102, 493, 493, 493];
+  const f = angelGibsonFixture({ seed: "angel-hq-delta-twins", targetCards });
+  const price = f.hand[1]!;
+  const base = f.before;
+  const install = base.eventLog.at(-1)!;
+  expect(install.publicPayload.actionType ?? install.type).toBe("install_card");
+  expect(install.publicPayload.actionCostClicks).toBe(1);
+  const choosing = apply(base, "runner", a => a.payload?.runnerDiscardPriceInspectionTarget === price.id);
+  expect(choosing.eventLog.at(-1)!.publicPayload.actionCostClicks).toBe(1);
+  const installOrdinal = install.publicPayload.turnActionOrdinalStart;
+  if (typeof installOrdinal !== "number") throw Error("Missing installation ordinal");
+  expect(choosing.eventLog.at(-1)!.publicPayload.turnActionOrdinalStart).toBe(installOrdinal + 1);
+  expect(choosing.pendingChoice?.source).toBe(DISCARD_PRICE_HQ_SELECT);
+  const expectedOptions = choosing.pendingChoice!.options;
+  expect(expectedOptions.map(o => o.value)).toEqual(f.targetIds);
+  const variants = [1, 2].map(omittedIndex => {
+    const selected = expectedOptions.filter((_, index) => index !== omittedIndex);
+    const shown = applyChoices(choosing, "corp", selected.map(o => o.id));
+    const done = applyChoices(shown, "runner", ["done"]);
+    return { states: [base, choosing, shown, done], definitions: targetCards.filter((_, index) => index !== omittedIndex), done };
+  });
+  const project = (event: GameState["eventLog"][number]) => projectEngineEventToServerRecord(base.matchId, event, isHiddenInfoBarrierEvent(event), 0);
+  const storedEvents = (state: GameState) => {
+    let history = initialPublicEventHistory();
+    return state.eventLog.map(event => {
+      const record = project(event);
+      const next = advancePublicEventHistory(history, record.publicPayload);
+      history = next.after;
+      return { ...record, history: next.stored };
+    });
+  };
+  const now = "2027-01-02T00:00:00Z";
+  const metadata = (side: Side) => ({ side, identityCardId: side === "runner" ? 587 : 3, deckName: `${side} fixture`, cardPoolSnapshotId: "test", formatProfileId: "test", deckHash: `${side}-fixture` });
+  const record = (gameState: GameState, eventLog: StoredMatch["eventLog"]): StoredMatch => ({
+    match: { matchId: base.matchId, status: "active", mode: "human_vs_human", matchVersion: gameState.stateVersion, isPublic: true, baseline: base.baseline,
+      settings: { rulesFormatId: "unlimited", agendaPointsToWin: 7, matchFormat: "single_game" },
+      deckSetup: { runnerSnapshotId: "runner-fixture", corpSnapshotId: "corp-fixture", runner: metadata("runner"), corp: metadata("corp") }, createdAt: now, updatedAt: now },
+    gameState, eventLog, sessions: [], tokens: [], actionReceipts: [], undoSnapshots: [], stateSnapshots: [],
+  });
+  const deps = { isAiSide: () => false, safeDisplayNameFor: () => undefined, aiTurnPresentationFor: () => undefined, resultSummaryFor: () => undefined, retentionProtectionPayload: { retentionProtected: false } };
+  const wire = <T,>(value: T): T => JSON.parse(JSON.stringify(value)) as T;
+  const full = (r: StoredMatch, side: Side) => {
+    const payload = buildSidePayload(r, side, deps);
+    return wire({ ...payload, playerView: buildMatchPlayerOffer(payload.playerView) });
+  };
+  const assertNoPhysicalHq = (value: unknown) => {
+    const json = JSON.stringify(value);
+    for (const id of f.targetIds) expect(json).not.toContain(id);
+  };
+  const eventValues = (value: unknown): unknown[] => value !== null && typeof value === "object" ? Object.values(value).flatMap(eventValues) : [value];
+  const viewers = ["corp", "runner", "observer"] as const;
+  const projected = variants.map(({ states, definitions, done }) => {
+    const records = states.map(s => record(s, storedEvents(s)));
+    const receipts = states.map((state, index) => {
+      expect(state.corp.hq).toEqual(f.targetIds);
+      expect(state.runner.clicks).toBe(base.runner.clicks - (index ? 1 : 0));
+      expect(state.runner.credits).toBe(base.runner.credits);
+      expect(state.runner.grip).toEqual(index ? base.runner.grip.filter(id => id !== price.id) : base.runner.grip);
+      expect(state.runner.heap.filter(id => id === price.id)).toHaveLength(index ? 1 : 0);
+      expect(state.eventLog).toHaveLength(base.eventLog.length + index);
+      const r = records[index]!;
+      const observer = visibleEventTail(r, spectatorEvent);
+      assertNoPhysicalHq(observer);
+      return { observer, corp: full(r, "corp"), runner: full(r, "runner") };
+    });
+    for (const side of ["corp", "runner"] as const) {
+      for (let index = 0; index < states.length; index++) {
+        const next = receipts[index]![side];
+        const choice = next.playerView.pendingChoice;
+        if (side === "corp") {
+          expect(next.playerView.own.gripOrHq.map(c => c.definitionId)).toEqual(targetCards);
+          expect(next.playerView.own.gripOrHq.map(c => c.instanceId)).toEqual(f.targetIds);
+        }
+        if (side === "corp" && index === 1) {
+          expect(choice).toMatchObject({ source: DISCARD_PRICE_HQ_SELECT, minSelections: 5, maxSelections: 5 });
+          expect(choice!.options).toHaveLength(6);
+          expect(choice!.options.map(o => o.card?.definitionId)).toEqual(targetCards);
+        } else if (side === "runner" && index === 2) {
+          expect(choice?.source).toBe(DISCARD_PRICE_HQ_VIEW);
+          expect(choice!.options.flatMap(o => o.card ? [o.card.definitionId] : [])).toEqual(definitions);
+          expect(choice!.options.filter(o => o.card).every(o => o.selectable === false)).toBe(true);
+          expect(choice!.options.filter(o => o.selectable !== false)).toHaveLength(1);
+        } else expect(choice).toBeUndefined();
+        if (side === "runner") assertNoPhysicalHq(next);
+        if (index === 0) {
+          const cursor = matchChronicleCursor(next);
+          expect(cursor?.eventId).toBe(base.eventLog.at(-1)!.eventId);
+          continue;
+        }
+        const before = receipts[index - 1]![side];
+        const cursor = matchChronicleCursor(before);
+        expect(cursor).toBeDefined();
+        const delta = buildMatchChronicleDelta(cursor!, next);
+        expect(delta).toBeDefined();
+        expect(delta!.chronicle.event.eventId).toBe(states[index]!.eventLog.at(-1)!.eventId);
+        expect(applyMatchChronicleDelta(wire(before), wire(delta!))).toEqual(next);
+        const v1 = buildMatchViewDeltaV1(before, delta!);
+        expect(v1).toBeDefined();
+        const sentV1 = wire(v1!);
+        expect(applyMatchViewDeltaV1(wire(before), sentV1)).toEqual(next);
+        const sets = sentV1.payload.viewFields.set?.filter(([key]) => key === "pendingChoice") ?? [];
+        const removes = sentV1.payload.viewFields.remove?.filter(key => key === "pendingChoice") ?? [];
+        expect(sets).toEqual(choice ? [["pendingChoice", choice]] : []);
+        expect(removes).toEqual(!choice && before.playerView.pendingChoice ? ["pendingChoice"] : []);
+        if (side === "runner") { assertNoPhysicalHq(delta); assertNoPhysicalHq(sentV1); }
+        const saved = wire(records[index]!);
+        expect(full(saved, side)).toEqual(next);
+        expect(visibleEventTail(saved, spectatorEvent)).toEqual(receipts[index]!.observer);
+      }
+    }
+    const replay = replayEvents(base, done.eventLog.slice(base.eventLog.length));
+    expect(replay.ok).toBe(true);
+    expect(replay.actualFinalStateHash).toBe(hashState(done));
+    const replayState = { ...replay.state, eventLog: [...base.eventLog.slice(0, -1), ...replay.state.eventLog] };
+    const replayRecord = record(replayState, storedEvents(replayState));
+    return receipts.map((receipt, index) => viewers.map(side => {
+      const publicEvents = side === "observer" ? receipt.observer : receipt[side].playerView.publicEvents;
+      const replayEventsForSide = visibleEventTail({ eventLog: replayRecord.eventLog.slice(0, states[index]!.eventLog.length) }, (event, stored) => side === "observer" ? spectatorEvent(event) : projectReplayEventsForPerspective([stored], side, replayState)[0]!);
+      expect(replayEventsForSide).toEqual(publicEvents);
+      const publicReceipts = index ? publicEvents.slice(-index) : [];
+      assertNoPhysicalHq(publicReceipts);
+      for (const id of new Set(targetCards)) expect(eventValues(publicReceipts.map(e => e.publicPayload))).not.toContain(id);
+      expect(publicReceipts.map(e => e.publicPayload.discardPriceHqStage)).toEqual(["choose", "shown", "done"].slice(0, index));
+      for (const event of publicReceipts) expect(event.publicPayload).toMatchObject({ discardPriceHqSource: angelGibsonId, discardPriceHqPaidDefinitionId: price.definitionId, discardPriceHqValue: 5, discardPriceHqCount: 5 });
+      return { publicEvents, publicReceipts };
+    }));
+  });
+  expect(variants[0]!.definitions).not.toEqual(variants[1]!.definitions);
+  expect(projected[0]).toEqual(projected[1]);
+  const cards = Object.fromEntries(listPublicCardViews().map(c => [c.cardDefinitionId, { ...c, title: c.localizations?.[locale]?.title ?? c.title }]));
+  const messages = { de, en, fr }[locale];
+  const t = createTranslator({ locale, messages, namespace: "Chronicle", onError: e => { throw e; } }) as unknown as ChronicleTranslate;
+  const source = cards[angelGibsonId]!.title, discard = cards[price.definitionId]!.title;
+  const ordinal = choosing.eventLog.at(-1)!.publicPayload.turnActionOrdinalStart;
+  if (typeof ordinal !== "number") throw Error("Missing activation ordinal");
+  const badge = t("actionUse.single", { start: ordinal });
+  const render = (events: PublicGameEvent[], side: typeof viewers[number], mode: "simple" | "full") => renderToStaticMarkup(
+    <IntlProvider locale={locale} messages={messages} timeZone="UTC"><ChroniclePanel events={events} side={side} cardDetailsById={{}} cardPresentationsById={cards} displayMode="text-card" detailMode={mode} cardLanguage={locale} onFocusCard={() => {}} /></IntlProvider>,
+  );
+  for (const [index, bySide] of projected[0]!.entries()) {
+    if (!index) continue;
+    for (const [viewer, side] of viewers.entries()) for (const mode of ["simple", "full"] as const) {
+      // The public inputs for both native variants were compared in full above.
+      const events = bySide[viewer]!.publicReceipts;
+      const html = render(events, side, mode);
+      const text = accessibleCreditText(html);
+      const args = { source, discard, price: 5, count: 5 };
+      const opening = t("details.paidHqReviewChoose", args);
+      const shown = t("details.paidHqReviewShown", { source, count: 5 });
+      const done = t("details.paidHqReviewDone", args);
+      expect(text.split(index === 3 ? done : opening)).toHaveLength(2);
+      expect(text.split(shown)).toHaveLength(index === 2 ? 2 : 1);
+      if (index < 3) expect(text).not.toContain(done); else expect(text).not.toContain(opening);
+      const uses = chronicleEventProjectionPlan(events).actionUseByEventId;
+      expect(Object.keys(uses).map(Number)).toEqual([events[index === 3 ? 2 : 0]!.eventId]);
+      expect(Object.values(uses)[0]).toMatchObject({ clicks: 1 });
+      expect(markupAttributes(html, "span", "aria-label").filter(label => label === badge)).toHaveLength(1);
+      assertNoPhysicalHq(html);
+      for (const id of new Set(targetCards)) expect(text).not.toContain(cards[id]!.title);
+    }
+  }
+});
+
+it.each(["de", "en", "fr"] as const)("respects the visible HQ plan with wider turn context in %s", locale => {
+  const f = angelGibsonFixture({ targetCards: [493, 432] });
+  const paid = f.hand[1]!;
+  const opening = apply(f.before, "runner", a => a.payload?.runnerDiscardPriceInspectionTarget === paid.id);
+  const shown = applyChoices(opening, "corp", opening.pendingChoice!.options.map(o => o.id));
+  const done = applyChoices(shown, "runner", ["done"]);
+  const cards = Object.fromEntries(listPublicCardViews().map(c => [c.cardDefinitionId, { ...c, title: c.localizations?.[locale]?.title ?? c.title }]));
+  const messages = { de, en, fr }[locale];
+  const t = createTranslator({ locale, messages, namespace: "Chronicle", onError: e => { throw e; } }) as unknown as ChronicleTranslate;
+  const ordinal = opening.eventLog.at(-1)!.publicPayload.turnActionOrdinalStart;
+  if (typeof ordinal !== "number") throw Error("Missing HQ action ordinal");
+  const badge = t("actionUse.single", { start: ordinal });
+  const source = cards[angelGibsonId]!.title, discard = cards[paid.definitionId]!.title;
+  const args = { source, discard, price: 5, count: 2 };
+  const startText = t("details.paidHqReviewChoose", args);
+  const shownText = t("details.paidHqReviewShown", { source, count: 2 });
+  const doneText = t("details.paidHqReviewDone", args);
+  for (const side of ["corp", "runner", "observer"] as const) {
+    const context = (side === "observer" ? done.eventLog.map(toPublicEvent) : getPlayerView(done, side).publicEvents).slice(-3);
+    expect(context.map(event => event.publicPayload.discardPriceHqStage)).toEqual(["choose", "shown", "done"]);
+    const [start, middle, end] = context;
+    // Controlled visible slice of real receipts; no synthetic server/Undo event.
+    const visible = [end!];
+    const cutPlan = chronicleSequencePresentation(visible, cards, locale);
+    expect(cutPlan.completedHqReviews).toEqual([]);
+    expect(cutPlan.diagnostics).toContainEqual(expect.objectContaining({ code: "missing_start" }));
+    const emptyPlan = chronicleEventProjectionPlan(context, t, undefined, cutPlan.completedHqReviews);
+    expect(emptyPlan.suppressedEventIds.has(start!.eventId)).toBe(false);
+    expect(emptyPlan.suppressedEventIds.has(middle!.eventId)).toBe(false);
+    expect(Object.keys(emptyPlan.actionUseByEventId).map(Number)).toEqual([start!.eventId]);
+    expect(emptyPlan.actionUseByEventId[end!.eventId]).toBeUndefined();
+    const standalone = chronicleEventProjectionPlan(context, t);
+    expect(standalone.suppressedEventIds).toEqual(new Set([start!.eventId, middle!.eventId]));
+    expect(Object.keys(standalone.actionUseByEventId).map(Number)).toEqual([end!.eventId]);
+    expect(standalone.actionUseByEventId[end!.eventId]).toMatchObject({ clicks: 1, title: badge });
+    const fullPlan = chronicleSequencePresentation(context, cards, locale);
+    expect(fullPlan.completedHqReviews).toHaveLength(1);
+    expect(chronicleEventProjectionPlan(context, t, undefined, fullPlan.completedHqReviews)).toEqual(standalone);
+    const gap = chronicleEventProjectionPlan([start!, end!], t);
+    expect(gap.suppressedEventIds.size).toBe(0);
+    expect(gap.actionUseByEventId[end!.eventId]).toBeUndefined();
+    for (const mode of ["simple", "full"] as const) {
+      const render = (events: PublicGameEvent[]) => renderToStaticMarkup(
+        <IntlProvider locale={locale} messages={messages} timeZone="UTC"><ChroniclePanel events={events} turnContextEvents={context} side={side} cardDetailsById={{}} cardPresentationsById={cards} displayMode="text-card" detailMode={mode} cardLanguage={locale} onFocusCard={() => {}} /></IntlProvider>,
+      );
+      const clipped = render(visible);
+      const complete = render(context);
+      for (const [html, count] of [[clipped, 0], [complete, 1]] as const) {
+        const text = accessibleCreditText(html);
+        expect(text.split(doneText)).toHaveLength(2);
+        expect(text).not.toContain(startText);
+        expect(text).not.toContain(shownText);
+        expect(markupAttributes(html, "span", "aria-label").filter(label => label === badge)).toHaveLength(count);
+        for (const id of [493, 432]) expect(text).not.toContain(cards[id]!.title);
+        for (const id of f.targetIds) expect(html).not.toContain(id);
+      }
+    }
+  }
+});

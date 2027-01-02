@@ -868,6 +868,13 @@ Einkommen voraus. Ein negativer Rest ergibt `short`, sonst `funded`.
 Bei fehlendem Beleg bleibt das Feld aus. Der heutige Zugriff und die
 Folgen eines Sparzugs ohne Einbau bleiben getrennt sichtbar.
 
+Beim Transfer aus HQ können nach demselben ICE-Einbau die zweite
+Schutzschicht und eine Auszahlung gleichauf liegen. Dann bleibt die
+Fortsetzung mit nachgewiesenem F&E-Stopp erhalten, wenn sie bei gleichem
+Zugriff, gleicher Wertungsfrist und gleichem Risiko mehr freie Credits
+übrig lässt. Der Vergleich verschiedener Einstiege erhält so den
+finanzierten Weg mit seiner eigenen Abwehrrechnung.
+
 Im freien [Vergleich von H](../../../packages/ai/src/simulation/corp-plan-ranking.ts)
 darf `funded_rd_followup` einen Gleichstand an der Spitze auflösen.
 Die Wege müssen dieselbe geschützte Wertung im zweiten Folgezug und
@@ -1677,6 +1684,15 @@ nächstes Wertungsfenster, kein notwendiger Abwurf und keine zusätzliche
 zugängliche Agenda aus dem Nachzug vorliegen. Andere bepreiste Nachzüge
 haben ihren eigenen Vergleich.
 
+Bei einer unbepreisten allgemeinen ICE-Suche kann `completed_score`
+einen Gleichstand auflösen. Alle führenden Wege müssen noch vor dem
+Runner mit einer tatsächlichen Wertung enden, dieselben Punkte und
+Geldreserven erreichen und dasselbe nicht spielentscheidende Risiko
+tragen. Keine gemessene Alternative darf Maximum oder Exposition senken.
+Genau ein Einstieg mit Grundgeld hält dann den Einbauort offen.
+Die [Prüfung der Entscheidung](../../../packages/ai/src/simulation/corp-plan-comparison-explanation.ts)
+berechnet den Vergleich aus den vollständigen Folgen erneut.
+
 Im freien H-Vergleich mit Wertungshorizont wird bei akuter Sieggefahr
 der Punktpreis auf die noch zum Sieg fehlenden Punkte begrenzt. Das
 ergibt eine Obergrenze für den mittleren wirksamen Verlust. Maximum,
@@ -2263,6 +2279,14 @@ darf sie lesen. Daraus entstehen weder ein weiterer Wertungsplan noch
 ein Auftrag an Verteidigung oder Wirtschaft. Eine bestehende Bindung
 der konkreten Agenda an ihren Verteidigungsauftrag bleibt erhalten.
 Oldboys Auswahl verwendet weiterhin die regulären Projekte.
+
+Haben zwei Orte für dieselbe physische Agenda denselben Preis, Termin,
+Entwicklungsbedarf, Zugriff, Abwehrbedarf, freien Betrag und dasselbe
+Risiko, führt das eindeutig zugehörige Wertungsprojekt den Vergleich.
+Beide Preise bleiben einzeln sichtbar. Eine abgelehnte Finanzierung
+lässt sich so über den gleichwertigen Neubau nicht umgehen. Der Einbau
+an einem anderen Ort gilt auch beim Haltevergleich nicht als Verbleib
+dieser Kopie in HQ. Andere Agenden behalten ihre eigenen Zeitfenster.
 
 Ist der Schutz des Einbaus wegen eines ausstehenden Abwurfs noch offen,
 darf Maestro die [private Zugvorschau](corp-agenda-risk-projection.md)
@@ -6474,9 +6498,11 @@ zugelassen; der Score-Owner trifft keine eigene ICE-Auswahl.
 
 Die Zuglinie bezeichnet gestuftes ICE nur dann als rezbereit, wenn neben den
 Credits auch alle obligatorischen Agendapunkte der aktuellen vollständigen,
-quellen- und zielgebundenen Engine-Quote vorhanden sind. Ein fehlender Punkt
-schließt zweckgebundenes Staging nicht pauschal aus, erhält aber den Meilenstein
-„für späteres Rez vorbereitet“ statt bereits finanzierten Schutz zu behaupten.
+quellen- und zielgebundenen Engine-Quote vorhanden sind. Fehlt der Punkt
+für den Schutz einer Agenda, bietet Defense diese Schicht dafür nicht an.
+Die geschützte Agenda kann ihren eigenen Schutz vor der Wertung nicht
+bezahlen. Eine getrennt vorgegebene Vorbereitung erhält in der Zugplanung
+dann nur den Meilenstein „für späteres Rez vorbereitet“.
 Fehlende oder widersprüchliche Kostendaten scheitern mit strukturierter Diagnose.
 
 Jede generische native Defense-Zuglinie trägt die Prioritätsklasse ihres

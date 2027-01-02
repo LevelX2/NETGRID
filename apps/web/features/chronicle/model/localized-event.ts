@@ -55,7 +55,7 @@ import {
 import { maintenancePaymentChronicle } from "./maintenance-payment-chronicle";
 import { formatSemanticChronicleEffect } from "./localized-effect";
 import { discardPriceHqChronicle } from "./chronicle-discard-price-hq";
-import { hasRevealedSearchInstallClaim, revealedSearchInstallPart, revealedSearchInstallStandaloneTitle, withoutRevealedSearchInstallPrimary, corpArchivesRecoveryLocalSource, runnerGripReturnLocalSource, hasDirectHeapInstallClaim, directStackInstallLocalSource } from "./result-list";
+import { hasRevealedSearchInstallClaim, revealedSearchInstallPresentation, corpArchivesRecoveryLocalSource, runnerGripReturnLocalSource, hasDirectHeapInstallClaim, directStackInstallLocalSource } from "./result-list";
 import { hqOperationReviewChronicle } from "./chronicle-hq-operation-review";
 import { cyberpunkBreachChronicle } from "./chronicle-cyberpunk-breach";
 import { runRezSurchargeChronicle } from "./chronicle-run-rez-surcharge";
@@ -187,15 +187,15 @@ export function formatSemanticChronicleEvent(
   const translate = context.translate;
   const scopedSearch = hasRevealedSearchInstallClaim(event);
   const searchAlreadyPresented = event.revealedSearchPrimaryHandled === true;
-  const localSearch = scopedSearch ? revealedSearchInstallPart(event) : undefined;
-  const searchTitle = scopedSearch && !searchAlreadyPresented ? revealedSearchInstallStandaloneTitle(event, context.cardPresentationsById, translate) : undefined;
+  const search = scopedSearch ? revealedSearchInstallPresentation(event, context.cardPresentationsById, translate) : undefined;
+  const searchTitle = search?.title;
   if (scopedSearch && !searchAlreadyPresented && !searchTitle) return {
     id: String(event.eventId), category:"system", importance:"important", visibility:"redacted",
     diagnostic:"revealed-search-install-invalid", hasProjectedOutcome:true,
     title:translate("panel.sequenceInvalid",{eventId:event.eventId}), chips:[], cardDetailLines:[], groupLabel:translate("category.system"),
   };
-  if (scopedSearch) event = withoutRevealedSearchInstallPrimary(event);
-  const searchInstallCost = localSearch?.facts.phase === "installed" && "installCredits" in localSearch.facts ? localSearch.facts.installCredits : undefined;
+  if (search) event = search.event;
+  const searchInstallCost = search?.installCredits;
   const payload = event.publicPayload ?? {};
   const actionType = stringValue(payload.actionType) ?? event.type;
   const abilityId = payloadAbilityId(payload);

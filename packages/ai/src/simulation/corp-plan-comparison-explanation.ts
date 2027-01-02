@@ -382,7 +382,8 @@ export function validateCompetitionPriceReceipt(c: Receipt) {
     : undefined;
   const recordedTie =
     "tieBreak" in receipt && (receipt.tieBreak?.method === "funded_search_anchor" ||
-      receipt.tieBreak?.method === "direct_development")
+      receipt.tieBreak?.method === "direct_development" ||
+      receipt.tieBreak?.method === "completed_score")
       ? receipt.tieBreak
       : undefined;
   if (JSON.stringify(paidTie) !== JSON.stringify(recordedTie) ||
