@@ -29,13 +29,16 @@ The [inventory](architecture/ai/projekt-meister.md#bestandsaufnahme-der-zehn-mod
 covers all ten Corp plan modules. All ten have passed individual and
 [joint technical review](architecture/ai/projekt-meister.md#ergebnis-der-gemeinsamen-abnahme).
 [Execution time](architecture/ai/projekt-meister.md#rechenzeit-der-planprüfung)
-fell by 36% across nine selected decisions with the same strategy
-comparisons and outcomes. The second change saved 8.2% by avoiding
-unused HQ installation offers during internal checks and reducing work
-in card reference projection. The slowest decision still took 44 seconds.
+fell by 36% in the initial comparison of nine selected decisions.
+A separate comparison of the same positions measured the effects of
+sharing card and ICE calculations and avoiding an intermediate JSON
+conversion. This saved 7.8% with the earlier evaluation. With the new
+fort evaluation, times varied too much to establish a consistent gain.
+For each evaluation the optimizations preserved choices, strategy
+comparisons and replay results.
 Server response times and playing strength remain to be tested.
-The next step is to define the vocabulary and quality criteria for card
-hints before testing them on selected card families.
+Work on the vocabulary and quality criteria for card hints is on hold
+while Maestro's fort construction and scoring decisions are reviewed.
 [Hand and agenda management](architecture/ai/projekt-meister.md#einzelabnahme-von-hand-und-agenden)
 assesses the hand impact of other plans’ actions and keeps cards needed
 for a funded scoring route. [Economy](architecture/ai/projekt-meister.md#einzelabnahme-der-wirtschaft)

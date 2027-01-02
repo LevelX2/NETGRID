@@ -1499,6 +1499,16 @@ eigenen Nachweis. Die Berechnung kennt keine Freigabe für einen Rez.
 Jede Teilmenge braucht weiterhin eine eigene Finanzierungsprüfung.
 Eine verschachtelte Entscheidung hat ihren eigenen Geltungsbereich.
 
+Die [Eingabe für einen Agendaeinbau](../../../packages/ai/src/runtime/corp-agenda-risk-quote-input.ts)
+fragt die legalen Einbauorte [gemeinsam bei der Engine](../engine/README.md#aufwand-je-aktion)
+ab. Jede Auskunft bleibt an das konkrete Angebot gebunden. Bis zur
+[Sichtprüfung](../../../packages/ai/src/input-dto/legal-action-payload.ts)
+bleiben die Daten typisiert. Für native und gespeicherte Auskünfte gelten
+dieselben Prüfungen von Aktion, Zustandsversion, Agenda, Ziel und
+Runner-Fenster. Zwei konkurrierende Quellen am selben Angebot sind
+unzulässig. Ausschließlich die gefilterte Auskunft gelangt als JSON
+an den Planer. Feldreihenfolge und Planungsfingerabdruck bleiben erhalten.
+
 Wenn Score für einen alternativen Standort oder eine umstrittene
 Wertung erneut Projekte ermittelt, gilt derselbe [Schutz nach dem Einbau](../../../packages/ai/src/corp/defense/agenda-install-risk-projection.ts)
 nur für dieselbe Eingabe, denselben geprüften Einbau, dieselbe Reserve,
