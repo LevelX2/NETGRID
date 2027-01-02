@@ -1864,6 +1864,44 @@ in den Folgeaktionen schließen. Erst danach die Bewertung anhand derselben
 Stellungen und Gegenproben abstimmen. Die Anforderungen gelten auch bei
 anderen Karten mit gleicher Funktion und bei neuen Decks.
 
+#### Schutz bis zur Wertung in TRQ 18
+
+In `match_110eb09b79038ca6` verlor Maestro 0:7. Zwei Agenden waren
+sofort frei erreichbar. Beim KI-Finanzvorstand reichte *Hilfe von innen*
+gegen die einzige Zwickmühle. [Defense](corp-agenda-risk-projection.md#belastbarkeit-eines-wertungsforts)
+prüft jetzt, ob der Schutz bis zur Wertung hält, wenn der Runner
+das erste ICE überspringt. Maestro kennt die verdeckte Runner-Hand nicht.
+
+Für neun Entscheidungen wurden die gespeicherte Corp-Sicht und der
+Planstand mit einer nachgestellten Engine-Vorschau und abgeglichenen
+legalen Aktionen geprüft. Die [kontrollierten Fortsetzungen](../../../packages/ai/src/simulation/meister-fort-protection.native.test.ts)
+beginnen jeweils an der genannten Stellung.
+
+- **3 und 5.** Statt der offenen Virus-Brutstätte kommt der Datenwall 2.0
+  vor HQ. Die Agenda bleibt bis Zugende in HQ. Ist sie bereits eingebaut,
+  hat in 5 der entscheidende Schutz von F&E weiterhin Vorrang.
+- **9 und 10.** Statt der offenen ICE-Transmutation nimmt Maestro Geld.
+  Liegt sie bereits aus, legt er das Hunderudel davor. Im direkten Run
+  aktiviert er es für seine letzten fünf Credits und stoppt den Runner.
+  Für den gleichzeitigen Schutz von F&E fehlen zwei Credits.
+- **29 und 30.** Coyote kommt außen vor die Zwickmühle. In der freien
+  Folge ab 29 baut Maestro die Agenda noch im selben Zug ein. Coyote
+  kann die Umgehung verbrauchen. Seine Subroutine beendet keinen Run.
+- **33 und 35.** Die zweite Zwickmühle gewinnt gegen Geld und Entwicklung.
+  Nach dem Einbau in 35 reichen sieben Credits für beide Aktivierungen
+  und drei Entwicklungen. Ein zusätzlicher Rez auf F&E könnte die Wertung
+  verzögern. Im kontrollierten Run aktiviert Maestro beide ICE, stoppt
+  den Runner und wertet nach dessen Zugende. Mit sichtbarem Codeknacker
+  oder zu wenig Geld gewinnt der Geldklick. Bei **37** bleibt der Verzicht
+  auf den wirkungslosen Einzel-Rez richtig.
+- **Gegenprobe mit zwei ICE-Typen.** Bei zwölf Credits und einem
+  zusätzlichen Datenwall 2.0 in HQ bevorzugt Maestro die Kombination
+  aus Wall und Code Gate. Mit sichtbarer *Korrosion* entfällt der Vorteil.
+
+Die Stellungen belegen die jeweilige Entscheidung und die geprüften
+Folgen. Wie oft Maestro gegen unterschiedliche Runner tatsächlich wertet,
+bleibt offen.
+
 #### Drei Prüfstellungen aus Golden Loop
 
 Die [Partie gegen R&D Express](#golden-loop-gegen-rd-express) mit den

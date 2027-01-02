@@ -771,7 +771,7 @@ export function bindAgendaDefenseWindow(
         ]);
         const hit = forts.get(key);
         if (hit) return hit;
-        const result = localQuote(input, protection, notes, paths);
+        const result = agendaFortQuote(input, protection, notes, paths);
         forts.set(key, result);
         return result;
       },
@@ -797,7 +797,7 @@ function quoteFort(
 // One comparison only. Reuse an identical physical entrance across
 // siblings. Include the complete visible rig, spendable pools, Engine
 // quotes, version and budget. A changed breaker invalidates the key.
-function localQuote(
+export function agendaFortQuote(
   decision: AiDecisionInput,
   input: CorpBestFundedScoreProtectionInput,
   notes: AgendaRiskNotes | undefined,
@@ -1010,7 +1010,7 @@ function assessBudget(
       const accessPaths = runSlots > 1 && (pointRoute || tolls) ? paths : undefined;
       const { quote, subsetEvidence, variants: payments } = localProtection
         ? localProtection(protection, preparationClicks, accessPaths)
-        : localQuote(input, protection, notes, accessPaths);
+        : agendaFortQuote(input, protection, notes, accessPaths);
       if (quote.knowledge !== "known") {
         const failure = unknown(
           `unknown_protection:${server.id}:${quote.unknownReason}`,

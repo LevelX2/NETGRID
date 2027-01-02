@@ -238,6 +238,32 @@ Der Trace enthält dieselben Fenster-, Budget- und Expositionsfakten wie die
 Linienwahl. Der Risikowert ist eine Utilitybewertung; unbekannte Modelle tragen
 eine ausdrücklich konservative Bewertungsgrenze und keine erfundene Quote.
 
+### Belastbarkeit eines Wertungsforts
+
+[Defense](../../../packages/ai/src/corp/defense/agenda-cover.ts) prüft
+für Maestro an abgeschlossenen Zugfolgen eine zusätzliche Annahme. Der
+Runner passiert das erste tatsächlich angetroffene ICE. Dessen Rez bleibt
+kostenpflichtig. Die verbleibende Abwehr muss gegen sichtbare Brecher,
+gebundene Guthaben und mögliche Geldklicks bestehen. Bei später Wertung
+kommt ein Sparzug hinzu. Die Prüfung verändert weder die beobachtete
+Zugriffsobergrenze noch die Entscheidungen im laufenden Run.
+
+Im [Stellungsvergleich](../../../packages/ai/src/simulation/corp-linear-comparison.ts)
+erhält ein frei erreichbares Projekt keinen Entwicklungsvorschuss.
+Bei zwei oder mehr offenen Runner-Zügen steht zusätzlich der Einbauklick
+auf dem Spiel. Eine bezahlbare Ausweichverteidigung kann diesen Verlust
+mindern, auch wenn sie mit dem Schutz der Zentrale konkurriert. Die
+gemeinsame Rechnung weist die Agenda dann weiterhin als erreichbar aus.
+
+Bei zunächst geschlossenem Fort hängt höchstens ein Klick des Projektwerts
+von der zusätzlichen Probe ab. Einen Teil sichert eine bezahlbare zweite
+Abwehr, wenn der Termin nach den lokalen Rez-Kosten hält. Für den ganzen
+Klick müssen auch die übrigen Reserven reichen und unabhängige Stopps
+verschiedener ICE-Familien belegt sein. So bleibt das Risiko eines weiteren
+passenden Brechers sichtbar. Ein unbekannter Zusatzschutz begründet keinen
+Vorteil. Der tatsächliche Angriff und die verdeckte Hand werden nicht
+vorhergesagt.
+
 ## Native Abnahme und Modellgrenzen
 
 Die folgenden Tests verwenden aktuelle Engine-Fakten aus deklarierten

@@ -28,8 +28,8 @@ at practical response times while preserving Oldboy’s selection rules.
 The [inventory](architecture/ai/projekt-meister.md#bestandsaufnahme-der-zehn-module)
 covers all ten Corp plan modules. All ten have passed individual and
 [joint technical review](architecture/ai/projekt-meister.md#ergebnis-der-gemeinsamen-abnahme).
-The next step is to define the vocabulary and quality criteria for card
-hints before testing them on selected card families.
+Maestro now checks whether a [scoring remote can withstand a bypass](architecture/ai/projekt-meister.md#schutz-bis-zur-wertung-in-trq-18)
+and whether the Corp can still afford to score. Work on card hints is on hold.
 [Hand and agenda management](architecture/ai/projekt-meister.md#einzelabnahme-von-hand-und-agenden)
 assesses the hand impact of other plans’ actions and keeps cards needed
 for a funded scoring route. [Economy](architecture/ai/projekt-meister.md#einzelabnahme-der-wirtschaft)
