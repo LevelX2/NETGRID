@@ -17,6 +17,8 @@ export type CorpCorePlanDomain = {
   protectionTrial?: import("./corp-protection-allocation").ProtectionTaskTrial;
   protectionOrders?: import("./corp-protection-order").CorpProtectionOrders;
   scoreProjects: CorpScoreProjectSignal[];
+  /** Site facts for Maestro's free comparison only. No proposal or support. */
+  deferredInstallSites?: readonly CorpScoreProjectSignal[];
   remoteProjects: CorpRemoteProjectSignal[];
   defenseNeeds: CorpDefenseSignal[];
   centralDefenseAllocation?: CorpCentralDefenseAllocation;

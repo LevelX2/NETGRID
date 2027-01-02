@@ -3,13 +3,27 @@ import { placementDeadline } from "./score-placement-deadline";
 import { readCorpAgendaInstallTiming } from "../../actions/corp-agenda-install-score-horizon";
 import { actionClickCost, actionCreditCost } from "../../runtime/action-cost";
 import { isRemoteServerId } from "@netgrid/shared";
-import type { CorpScoreProjectSignal } from "../../plans/corp-score-contracts";
+import type { CorpCorePlanDomain } from "../../plans/corp-core-plan-contracts";
+import { readCorpAgendaInstallRiskProjection } from "../defense/agenda-install-risk-projection";
+
+// The public install quote cannot select a discard. Maestro can ask its
+// private forecast to resolve the actual hand at the end of this line.
+// This never certifies protection or gives an unfinished line a price.
+function pendingDiscard(input: AiDecisionInput, action: LegalAction) {
+  const projection = readCorpAgendaInstallRiskProjection(input, action);
+  if (!projection.complete || projection.runnerWindow.complete) return false;
+  const hand = projection.projectedView.own;
+  return (
+    projection.runnerWindow.reason === "pending_resolution" &&
+    hand.gripOrHq.length > hand.maxHandSize
+  );
+}
 
 /** Quote only the installation. Score retains its negative protection
  * decision. The completed position must expose the actual Runner access. */
 export function exposedAgendaInstall(
   input: AiDecisionInput,
-  projects: readonly CorpScoreProjectSignal[],
+  domain: Pick<CorpCorePlanDomain, "scoreProjects" | "deferredInstallSites">,
   action: LegalAction,
 ) {
   const site = action.payload?.serverId;
@@ -25,6 +39,10 @@ export function exposedAgendaInstall(
     )
   )
     return;
+  const projects =
+    site === "new_remote" && domain.deferredInstallSites
+      ? [...domain.scoreProjects, ...domain.deferredInstallSites]
+      : domain.scoreProjects;
   const project = projects.find(
     (p) =>
       p.phase === "install_agenda" &&
@@ -34,7 +52,11 @@ export function exposedAgendaInstall(
       !p.feasible &&
       !p.sameTurnCloseout &&
       (p.routeAssessment === "corp_score_protection_required" ||
-        p.routeAssessment === "corp_last_click_score_install_deferred"),
+        p.routeAssessment === "corp_last_click_score_install_deferred" ||
+        (p.routeAssessment === "corp_score_protection_assessment_unknown" &&
+          p.protectionNeed?.agendaInstallProtection?.actionId ===
+            action.actionId &&
+          pendingDiscard(input, action))),
   );
   if (!project?.conversion) return;
   const hand = input.playerView.own.gripOrHq;
