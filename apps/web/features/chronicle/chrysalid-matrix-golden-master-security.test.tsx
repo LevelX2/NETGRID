@@ -11,6 +11,7 @@ import {
 } from "../../../../tests/chrysalid-matrix/golden-master-security/fixture";
 import { renderToStaticMarkup } from "react-dom/server";
 import { IntlProvider } from "use-intl/react";
+import { createTranslator } from "use-intl/core";
 import { expect, it } from "vitest";
 import de from "../../messages/de.json";
 import en from "../../messages/en.json";
@@ -128,13 +129,17 @@ it.each(
       }[locale],
     );
     expect(accessibleCreditText(rows[2]!)).toMatch(/3 [Cc]r[eé]dits/);
-    expect(markupText(rows[6]!)).toContain(
-      {
-        de: "aus dem Archiv ins HQ genommen",
-        en: "moved it from Archives to HQ",
-        fr: "déplacée des Archives vers le HQ",
-      }[locale],
-    );
+    const translate = createTranslator({ locale, messages: messages[locale], namespace: "Chronicle" });
+    // The clipped final receipt owns the actual public recovery result;
+    // exact localized wording of the old single-sentence narration is not a contract.
+    expect(relevant[6]?.publicPayload).toMatchObject({
+      archivesRevealCount: 1,
+      archivesRevealDefinitionIds: "491",
+    });
+    expect(markupText(rows[6]!)).toContain(translate("resultList.archivesRecoveryRevealed", {
+      count: 1,
+      cards: locale === "de" ? "Statikwand" : "Wall of Static",
+    }));
   },
 );
 

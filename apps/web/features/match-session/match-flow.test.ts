@@ -16,6 +16,7 @@ import {
   type ApiLobbyPayload,
 } from "@netgrid/shared";
 import de from "../../messages/de.json";
+import deMaintenance from "../../messages/maintenance/de.json";
 import { deriveMatchStart } from "../../app/match-start";
 import type { RecentSessionInfo, SessionInfo } from "../../app/session-recovery";
 import { matchEntry } from "./match-entry";
@@ -106,14 +107,15 @@ function boardBinding(value: ApiSidePayload) {
       own: { credits: value.playerView.own.credits, clicks: value.playerView.own.clicks, agendaPoints: value.playerView.own.agendaPoints } } };
 }
 
+const messages = { ...de, Maintenance: { ...de.Maintenance, ...deMaintenance } };
 const noticeT = createTranslator<Messages, "Notices">({
   locale: "de",
-  messages: de,
+  messages,
   namespace: "Notices",
 });
 const gameT = createTranslator<Messages, "Board.page">({
   locale: "de",
-  messages: de,
+  messages,
   namespace: "Board.page",
 });
 beforeEach(() => {

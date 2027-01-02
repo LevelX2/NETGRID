@@ -6,15 +6,15 @@ welchen Verlust muss sie verhindern und welcher andere Siegweg bleibt offen?
 
 ## Arbeitsstand
 
-**Alle zehn Planmodule sind einzeln abgenommen.** Die
-[Nachprüfung der vier Übergaben](#nachprüfung-der-vier-übergaben)
-bestätigt die Korrekturen zu Auszahlung, Fortbau, Wertungsfrist und
-Abwurf. Sie bezieht TRQ 25 ein. Für die gemeinsame Freigabe gelten
-die [Abnahmekriterien](#gemeinsame-abnahme-aller-zehn-module).
-Danach folgt die
-[mehrzügige Siegplanung mit First Blood](#zusammenarbeit-mit-first-blood).
-Dafür zuerst die [KI-Hints](#was-kartenhinweise-deckanalyse-und-spielplanung-entscheiden)
-an ausgewählten Kartenfamilien prüfen. Die Siegplanung bestimmt,
+**Alle zehn Planmodule sind einzeln und gemeinsam technisch abgenommen.**
+Das [Ergebnis der gemeinsamen Abnahme](#ergebnis-der-gemeinsamen-abnahme)
+gilt für die geprüfte Fassung mit den Korrekturen zu Neubau und Pflichtabwurf.
+Die [sechs Anforderungen aus TRQ 20](#sechs-anforderungen-aus-trq-20)
+ergänzen die offenen Prüfungen zu Nachzug, Rückholung, Fortbau und Zugriffsrisiko.
+Als Nächstes Syntax und Qualität der [KI-Hints](#was-kartenhinweise-deckanalyse-und-spielplanung-entscheiden)
+festlegen und anschließend an ausgewählten Kartenfamilien prüfen.
+Darauf baut die [mehrzügige Siegplanung mit First Blood](#zusammenarbeit-mit-first-blood)
+auf. Sie bestimmt,
 welche Fortschritte die [Bewertungsmatrix](#bewertungsmatrix-nach-der-modulabnahme)
 erfassen muss. Die [neue Reihenfolge](#umsetzungsplan-für-maestro) gilt
 für die weitere Entwicklung. Der lokale [TRQ-Versuch](#vier-varianten-für-das-nächste-testspiel)
@@ -197,9 +197,8 @@ Eröffnung und umfassen auch Bedarf ohne sofortige Aktion. Die [Modulübersicht]
 führt zu den Implementierungen. **Abgenommen** bezieht sich auf die
 Einzelprüfung des Moduls. **Offen** bedeutet, dass die Umstellung für
 das Modul noch aussteht. Vorhandene Funktionen und frühere Gegenproben
-bleiben nutzbar. Die [gemeinsamen Lücken](#was-vor-der-freigabe-fehlt)
-benennen die betroffenen Module und die erforderlichen Gegenproben
-über die Einzelprüfung hinaus.
+bleiben nutzbar. Die [gemeinsame Abnahme](#ergebnis-der-gemeinsamen-abnahme)
+ergänzt die Einzelprüfungen um die Übergaben zwischen den Modulen.
 
 | Modul und Stand | Was Maestro vom Modul braucht | Unterscheidende Gegenproben |
 | --- | --- | --- |
@@ -854,7 +853,9 @@ Bei Entscheidung 9 nachweislich null Zeitgewinn von einem ungeklärten Wert tren
 
 ## Umsetzungsplan für Maestro
 
-**Die zehn [Einzelabnahmen](#umstellung-aller-zehn-planmodule) sind abgeschlossen.** Die frühere
+**Schritt 1 ist abgeschlossen.** Zu den zehn [Einzelabnahmen](#umstellung-aller-zehn-planmodule)
+kommt die [gemeinsame Prüfung](#ergebnis-der-gemeinsamen-abnahme).
+Die frühere
 [Prüfung mit festen Zugenden](#vergleichsstand-und-messungen-für-maestro)
 zeigte, dass lokale Punkte und Ränge den Preis der vorgelegten Wege
 nicht bestimmten. Sie ließ offen, welche Wege die Vorauswahl
@@ -865,7 +866,7 @@ verbindet die sechs Schritte.
 
 | Reihenfolge | Ergebnis, bevor es weitergeht |
 | --- | --- |
-| 1. [Gemeinsame Abnahme abschließen](#gemeinsame-abnahme-aller-zehn-module) | Alle zehn Module liefern auf demselben Stand die ausführbaren Alternativen und ihre Folgen, auch über Zugwechsel, bei konkurrierenden Plänen und nach neuer Information. |
+| 1. [Gemeinsame Abnahme](#gemeinsame-abnahme-aller-zehn-module) · [abgeschlossen](#ergebnis-der-gemeinsamen-abnahme) | Die zehn Module liefern auf demselben Stand die geprüften Alternativen und ihre Folgen, auch über Zugwechsel, bei konkurrierenden Plänen und nach neuer Information. Offene Werte bleiben gekennzeichnet. |
 | 2. Syntax und Qualität der [KI-Hints](#was-kartenhinweise-deckanalyse-und-spielplanung-entscheiden) festlegen | Die vorhandenen Hinweise und ihre Verwendung sind erfasst. Für allgemeine Karteneigenschaften gibt es ein gemeinsames, prüfbares Vokabular. Die Hinweise bleiben beim Deckwechsel gleich. Mechanisch ableitbare Angaben kommen aus den Kartenregeln. |
 | 3. An ausgewählten Kartenfamilien erproben | [Weltherrschaft, Projektberater und Silberstreif-Protokoll](#trq-12-als-beispiel-für-die-siegplanung) prüfen Beschleunigung und einen zweiten Anlauf. [Sirene, Erdferkel und Walls](#von-den-ki-hints-zur-deckstrategie-am-beispiel-der-sirene) prüfen Umleitung und dauerhaften Schutz. Die [Braindance-Kampagne](#zwei-braindance-kampagnen) prüft, wie lange eine Investition Erträge bringt. Für jede Familie ist belegt, wann ein Partner hilft und wann sein Vorteil entfällt. |
 | 4. [First Blood mit der mehrzügigen Siegplanung verbinden](#vom-eigenen-deck-zum-nächsten-klick) | First Blood begründet aus der eigenen Liste mögliche Siegwege, Partner, Ersatz und Engpässe. Maestro prüft die verfügbaren Mittel und Fristen in der Partie. Er kann erklären, weshalb er einen Weg vorbereitet, fortsetzt, wechselt oder aufgibt. |
@@ -1038,9 +1039,8 @@ unterscheidet auch verschiedene Pfade mit gleicher Zustandsversion.
 Folgeaktionen. Die Berechnung kennt keine Reihenfolge in F&E. Für eine
 nur bedingt erreichbare Wertung gelten die ausgewiesenen Mittel und
 Fristen. Eine Wirkung mit ungeklärtem Ersatz oder weiteren Auswahlen
-erhält keinen pauschalen Ziehwert. Die [gemeinsame Prüfung](#gemeinsame-abnahme-aller-zehn-module)
-mit den übrigen neun Modulen, die Antwortzeiten und die Spielstärke
-bleiben offen. Die bisherige Schlussprüfung bleibt pausiert.
+erhält keinen pauschalen Ziehwert. Den Pflichtabwurf nach einem
+Agendaeinbau behandelt die [gemeinsame Prüfung](#ergebnis-der-gemeinsamen-abnahme).
 
 ### Einzelabnahme der Wirtschaft
 
@@ -1107,8 +1107,7 @@ bestanden, einschließlich der [Zahlungsfolge bis zur Wertung](../../../packages
 bei geänderter verdeckter Reihenfolge in F&E. Die direkte Typprüfung der
 20 geänderten TypeScript-Dateien und `corepack pnpm check:ai` bestanden.
 Die kontrollierten Fortsetzungen mit Replay prüfen die Zahlungswege.
-Die [gemeinsame Abnahme](#gemeinsame-abnahme-aller-zehn-module), Antwortzeit
-und Spielstärke bleiben offen. Die Schlussprüfung bleibt pausiert.
+Antwortzeit und Spielstärke bleiben offen. Die Schlussprüfung bleibt pausiert.
 
 ### Einzelabnahme der Wertung
 
@@ -1177,8 +1176,7 @@ Suchprüfung kann sie mit den vollständig untersuchten Wegen vergleichen.
 die direkte Typprüfung der 19 bearbeiteten TypeScript-Dateien und
 `corepack pnpm check:ai` bestanden. Für die Verteidigung bleiben die
 [gemeinsame Abwehr](../../../packages/ai/src/simulation/meister-joint-defense.native.test.ts)
-und dieselben Fortstellungen als Gegenproben erhalten. Die gemeinsame
-Abnahme aller zehn Module, Antwortzeiten und Spielstärke bleiben offen.
+und dieselben Fortstellungen als Gegenproben erhalten.
 Die Schlussprüfung bleibt pausiert.
 
 ### Einzelabnahme der Verteidigung
@@ -1254,7 +1252,7 @@ Die kontrollierten Abläufe prüfen Engine-Aktionen und Replay. Verdeckte
 Karten und die Angebotsreihenfolge ändern den Vergleich in den Gegenproben
 nicht. Eine veraltete Frist gibt kein Geld frei. Für mehr als sieben
 inaktive ICE und unklare Zahlungen gelten die [Grenzen der Schutzvarianten](corp-plan-contracts.md#bezahlbare-schutzvarianten).
-Die gemeinsame Abnahme, Antwortzeiten und Spielstärke bleiben offen.
+Antwortzeiten und Spielstärke bleiben offen.
 Die Schlussprüfung bleibt pausiert.
 
 ### Einzelabnahme des Wertungsforts
@@ -1291,7 +1289,7 @@ verwenden echte Engine-Angebote. Vorgegebene Schritte sind eigens bezeichnet.
 | Was bringt der Vorbau? | Mit 14 Credits und dem letzten Klick nach der Eröffnung baut Oldboy das ICE *Endloser Korridor* vor HQ. Maestro baut ein Fort. Die gemeinsame Abwehr kostet neun Credits. Fünf bleiben übrig. Eine andere verdeckte oberste Karte ändert die Wahl und die Rechnung von Maestro nicht. Nach einem vorgegebenen Zugverzicht des Runners und Pflichtziehen baut er *Priorisierte Anforderung* am tatsächlich entstandenen Ort ein. |
 | Wann endet der Geldbedarf? | Mit drei Credits bauen beide Bots das Fort. Der Bau verbraucht das Kontingent für diesen Zug. Nach dem Zugwechsel fehlt Maestro ein Credit für die Aktivierung. Mit dem Geldklick endet die Anforderung. |
 | Wann endet die Reservierung? | Nach dem *Forderungseinzug* belegt ein vorgegebener Einbau von *FALLE!* das vorgesehene Fort. Mit erhaltenem Plangedächtnis gibt Maestro den Ort frei und fordert Schutz für einen Neubau an. Auch ohne Fallenauftrag zählt ein nur durch Austausch nutzbarer Platz ohne Agenda als belegt. |
-| Wann ist der Austausch tragfähig? | Mit 14 Credits zieht Oldboy für die Verteidigung. Maestro baut *Priorisierte Anforderung* im geschützten Fort ein und verdrängt die *Datenmaurer*. Ohne die Auskunft zum Austausch wählte er das zugängliche Fort. Der *Feuerwall* vor HQ kostet danach fünf statt drei Credits. Bei neun Credits und einem vorgegebenen Run auf das Fort aktiviert Maestro das ICE *Endloser Korridor* für vier. Die kontrollierte Folge mit drei und zwei Entwicklungen erreicht die Wertung. Bei acht Credits lässt dieselbe Abwehr nur vier übrig. Maestro erhält für diesen Ort keinen finanzierten Wertungstermin und wählt das zugängliche Fort. |
+| Wann ist der Austausch tragfähig? | Mit 14 Credits zieht Oldboy für die Verteidigung. Maestro baut *Priorisierte Anforderung* im geschützten Fort ein und verdrängt die *Datenmaurer*. Ohne die Auskunft zum Austausch wählte er das zugängliche Fort. Der *Feuerwall* vor HQ kostet danach fünf statt drei Credits. Bei neun Credits und einem vorgegebenen Run auf das Fort aktiviert Maestro das ICE *Endloser Korridor* für vier. Die kontrollierte Folge mit drei und zwei Entwicklungen erreicht die Wertung. Bei acht Credits lässt dieselbe Abwehr nur vier übrig. Maestro erhält für diesen Ort keinen finanzierten Wertungstermin. In der Einzelprüfung wählte er das zugängliche Fort. Seit der [gemeinsamen Abnahme](#ergebnis-der-gemeinsamen-abnahme) teilen sich zwei offene Orte den höchsten Preis. Maestro zieht. |
 
 **Grenzen.** Der geschützte Termin setzt die geprüften Reaktionen
 und Pflichtziehungen voraus. Ob der offene Einbau bei acht Credits
@@ -1306,8 +1304,7 @@ bleibt auf die Corp-Planung beschränkt. Im [F&E-Fall](../../../packages/ai/src/
 entsprechen die 42 Aktionen bis zur Runner-Auswahl wieder dem Ausgangsstand.
 Die [gemeinsame Abwehrprobe](../../../packages/ai/src/simulation/meister-joint-defense.native.test.ts)
 belegt bei gleichem Preis die Grenze zwischen der Risikoauskunft einer
-Aktion und dem Platznachweis der Zugvorschau. Die gemeinsame Abnahme,
-Antwortzeiten und Spielstärke bleiben offen.
+Aktion und dem Platznachweis der Zugvorschau.
 
 ### Einzelabnahme von Fallen und Bluff
 
@@ -1554,7 +1551,7 @@ Plangedächtnis. Die nächsten Schritte werden am neuen Angebot gebunden.
 Auf `eeb72c3065` bestanden 253 gezielte Tests. Nach der parallelen
 Aufteilung der Engine bestanden auf `80beaebb25` die 58 vom Abgleich
 betroffenen Tests, die gezielte Typprüfung von 30 Dateien und die
-Strukturprüfungen für KI und Engine. Die gemeinsame Abnahme steht aus.
+Strukturprüfungen für KI und Engine.
 Die Wirkung auf Spielstärke und Antwortzeiten ist offen.
 
 ### Umstellung aller zehn Planmodule
@@ -1643,9 +1640,11 @@ sind, das Modul als abgenommen führen.
 
 ### Gemeinsame Abnahme aller zehn Module
 
-Der [Prüflauf auf `132a7c0646`](#gemeinsame-prüfung-auf-main) ergab vier
-offene Übergaben. Die [Nachprüfung](#nachprüfung-der-vier-übergaben)
-dokumentiert die Korrekturen und die geänderten freien Wahlen.
+**[Technisch abgenommen](#ergebnis-der-gemeinsamen-abnahme).** Der
+[erste Prüflauf](#gemeinsame-prüfung-auf-main) ergab vier offene Übergaben.
+Die [Nachprüfung](#nachprüfung-der-vier-übergaben) bestätigt ihre Korrektur.
+Der abschließende Vergleich erweiterte die Auskunft über zurückgestellte
+Einbauorte und den noch ausstehenden Abwurf.
 Für unveränderte Pfade bleiben die Belege gültig. Die noch offenen
 strategischen Preise für Quellenverlust, Fortnutzung und Risiko gehören
 in die Siegplanung und den anschließenden Vergleich.
@@ -1693,6 +1692,114 @@ dass die Entscheidung auf vollständigen, belastbaren Angaben beruht.
 Ein Wechsel der Aktion oder ein Spielstärkegewinn ist dafür kein
 Erfordernis. Die [Fragen des Gesamtkatalogs](#strategischer-gesamtkatalog-als-zentrales-arbeitsprinzip)
 gelten danach weiter für die Bewertung.
+
+#### Sechs Anforderungen aus TRQ 20
+
+**Prüfgrundlage für Maestro.** In `match_9a2d1abb2eccd526` spielte
+*TRQ 20 – Poison Pill – Olivia / Misleading* gegen *R&D Express*.
+Der Runner gewann 9:0 bei zwölf erfolgreichen Runs. Von 63 regulären
+Corp-Klicks gingen 41 an Grundgeld, 20 an Installationen und zwei an
+die Entwicklung von Fallen. Die Corp zog 21 Pflichtkarten, spielte keine
+Operation und installierte keine Agenda. Die Zahlen beschreiben diese
+Partie. Eine Zielquote für bestimmte Aktionen lässt sich daraus nicht ableiten.
+
+Die 132 aufgezeichneten KI-Entscheidungen und die Gegenproben mit der Engine
+belegen die damalige Auswahl und die Ausführbarkeit einzelner Folgen.
+**Die Nachprüfung am gemeinsamen Stand ist offen.** Insbesondere den
+[freien Nachzug](#freier-nachzug-im-handmodul) und den riskanten
+Agendaeinbau erneut prüfen. Eine zugelassene Alternative, eine geänderte
+Wahl und ein besseres Spielergebnis sind drei getrennte Nachweise.
+
+1. **Auch ohne laufenden Suchauftrag ziehen können.** Bei 30 hatte die
+   Corp neun Credits, drei Klicks, zwei Handkarten, keine Agenda und
+   34 Karten in F&E. Die Engine erlaubte drei Nachzüge bis zum Handlimit
+   von fünf. Maestro nahm dreimal Geld. In der gesamten Partie schied
+   der Grundnachzug 34-mal mangels konkreten Planbedarfs und 29-mal
+   wegen der erwarteten Handbelegung aus. Das Handmodul muss bei
+   freier Wahl schon den ersten Nachzug neben Grundgeld anbieten.
+   Neben Soforteinnahmen zählen erreichbare Siegwege, fehlende Komponenten
+   im bekannten Restbestand, nutzbare Folgeaktionen, Handplatz, HQ-Risiko
+   und die Reserve für den Pflichtzug. Nach jeder aufgedeckten Karte neu
+   planen. **Gegenproben.** Bei gleicher Sicht die unbekannte oberste
+   Karte wechseln. Erst nach dem Ziehen darf ihr Inhalt die Wahl ändern.
+   Eine ausgeschöpfte Kartenfamilie, eine volle Hand mit und ohne
+   rechtzeitige Entlastung und drohenden Deckverlust getrennt prüfen.
+
+2. **Aus erreichbaren Karten neue Pläne bilden.** In 56 von 57
+   Entscheidungen mit spielbaren *Externen Sicherungen* fehlte ein
+   anfordernder Plan. Bei 75 blieb sie im Angebot. Bei 128
+   bestätigte die Engine die Folge aus Rückholung der *Sirene*, Einbau
+   samt Rez in Fort 2 und *Banpei* als drittem ICE. Von 19 Credits blieben
+   14 vor Umleitung und weiteren Rezkosten. Die Kartenhinweise beschreiben
+   allgemeine Fähigkeiten und Bedingungen. First Blood verbindet sie
+   mit den Partnern im Deck. Maestro muss aus dem aktuellen Archiv,
+   den legalen Auswahlzielen und dem bedrohten Fort selbst einen
+   [Umleitungsplan](#von-den-ki-hints-zur-deckstrategie-am-beispiel-der-sirene)
+   entwickeln können. **Gegenproben.** Ohne gültiges Ziel entfällt die
+   Rückholung dieses Partners. Mit einem Klick weniger bleibt der
+   Zweischritt prüfbar. Ohne freien Credit für die Umleitung oder bei
+   direktem Angriff auf die Sirene darf er keinen Schutz für HQ zusagen.
+
+3. **Den Zweck eines weiteren Forts benennen.** Bei 26 und 54 den Neubau
+   gegen Verstärkung und Wiederverwendung prüfen. Bei 54 waren Fort 2
+   und 3 noch unbelegt. Dasselbe ICE konnte für einen Credit mehr vor
+   eines dieser Forts oder vor F&E. Der Neubau gewann bei gleichem Wert
+   über den freien Credit. Maestro muss für jedes Ziel den zusätzlichen
+   Schutz gegen das sichtbare Rig, den finanzierbaren Rez, die mögliche
+   Belegung und die nächste Verwendung vergleichen. **Gegenproben.**
+   Einen belegten Standort, einen zweiten unabhängigen Zweck und einen
+   durch den gesparten Credit erst bezahlbaren Rez einzeln variieren.
+   Ein weiteres Fort kann sinnvoll sein. Eine fehlende Schutzschätzung
+   darf keinen Gleichstand der Schutzwirkung begründen.
+
+4. **Vom Fortbau zur Wertung übergehen.** Bei 104, 109, 114 und 119
+   verteilte Maestro jeweils ein zweites ICE auf die Forts 1 bis 4.
+   Bei 114 und 119 bestätigte die Engine jeweils *Hauptquartier-Verlegung*
+   in Fort 2 und zwei Entwicklungen. Sechs beziehungsweise sieben Credits
+   blieben. *Haunting Inquisition* war gerezzt, *Keeper* für vier Credits
+   bezahlbar. Die Wertungsplanung muss diesen Versuch samt verbleibenden
+   zwei Entwicklungen und Runner-Antwort mit weiterem Ausbau und Verbleib
+   im HQ bis zum frühesten Wertungstermin vergleichen. **Gegenproben.**
+   Schutzkosten, verfügbare Klicks und sichtbare Durchbruchskosten einzeln
+   ändern. Ein legaler riskanter Versuch bleibt als solcher erkennbar.
+   Ein Run dazwischen kann die Wertung verhindern.
+
+5. **Den bleibenden Nutzen eines Rez berücksichtigen.** Bei 49, 70 und
+   126 schied der Rez des *Datenwalls* vor F&E wegen unbekannten
+   Ressourcentauschs aus. Bei 126 waren 19 Credits vorhanden, der Rez
+   kostete einen. Verteidigung muss Rez und Verzicht mit aktuellem
+   Mehrfachzugriff, verfügbaren Icebreaker-Guthaben, Kosten des nächsten
+   Runs und konkurrierenden Ausgaben vergleichen. **Gegenproben.**
+   Erschöpfte und volle Guthaben, dauerhaft kostenlose Passage und
+   einen dadurch verlorenen eigenen Wertungstermin gegenüberstellen.
+   Ungeklärte Kosten offen ausweisen. Ein sicherer Stopp ist nicht belegt.
+
+6. **Eine drohende Niederlage vor dem Zugende neu berechnen.** Bei 128
+   galt von 23 legalen Aktionen nur Grundgeld als produktiv.
+   Nach Geld, *Banpei* vor HQ und Geld lagen bei sechs Runner-Punkten
+   zwei Agenden unter vier HQ-Karten. Drei verschiedene Zugriffe trafen
+   damit bei erfolgreichem Durchbruch sicher eine siegbringende Agenda.
+   Maestro muss die Gefahr vor jeder Handänderung und für die resultierende
+   Stellung prüfen. Die Engine erlaubte bei 128 auch, je eine Agenda in
+   Fort 2 und Fort 1 einzubauen und *Banpei* vor Fort 2 zu legen. Es blieben
+   17 Credits. Diese Verteilung,
+   die Umleitung aus Fall 2 und die direkte HQ-Abwehr bis zur nächsten
+   Runner-Antwort vergleichen. **Gegenproben.** Bei zwei Zugriffen auf
+   vier Karten oder nur einer Agenda unter vier entfällt die Garantie.
+   Bei sicher gestopptem Run entfällt der Zugriff. Bei Verlagerung die
+   neuen Angriffsziele mitbewerten. Keine der Alternativen beweist einen Sieg.
+
+**Gemeinsames Abnahmekriterium.** Für jede Stellung vom damaligen
+Wissensstand aus festhalten, welche legale Folge das zuständige Modul
+anbietet, welche Schritte die Engine bestätigt und welche Alternativen
+Maestro tatsächlich vergleicht. Für jeden ausgeschiedenen Weg die erste
+entscheidende Stelle und den sachlichen Grund belegen. Bei 30 und 128
+meldete die Abdeckung jeweils 100 Prozent, obwohl nur Grundgeld als
+produktiv galt. Ein fehlender anfordernder Plan allein rechtfertigt den
+Ausschluss eines eigenständigen Wegs nicht. Zuerst Lücken im Angebot und
+in den Folgeaktionen schließen. Erst danach die Bewertung anhand derselben
+Stellungen und Gegenproben abstimmen. Die Anforderungen gelten auch bei
+anderen Karten mit gleicher Funktion und bei neuen Decks.
 
 #### Drei Prüfstellungen aus Golden Loop
 
@@ -2436,8 +2543,17 @@ und die Corp wertet das zweite Exemplar. Beide Verläufe stehen nach dem
 nächsten Corp-Zug bei 1 zu 1. In 028/119 stiehlt der Runner
 *Datenfort-Rückgewinnung* und in 007/162 *Datenfort-Neukartierung*.
 Am Beginn des nächsten Corp-Zugs hat der Runner jeweils zwei Punkte
-mehr als im bisherigen Verlauf. Die [kontrollierte Gegenprobe](../../../packages/ai/src/simulation/meister-contested-tie.native.test.ts)
-bestätigt in 014/5 auch die frühere Wertung bei einem Pass.
+mehr als im bisherigen Verlauf.
+
+Die [Gegenprobe zu 014/5](../../../packages/ai/src/simulation/meister-contested-tie.native.test.ts)
+prüft heute zwei Varianten ohne beschleunigte Wertung aus HQ.
+Mit *Fetch 4.0.1* vor F&E rechtfertigt die frühere Wertung ein höheres
+Zugriffsrisiko. Nach dem gewählten Einbau kann der Runner die Agenda
+stehlen oder passen und der Corp die Wertung ermöglichen.
+Mit *Filter* vor F&E und einer vorgegebenen Einnahme vor dem letzten
+Klick bleiben beide Kopien in HQ. In dieser Stellung prüft Maestro
+beide Einbauten ohne zusätzliches Zugriffsrisiko. Die Tests für die
+Risikogrenzen verwenden die Preise dieser zweiten Stellung.
 
 **Acht frische Entwicklungspaare.** Je eine Partie pro Corp-Liste und
 Verfahren, vier Runnerlisten, unveränderte Suche je Verfahren, 600 Aktionen
@@ -3330,9 +3446,9 @@ und die [Gegenproben zur Fortsetzung](#bindung-offene-antworten-und-abwehr) halt
 
 ### Wann lohnt sich eine größere Serie?
 
-Für den neuen Entwicklungsstand zuerst [alle zehn Module gemeinsam abnehmen](#gemeinsame-abnahme-aller-zehn-module)
-und die [Voraussetzungen für einen neuen Spielvergleich](#voraussetzungen-für-einen-neuen-spielvergleich)
-prüfen. Die Einzelstellungen dienen schon während der Umstellung als Gegenproben.
+Die [gemeinsame Abnahme](#ergebnis-der-gemeinsamen-abnahme) liegt vor.
+Vor einer Serie die [Voraussetzungen für einen neuen Spielvergleich](#voraussetzungen-für-einen-neuen-spielvergleich)
+prüfen. Die Einzelstellungen bleiben als Gegenproben erhalten.
 
 1. **Einzelstellung.** Den ersten Unterschied an derselben Sicht, Version,
    Vorgeschichte und Bindung belegen. Pro Gegenprobe nur die fragliche Wahl
@@ -3613,14 +3729,25 @@ dasselbe ICE. Die zusätzliche Agenda in r1 unterlag mit −17,5 Punkten.
 Der oben beschriebene [Fall 38/121](#was-bisher-erreicht-wurde) gehört
 zu diesem gemeinsamen Verlauf.
 
-Die [spätere Gegenprobe](../../../packages/ai/src/simulation/corp-earlier-agenda.native.test.ts)
-auf `bd400d054f` zeigt einen anderen Effekt. Bis einschließlich 38/119
+Die spätere Gegenprobe auf `bd400d054f` zeigt einen anderen Effekt.
+Bis einschließlich 38/119
 stimmten die Befehle überein. Bei 38/120 erhöhte ein neuer Weg über
 Grundgeld, ICE und Agenda den besten Wert des Geldklicks von −9 auf +4.
 Durch den Gleichstand blieb es bei der ICE-Vorauswahl. Ohne die Variante wechselte H
 zum anderen ICE. Die zusätzliche Agenda selbst unterlag. Ab der ersten
 Abweichung sind gleich nummerierte Entscheidungen getrennt auszuwerten.
 Der Befund zu 38/131 in dieser Probe gilt nur für den Variantenverlauf.
+
+Die [native D1a-Prüfung](../../../packages/ai/src/simulation/corp-earlier-agenda.native.test.ts)
+stellt beide Entscheidungen mit jeweils drei Klicks gezielt her. Im freien
+Spiel erhält r1 inzwischen schon vor dem Agendaeinbau zusätzliches ICE.
+Die erste Stellung vergleicht dieselben Angebote mit und ohne frühen
+Einbau. Alle bisherigen Wege und ihre Preise bleiben erhalten. Nur der
+Geldklick gewinnt durch den zusätzlichen Weg über ICE und Agenda.
+In der zweiten Stellung schützt dasselbe ICE bereits r2. Die KI installiert
+die Agenda dort. Der Einbau in r1 bleibt mit einem Zugriff bewertet.
+Beide Prüfungen spielen den gewählten Befehl über die Engine und prüfen
+das Replay.
 
 **C3, geplanter Nachzug.** Auf `644be6a61c` endeten 79 von 80 Starts
 regulär. H änderte 59-mal die Vorauswahl. Bei 19 der 24 Wechsel von einer
@@ -4837,6 +4964,150 @@ Ausgangspunkt. Die Vorschau nennt den Gesamtwert. Weist der letzte
 Klick nur die Veränderung aus, ergibt erst die Summe aus Ausgangswert
 (`originValue`) und Veränderung den vergleichbaren Wert.
 
+### Ergebnis der gemeinsamen Abnahme
+
+**Alle zehn Planmodule sind gemeinsam technisch abgenommen.** Maßgeblich
+ist `e5c4aac590` auf Basis des lokalen `main` von `75db9fa89b`. Zwischen
+dem Prüfstart auf `fc8c8b09de` und dieser Basis änderten sich nur die
+Webchronik und ihre Dokumentation. Die Abnahme gilt für die geprüften
+Übergaben mit Maestros normaler Bewertung A. Für Spielstärke und
+Antwortzeiten steht die Prüfung weiterhin aus. Der nächste Schritt
+im [Umsetzungsplan](#umsetzungsplan-für-maestro) ist die gemeinsame
+Sprache und Qualität der KI-Hints.
+
+#### Was vor dem Vergleich noch fehlte
+
+Nach den [vier Korrekturen](#nachprüfung-der-vier-übergaben) waren bei
+Manhunt 88 bis 138 noch 101 direkte Agendaeinbauten ohne Projektbewertung.
+Zwei getrennte Proben im Speicher erklärten die Ausfälle.
+
+- **Neubau neben einem vorbereiteten Fort.** Bei 108 kannte die
+  [Wertung](../../../packages/ai/src/corp/score/score-discovery.ts)
+  alle drei Neubauten. Ihre Standortpräferenz entfernte mit dem
+  Projekt auch die Auskunft für den freien Einbau. Behält man nur
+  diese Auskunft, erhalten alle drei einen Preis. Die Wahl bleibt
+  *Netwatch-Einsatzzentrale* in Fort 1. Diese Trennung gilt jetzt
+  auch für einen Einbau nach einem anderen Schritt. Die Empfehlung
+  erzeugt keinen weiteren Auftrag und keinen zusätzlichen Punktwert.
+- **Noch offener Abwurf.** Bei 89, 101, 120 und 121 würden nach dem
+  Einbau zunächst sechs Karten in HQ bleiben. Die normale Vorschau
+  darf den Abwurf nicht bestimmen. Deshalb fehlte bei allen 65
+  Einbauten dieser vier Stellungen die Beurteilung des Runner-Zugriffs.
+  In der isolierten Probe ohne Neubaukorrektur änderte bereits die
+  Freigabe zur weiteren Prüfung bei 89 und 121 die Wahl. Jetzt
+  prüft die [private Vorschau](turn-campaign-planner.md#fachgrößen-im-freien-vergleich-von-maestro)
+  den erreichten Restzug. Bei 89 folgen Geld und ein Abwurf, bei
+  121 nur der Abwurf. Bei 120 spielt Maestro im zweiten Schritt
+  *Banpei* vor das neue Fort 5. Damit entfällt der Abwurf. In allen
+  drei Folgen bleiben fünf Karten in HQ. Erst die vollständige Folge belegt,
+  auf welche Karten der Runner danach zugreifen kann.
+
+Die [Regel für den freien Vergleich](corp-plan-contracts.md#blockierter-standort-und-verdeckte-runner-ressourcen)
+erhält die Trennung von Oldboys Empfehlung und den Auskünften für
+Maestro. Die Gewichte, die Suchgrenzen und die Spielregeln bleiben gleich.
+
+#### Die fünf Fallgruppen aus Manhunt
+
+Die [25 historischen Klicks](#vergleichsstand-nach-sieben-modulen)
+sind unabhängige Einstiege. Jeder Einbau zählt je Kopie, Ort und
+Entscheidung einmal. Angaben zur Vorgeschichte gelten jeweils für
+diesen Einstieg. Die tatsächlich fortgespielten Klickpaare sind
+davon getrennt.
+
+| Direkte Agendaeinbauten bei 88 bis 138 | Nach zehn Einzelabnahmen | Ausgangsstand dieser Prüfung | Abgenommen |
+| --- | ---: | ---: | ---: |
+| Eigener Preis | 0 | 144 | 242 |
+| Vorrang einer anderen Aufgabe | 185 | 185 | 185 |
+| Keine Projektbewertung für diesen Weg | 245 | 101 | 3 |
+| Insgesamt | 430 | 430 | 430 |
+
+**Die drei Ausnahmen sind zugeordnet.** Bei 90, 109 und 121 betrifft
+der Ausschluss vom Neubau jeweils genau die für Fort 1
+[gebundene Agenda](../../../packages/ai/src/corp/score/corp-score-defense-continuity.ts).
+Ohne Vorgeschichte haben alle zehn, 15 bzw. 20 Einbauten einen Preis.
+Bei 121 wechselt die Wahl dann zum Neubau. Bei 133 isolieren vier
+Kombinationen den Einfluss der Vorgeschichte. Nur mit wiederhergestelltem
+Planstand greift der Vorrang der HQ-Verteidigung für alle 20 Einbauten.
+Die zuletzt beobachtete Aktion allein bewirkt das nicht. Die Wahl
+bleibt in allen vier Fällen der Nachzug.
+
+| Fallgruppe | Ergebnis |
+| --- | --- |
+| Austausch bei 33 | Die *Stadtüberwachung* ersetzt die *BBS-Flüsterkampagne*. Der künftige Verlust der Quelle bleibt ohne Preis. Die [Entnahme vor dem Austausch](#bbs-flüsterkampagne-nach-den-drei-korrekturen) und der Wegfall der Quelle danach bleiben getrennt. |
+| Aufbau bei 42, 58, 63 und 68 | Bei 42 geht der *Hüter* vor ein neues Fort. Bei den drei späteren Einstiegen wählt Maestro Grundgeld. Nach 63 und 68 folgt im erreichten Zustand jeweils ein weiterer Geldklick. |
+| Auszahlung bei 19, 108 und 117 | Bei 19 umfasst die Vorschau Einbau, Rez und beide Entnahmen. Bei 108 gewinnt der Einbau in Fort 1 mit −826 gegen −830 für Grundgeld. Im historischen Abwurffenster 117 geht die zweite Kampagne. |
+| Agenda-Stau | Gegenüber dem Ausgangsstand wechseln genau fünf erste Aktionen. Bei 89 und 101 geht die *Netwatch-Einsatzzentrale* in Fort 1. Bei 120 und 121 geht *Biowaffenentwicklung* in einen Neubau bzw. in Fort 1. Zuvor wählte Maestro in allen vier Fällen Geld. Bei 138 ersetzt der Neubau mit *Biowaffenentwicklung* die *Netwatch-Einsatzzentrale* in Fort 1. Elf von 25 Wahlen stimmen mit der gespielten Partie überein. |
+| Einsatz des ICE | Bei 132 und 138 beginnt Maestro mit *Biowaffenentwicklung* in Fort 1 bzw. einem neuen Fort. Danach entwickelt er jeweils diese Kopie. In den gesonderten Fenstern 78, 86 und 142 verzichtet er auf den Rez. |
+
+**Zwei Abweichungen zwischen Vorschau und freier Fortsetzung.**
+Bei 108 und 120 enthält das zunächst gewertete Zugende einen
+Geldklick. Bei 108 wird in der erreichten Stellung *Konzernkrieg*
+in Fort 3 als Verwahrung zugelassen und ausgeführt. Bei 120 folgt
+der genannte ICE-Einbau. Die Geldklicks bleiben legal. Für die spätere
+Suchprüfung festhalten, welchen Einfluss die erneute Wahl auf den
+Preis des ersten Schritts hat. Eine stärkere Zugfolge ist damit
+noch nicht belegt.
+
+#### Weitere Nachweise und Grenzen
+
+- **Module.** Bei 13 gezielten Fällen in acht Testdateien mit
+  ausgewiesenem Botprofil ließen sich für Maestro Angebote aller zehn
+  Fachmodule und eigene ausführbare Schritte von acht beobachten.
+  Das Wertungsfort meldet Bedarf an die Verteidigung, die
+  Bestrafungsplanung übergibt an die Ausführung. Der direkte Ausführer
+  zählt separat. In der sich überschneidenden fachlichen Auswahl
+  bestanden 64 Fälle einschließlich der Nachprüfung. Die gezielte
+  Typprüfung der neun geänderten Dateien und die Prüfungen auf
+  KI-Struktur, Erreichbarkeit und kartenspezifische Sonderwege bestanden.
+- **Gegenfälle.** Die [Fortprüfung](../../../packages/ai/src/simulation/meister-scoring-remote.native.test.ts)
+  mit acht Credits ergibt zwei gleich bewertete offene Einbauten. Ohne
+  eindeutige bessere Wahl behält Maestro den Nachzug bei. Mit neun
+  Credits wählt er den geschützten Austausch und hat fünf für die
+  Entwicklung. Die [Prüfung des letzten Klicks](../../../packages/ai/src/simulation/meister-last-click.native.test.ts)
+  unterscheidet den ungeschützten Neubau von derselben Agenda im
+  geschützten Fort bis zur Wertung. Bei [004/22](#was-die-corp-in-00422-wissen-konnte)
+  bleiben nach den beiden Verzichten fünf Credits für die Bestrafung.
+  Der kontrollierte Weg über 19 Aktionen gewinnt für die Corp. Ein
+  früher Rez vor F&E verhindert den Zugriff. Bei einem Siegziel von
+  drei Punkten gewinnt der Runner bereits beim Diebstahl.
+- **TRQ 12, 24 und 25.** Bei 18, sechs und zehn Hauptentscheidungen
+  bleiben die gewählte Aktion und der Folgehash beider Profile
+  gegenüber dem Ausgangsstand dieser Prüfung gleich. Oldboy beginnt
+  jeweils mit eigener leerer Planhistorie. Die sechs früheren
+  Vergleichsstellungen von TRQ 12 bestätigen auch seine bisherige
+  Wahl. Bei zwölf gesondert geprüften Einstiegen bleiben Maestros
+  Wahl, Zufallszähler und Hash ohne zusätzliche Diagnose und bei
+  umgekehrten Angeboten gleich. Die [vier Folgen mit Personalabbau](#1-wertung-und-verfügbare-abwehr)
+  und die [fünf mit Projektberater](#3-behalten-beschleunigung-und-spätester-beginn)
+  erreichen jeweils die Wertung. Bei 124 in TRQ 12 beginnt
+  *Weltherrschaft* weiter rechtzeitig. Die Abwürfe und Rez-Fenster
+  einschließlich des HQ-Finales wurden separat geprüft.
+- **Golden Loop.** Bei 5 bleibt die Agenda in HQ und bei 72 kostet
+  der Rez 17 Credits. Bei 74 erhalten Einbau in Fort 1, Neubau und
+  Geldklick jeweils −40. Maestro wählt nun den Neubau, nimmt Geld,
+  entwickelt und wertet. Der neue Folgehash ist `fnv1a:7b5e344d`.
+  Bei 80 erfordert Fort 1 nach dem früheren Zugriff zunächst eine
+  neue Schutzprüfung. Maestro nimmt zuerst Geld, baut dort ein,
+  entwickelt und wertet (`fnv1a:b060e587`). Die umgekehrte Reihenfolge
+  der Angebote bestätigt beide Abläufe.
+
+Die Nachstellungen verwenden die damalige Corp-Sicht mit geprüften
+Aktions-IDs und Kosten, vorherigem Planstand und beobachteter Aktion.
+Die gespeicherten Auswahlfenster werden aus dem jeweiligen echten
+Zustand geprüft. Replay und StateHash gelten innerhalb der erreichten
+Folgen. Unter paralleler Prüflast dauerten einzelne Entscheidungen
+auffällig lange, etwa 44 Sekunden bei TRQ 12/128, 42 Sekunden bei TRQ 25/117
+und 77 Sekunden bei Manhunt 138. Vor einem größeren Vergleich diese
+Stellungen einzeln ohne Diagnose vermessen und die Suche bei fester
+Wahl und festem Zufallsverbrauch prüfen. Die [Zeitgrenzen](#vorbereitung-der-schlussprüfung-in-etappe-6)
+bleiben bestehen. Keine Serie wurde gestartet.
+
+Die privaten Messwerte und Prüfwege liegen im Hauptcheckout unter
+`docs/Berichte/Projekt-Meister/Gemeinsame-Abnahme-75db9fa89b/`
+in `Pruefwerte.json` und `Pruefwege.json`. Die frühere
+[gemeinsame Prüfung](#gemeinsame-prüfung-auf-main) bleibt als
+Vergleich für die unveränderten Gegenwege erhalten.
+
 ### Nachprüfung der vier Übergaben
 
 **Die vier technischen Lücken aus der [gemeinsamen Prüfung](#was-vor-der-freigabe-fehlt)
@@ -5403,8 +5674,8 @@ noch die Wirkung der späteren Moduländerungen.
 beobachteten Aktion aus 132 sperrte P2 alle 20 Agendaeinbauten. Beim
 Neustart ohne beides erhielten 16 einen Preis, für vier fehlte die
 Projektbewertung. Maestro zog in beiden Fällen für HQ. Die Gegenprobe
-zeigt, dass sich der Vergleich trotz gleicher Wahl ändern kann. Welcher
-Teil der Vorgeschichte die Sperre auslöst, ist damit noch offen.
+zeigt, dass sich der Vergleich trotz gleicher Wahl ändern kann. Die [getrennte Gegenprobe](#ergebnis-der-gemeinsamen-abnahme)
+grenzt den Einfluss des gespeicherten Planstands ein.
 
 **Aufbau für die Wiederholung.** Die gespeicherten Prüfpunkte enthalten
 bereits die Bindung der damaligen Wahl. Die interaktive Zugvorschau fehlt.

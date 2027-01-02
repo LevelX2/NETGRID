@@ -287,6 +287,7 @@ export function reconcileCorpScoreProjects({
 }): {
   requiredScoreCreditFloor: number;
   scoreProjects: CorpScoreProjectSignal[];
+  deferredInstallSites: CorpScoreProjectSignal[];
   deferredLastClickScoreProject: ReturnType<
     typeof corpKnownDeferredLastClickScoreProject
   >;
@@ -431,6 +432,7 @@ export function reconcileCorpScoreProjects({
   // A separate Maestro frame can ask for the same uninstalled agenda
   // behind fresh ICE. Replace only this card's ordinary site preference.
   // All deadlines, costs, other projects and actual placements still apply.
+  const deferredInstallSites: CorpScoreProjectSignal[] = [];
   const siteProjects = proposedScoreProjects.filter((project) => {
     if (
       newScoreFortFor &&
@@ -448,7 +450,7 @@ export function reconcileCorpScoreProjects({
       input.profileId === "corp-maestro-v0.1-hard" &&
       project.sameTurnCloseout &&
       project.sameTurnConversionProof === "engine_quoted_path";
-    return (
+    const selected =
       (project.routeAssessment !== "corp_uncontested_decoy_bluff" ||
         !hasBetterWindow) &&
       !(
@@ -479,8 +481,20 @@ export function reconcileCorpScoreProjects({
         !assetPreservation.preservingProjectIds.has(project.projectId) &&
         project.agendaInstanceId !== undefined &&
         sites.preparedConversions.has(project.agendaInstanceId)
-      )
-    );
+      );
+    // A prepared site settles the preferred project, not the facts for
+    // an independent install. Keep a resident defense assignment binding.
+    if (
+      !selected &&
+      input.profileId === "corp-maestro-v0.1-hard" &&
+      project.phase === "install_agenda" &&
+      project.serverId === "new_remote" &&
+      project.agendaInstanceId !==
+        residentScoreDefenseBinding?.agendaInstanceId &&
+      project.routeAssessment !== "corp_uncontested_decoy_bluff"
+    )
+      deferredInstallSites.push(project);
+    return selected;
   });
   const origins = observeAlternatives
     ? trackScoreOrigins(
@@ -819,6 +833,7 @@ export function reconcileCorpScoreProjects({
   return {
     requiredScoreCreditFloor,
     scoreProjects,
+    deferredInstallSites,
     deferredLastClickScoreProject,
     exactLastClickLiquidityHeadAvailable,
     ownAgendas,

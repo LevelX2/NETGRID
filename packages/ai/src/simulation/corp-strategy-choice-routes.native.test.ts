@@ -1,7 +1,18 @@
-import type { AiDeckStrategyDeckSnapshot } from "../deck-strategy-snapshot";
-import { applyAction, hashState, replayEvents } from "@netgrid/engine";
+import {
+  applyAction,
+  createGameAfterSetup,
+  hashState,
+  replayEvents,
+} from "@netgrid/engine";
+import {
+  apply,
+  MECHANIC_SMOKE_DECKS,
+  moveRunnerCardCopyToGrip,
+  toRunnerTurn,
+} from "../../../engine/src/test-fixtures/mechanic-smoke-fixtures";
 import { chooseAiAction } from "../ai-runtime-public-entrypoints";
 import { buildAiDecisionInput } from "../runtime/ai-decision-input";
+import { buildPlanningStateIdentity } from "../plans/turn-planning-contracts";
 import { simulationEngineRuntimeOptions } from "./engine-selection";
 import { describe, expect, it } from "vitest";
 import { creditUse } from "../plans/corp-credit-use";
@@ -143,114 +154,140 @@ describe("Corp strategic offer comparison before commitment", () => {
   );
 
   it("binds the blind R&D cut to its current run, independently of option order", () => {
-    const initial = "75a91aa80508e1b9e7eedd78c9d06949";
-    let cuts = 0;
-    let lastRunnerDeck: AiDeckStrategyDeckSnapshot | undefined;
-    const game = simulateAiGame({
-      replayPolicy: "always",
-      ...setup,
-      seed: initial,
-      simulationRngSeed: initial + ":sim-rng",
-      maxActions: 42,
-      deckSnapshots: {
-        corp: deck("standard_corp_dr_dreffs_letzte_visite"),
-        runner: deck("standard_runner_trq19_a2_1"),
+    // Controlled native continuation: the preceding free-play strategy is not
+    // part of this choice's contract. Install the actual source and initiate
+    // the R&D run using current legal Engine offers.
+    const runnerDeck = {
+      ...MECHANIC_SMOKE_DECKS.runAccess.runner,
+      cards: [
+        { id: 253, quantity: 1 },
+        ...MECHANIC_SMOKE_DECKS.runAccess.runner.cards.filter(
+          (c) => c.id !== 253,
+        ),
+      ],
+    };
+    let state = toRunnerTurn(
+      createGameAfterSetup({
+        matchId: "native-blind-rd-cut-binding",
+        seed: "native-blind-rd-cut-binding",
+        runnerDeck,
+        corpDeck: MECHANIC_SMOKE_DECKS.runAccess.corp,
+      }),
+    );
+    state.runner.credits = 20;
+    state.runner.memoryLimit = 8;
+    const source = moveRunnerCardCopyToGrip(state, 253);
+    state = apply(
+      state,
+      "runner",
+      (a) => a.type === "install_card" && a.source === source,
+    );
+    const options = {
+      difficulty: setup.runnerDifficulty,
+      ownDeckSnapshot: {
+        deckSnapshotId: "native-blind-rd-cut-runner",
+        side: "runner" as const,
+        cards: runnerDeck.cards.map((c) => ({
+          cardId: c.id,
+          quantity: c.quantity,
+        })),
       },
-      testOnlyDecisionCheckpointCapture: {
-        actionIndices: [40],
-        capture(frame) {
-          expect(frame.side).toBe("runner");
-          lastRunnerDeck = frame.deckSnapshot;
+    };
+    const opening = buildAiDecisionInput(state, "runner", options);
+    const rdRun = opening.legalActions.find(
+      (a) => a.type === "start_run" && a.payload?.serverId === "rd",
+    )!;
+    expect(rdRun).toBeDefined();
+    // Constrain the prior decision to the real R&D run so that it supplies
+    // a genuine PlanExecutionOrigin; free run-target selection is not tested.
+    const controlled = {
+      ...opening,
+      legalActions: [rdRun],
+      playerView: { ...opening.playerView, legalActions: [rdRun] },
+    };
+    controlled.planningStateIdentity = buildPlanningStateIdentity(controlled);
+    const runDecision = chooseAiAction(
+      controlled,
+      simulationEngineRuntimeOptions(state, "runner"),
+    );
+    expect(runDecision.actionId).toBe(rdRun.actionId);
+    expect(runDecision.fallbackUsed || runDecision.timeoutUsed).toBe(false);
+    const stateBefore = apply(state, "runner", (a) => a.actionId === runDecision.actionId);
+    expect(stateBefore.run).toMatchObject({ attackedServerId: "rd" });
+    expect(stateBefore.pendingChoice).toMatchObject({
+      side: "runner",
+      sourceCardDefinitionId: 253,
+      stateVersion: stateBefore.stateVersion,
+      visibility: "hidden_info_barrier",
+    });
+    const input = buildAiDecisionInput(stateBefore, "runner", options);
+    const choice = input.playerView.pendingChoice!;
+    expect(choice.source.startsWith("pre_access.top_rd_reorder:")).toBe(true);
+    const decision = chooseAiAction(
+      input,
+      simulationEngineRuntimeOptions(stateBefore, "corp"),
+    );
+    const legalAction = input.legalActions.find(
+      (a) => a.actionId === decision.actionId,
+    )!;
+    expect(legalAction).toMatchObject({
+      type: "resolve_choice",
+      side: "runner",
+      expiresAtStateVersion: stateBefore.stateVersion,
+      choiceRequirements: [expect.objectContaining({ choiceId: choice.choiceId })],
+    });
+    expect(decision.selectedChoices?.choiceId).toBe(choice.choiceId);
+    const result = applyAction(stateBefore, {
+      matchId: stateBefore.matchId,
+      side: "runner",
+      actionId: legalAction.actionId,
+      clientKnownStateVersion: stateBefore.stateVersion,
+      selectedChoices: decision.selectedChoices!,
+    });
+    if (!result.ok) throw Error(result.error.message);
+    const stateAfter = result.state;
+    const replay = replayEvents(stateBefore, [result.event]);
+    expect(replay.ok).toBe(true);
+    expect(hashState(replay.state)).toBe(hashState(stateAfter));
+    expect(decision.fallbackUsed || decision.timeoutUsed).toBe(false);
+    expect(decision.selectedChoices?.selectedOptionIds).toEqual(["cut_0"]);
+    expect(stateAfter.corp.rd).toEqual(stateBefore.corp.rd);
+    expect(stateAfter.pendingChoice?.choiceId).not.toBe(choice.choiceId);
+    const copy = structuredClone(input);
+    const ch = copy.playerView.pendingChoice!;
+    ch.options.reverse();
+    const action = copy.legalActions.find(
+      (a) => a.actionId === legalAction.actionId,
+    )!;
+    expect(runnerBlindRdCut(copy, action, ch)).toEqual(["cut_0"]);
+    const redirected = {
+      ...copy,
+      playerView: {
+        ...copy.playerView,
+        run: {
+          ...copy.playerView.run!,
+          attackedServerId: "hq" as const,
+          accessServerOverride: "rd" as const,
         },
       },
-      diagnosticAppliedActionCapture({ input: preceding, actionIndex, stateAfter: boundary }) {
-        // The authored 42-command prefix opens the real choice at its final
-        // boundary. Evaluate precisely that choice with the live simulation
-        // context rather than extending free play to another arbitrary cap.
-        if (actionIndex !== 41) return;
-        expect(lastRunnerDeck?.side).toBe("runner");
-        const stateBefore = structuredClone(boundary);
-        expect(stateBefore.stateVersion).toBe(42);
-        expect(stateBefore.run).toMatchObject({ runId: 39, attackedServerId: "rd" });
-        expect(stateBefore.pendingChoice).toMatchObject({
-          side: "runner", sourceCardDefinitionId: 253,
-          stateVersion: 42, visibility: "hidden_info_barrier",
-        });
-        expect(preceding.decisionId.endsWith(":41:corp")).toBe(true);
-        const scope = preceding.decisionId.slice(0, -":41:corp".length);
-        const input = buildAiDecisionInput(stateBefore, "runner", {
-          difficulty: setup.runnerDifficulty,
-          actionNumber: 42,
-          decisionId: scope + ":42:runner",
-          profileId: `runner-ai-v0.9-${setup.runnerDifficulty}`,
-          ownDeckSnapshot: lastRunnerDeck!,
-        });
-        const choice = input.playerView.pendingChoice!;
-        expect(choice.source.startsWith("pre_access.top_rd_reorder:")).toBe(true);
-        const decision = chooseAiAction(input, simulationEngineRuntimeOptions(stateBefore, "corp"));
-        const legalAction = input.legalActions.find(a => a.actionId === decision.actionId)!;
-        expect(legalAction).toMatchObject({
-          type: "resolve_choice", side: "runner", expiresAtStateVersion: 42,
-          choiceRequirements: [expect.objectContaining({ choiceId: choice.choiceId })],
-        });
-        expect(decision.selectedChoices?.choiceId).toBe(choice.choiceId);
-        const result = applyAction(stateBefore, {
-          matchId: stateBefore.matchId,
-          side: "runner",
-          actionId: legalAction.actionId,
-          clientKnownStateVersion: stateBefore.stateVersion,
-          selectedChoices: decision.selectedChoices!,
-        });
-        if (!result.ok) throw Error(result.error.message);
-        const stateAfter = result.state;
-        const replay = replayEvents(stateBefore, [result.event]);
-        expect(replay.ok).toBe(true);
-        expect(hashState(replay.state)).toBe(hashState(stateAfter));
-        cuts++;
-        expect(decision.fallbackUsed || decision.timeoutUsed).toBe(false);
-        expect(decision.selectedChoices?.selectedOptionIds).toEqual(["cut_0"]);
-        expect(stateAfter.corp.rd).toEqual(stateBefore.corp.rd);
-        expect(stateAfter.pendingChoice?.choiceId).not.toBe(choice.choiceId);
-        const copy = structuredClone(input);
-        const ch = copy.playerView.pendingChoice!;
-        ch.options.reverse();
-        const action = copy.legalActions.find(
-          (a) => a.actionId === legalAction.actionId,
-        )!;
-        expect(runnerBlindRdCut(copy, action, ch)).toEqual(["cut_0"]);
-        const redirected = {
+    };
+    expect(runnerBlindRdCut(redirected, action, ch)).toEqual(["cut_0"]);
+    expect(() =>
+      runnerBlindRdCut(
+        {
           ...copy,
           playerView: {
             ...copy.playerView,
-            run: {
-              ...copy.playerView.run!,
-              attackedServerId: "hq" as const,
-              accessServerOverride: "rd" as const,
-            },
+            run: { ...copy.playerView.run!, accessServerOverride: "hq" },
           },
-        };
-        expect(runnerBlindRdCut(redirected, action, ch)).toEqual(["cut_0"]);
-        expect(() =>
-          runnerBlindRdCut(
-            {
-              ...copy,
-              playerView: {
-                ...copy.playerView,
-                run: { ...copy.playerView.run!, accessServerOverride: "hq" },
-              },
-            },
-            action,
-            ch,
-          ),
-        ).toThrow();
-        ch.source += ":stale";
-        expect(() => runnerBlindRdCut(copy, action, ch)).toThrow();
-      },
-    });
-    expect(game.replayOk).toBe(true);
-    expect(game.errors).toEqual([]);
-    expect(cuts).toBe(1);
-  }, 120000);
+        },
+        action,
+        ch,
+      ),
+    ).toThrow();
+    ch.source += ":stale";
+    expect(() => runnerBlindRdCut(copy, action, ch)).toThrow();
+  });
   it("accounts for every registered Corp owner, including execution and turn completion", () => {
     expect(Object.keys(corpStrategicRoles).sort()).toEqual(
       CORP_TURN_PLANNING_MODULE_COVERAGE.map((x) => x.moduleId).sort(),

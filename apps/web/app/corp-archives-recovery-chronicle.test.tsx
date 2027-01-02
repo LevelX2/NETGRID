@@ -118,7 +118,7 @@ const profile=(source:RecoverySource,hosted=false,zero=false):Profile=>({
 it.each(locales)("Archives→HQ: four actual profiles, both operations origins, ordered full displays and replay (%s)",locale=>{
  for(const [source,hosted,selection,surcharge] of [[508,false,undefined,false],[508,true,undefined,false],[22,false,undefined,false],[22,true,undefined,false],[22,false,[],false],[22,true,[],false],[1008,false,undefined,false],[1014,false,undefined,false],[508,false,[0],true]] as const){
   const f=corpArchivesRecoveryFixture(source,hosted,selection===undefined?undefined:[...selection],surcharge);
-  const p={...profile(source,hosted,selection!==undefined&&selection.length===0),...(surcharge&&{credits:2})};
+  const p={...profile(source,hosted,selection!==undefined&&selection.length===0),...(surcharge&&{credits:2}),ordinal:(f.before.turnActionsSpent??0)+1};
   expect(f.selectedDefinitions).toEqual(p.public?p.ids:[596]);
   for(const side of sides)nativeCase(locale,side,{initial:f.before,opened:f.opened,completed:f.completed,replayInitial:f.initial},p);
  }

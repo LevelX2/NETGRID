@@ -507,21 +507,32 @@ it.each([1, 7])(
         const { choice, legal, probe } = result.summary;
         if (click === 0) {
           const receipt = probe.search!.strategicChoice!;
-          expect(legal.find((a) => a.id === choice)).toMatchObject({
-            definition: 442,
-            target: "new_remote",
-          });
-          expect(receipt.options[receipt.selected]!.role).toBe("score");
-          expect(validateCompetitionPriceReceipt(receipt)).toMatchObject({
-            reason: "change",
-          });
+          // Income first and ICE first can reach the same funded fort.
+          // Bind the chosen head to the actual legal offer; the native end
+          // below proves that the project was built within these three clicks.
+          expect(receipt.bindings[receipt.selected]!.action).toBe(choice);
+          expect(legal.some((a) => a.id === choice)).toBe(true);
+          const priced = validateCompetitionPriceReceipt(receipt);
+          expect(priced.leaders).toContain(receipt.selected);
+          expect(priced.rows!.find((row) => row.index === receipt.selected))
+            .toMatchObject({
+              schedule: { access: 0, creditShortfall: 0, reason: "reachable" },
+            });
         }
         state = result.state;
       }
       const fort = state.corp.servers.find((s) => s.id === "r1")!;
-      expect(
-        fort.root.map((id) => state.cardInstances[id]!.definitionId),
-      ).toContain(424);
+      expect(fort.ice).toContain(
+        opening.corp.hq.find(
+          (id) => opening.cardInstances[id]!.definitionId === 442,
+        ),
+      );
+      expect(fort.root).toContain(
+        opening.corp.hq.find(
+          (id) => opening.cardInstances[id]!.definitionId === 424,
+        ),
+      );
+      expect(state.corp.clicks).toBe(0);
       verifyReplay(opening, state);
     } finally {
       releaseAiMatchRuntime(opening.matchId);

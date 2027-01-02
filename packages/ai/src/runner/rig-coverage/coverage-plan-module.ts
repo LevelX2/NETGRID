@@ -1,3 +1,5 @@
+import { currentRunnerProgramSwapInstallProjection } from "../../actions/runner-program-swap-facts";
+import { actionClickCost, actionCreditCost } from "../../runtime/action-cost";
 import { currentRunnerSparePartMemoryFacts } from "../../actions/runner-spare-part-memory-facts";
 import { runnerFundingRouteCandidateIsMaterializable } from "../../plans/runner-funding-candidates";
 import { currentMaintenanceFundingPreparations } from "../../actions/runner-normal-maintenance-preparation-facts";
@@ -421,6 +423,42 @@ export function runnerCoverageCurrentPhase(params: {
   return coveragePhase(params.context, params.gap, params.rolesForDefinitionId);
 }
 
+/** A projected, equally good direct exchange makes an unbound trash choice
+ * redundant only for the same current Coverage installation and payment.
+ * Do not suppress a legal sacrifice merely because a swap exists. */
+function sameCoverageInstallThroughPreservingSwap(
+  input: AiDecisionInput,
+  gap: RunnerCoverageGapSignal,
+  trash: LegalAction,
+  swap: LegalAction,
+): boolean {
+  const trashValue = gap.installActionValues?.[trash.actionId];
+  const swapValue = gap.installActionValues?.[swap.actionId];
+  if (
+    trash.type !== "install_card" ||
+    swap.runnerProgramSwapQuote === undefined ||
+    trashValue === undefined ||
+    swapValue === undefined ||
+    swapValue < trashValue ||
+    trash.payload?.targetCardId !== undefined ||
+    trash.payload?.selectedCardId !== undefined ||
+    trash.payload?.selectedSubtype !== swap.payload?.selectedSubtype ||
+    trash.payload?.hostOnCardId !== swap.payload?.hostOnCardId ||
+    trash.payload?.hostCardId !== swap.payload?.hostCardId ||
+    Number(trash.payload?.runnerInstallPaymentHostedCredits ?? 0) !== 0 ||
+    actionClickCost(swap) > actionClickCost(trash) ||
+    actionCreditCost(swap) > actionCreditCost(trash)
+  )
+    return false;
+  const exchange = currentRunnerProgramSwapInstallProjection(input, swap);
+  return (
+    exchange !== undefined &&
+    exchange.target.instanceId === trash.payload?.cardId &&
+    exchange.quote.removedInstalledCardIds.length === 1 &&
+    exchange.quote.removedInstalledCardIds[0] === exchange.returned.instanceId
+  );
+}
+
 function coverageInstallCandidates(
   context: PlanSchedulerContext,
   gap: RunnerCoverageGapSignal,
@@ -453,7 +491,13 @@ function coverageInstallCandidates(
         (other) =>
           other.source === source &&
           source !== undefined &&
-          sameRunnerInstallVariant(action, other.action),
+          (sameRunnerInstallVariant(action, other.action) ||
+            sameCoverageInstallThroughPreservingSwap(
+              context.input,
+              gap,
+              action,
+              other.action,
+            )),
       )
     )
       return [];

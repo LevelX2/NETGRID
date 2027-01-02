@@ -1,5 +1,7 @@
 import { beforeAll, expect, it } from "vitest";
 import { hashState } from "@netgrid/engine";
+import { classicFormatProfile, createDeckSnapshot } from "@netgrid/decks";
+import { RUNTIME_CARDS } from "../ai-hints";
 import { releaseAiMatchRuntime } from "../runtime/match-runtime-memory";
 import {
   explainCorpDecisions,
@@ -15,11 +17,40 @@ import {
 } from "./corp-plan-comparison-explanation";
 import { rankCorpPlans, type Price } from "./corp-plan-ranking";
 import { deck } from "./corp-strategy-choice.test-support";
-import { diagnose, passRunnerAndDraw } from "./meister-money-clicks.test-support";
+import {
+  diagnose,
+  passRunnerAndDraw,
+} from "./meister-money-clicks.test-support";
 
 // Two copies of KI-Sicherheitsdirektoren. The last click can put either
 // one in a new fort or follow the existing recommendation to protect HQ.
-const corp = deck("standard_corp_trq10_a3_2");
+const historical = deck("standard_corp_trq10_a3_2");
+const profile = classicFormatProfile("unlimited");
+// Controlled counterpart: Systematic Layoffs now correctly accelerates the
+// agendas held in HQ. The intended earlier-install tie requires no such
+// operation. Use a recovery operation inactive on turn one. With Fetch
+// 4.0.1 at R&D the free opening leaves both copies in HQ, but the
+// installation must justify extra exposure. Filter isolates equal risk.
+function openingDeck(rdIce: 455 | 456) {
+  return createDeckSnapshot(
+    {
+      ...historical,
+      deckId: historical.sourceDeckId + "-no-score-acceleration-" + rdIce,
+      cards: historical.cards.map((entry) =>
+        entry.cardId === 516
+          ? { ...entry, cardId: 515 }
+          : entry.cardId === 456
+            ? { ...entry, cardId: rdIce }
+            : entry,
+      ),
+      createdAt: "2026-12-13",
+      updatedAt: "2026-12-13",
+    },
+    { profile, cardsById: RUNTIME_CARDS, requireAiSupported: true },
+    { rulesBaselineId: profile.rulesBaselineIds[0]! },
+  );
+}
+const corp = openingDeck(455);
 const config = {
   matchId: "meister-count-c45ec4e3-014",
   seed: "be3236504cda103b38e1768f0a4412099318f497c3354f9577eb66467e90d2d4",
@@ -30,7 +61,10 @@ const config = {
   corpDifficulty: "hard",
   runnerDifficulty: "hard",
   corpProfileId: "corp-maestro-v0.1-hard",
-  deckSnapshots: { corp, runner: deck("standard_runner_ice_destruction_runner") },
+  deckSnapshots: {
+    corp,
+    runner: deck("standard_runner_ice_destruction_runner"),
+  },
   replayPolicy: "always",
 } as const;
 
@@ -57,10 +91,81 @@ function opening() {
   return { batch, w, c, step };
 }
 
+// Isolate the original no-extra-exposure decision. A free second click now
+// installs the agenda immediately. Take the income first using native offers.
+function fundedComparison() {
+  const snapshot = openingDeck(456);
+  const steps: AiSimulationAppliedActionCapture[] = [];
+  const game = simulateAiGame({
+    ...config,
+    deckSnapshots: { ...config.deckSnapshots, corp: snapshot },
+    maxActions: 3,
+    diagnosticAppliedActionCapture: (step) => steps.push(step),
+  });
+  expect(game.errors).toEqual([]);
+  expect(game.replayOk).toBe(true);
+  const start = steps.at(-1)!.stateAfter;
+  expect(start.corp.clicks).toBe(3);
+  const held = (definition: number) =>
+    start.corp.hq.find(
+      (id) => start.cardInstances[id]!.definitionId === definition,
+    )!;
+  const protectedRd = play(
+    start,
+    read(start, "corp", "install_card", held(456), "rd"),
+  );
+  const funded = play(
+    protectedRd,
+    read(protectedRd, "corp", "play_operation", held(502)),
+  );
+  const result = diagnose(funded, "Maestro", snapshot);
+  verifyReplay(start, result.state);
+  const c = result.summary.probe.search!.strategicChoice!;
+  return { c, funded, result };
+}
+let controlled: ReturnType<typeof fundedComparison>;
+
 let position: ReturnType<typeof opening>;
 beforeAll(() => {
   position = opening();
+  controlled = fundedComparison();
 }, 30000);
+
+it("vergleicht nach der Finanzierung beide Einbauten ohne zusätzliches Zugriffsrisiko", () => {
+  const { c, funded, result } = controlled;
+  const copies = funded.corp.hq.filter(
+    (id) => funded.cardInstances[id]!.definitionId === 401,
+  );
+  expect(copies).toHaveLength(2);
+  const installs = copies.map(
+    (id) => read(funded, "corp", "install_card", id, "new_remote").actionId,
+  );
+  const candidates = c.bindings.flatMap((b, i) =>
+    installs.includes(b.action) ? [i] : [],
+  );
+  expect(candidates).toHaveLength(2);
+  expect(candidates).toContain(c.selected);
+  expect(c.bindings[c.reference]?.site).toBe("hq");
+  expect(validateCompetitionPriceReceipt(c).reason).toBe("change");
+  expect(c.competition).toMatchObject({
+    tieBreak: {
+      method: "funded_turn",
+      linearLeaders: candidates,
+      selected: c.selected,
+      installRisk: {
+        against: c.reference,
+        allowed: true,
+        reason: "no_extra_exposure",
+        extra: 0,
+      },
+    },
+  });
+  const selected = installs.indexOf(result.summary.choice);
+  expect(selected).toBeGreaterThanOrEqual(0);
+  expect(
+    result.state.corp.servers.some((s) => s.root.includes(copies[selected]!)),
+  ).toBe(true);
+});
 
 it("bindet eine von zwei gleichwertigen Agenden an Einbau, Erklärung und Replay", () => {
   const { batch, w, c, step } = position;
@@ -130,7 +235,7 @@ it("bindet eine von zwei gleichwertigen Agenden an Einbau, Erklärung und Replay
     validateCompetitionPriceReceipt({ ...c, competition: unresolved }),
   ).toThrow("funded_turn");
   const { installRisk, ...unproved } = tieBreak;
-  expect(installRisk?.reason).toBe("no_extra_exposure");
+  expect(installRisk?.reason).toBe("earlier_score");
   expect(() =>
     validateCompetitionPriceReceipt({
       ...c,
@@ -219,7 +324,7 @@ it("bleibt bei umgekehrten Angeboten stabil und erhält den Vergleich vor Etappe
 // Isolate the switch decision on the native offers. Vary only the terms
 // under examination. Keep the two separate holding windows of each copy.
 function pair() {
-  const { c } = position;
+  const { c } = controlled;
   const prices = validateCompetitionPriceReceipt(c).rows!;
   const prior = prices.find((r) => r.index === c.reference)!;
   const first = prices.find((r) => r.index === c.selected)!;

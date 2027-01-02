@@ -2235,6 +2235,28 @@ bedroht und steht bereits ein leeres Außenfort mit ICE bereit, entfällt
 die spekulative Vorbereitung eines weiteren Forts. Defense prüft die
 Finanzierung des zentralen Schutzes weiterhin selbst.
 
+**Freie Wahl von Maestro.** Die [Standortauswahl](../../../packages/ai/src/corp/score/score-discovery.ts)
+behält für den wegen eines vorbereiteten Forts zurückgestellten Neubau
+die Auskunft derselben Karte und Aktion in `deferredInstallSites`.
+Nur der [Vergleich eines offenen Einbaus](../../../packages/ai/src/corp/score/score-install-at-risk.ts)
+darf sie lesen. Daraus entstehen weder ein weiterer Wertungsplan noch
+ein Auftrag an Verteidigung oder Wirtschaft. Eine bestehende Bindung
+der konkreten Agenda an ihren Verteidigungsauftrag bleibt erhalten.
+Oldboys Auswahl verwendet weiterhin die regulären Projekte.
+
+Ist der Schutz des Einbaus wegen eines ausstehenden Abwurfs noch offen,
+darf Maestro die [private Zugvorschau](corp-agenda-risk-projection.md)
+nutzen. Dazu müssen die Schutzanfrage und die Einbauaktion zusammenpassen,
+die Engine muss den Einbau bestätigt haben und die verbleibende Hand
+muss über dem Limit liegen. Der Grund `pending_resolution` bindet
+keine Abwurfkarte. Erst der tatsächlich erreichte Abschluss kann das
+Zugriffsrisiko belegen. Eine weitere Handkarte kann vorher noch gespielt
+werden. Offene Folgeentscheidungen, eine fehlende Finanzierung oder
+ein ungeklärter Quellenverlust erhalten dadurch keinen Preis.
+Die [Gegenproben](../../../packages/ai/src/simulation/meister-scoring-remote.native.test.ts)
+trennen Vorzugsort, Neubau und Austausch bei vertauschter Angebotsfolge
+und unterschiedlichem Restbudget.
+
 Bei einer korrekt gebundenen, wegen `hidden_background_source` unvollständigen
 Fortprognose darf [Defense](../../../packages/ai/src/corp/defense/corp-score-protection-routes.ts)
 eine erste Schicht an einem neuen Standort vorbereiten. Dafür müssen ein

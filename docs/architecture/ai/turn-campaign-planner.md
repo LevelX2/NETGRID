@@ -1859,8 +1859,13 @@ den zuständigen Modulen. Der Einbau bezahlt keine künftige Aktivierung
 vorab. Bei fehlender Schutzzusage oder reinem Aufschub kann der
 [Einbau mit Risiko](../../../packages/ai/src/corp/score/score-install-at-risk.ts)
 als freie Alternative mit der Ablehnung der Wertung und dem Zugriff
-am erreichten Zugende verglichen werden. Eine verdrängte Quelle mit
-offenem Preis bleibt sichtbar.
+am erreichten Zugende verglichen werden. Das gilt am Einstieg und
+in der Vorschau auch für einen [zurückgestellten Neubau](corp-plan-contracts.md#blockierter-standort-und-verdeckte-runner-ressourcen).
+Wenn die gewöhnliche Einbauprognose an einer ausstehenden Auswahl bei
+übervollem HQ endet, darf die private Vorschau den Restzug einschließlich
+des Pflichtabwurfs prüfen. Nur eine vollständige Folge mit ermitteltem
+Zugriff trägt einen Preis. Eine verdrängte Quelle mit offenem Preis
+bleibt sichtbar.
 
 Die [Frist](../../../packages/ai/src/corp/score/score-placement-deadline.ts)
 berücksichtigt den Einbau, jede verbliebene Operation höchstens einmal,
