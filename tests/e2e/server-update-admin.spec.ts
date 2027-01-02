@@ -97,7 +97,10 @@ for (const [locale, messages] of [
       await page.clock.install();
       let plan: Record<string, unknown> = base;
       let stableStatus = "ready";
+      let stableReason = "update_source_forbidden";
       let signedIn = true;
+      let restarting = false;
+      const progressId = "00000000-0000-4000-8000-000000000001";
       const updates: Record<string, unknown>[] = [];
       const releaseGets: string[] = [];
       let previews = 0;
@@ -140,20 +143,27 @@ for (const [locale, messages] of [
             json: {
               channel,
               status: channel === "stable" ? stableStatus : "ready",
+              reason:
+                channel === "stable" && stableStatus === "failed"
+                  ? stableReason
+                  : undefined,
               checkedAt: publishedAt,
               releases:
-                channel === "stable"
-                  ? [
-                      release("pkg-new", 12508),
-                      release("pkg-old", 12506),
-                      release("windows", 12509, false),
-                    ]
-                  : [release("pre-release", 12510)],
+                channel === "stable" && stableStatus === "failed"
+                  ? []
+                  : channel === "stable"
+                    ? [
+                        release("pkg-new", 12508),
+                        release("pkg-old", 12506),
+                        release("windows", 12509, false),
+                      ]
+                    : [release("pre-release", 12510)],
             },
           });
         }
         if (url.pathname === admin && request.method() === "GET") {
           previews++;
+          if (restarting) return route.fulfill({ status: 502 });
           return signedIn
             ? route.fulfill({ json: plan })
             : route.fulfill({
@@ -161,6 +171,8 @@ for (const [locale, messages] of [
                 json: { error: { code: "forbidden" } },
               });
         }
+        if (url.pathname === "/_netgrid_update/" + progressId)
+          return route.fulfill({ json: { phase: "verifying" } });
         if (url.pathname === admin && request.method() === "POST") {
           expect(request.headers()["x-netgrid-csrf"]).toBe("synthetic-csrf");
           const action = request.postDataJSON();
@@ -334,8 +346,20 @@ for (const [locale, messages] of [
       await expect(prepare).toBeDisabled();
       await expect(schedule).toBeDisabled();
 
+      stableReason = "update_no_verified_packages";
+      await page.getByRole("button", { name: t.refresh }).click();
+      await expect(
+        page.getByText(t.noVerifiedPackages.replace("{channel}", t.stable)),
+      ).toBeVisible();
+      await expect(page.getByRole("alert")).toHaveCount(0);
+      await expect(prepare).toBeDisabled();
+
+      await page.getByLabel(t.channel).selectOption("development");
+      await expect(picker.locator("option")).toHaveCount(2);
+      const beforeSwitch = [...releaseGets];
       plan = {
         ...base,
+        progress: progressId,
         revision: 6,
         phase: "scheduled",
         target: "12506",
@@ -359,6 +383,26 @@ for (const [locale, messages] of [
         page.getByRole("button", { name: ui.applyTime }),
       ).toBeEnabled();
       expect(updates).toHaveLength(3);
+
+      // While the game service restarts, the separate progress endpoint
+      // must not bring back the previous failed Stable catalogue check.
+      restarting = true;
+      await page.clock.fastForward(3100);
+      await expect(
+        page.getByText(ui.verifying, { exact: false }),
+      ).toBeVisible();
+      await expect(page.getByLabel(t.channel)).toHaveCount(0);
+      await expect(page.getByLabel(ui.when, { exact: true })).toHaveCount(0);
+      await expect(page.getByRole("alert")).toHaveCount(0);
+      expect(releaseGets).toEqual(beforeSwitch);
+
+      restarting = false;
+      plan = { ...base, revision: 7, phase: "done", current: "12506" };
+      await page.clock.fastForward(3100);
+      await expect(page.getByText(ui.done, { exact: true })).toBeVisible();
+      await expect(page.getByLabel(t.channel)).toHaveValue("development");
+      await expect(picker.locator("option")).toHaveCount(2);
+      expect(releaseGets.slice(beforeSwitch.length)).toEqual(["development"]);
 
       // A revoked admin session must not retain the last successful plan/catalog.
       signedIn = false;
@@ -502,17 +546,18 @@ for (const [locale, width, messages] of [
       page.getByText(ui.workflow.unsupported, { exact: true }),
     ).toBeVisible();
 
+    catalog = "failed";
+    await refresh.click();
+    await expect(page.getByRole("alert")).toContainText(t.checkFailed);
     catalog = "loading";
     await refresh.click();
     await expect(page.getByText(t.loading, { exact: true })).toBeVisible();
     await expect(prepare).toBeDisabled();
+    await expect(page.getByRole("alert")).toHaveCount(0);
     catalog = "empty";
     resolveCatalog();
     await expect(page.getByText(t.noCompatible, { exact: true })).toBeVisible();
     await expect(picker).toHaveCount(0);
-    catalog = "failed";
-    await refresh.click();
-    await expect(page.getByRole("alert")).toContainText(t.checkFailed);
     catalog = "ready";
     await refresh.click();
     await picker.selectOption("pkg-old");
@@ -546,9 +591,7 @@ for (const [locale, width, messages] of [
     const prepared = page.getByRole("region", {
       name: ui.workflow.preparedPackage,
     });
-    await expect(prepared).toContainText(
-      t.noDate.replace("{build}", "12506"),
-    );
+    await expect(prepared).toContainText(t.noDate.replace("{build}", "12506"));
     await expect(installed).toContainText("12505");
     await expect(
       page.getByRole("spinbutton", { name: ui.lead, exact: true }),
@@ -577,9 +620,7 @@ for (const [locale, width, messages] of [
         ),
       ).toBe(true);
     }
-    await planned
-      .getByRole("button", { name: ui.move, exact: true })
-      .click();
+    await planned.getByRole("button", { name: ui.move, exact: true }).click();
     await expect(
       planned.getByRole("button", { name: ui.applyTime, exact: true }),
     ).toBeVisible();

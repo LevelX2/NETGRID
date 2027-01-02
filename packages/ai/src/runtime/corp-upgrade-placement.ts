@@ -794,8 +794,9 @@ function normalizedToken(value: string): string {
   return value
     .trim()
     .toLocaleLowerCase("en-US")
+    // Each run of separators already becomes a single underscore.
     .replace(/[^a-z0-9]+/g, "_")
-    .replace(/^_+|_+$/g, "");
+    .replace(/^_|_$/g, "");
 }
 
 function sourceLooksLikeUpgrade(params: CorpUpgradePlacementParams): boolean {

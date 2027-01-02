@@ -73,10 +73,12 @@ export function bindPublicEventCards(
     if (a.sourceCardInstanceId === b.sourceCardInstanceId) return 0;
     return a.sourceCardInstanceId < b.sourceCardInstanceId ? -1 : 1;
   });
-  const owners: Partial<Record<Side, Record<string, string>>> = {};
+  const owners: Partial<Record<Side, Record<string, string>>> =
+    Object.create(null);
   for (const [id, ref] of bindings) {
     const owner = after.cardInstances[id]!.owner;
-    (owners[owner] ??= {})[ref] = id;
+    const references = (owners[owner] ??= Object.create(null));
+    references[ref] = id;
   }
   return {
     owners,

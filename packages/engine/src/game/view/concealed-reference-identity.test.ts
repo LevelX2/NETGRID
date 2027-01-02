@@ -87,6 +87,25 @@ it("projects complete physical references without renaming a different own card 
     sibling: `card_${sibling}`,
     two: `${opaque}.${longer}`,
   });
+  // A positive match in one field must not shift the start of the next.
+  // The Runner still sees its own copy, even with the same wrapped text.
+  const repeated = [
+    `card_${shorter}`,
+    "a",
+    `${shorter}.${shorter}`,
+    `card_${shorter}`,
+  ];
+  const projected = [
+    `card_${opaque}`,
+    "a",
+    `${opaque}.${opaque}`,
+    `card_${opaque}`,
+  ];
+  expect(project(repeated)).toEqual(projected);
+  expect(concealedReferenceProjection(initial, "runner")(repeated)).toEqual(
+    repeated,
+  );
+  expect(project(repeated)).toEqual(projected);
   const exact = getLegalActions(initial, "corp").find(
     (a) =>
       a.type === "install_card" &&

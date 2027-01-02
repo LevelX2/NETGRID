@@ -34,6 +34,22 @@ export function invalidateEngineFactFrame(): void {
   if (activeFrame) activeFrame = new WeakMap();
 }
 
+/** Reuse a previously generated native selection only for the exact state.
+ * A miss leaves the producing owner and the normal fact key untouched. */
+export function selectExistingEngineFactInFrame<T, R>(
+  state: GameState,
+  key: string,
+  select: (value: T) => R,
+): R | undefined {
+  const entry = activeFrame?.get(state);
+  if (
+    !entry?.values.has(key) ||
+    !matchesEngineFactSnapshot(state, entry.snapshot)
+  )
+    return;
+  return structuredClone(select(entry.values.get(key) as T));
+}
+
 /** Exact state equality, including hidden zones and history, prevents reuse
  * between different hypothetical outcomes at the same StateVersion. Results
  * are isolated from callers, including the first reader. A pure selector

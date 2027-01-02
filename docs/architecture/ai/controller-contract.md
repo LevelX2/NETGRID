@@ -212,11 +212,15 @@ Für eine [Planprüfung innerhalb der Vorschau](../../../packages/ai/src/runtime
 stehen beide Listen legaler Aktionen vollständig zur Verfügung.
 Die Engine prüft mit `matches`, ob eine Aktion zu einer konkreten
 Fortsetzung gehört. Diese Prüfung und der Versand der Aktion lösen
-keine Berechnung weiterer Risiken aus. Soweit Risikoprognosen erforderlich
-sind, liefert der Aussteller sie bei Agendaeinbau, Fortschritt und
-Zugende unmittelbar mit. Bei den übrigen Aktionen bezeichnet `pending`
-die verfügbaren Auskünfte. Erst eine ausdrückliche Anfrage `risk`
-veranlasst die Engine, die Folgen auf dem bestätigten Brett zu berechnen.
+keine Berechnung weiterer Risiken aus. Beim Agendaeinbau liefert der
+Aussteller die Prognose unmittelbar für die Suche nach Wertungsprojekten.
+Bei allen übrigen Aktionen bezeichnet `pending` die verfügbaren
+Auskünfte. Erst eine ausdrückliche Anfrage `risk` veranlasst die Engine,
+das Zugriffsrisiko auf dem bestätigten Brett zu berechnen. Auch bei einer
+Entwicklung oder beim Zugende ist diese Auskunft unabhängig von den
+sofort benötigten Fakten zu Wertungsweg und Zugabschluss. Die jeweilige
+`corpScoreDevelopmentQuote` und `corpTurnCompletionQuote` bleiben
+mit der Aktion gebunden, selbst wenn niemand das Risiko abfragt.
 
 Partie, Entscheidung, Ausgangsversion und vollständiger Zugweg binden
 die Stellung. Die Auskunft gilt für genau eine dort angebotene Aktion

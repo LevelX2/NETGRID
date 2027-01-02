@@ -88,12 +88,16 @@ function WaitingRoom({
   area: BetaArea;
   accountSession: ReturnTypeOfUseAccountSession;
 }) {
-  const [image] = useState(
-    () =>
-      backgrounds[
-        crypto.getRandomValues(new Uint32Array(1))[0]! % backgrounds.length
-      ],
-  );
+  const [image] = useState(() => {
+    // Only accept complete, equally sized ranges of the 32-bit draw.
+    const range = Math.floor(2 ** 32 / backgrounds.length);
+    const draw = new Uint32Array(1);
+    let index: number;
+    do {
+      index = Math.floor(crypto.getRandomValues(draw)[0]! / range);
+    } while (index >= backgrounds.length);
+    return backgrounds[index];
+  });
   const [profile, setProfile] = useState(false);
   const portraitId = useProfilePortrait();
   const t = useTranslations("Account.panel");

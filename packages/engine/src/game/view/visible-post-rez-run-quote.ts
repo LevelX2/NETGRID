@@ -24,7 +24,7 @@ import {
   CARD_IMPLEMENTATIONS,
   cardImplementationForDefinitionId,
 } from "../../card-implementations/registry";
-import { visibleCorpCard } from "./card-view";
+import { postRezIceRunFacts, visibleCorpCard } from "./card-view";
 import { visibleEffectiveIceRunQuote } from "./visible-run-quote";
 import { visibleCurrentIceBreakExchange } from "./visible-runner-break-exchange";
 import { projectFixedCorpIcePostRezState } from "./fixed-ice-post-rez-state";
@@ -628,11 +628,12 @@ export function projectCorpIcePostRezRunState(
       selectedSubtypes,
     };
   }
-  const projectedVisibleIce = projectedState
-    ? visibleCorpCard(projectedState, iceId, "corp", "ice")
-    : undefined;
-  const effectiveRunQuote = projectedVisibleIce
-    ? visibleEffectiveIceRunQuote(projectedState!, iceId, projectedVisibleIce)
+  const effectiveRunQuote = projectedState
+    ? visibleEffectiveIceRunQuote(
+        projectedState,
+        iceId,
+        postRezIceRunFacts(projectedState, iceId),
+      )
     : undefined;
   if (!effectiveRunQuote || !projectedState) {
     return {
@@ -647,7 +648,6 @@ export function projectCorpIcePostRezRunState(
   const effect = effectiveRunQuote.conditionalEncounterEffects?.[0];
   const paidEncounterDefense =
     isCurrentApproachedIce(state, iceId, server.id) &&
-    projectedVisibleIce &&
     effectiveRunQuote.subroutines.length === 0 &&
     effectiveRunQuote.conditionalEncounterEffects?.length === 1 &&
     effect?.kind === "corp_paid_add_end_the_run_subroutine"
@@ -656,7 +656,7 @@ export function projectCorpIcePostRezRunState(
           exchange: visibleCurrentIceBreakExchange(
             state,
             iceId,
-            projectedVisibleIce,
+            visibleCorpCard(projectedState, iceId, "corp", "ice"),
             effectiveRunQuote,
             1,
           ),

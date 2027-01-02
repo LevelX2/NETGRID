@@ -1485,8 +1485,38 @@ Vorbereitungsaufwand, verfügbarem Geld, Restaktionen und Bedarf an
 Zugriffswegen darf Defense das Ergebnis einschließlich Belegen und
 Zahlungswegen wiederverwenden. Offene Ergebnisse bleiben offen.
 Für jede Teilmenge stellt Defense die gemeinsamen Kosten und Zugriffe
-erneut zusammen. Eine neue Aufzählung beginnt mit leerem Speicher,
-auch wenn die Zustandsversion gleich ist.
+erneut zusammen. Eine neue Aufzählung beginnt für diese Rechnungen
+mit leerem Speicher, auch wenn die Zustandsversion gleich ist.
+
+Innerhalb eines Strategievergleichs darf Defense die darunterliegende
+[Berechnung eines einzelnen Runs](../../../packages/ai/src/runtime/corp-score-protection-assessment.ts)
+für vollständig gleiche Eingaben wiederverwenden. Dazu gehören die gesamte
+geordnete ICE-Folge mit ihren Engine-Auskünften, der Inhalt des Forts,
+das sichtbare Rig, Vorbereitungen, Zahlungsquellen, Restaktionen und
+die geforderte Wahrscheinlichkeit. Wer mögliche weitere Runs bewertet,
+erhält auch die Zahlungswege oder die ausgewiesene Unsicherheit in seinem
+eigenen Nachweis. Die Berechnung kennt keine Freigabe für einen Rez.
+Jede Teilmenge braucht weiterhin eine eigene Finanzierungsprüfung.
+Eine verschachtelte Entscheidung hat ihren eigenen Geltungsbereich.
+
+Die [Eingabe für einen Agendaeinbau](../../../packages/ai/src/runtime/corp-agenda-risk-quote-input.ts)
+fragt die legalen Einbauorte [gemeinsam bei der Engine](../engine/README.md#aufwand-je-aktion)
+ab. Jede Auskunft bleibt an das konkrete Angebot gebunden. Bis zur
+[Sichtprüfung](../../../packages/ai/src/input-dto/legal-action-payload.ts)
+bleiben die Daten typisiert. Für native und gespeicherte Auskünfte gelten
+dieselben Prüfungen von Aktion, Zustandsversion, Agenda, Ziel und
+Runner-Fenster. Zwei konkurrierende Quellen am selben Angebot sind
+unzulässig. Ausschließlich die gefilterte Auskunft gelangt als JSON
+an den Planer. Feldreihenfolge und Planungsfingerabdruck bleiben erhalten.
+
+Wenn Score für einen alternativen Standort oder eine umstrittene
+Wertung erneut Projekte ermittelt, gilt derselbe [Schutz nach dem Einbau](../../../packages/ai/src/corp/defense/agenda-install-risk-projection.ts)
+nur für dieselbe Eingabe, denselben geprüften Einbau, dieselbe Reserve,
+Finanzierungsfrist und Risikogrenze. Der [Vergleich mit HQ](../../../packages/ai/src/corp/score/score-agenda-window-comparison.ts)
+darf die Zugriffsbewertung für genau das erreichte Runnerfenster und
+die dafür gebundenen Credits erneut lesen. Eine angeforderte Aufzeichnung
+erhebt ihre Zugriffswege zu diesem Einbau weiterhin selbst. Die Wahl der
+Pläne, ihrer Zuständigkeiten und der nächsten Handlung bleibt offen.
 
 Bleiben nach einer Einnahme mindestens zwei Klicks, sind zwei ICE
 bekannt und droht bei offenem F&E ein Verlust, darf die Suche die

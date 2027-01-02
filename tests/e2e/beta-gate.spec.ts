@@ -106,6 +106,19 @@ for (const role of ["user", "admin"] as const) {
     const origin = "https://netgrid.test";
     await page.setViewportSize({ width: 1440, height: 900 });
     await page.clock.install();
+    // Five equal ranges leave one value unused. Retry it before loading a picture.
+    await page.addInitScript((last) => {
+      const original = crypto.getRandomValues.bind(crypto);
+      // Returning from the game mounts a new waiting room with its own draw.
+      const values = [0xffffffff, last ? 0xfffffffe : 0, 0x80000000];
+      crypto.getRandomValues = (array) => {
+        if (!(array instanceof Uint32Array) || array.length !== 1)
+          return original(array);
+        if (!values.length) throw Error("unexpected waiting room image draw");
+        array.fill(values.shift()!);
+        return array;
+      };
+    }, admin);
     await page.route(origin + "/**", async (route) => {
       const req = route.request();
       const path = new URL(req.url()).pathname;
@@ -291,6 +304,9 @@ for (const role of ["user", "admin"] as const) {
     ).toBeVisible();
     await expect(guide).toHaveCount(0);
     expect(pictures).toHaveLength(1);
+    expect(pictures[0]).toContain(
+      admin ? "netgrid-queue-5." : "netgrid-queue-1.",
+    );
     await page
       .getByRole("button", { name: de.BetaPlayerAccess.accept })
       .click();
@@ -301,6 +317,10 @@ for (const role of ["user", "admin"] as const) {
     await poll(4200);
     await expect(draft).toBeHidden();
     await expect.poll(() => page.evaluate("window.playing")).toBe(false);
+    await expect(page.locator(".betaGateImage")).toHaveAttribute(
+      "src",
+      /netgrid-queue-3\./,
+    );
     await page.getByRole("button", { name: de.BetaPlayerAccess.queue }).click();
     await expect(draft).toHaveValue("Unsaved");
   });

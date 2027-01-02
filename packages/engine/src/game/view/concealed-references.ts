@@ -156,16 +156,26 @@ export function concealedReferenceProjection(
     "g",
   );
 
+  let shortestSlotId = Infinity;
+  for (const id of slots.keys())
+    shortestSlotId = Math.min(shortestSlotId, id.length);
+  const replaceId = (id: string) => slots.get(id) ?? id;
+
   function project(value: unknown): unknown {
     if (typeof value === "string") {
       const source =
         value === choice?.source && projectedAccessMemorySource
           ? projectedAccessMemorySource
           : value;
-      return (
-        slots.get(source) ??
-        source.replace(reference, (id) => slots.get(id) ?? id)
-      );
+      if (source.length < shortestSlotId) return source;
+      const direct = slots.get(source);
+      if (direct !== undefined) return direct;
+      // Most fields contain no card reference. Use the same longest-first
+      // expression for the check and the replacement, from the start of
+      // each field even when the previous field had a match.
+      reference.lastIndex = 0;
+      if (!reference.test(source)) return source;
+      return source.replace(reference, replaceId);
     }
     if (typeof value !== "object" || value === null) return value;
     if (Array.isArray(value)) {

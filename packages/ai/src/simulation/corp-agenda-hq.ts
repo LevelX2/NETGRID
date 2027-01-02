@@ -174,6 +174,10 @@ export function compareHolding(
           cards: facts.hq.cards,
           accesses: facts.hq.accesses,
           reach: end.attack.hq,
+          ...(scoreHorizon && !end.attack.terminal &&
+            input.profileId === "corp-maestro-v0.1-hard"
+            ? { runnerNeeds: view.agendaPointsToWin - view.opponent.agendaPoints }
+            : {}),
           points,
           advance,
           delay,

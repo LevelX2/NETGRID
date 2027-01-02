@@ -36,7 +36,11 @@ describe("nested public card bindings", () => {
         label: "keep this label",
         amount: 1,
       });
-      expect(receipt.owners.corp).toEqual({ "runner-score-1": id });
+      expect(Object.getPrototypeOf(receipt.owners)).toBeNull();
+      expect(Object.getPrototypeOf(receipt.owners.corp!)).toBeNull();
+      expect(JSON.parse(JSON.stringify(receipt.owners))).toEqual({
+        corp: { "runner-score-1": id },
+      });
       const event = {
         eventId: 1,
         type: "install_card",

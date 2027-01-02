@@ -11,7 +11,10 @@ import {
   installationQuotePrivateBoundaryCrossed,
   projectLegalActionForQuote,
 } from "../action-quote-projection";
-import { findCurrentLegalAction, getLegalActions } from "../legal-actions";
+import {
+  corpBoardContinuationActions,
+  findCurrentLegalAction,
+} from "../legal-actions";
 import { corpGeneralCreditAvailability } from "../payment/corp-general-credit-availability";
 import { corpCreditGainDebtRemaining } from "../economy/credit-gain";
 import { corpMandatoryDrawCounts } from "../hidden-zone/corp-draw-counts";
@@ -123,7 +126,9 @@ export function quoteCorpScoreDevelopment(
   });
 
   while (steps.length < MAX_CORP_SCORE_DEVELOPMENT_STEPS) {
-    const actions = getLegalActions(current, "corp");
+    // Each private step owns a fresh state. No player can install a card
+    // between this agenda's certified advances or request this menu later.
+    const actions = corpBoardContinuationActions(current);
     const scores = actions.filter(
       (action) =>
         action.type === "score_agenda" && action.source === head.source,

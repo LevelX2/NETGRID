@@ -233,6 +233,9 @@ export type CorpFundedScoreProtectionAssessment =
   | UnknownCorpFundedScoreProtectionAssessment;
 
 export type CorpBestFundedScoreProtectionInput = Readonly<{
+  /** Conditional fort stress only. Pay the first encounter before omitting its effects. */
+  bypassFirstEncounter?: true;
+  traceAccessUpperBound?: true;
   /** A shared reservation may withhold a physical ICE from this window.
    * Keep the installed path intact, including outer ICE geometry. */
   eligibleRezSources?: ReadonlySet<string>;
@@ -705,12 +708,21 @@ export function assessBestFundedCorpScoreProtection(
       );
     }
     if (totalAgendaPointCost > input.availableCorpAgendaPoints) continue;
+    const skipped = input.bypassFirstEncounter
+      ? input.serverIce
+          .slice()
+          .reverse()
+          .find((ice) => ice.rezzed || selectedById.has(ice.instanceId))
+      : undefined;
     const protection = assessCorpScoreProtection(
       {
+        ...(input.traceAccessUpperBound ? { traceAccessUpperBound: true } : {}),
         ...(input.serverRoot ? { serverRoot: input.serverRoot } : {}),
         serverIce: input.serverIce.map((ice) => ({
           ...(selectedById.get(ice.instanceId) ?? ice),
-          rezzed: ice.rezzed === true || selectedById.has(ice.instanceId),
+          rezzed:
+            ice !== skipped &&
+            (ice.rezzed === true || selectedById.has(ice.instanceId)),
         })),
         runnerRig: input.runnerRig,
         ...(input.runnerDeckCount !== undefined

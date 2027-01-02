@@ -4,7 +4,9 @@ import {
   type GameState,
   type LegalAction,
 } from "@netgrid/shared";
-import { quoteCorpActionRisk } from "./corp-action-risk-projection";
+import { projectCorpActionRisk } from "./corp-action-risk-projection";
+import { agendaInstallIce, type AgendaInstallIce } from "./agenda-install-ice";
+import { cardsKnownToCorp, type KnownCards } from "./corp-projection-support";
 import { definitionFor } from "../state/card-server-lookup";
 
 /** Called outside action enumeration. Reuses validation, payment, installation,
@@ -12,6 +14,37 @@ import { definitionFor } from "../state/card-server-lookup";
 export function quoteCorpAgendaInstallRisk(
   state: GameState,
   action: LegalAction,
+): CorpAgendaInstallRiskProjection | undefined {
+  return projectInstall(state, action);
+}
+
+/** Evaluate the current offers together without exposing an engine state
+ * or a reusable cache to the caller. Each action keeps its own binding. */
+export function quoteCorpAgendaInstallRisks(
+  state: GameState,
+  actions: readonly LegalAction[],
+): ReadonlyMap<LegalAction, CorpAgendaInstallRiskProjection> {
+  const results = new Map<LegalAction, CorpAgendaInstallRiskProjection>();
+  if (!actions.length) return results;
+  const known = cardsKnownToCorp(state);
+  const rows = new Map<string, AgendaInstallIce>();
+  for (const action of actions) {
+    let ice = rows.get(action.source);
+    if (!ice && actions.length > 1) {
+      ice = agendaInstallIce(state, action.source);
+      rows.set(action.source, ice);
+    }
+    const projection = projectInstall(state, action, known, ice);
+    if (projection) results.set(action, projection);
+  }
+  return results;
+}
+
+function projectInstall(
+  state: GameState,
+  action: LegalAction,
+  known?: KnownCards,
+  agendaIce?: AgendaInstallIce,
 ): CorpAgendaInstallRiskProjection | undefined {
   if (
     action.side !== "corp" ||
@@ -21,7 +54,13 @@ export function quoteCorpAgendaInstallRisk(
     definitionFor(state, action.source).type !== "agenda"
   )
     return undefined;
-  const nativeProjection = quoteCorpActionRisk(state, action);
+  const nativeProjection = projectCorpActionRisk(
+    state,
+    action,
+    "risk",
+    known,
+    agendaIce ? { agendaIce } : {},
+  );
   const binding = {
     schemaVersion: CORP_AGENDA_INSTALL_RISK_VERSION,
     stateVersion: state.stateVersion,

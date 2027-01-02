@@ -28,8 +28,19 @@ at practical response times while preserving Oldboy’s selection rules.
 The [inventory](architecture/ai/projekt-meister.md#bestandsaufnahme-der-zehn-module)
 covers all ten Corp plan modules. All ten have passed individual and
 [joint technical review](architecture/ai/projekt-meister.md#ergebnis-der-gemeinsamen-abnahme).
-The next step is to define the vocabulary and quality criteria for card
-hints before testing them on selected card families.
+Maestro now checks whether a [scoring remote can withstand a bypass](architecture/ai/projekt-meister.md#schutz-bis-zur-wertung-in-trq-18)
+and whether the Corp can still afford to score.
+[Execution time](architecture/ai/projekt-meister.md#rechenzeit-der-planprüfung)
+fell by 36% in the initial comparison of nine selected decisions.
+A separate comparison of the same positions measured the effects of
+sharing card and ICE calculations and avoiding an intermediate JSON
+conversion. This saved 7.8% with the earlier evaluation. With the new
+fort evaluation, times varied too much to establish a consistent gain.
+For each evaluation the optimizations preserved choices, strategy
+comparisons and replay results.
+Server response times and playing strength remain to be tested.
+Work on the vocabulary and quality criteria for card hints is on hold
+while Maestro's fort construction and scoring decisions are reviewed.
 [Hand and agenda management](architecture/ai/projekt-meister.md#einzelabnahme-von-hand-und-agenden)
 assesses the hand impact of other plans’ actions and keeps cards needed
 for a funded scoring route. [Economy](architecture/ai/projekt-meister.md#einzelabnahme-der-wirtschaft)

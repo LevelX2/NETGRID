@@ -157,6 +157,52 @@ type RigStrengthReads = {
   encounter: (id: CardInstanceId) => number;
 };
 
+function strengthAtRunStart(state: GameState, id: CardInstanceId) {
+  return (
+    state.run?.runStartRandomStrengthByBreaker?.[id] ??
+    (state.run?.runStartRandomStrengthSourceCardId === id
+      ? state.run.runStartRandomStrength
+      : undefined)
+  );
+}
+
+function baseStrengthForView(
+  definition: ResolvedCardDefinition,
+  instance: CardInstance,
+  runStartStrength: number | undefined,
+) {
+  if (typeof runStartStrength === "number") return runStartStrength;
+  if (
+    definition.type === "ice" &&
+    instance.variableIceState?.family === "x_strength" &&
+    typeof instance.variableIceState.strength === "number"
+  )
+    return instance.variableIceState.strength;
+  return definition.strengthModel.kind === "fixed"
+    ? definition.strengthModel.value
+    : undefined;
+}
+
+/** Only after the projection has rezzed the known ICE, including all
+ * payments and effects. The normal view and the quote share both strength
+ * eligibility and the effective strength calculation. */
+export function postRezIceRunFacts(state: GameState, id: CardInstanceId) {
+  const definition = definitionFor(state, id);
+  const instance = mustInstance(state.cardInstances, id);
+  const base = baseStrengthForView(
+    definition,
+    instance,
+    strengthAtRunStart(state, id),
+  );
+  return {
+    instanceId: id,
+    known: true,
+    definitionId: definition.id,
+    rezzed: instance.rezzed,
+    ...(base !== undefined ? { strength: iceStrengthFor(state, id) } : {}),
+  };
+}
+
 function visibleKnownCardWithReferenceViewer(
   state: GameState,
   id: CardInstanceId,
@@ -174,11 +220,7 @@ function visibleKnownCardWithReferenceViewer(
     definition.type === "program"
       ? runRemainderStrengthBonusForBreaker(state.run, id)
       : 0;
-  const runStartStrength =
-    state.run?.runStartRandomStrengthByBreaker?.[id] ??
-    (state.run?.runStartRandomStrengthSourceCardId === id
-      ? state.run.runStartRandomStrength
-      : undefined);
+  const runStartStrength = strengthAtRunStart(state, id);
   const hasRunStartRandomStrength = icebreakerAbilitiesForDefinition(
     definition,
   ).some((ability) =>
@@ -186,19 +228,11 @@ function visibleKnownCardWithReferenceViewer(
       (effect) => effect.kind === "run_start_random_strength_bonus",
     ),
   );
-  const variableIceStrength =
-    definition.type === "ice" &&
-    instance.variableIceState?.family === "x_strength" &&
-    typeof instance.variableIceState.strength === "number"
-      ? instance.variableIceState.strength
-      : undefined;
-  const visibleBaseStrength =
-    typeof runStartStrength === "number"
-      ? runStartStrength
-      : (variableIceStrength ??
-        (definition.strengthModel.kind === "fixed"
-          ? definition.strengthModel.value
-          : undefined));
+  const visibleBaseStrength = baseStrengthForView(
+    definition,
+    instance,
+    runStartStrength,
+  );
   const unwornStrength =
     visibleBaseStrength !== undefined
       ? definition.type === "ice"

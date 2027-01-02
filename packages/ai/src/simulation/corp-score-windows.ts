@@ -8,6 +8,7 @@ import {
   type CorpAgendaWindowRisk,
   type AgendaRiskNotes,
 } from "../corp/defense/corp-agenda-window-risk";
+import { agendaCover } from "../corp/defense/agenda-cover";
 import { singleRdCombination } from "../corp/defense/rd-point-window";
 import { forecastScoreRez } from "../corp/defense/score-rez-outlook";
 import { visibleInstalledRoot } from "../runtime/visible-server-cards";
@@ -116,12 +117,14 @@ export function scoresForDefense(
         access: first.numerator / first.denominator,
         afterSaving,
       };
-      if (
-        input.profileId === "corp-maestro-v0.1-hard" &&
-        plan.kind !== "none" &&
-        !first.numerator &&
-        (plan.kind === "next" || afterSaving?.access === 0)
-      ) {
+      const maestro = input.profileId === "corp-maestro-v0.1-hard";
+      const defended = plan.kind !== "none" && !first.numerator &&
+        (plan.kind === "next" || afterSaving?.access === 0);
+      if (maestro && (schedule.access === 1 || defended)) {
+        const cover = agendaCover(current, site, ledger.get(risk)!, schedule.access, afterSaving);
+        if (cover) schedule.cover = cover;
+      }
+      if (maestro && defended) {
         schedule.progress = {
           counters: card.advancementCounters ?? 0,
           remainingInHq: view.own.gripOrHq.filter(

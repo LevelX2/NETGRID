@@ -6,6 +6,7 @@ import { currentTraceStartFailureQuote } from "./actions/trace-start-failure-fac
 import { currentCorpTraceStartBoostQuote } from "./actions/corp-trace-start-boost-quote";
 import {
   type AiPlayerView,
+  type CorpAgendaInstallRiskProjection,
   type AiPublicEvent,
   aiVariationKey,
   type AiDecisionInput,
@@ -68,6 +69,7 @@ export const AI_DECISION_INPUT_TOP_LEVEL_FIELDS = [
 
 export function buildAiDecisionInputDto(
   params: BuildAiDecisionInputDtoParams,
+  nativeInstalls?: ReadonlyMap<LegalAction, CorpAgendaInstallRiskProjection>,
 ): AiDecisionInput {
   assertActorSideContract(params);
   const startReactionQuote = currentTraceStartFailureQuote(
@@ -94,6 +96,7 @@ export function buildAiDecisionInputDto(
     sanitizedPublicEvents,
     startReactionQuote,
     startBoostQuote,
+    nativeInstalls,
   );
   return {
     ...(params.side === "runner" && params.runnerReserveRunQuotes?.length

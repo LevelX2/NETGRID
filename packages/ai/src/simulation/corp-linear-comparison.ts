@@ -145,6 +145,26 @@ export function linearExposurePrice(pointsNeededByRunner: number) {
   return pointsNeededByRunner <= 2 ? 22 : ordinaryPointRisk;
 }
 
+// Price one protected scoring opportunity, in the same units as exposure.
+// A transfer from HQ ties up the installation click and requires the card
+// to survive the intervening access. No value for an unproved deadline.
+export function protectedTransferValue(
+  points: number,
+  runnerNeeds: number,
+  hqAccess: number,
+  laterAccess: number,
+  effort: number,
+) {
+  const avoided = linearExposurePrice(runnerNeeds) * points *
+    (1 - hqAccess) * (1 - laterAccess);
+  // Two Corp turns until scoring. Never pay more for waiting than the
+  // same protected project already installed with a turn left to score.
+  const next = ordinary("next", points);
+  const clicks = linearResources(0, effort, 0).clicks;
+  return Math.max(0, Math.min(next.timing + next.potential,
+    avoided / 2) - clicks);
+}
+
 export function linearPositionValue(
   b: LinearBoard,
   target: number,
@@ -241,8 +261,14 @@ export function priceScheduledScore(
   potential: number;
   schedule: ScoreSchedule;
 } {
+  const click = linearResources(0, 1, 0).clicks;
   if (plan.kind === "none")
-    return { kind: "none" as const, timing: 0, potential: 0, schedule: plan };
+    return {
+      kind: "none" as const,
+      timing: plan.cover?.kind === "open" ? -click : 0,
+      potential: 0,
+      schedule: plan,
+    };
   const win = plan.points >= needed;
   const bonus = win
     ? {
@@ -254,7 +280,6 @@ export function priceScheduledScore(
   // capacity, compare conversion at the ordinary point-risk rate less
   // outstanding click costs. Do not stack this with the progress price.
   if (plan.progress && !terminal && accessBound(plan) === 0) {
-    const click = linearResources(0, 1, 0).clicks;
     // The deadline already prices an earlier score. A marker which only
     // moves a payment forward is not another click of utility. Price a
     // released action once if it enables a funded follow-up at this date.
@@ -282,6 +307,30 @@ export function priceScheduledScore(
       ? ("win_next" as const)
       : ("win_second" as const)
     : plan.kind;
+  const cover = plan.cover;
+  if (cover?.kind === "open" || cover?.kind === "alternative" ||
+      (cover?.kind === "reachable" && plan.kind === "second")) {
+    // At full direct exposure no delayed development is secured. Two
+    // turns without even a contingent stop also put the installation
+    // action itself at risk. The agenda points are already priced above.
+    bonus.timing = cover.kind === "open" && plan.kind === "second" ? -click : 0;
+    bonus.potential = 0;
+    return { kind, schedule: plan, ...priceDevelopment(plan.kind, bonus, 1, 0) };
+  }
+  if (cover?.kind === "single" || cover?.kind === "backup" || cover?.kind === "unknown") {
+    // At most the installation click is at stake. Partial credit when
+    // the local response preserves the date but a central rez could
+    // delay it, or a single breaker family could answer both stops.
+    let atRisk = click;
+    if (cover.kind === "backup") {
+      const cash = plan.free + plan.jointRez;
+      const margin = plan.turns.at(-1)!.cash - plan.floor;
+      const payable = plan.jointRez + margin;
+      if (cover.local <= payable && cover.joint <= cash)
+        atRisk = cover.joint <= payable && cover.distinctFamilies ? 0 : click * discount;
+    }
+    bonus.timing -= Math.min(bonus.timing, atRisk);
+  }
   return {
     kind,
     schedule: plan,
@@ -399,6 +448,7 @@ export function priceHeldAgenda(
     balance: number;
     gainDebt?: number;
     operations?: readonly ScoreOperation[];
+    runnerNeeds?: number;
   },
   discount: number,
   budget: "reserved" | "future_clicks",
@@ -481,20 +531,26 @@ export function priceHeldAgenda(
     };
   const bonus = ordinary(window, points);
   const installCost = linearResources(0, install, 0).clicks;
+  const protectedValue = site?.status === "protected" &&
+    window === "second" && facts.runnerNeeds !== undefined
+    ? protectedTransferValue(points, facts.runnerNeeds, access, 0, required)
+    : 0;
   const priced = priceDevelopment(
     window,
     { ...bonus, timing: bonus.timing - installCost },
     access,
     discount,
   );
+  const improvement = Math.max(0, protectedValue - priced.development.credited);
   return {
     timing: priced.timing,
-    potential: priced.potential,
+    potential: priced.potential + improvement,
     hold: {
       ...receipt,
       base: bonus.timing + bonus.potential,
       installCost,
-      credited: priced.development.credited,
+      ...(protectedValue ? { protectedValue } : {}),
+      credited: priced.development.credited + improvement,
     },
   };
 }
@@ -658,7 +714,10 @@ export function compareLinearEndings(
         value.components.exposure =
           -linearExposurePrice(need) * Math.min(need, b.attack.exposure);
     }
-    if (value && demand && !value.hold?.counted) {
+    // Do not reward funding an unsecured marker over a contingent stop.
+    if (value && demand && !value.hold?.counted &&
+        value.schedule?.cover?.kind !== "open" &&
+        value.schedule?.cover?.kind !== "alternative") {
       const need = scoreCreditTarget(b);
       if (need !== undefined && need > 2) {
         // Below two the base buffer already prices liquidity. With no

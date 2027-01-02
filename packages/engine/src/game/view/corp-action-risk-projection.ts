@@ -26,6 +26,7 @@ import {
   type KnownCards,
 } from "./corp-projection-support";
 import { projectPublicReserveTradeWindow } from "./corp-reserve-trade-risk-window";
+import type { AgendaInstallIce } from "./agenda-install-ice";
 import { turnExitMayTriggerResponse } from "./corp-turn-completion-quote";
 
 /** Mechanical fact composition outside LegalAction enumeration. */
@@ -49,6 +50,7 @@ type ProjectionObserver = (
 ) => void;
 /** Engine-private access to the projected states behind a quote. */
 type ProjectionObservers = {
+  agendaIce?: AgendaInstallIce;
   selectDiscard?: ForecastDiscard;
   transition?: ProjectionObserver;
   /** The state after the turn that follows the projected action has ended. */
@@ -143,7 +145,17 @@ export function projectCorpActionRisk(
     };
   }
   // This branch owns its new state. Its continuations use the actions and knowledge below.
-  const { view: projectedView, actions } = projectCorpBoard(after, placement);
+  // A risk board cannot offer another installation. Forecast observers
+  // and explicit agenda continuations still need every placement.
+  const { view: projectedView, actions } = projectCorpBoard(
+    after,
+    purpose === "risk" &&
+      !observers.transition &&
+      after.timingPoint === "corp_action.main"
+      ? "risk"
+      : placement,
+    observers.agendaIce,
+  );
   const knownBefore = sourceKnowledge ?? cardsKnownToCorp(state);
   const knownAfter = new Map<string, VisibleCard["definitionId"]>();
   for (const card of visibleCards(projectedView)) {
@@ -205,7 +217,10 @@ export function projectCorpActionRisk(
           end,
           placement ? "forecast" : "risk",
           knownAfter,
-          observers.closing ? { transition: observers.closing } : {},
+          {
+            ...(observers.closing ? { transition: observers.closing } : {}),
+            ...(observers.agendaIce ? { agendaIce: observers.agendaIce } : {}),
+          },
         ),
     );
   }

@@ -4,6 +4,7 @@ import { type VisibleCard } from "@netgrid/shared";
 import { describe, expect, it } from "vitest";
 import {
   assessCorpScoreProtection,
+  withAccessCalculations,
   corpVisibleSingleSubroutineIsUnbreakable,
   compareExactProbabilities,
   type CorpAccessPathLedger,
@@ -79,6 +80,35 @@ describe("assessCorpScoreProtection", () => {
     if (!preparedLedger || typeof preparedLedger === "string")
       throw Error("missing prepared payments");
     expect(preparedLedger[0]!.pay!(4)?.traceEligibleCredits).toBe(2);
+
+    // Independent projections may ask for the same payment history.
+    // Reusing the probability alone would make the second run free.
+    const shared = withAccessCalculations(() => {
+      const first = check(2, 4, 1, new WeakMap());
+      const another: CorpAccessPathLedger = new WeakMap();
+      const replayed = check(2, 4, 1, another);
+      expect(replayed).toBe(first);
+      expect(replayed).toEqual(result);
+      if (replayed.knowledge !== "known") throw Error(replayed.unknownReason);
+      const routes = another.get(replayed);
+      if (!routes || typeof routes === "string") throw Error("missing charge");
+      const pay = routes[0]!.pay!;
+      const spent = pay(4);
+      expect(spent?.traceEligibleCredits).toBe(2);
+      expect(pay(2, spent)?.traceEligibleCredits).toBe(0);
+      expect(pay(1, spent)).toBeUndefined();
+      expect(check(2, 1, 1, another)).toMatchObject({ protectsScore: true });
+      expect(check(5, 4, 1, another)).toMatchObject({ protectsScore: true });
+      expect(check(-1, 4, 1, another)).toMatchObject({ knowledge: "unknown" });
+      for (const enabled of [true, false]) {
+        const nested = withAccessCalculations(() => check(2, 4, 1, another), enabled);
+        expect(nested).toEqual(first);
+        expect(nested).not.toBe(first);
+      }
+      expect(check(2, 4, 1, another)).toBe(first);
+      return first;
+    });
+    expect(check(2, 4, 1, paths)).not.toBe(shared);
   });
   it.each([undefined, 0, 1])(
     "only certifies Scrap Eater's non-payable program trash with zero quoted hosted ICE: %s",
