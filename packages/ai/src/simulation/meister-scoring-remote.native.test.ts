@@ -723,18 +723,45 @@ it.each([false, true])(
       expect(wall(opening)).toMatchObject({ complete: true, finalCredits: 3 });
       if (cash === 8) {
         expect(funded).toBeUndefined();
-        // The two different open sites now tie. A switch away from
-        // the unobserved draw needs a unique measured leader.
+        // Both open sites price the same agenda. Only the bound project
+        // competes with the draw, even when the offer order is reversed.
         const existing = prices.find((x) => x.move.target === exposed)!.row;
         const built = prices.find((x) => x.move.target === "new_remote")!.row;
+        expect(existing.contested).toMatchObject({
+          funded: true,
+          theftWins: false,
+        });
+        expect(built.sameAgendaProject).toBe(existing.index);
         expect(built.total).toBe(existing.total);
         expect(built.schedule).toMatchObject({ kind: "second", access: 1 });
+        expect(built.attack).toEqual(existing.attack);
+        expect(c.bindings[c.reference]!.action).toBe(
+          read(opening, "corp", "draw_card").actionId,
+        );
+        const draw =
+          c.competition && "drawReview" in c.competition
+            ? c.competition.drawReview?.draws.find(
+                (d) => d.index === c.reference,
+              )?.best
+            : undefined;
+        expect(existing.total).toBeGreaterThan(draw!.estimate.value);
+        expect(existing.attack.exposure).toBeLessThanOrEqual(
+          draw!.estimate.exposed,
+        );
+        expect(existing.attack.maximum).toBeLessThanOrEqual(
+          draw!.terms.held!.points,
+        );
         expect(c.competition).toMatchObject({
-          reason: "conditional_reference",
-          leaders: expect.arrayContaining([existing.index, built.index]),
+          reason: "change",
+          leaders: [existing.index],
         });
-        expect(move(placed).type).toBe("draw_card");
+        expect(move(placed)).toMatchObject({
+          type: "install_card",
+          definition: 424,
+          target: exposed,
+        });
         expect(placed.state.corp.archives).not.toContain(f.root[0]);
+        verifyReplay(opening, placed.state);
         // This controlled line remains legal, but is one credit short after the run.
         const forced = play(
           opening,
