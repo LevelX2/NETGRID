@@ -1092,10 +1092,8 @@ bleiben unverändert.
 Die unabhängige Architekturprüfung nach sechs Paketen bestätigt den
 Rückbau. Seit der letzten regulären Prüfung entfallen 55 Produktzeilen,
 seit dem Neustart 20. Das Modell bleibt 2.611 Zeilen größer als zu Beginn
-des Projekts. Bei der nächsten Änderung an der Archiv-Rücknahme oder
-temporären Programmen die gleiche Entfernung aller zugehörigen Aliase
-gemeinsam betrachten. Dort gilt eine andere Regel als für wertgleiche
-Anzeigekopien. Die übrigen Pilot- und Familienabnahmen bleiben offen.
+des Projekts. Die damals noch getrennte Bereinigung der
+Anzeigefelder wurde in CHR-05a.6 zusammengeführt.
 
 ### Einmalige Auswertung des sichtbaren Verlaufs
 
@@ -1110,3 +1108,16 @@ Zeilen. Die explizite Prüfung auf `undefined` und die Einrückung erhöhen
 den Umfang um 15 auf 1.184.048 Bytes. Seit `ae5d873` entfallen damit
 20 Produktzeilen und 5.876 Bytes. Die beiden vorherigen Pilotprüfungen
 ergänzten netto 374 Testzeilen, die Kontextprobe weitere 60.
+
+### Gemeinsame Bereinigung von Anzeigefeldern
+
+Bei `7907a96791` teilen sich Archiv-Rücknahme und temporäre
+Programminstallation die vollständige Bereinigung eines Feldes. Die
+Installationsbedingung wird einmal ausgewertet. Gegenüber `d80efeb5d4`
+entfallen in `result-list.ts` zwei Zeilen und 87 Bytes. Die beiden
+Testdateien wachsen um 29 Zeilen. Die übrigen Produktschichten, Hilfen
+und Kataloge bleiben unverändert.
+
+Modell und Panel umfassen 28.286 plus 1.034 Zeilen, zusammen 29.320
+Zeilen und 1.183.961 Bytes. Gegenüber `e7623a7ae6` sind das zwei Zeilen
+und 72 Bytes weniger. Seit `ae5d873` entfallen 22 Zeilen und 5.963 Bytes.

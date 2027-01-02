@@ -2044,21 +2044,20 @@ Aufdeckung, Junkyard- oder Test-Spin-Migration. Lokale unabhängige Paketabnahme
 werden getrennt geführt; [Prüfung](Messung.md),
 [detaillierter Auftrag](https://chatgpt.com/space/page_91379adbb8988191b3c4f5cdc1336ff8).
 
-**CHR-05a.6 · Gemeinsame Feldbereinigung.** Beide Familien entfernen
-ihre vollständig beanspruchten Anzeigefelder über `removeClaimedValue` in
-`result-list.ts`: auch abweichende oder ausschließlich verschachtelte
-Kopien in `targets` und `amounts` entfallen. Verschachtelte Objekte werden
-nur bei tatsächlich zu entfernendem Eintrag kopiert. Die davon getrennte
-Regel `removeExplainedValue` entfernt nur wertgleiche Kopien eines
-vorhandenen flachen Belegs. Feldlisten, Phasenbedingungen und strenge
-Leser auf den ursprünglichen Daten bleiben unverändert. Zwei lokale
-Bereinigungen verwenden einen gemeinsamen Owner; die Installationsphase
-wird in diesem Pfad nur einmal geprüft. Kontrollierte Kombinationen
-aus echten Abschlüssen mit zwei gleich hohen unabhängigen Folgen und
-konfligierenden Anzeigekopien lassen tatsächliche Archivbewegung bzw.
-gesondert belegten MU-Abwurf und beide Effekte sichtbar, jedoch keine
-unbelegte Installation oder Zielidentität. Sechs gezielte Sprachfälle
-(DE/EN/FR, drei Sichten) auf Basis und Kandidat grün; lokale Abnahme offen.
+**CHR-05a.6 · Gemeinsame Feldbereinigung.** Archiv-Rücknahme und
+temporäre Programminstallation verwenden `removeClaimedValue` in
+`result-list.ts`. Gehört ein Anzeigefeld vollständig zum Hauptbeleg,
+entfallen auch abweichende oder ausschließlich verschachtelte Kopien
+in `targets` und `amounts`. Die ursprünglichen Daten bleiben für die
+fachliche Prüfung erhalten. Bei einem bereits erklärten einzelnen Wert
+entfernt `removeExplainedValue` dagegen nur wertgleiche Kopien.
+
+In den Gegenproben mit widersprüchlichen Kopien bleiben die belegte
+Archivbewegung beziehungsweise der belegte Abwurf für Speicherplatz
+und zwei gleich hohe unabhängige Effekte sichtbar. Eine unbelegte
+Installation oder falsche Zielidentität erscheint nicht. Die beiden
+gezielten Fälle bestanden bei Dot und lokal in DE/EN/FR für beide
+Spielseiten und Beobachter.
 
 **CHR-06b.15 (P2): unmittelbare Runner-Rücknahme nach Grip.**
 Junkyard BBS und Microtech Backup Drive verwenden denselben atomaren

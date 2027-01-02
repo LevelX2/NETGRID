@@ -41,8 +41,8 @@ Journal bleibt vollständig; es wird nicht durch die sichtbare Chronik ersetzt.
 | Gesamtgoal | Das persistente Gesamtgoal wurde vom Nutzer gelöscht. Die weitere Umsetzung erfolgt über den ausdrücklich neu beauftragten Dot-Paketzyklus; kein paralleles lokales Umsetzungsgoal |
 | Gesonderter Paketzyklus | Wiederaufnahme über den bestehenden 30-Minuten-Zyklus. Genau eine P2-Einheit für Dot, lokale Gegenprüfung und Rückintegration durch Codex. [Kernziel und Reihenfolge](#vorrang-für-gemeinsame-ergebnisbausteine-und-rückbau) führen vor dem weiteren Familienausbau. |
 | Letzte vollständig abgenommene sichtbare Chronikfunktion | CHR-06b.16 A: atomare öffentliche Heap→Rig-Installation im bestehenden direkten Installationsbeleg. Tatsächliche Quell-RFG, Aktivierung, Installationszahlung einschließlich Null, Host- und Zielplatzierung stehen einmal im gemeinsamen Ergebnislistenpfad; unabhängige Folgen bleiben erhalten. Drei Produktreviews und Paketabschluss unabhängig bestanden. Nach den aktuellen main-Abgleichen dieselben 40 Native-/Shared- und 41 Webfälle erneut grün; strikte 17/12 Einstiege mit 2462/2739 Dateien ohne Diagnose. [Nachweise und Grenzen](Messung.md). |
-| Aktuelles Arbeitspaket | [CHR-05bc.4](https://chatgpt.com/space/page_6f29012f40948191bbad3270e06f9c44) ist unabhängig abgenommen. Bei beiden Piloten sperrt der Dienst standardmäßig die Rücknahme nach privater Einsicht. Mit lokaler Freigabe ersetzt er nur den Abschluss. CHR-05a.6 führt als Nächstes die doppelte Bereinigung von Anzeigefeldern bei Archiv-Rücknahme und temporärer Programminstallation zusammen. |
-| Produktumfang | Das Modell umfasst 28.288 Zeilen in 138 Dateien, das Panel 1.034 Zeilen. Zusammen sind das seit `ae5d873` 20 Zeilen und 5.876 Bytes weniger. Das Modell liegt noch 2.611 Zeilen über der ursprünglichen Basis. [Messung](Messung.md). |
+| Aktuelles Arbeitspaket | [CHR-05a.6](https://chatgpt.com/space/page_84f69e795e8881918dfb9d452c14951b) ist unabhängig abgenommen. Archiv-Rücknahme und temporäre Programminstallation bereinigen ihre Anzeigefelder gemeinsam. CHR-04a.12.5 schließt als Nächstes den gemeinsamen Einzug für Subroutinen und die einzelne Zahlung nach einer Moduswahl an den bestehenden Beleg für Run-Zahlungen an. |
+| Produktumfang | Das Modell umfasst 28.286 Zeilen in 138 Dateien, das Panel 1.034 Zeilen. Zusammen sind das seit `ae5d873` 22 Zeilen und 5.963 Bytes weniger. Das Modell liegt noch 2.609 Zeilen über der ursprünglichen Basis. [Messung](Messung.md). |
 | Gesamtabdeckung | Offen; zusätzliche Familien, Pilot-Gesamtabnahmen, Bediennachweise, Modusrückbau und Abschlussaudit dürfen nicht aus Einzelpaketen abgeleitet werden |
 
 
@@ -50,7 +50,8 @@ Journal bleibt vollständig; es wird nicht durch die sichtbare Chronik ersetzt.
 Ergebnisse sind wiederverwendbar. Drei Installationspfade teilen die
 Preisausgabe, Stack und Heap die Zielausgabe. Fünf Stellen greifen auf
 dieselbe Registrierung lokaler Ergebnisse zu. Sechs Stellen verwenden
-dieselbe Bereinigung wertgleicher Anzeigekopien. Suchbelege und
+dieselbe Bereinigung wertgleicher Anzeigekopien. Zwei weitere Pfade teilen
+sich die vollständige Bereinigung eigener Felder. Suchbelege und
 Stack-Belege werden im jeweiligen Kontext gemeinsam ausgewertet.
 Die reguläre unabhängige Prüfung bestätigt diesen Rückbau. Neue
 Kombinationen bekannter Folgen müssen weiterhin ohne zusätzlichen
