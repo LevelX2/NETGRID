@@ -33,6 +33,20 @@ des KI-Benchmarks per SHA-256. Der im Datenfluss genannte
 `bypassCodeFixture` gehört zur Spielkarte Bypass Code. Prüfen, ob der
 Benchmark weiterhin ausschließlich Spiel- und Diagnosedaten verarbeitet.
 
+Bei Meldungen zur Zufallsverteilung zuerst den Verwendungszweck prüfen.
+Die gemeldeten Ziehungen in `access.js` und `BetaGate.tsx` bestimmen nur
+das Hintergrundbild der Anmeldung und des Warteraums.
+Die Bildauswahl teilt die 32-Bit-Werte in gleich große Bereiche und
+zieht bei einem Restwert erneut. Die Grenzfälle prüfen
+`access.browser.test.mjs` und die Warteraumtests in `beta-gate.spec.ts`.
+
+Bei `normalizedToken` in `corp-upgrade-placement.ts` fasst der erste
+Schritt jede Folge von Trennzeichen zu einem Unterstrich zusammen.
+Deshalb genügt es, an jedem Rand einen Unterstrich zu entfernen.
+Für die Zuordnung öffentlicher Kartenreferenzen zu Spielseiten prüft
+`public-card-bindings.test.ts` beide Ebenen der Zuordnung auf fehlende
+Prototypen und das unveränderte JSON-Format.
+
 Bei Dependabot zusätzlich transitive Versionen in `pnpm-lock.yaml`
 nachverfolgen. Insbesondere kann `tsx` eine eigene Version von
 `esbuild` einbinden. Nach einem Update die aufgelösten Versionen gegen

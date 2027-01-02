@@ -354,10 +354,21 @@ const messages = {
 };
 const byId = (id) => document.getElementById(id);
 const motifs = document.querySelectorAll('meta[name="netgrid-login-image"]');
+function pickLoginMotif() {
+  if (!motifs.length) throw Error("netgrid_login_motifs_missing");
+  // Only accept complete, equally sized ranges of the 32-bit draw.
+  const range = Math.floor(2 ** 32 / motifs.length);
+  const draw = new Uint32Array(1);
+  let index;
+  do {
+    index = Math.floor(crypto.getRandomValues(draw)[0] / range);
+  } while (index >= motifs.length);
+  return motifs[index].content;
+}
+
 const world = new Image();
 world.fetchPriority = "high";
-world.src =
-  motifs[crypto.getRandomValues(new Uint32Array(1))[0] % motifs.length].content;
+world.src = pickLoginMotif();
 void world.decode().then(
   () =>
     document.body.style.setProperty(

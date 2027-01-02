@@ -179,17 +179,36 @@ async function exerciseAccess(t, browserType) {
   const pin = "A".repeat(43);
   const fill = (page, id, value) => page.locator("#" + id).fill(value);
   const heading = (page) => page.locator("h1").textContent();
-  const localeMatrix = [
-    ["de-AT", "de", "Anmelden", /NETGRID-Projekt auf GitHub/],
-    ["en-CA", "en", "Sign in", /NETGRID project on GitHub/],
-    ["fr-CA", "fr", "Se connecter", /Projet NETGRID sur GitHub/],
-    ["es-MX", "de", "Anmelden", /NETGRID-Projekt auf GitHub/],
+  const cases = [
+    ["de-AT", "de", "Anmelden", /NETGRID-Projekt auf GitHub/, [0], 0],
+    ["en-CA", "en", "Sign in", /NETGRID project on GitHub/, [0x55555555], 1],
+    [
+      "fr-CA",
+      "fr",
+      "Se connecter",
+      /Projet NETGRID sur GitHub/,
+      [0xfffffffe],
+      2,
+    ],
+    // The last 32-bit value falls outside the three equal ranges.
+    [
+      "es-MX",
+      "de",
+      "Anmelden",
+      /NETGRID-Projekt auf GitHub/,
+      [0xffffffff, 0x55555555],
+      1,
+    ],
   ];
   assert.equal(artwork.length, 3);
   for (const [
-    index,
-    [regional, locale, title, projectLabel],
-  ] of localeMatrix.entries()) {
+    regional,
+    locale,
+    title,
+    projectLabel,
+    draws,
+    expectedImage,
+  ] of cases) {
     const ctx = await browser.newContext({ locale: regional });
     const page = await ctx.newPage();
     const loads = [];
@@ -197,18 +216,21 @@ async function exerciseAccess(t, browserType) {
       const url = new URL(req.url());
       if (url.pathname.startsWith("/backgrounds/")) loads.push(url.pathname);
     });
-    await page.addInitScript((i) => {
+    await page.addInitScript((values) => {
       const draw = crypto.getRandomValues.bind(crypto);
-      crypto.getRandomValues = (a) =>
-        a instanceof Uint32Array && a.length === 1 ? a.fill(i) : draw(a);
-    }, index);
+      crypto.getRandomValues = (a) => {
+        if (!(a instanceof Uint32Array) || a.length !== 1) return draw(a);
+        if (!values.length) throw Error("unexpected login image draw");
+        return a.fill(values.shift());
+      };
+    }, draws);
     await page.goto(origin);
     await page.locator("#submit:enabled").waitFor();
     await page.waitForFunction(
       () =>
         getComputedStyle(document.body, "::before").backgroundImage !== "none",
     );
-    assert.deepEqual(loads, [artwork[index % artwork.length]]);
+    assert.deepEqual(loads, [artwork[expectedImage]]);
     assert.equal(
       await page.locator("#version").innerText(),
       "V1.0 · Build 12345",
