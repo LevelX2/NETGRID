@@ -60,6 +60,7 @@ import { visibleRunnerMaintenanceHandRepairQuote } from "./view/runner-maintenan
 import {
   invalidateEngineFactFrame,
   readEngineFactInFrame,
+  selectExistingEngineFactInFrame,
 } from "./engine-fact-frame";
 import {
   visibleEconomyRootInstallationPrice,
@@ -120,6 +121,7 @@ import {
 } from "./run/card-implementation-run-actions";
 import {
   buildCorpMainActions,
+  type CorpMainOfferScope,
   type CorpMainActionGenerationHost,
 } from "./turn/corp-main-actions";
 import {
@@ -298,14 +300,47 @@ export function getLegalActions(state: GameState, side: Side): LegalAction[] {
   return readLegalActions(state, side, (offers) => offers);
 }
 
+const boardContinuationKey = "corp-board-continuation";
+
+/** Native offers for an owned branch that can only develop or score a
+ * card, inspect the board or end the turn. Never a player or planner menu. */
+export function corpBoardContinuationActions(
+  state: GameState,
+): LegalAction[] {
+  if (!defaultHostFactory)
+    throw new Error("LegalAction-Host ist nicht initialisiert.");
+  return buildLegalActions(
+    defaultHostFactory(state),
+    "corp",
+    "board_continuation",
+  );
+}
+
+/** The end of this exact branch may be submitted through applyAction. */
+export function currentCorpBoardContinuationActions(state: GameState) {
+  return readEngineFactInFrame(state, boardContinuationKey, () =>
+    corpBoardContinuationActions(state),
+  );
+}
+
 export function findCurrentLegalAction(
   state: GameState,
   side: Side,
   actionId: LegalAction["actionId"],
 ): LegalAction | undefined {
-  return readLegalActions(state, side, (offers) =>
-    offers.find((offer) => offer.actionId === actionId),
-  );
+  const find = (offers: LegalAction[]) =>
+    offers.find((offer) => offer.actionId === actionId);
+  if (side === "corp") {
+    // Only the native end offer can be executed from a risk board. Other
+    // offers (e.g. maintenance preparation) may quote the full HQ menu.
+    const bound = selectExistingEngineFactInFrame(
+      state,
+      boardContinuationKey,
+      find,
+    );
+    if (bound?.type === "end_turn") return bound;
+  }
+  return readLegalActions(state, side, find);
 }
 
 function readLegalActions<T>(
@@ -426,6 +461,7 @@ function buildLegalActionsUnchecked(
   host: LegalActionGenerationHost,
   side: Side,
   onlyCorpRootRezSourceId?: LegalAction["source"],
+  scope: CorpMainOfferScope = "all",
 ): LegalAction[] {
   const { state } = host;
   if (state.winner || state.phase === "game_over") return [];
@@ -547,6 +583,7 @@ function buildLegalActionsUnchecked(
       ? buildCorpMainActions(
           host.hosts.corpMainActionGenerationHost(),
           onlyCorpRootRezSourceId,
+          scope,
         )
       : [];
   if (state.timingPoint === "runner_action.main") {
@@ -641,8 +678,9 @@ function buildLegalActionsUnchecked(
 export function buildLegalActions(
   host: LegalActionGenerationHost,
   side: Side,
+  scope: CorpMainOfferScope = "all",
 ): LegalAction[] {
-  const raw = buildLegalActionsUnchecked(host, side);
+  const raw = buildLegalActionsUnchecked(host, side, undefined, scope);
   const actions =
     side === "corp" ? bindCorpOperationSurchargeOffers(host.state, raw) : raw;
   if (side === "runner") {

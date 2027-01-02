@@ -6,7 +6,9 @@ import type {
   VisibleCard,
 } from "@netgrid/shared";
 import { applyAction } from "../apply-action";
+import { currentCorpBoardContinuationActions } from "../legal-actions";
 import {
+  buildPlayerViewProjection,
   projectCurrentPlayerView,
   selectCurrentPlayerView,
 } from "../player-view";
@@ -46,16 +48,23 @@ export function applyProjectedAction(
 
 export function projectCorpBoard(
   state: GameState,
-  placement = false,
+  planning: boolean | "risk" = false,
 ): { view: CorpBoardView; actions: readonly LegalAction[] } {
   const {
     legalActions: actions,
     publicEvents: _events,
     ...view
-  } = projectCurrentPlayerView(state, "corp", {
-    publicEventLimit: 0,
-    includeCorpRemotePlanning: placement && "placement",
-  });
+  } = planning === "risk"
+    ? buildPlayerViewProjection(
+        state,
+        "corp",
+        currentCorpBoardContinuationActions(state),
+        { publicEventLimit: 0, includeCorpRemotePlanning: false },
+      )
+    : projectCurrentPlayerView(state, "corp", {
+        publicEventLimit: 0,
+        includeCorpRemotePlanning: planning && "placement",
+      });
   return { view, actions };
 }
 

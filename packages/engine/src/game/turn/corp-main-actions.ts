@@ -496,9 +496,12 @@ export function buildCorpHqInstallActions(
   return actions;
 }
 
+export type CorpMainOfferScope = "all" | "board_continuation";
+
 export function buildCorpMainActions(
   host: CorpMainActionGenerationHost,
   onlyRootRezSourceId?: CardInstanceId,
+  scope: CorpMainOfferScope = "all",
 ): LegalAction[] {
   const state = host.state;
   const action = host.actions.buildLegalAction;
@@ -899,6 +902,12 @@ export function buildCorpMainActions(
     );
   }
   actions.push(...buildCorpTrashNewDataFortCreationLockActions(state));
+  // Restricted actions may depend on the existence of an installation
+  // (notably a forced grant). Always enumerate their complete menu.
+  const includeHqInstalls =
+    scope === "all" ||
+    !!state.actionEconomy?.grants?.length ||
+    edgerunnerTempsInstallActionsRemaining(state) > 0;
   for (const id of [...state.corp.hq, ...scoredAgendaHostedOperationIds(state)]) {
     const definition = definitionFor(state, id);
     const operationMinimumPlayCost =
@@ -986,7 +995,7 @@ export function buildCorpMainActions(
         operationAction.corpScoreRecoveryQuote = scoreRecoveryQuote;
       actions.push(operationAction);
     }
-    if (state.corp.hq.includes(id))
+    if (includeHqInstalls && state.corp.hq.includes(id))
       actions.push(...buildCorpHqInstallActions(host, id));
   }
   const advanceQuote = basicAdvanceQuote(state);

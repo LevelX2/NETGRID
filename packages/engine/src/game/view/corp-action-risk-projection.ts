@@ -143,7 +143,16 @@ export function projectCorpActionRisk(
     };
   }
   // This branch owns its new state. Its continuations use the actions and knowledge below.
-  const { view: projectedView, actions } = projectCorpBoard(after, placement);
+  // A risk board cannot offer another installation. Forecast observers
+  // and explicit agenda continuations still need every placement.
+  const { view: projectedView, actions } = projectCorpBoard(
+    after,
+    purpose === "risk" &&
+      !observers.transition &&
+      after.timingPoint === "corp_action.main"
+      ? "risk"
+      : placement,
+  );
   const knownBefore = sourceKnowledge ?? cardsKnownToCorp(state);
   const knownAfter = new Map<string, VisibleCard["definitionId"]>();
   for (const card of visibleCards(projectedView)) {
