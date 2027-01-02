@@ -378,7 +378,21 @@ kein abgeschlossener Schritt angegeben ist.
 | 04a.12.10 · Zugriffsersatz, 3 | `successful-run-counter-sabotage.ts` mit zwei Einzügen in alternativen Zweigen und `successful-run-hq-operation-review.ts`. Alle drei rufen die Zahlung ohne Aktionsobjekt auf. Das Ergebnis am Aufrufer übernehmen. Durch bloßes Weiterreichen der Aktion würde auch die Logik für Finanzierungsfenster angesprochen. | `chronicle-counter-sabotage.ts`, `chronicle-hq-operation-review.ts`, 08b und 12.3. Spite or Malice mit beiden bezahlten Varianten und Verschiebung. Raldo's Request mit leerer und bezahlter Auswahl. Verdeckten HQ-Inhalt schützen. |
 | 04a.12.11 · Schutz, 3 | `hidden-subroutine-prevention.ts`, `prevention-sources.ts` mit Zuschlag zur Schadensverhinderung ohne Aktionsobjekt sowie Zahlung zum Schutz einer installierten Karte. Den Zuschlag nicht nochmals zum Gesamtpreis addieren. | 07c, 12.2 und 12.7. Inside Information mit Aufdeckung und Kosten-Trash, Malicious AI mit 3 Credits Zuschlag und Grundpreis 0 oder 1 sowie Verzicht in `rip-malicious-ai.native.test.ts` und `rip-malicious-ai-chronicle.test.tsx`, Bodyguard mit Wartung. Quellen und Ziel trotz mehrerer beteiligter Karten unterscheiden. |
 
-**04a.12.6:** Die beiden Runner-Einzüge nach dem Passieren verwenden den bestehenden Run-Zahlungsbeleg. Der native Ausgang des gebundenen Fensters unterscheidet Fortkosten (Fortsetzung/Ende) und künftigen Stärkebonus (verhindert/zugelassen), einschließlich offenem Finanzierungsfenster ohne Einzug. Mehrere öffentliche Kostenursachen bleiben getrennt von den tatsächlichen Geldquellen. Die Chronik verwendet den gemeinsamen, je Darstellung einmal ausgewerteten Leser; Preis und gemischte Finanzierung erscheinen nur an der Entscheidung. Verdecktes passiertes ICE bleibt in Angeboten und öffentlichen Ereignissen ohne Kartenidentität. Die Rücknahme durch die Korp bleibt unverändert. N1 bindet eine laufende Runend-Abwicklung an das tatsächliche Präventionsfenster desselben Runs; die Fort-Ablehnung und die Prävention bleiben sichtbar, ohne vorzeitiges Ende. Bei unabhängiger Gutschrift trägt ihr eigener Effekt die Quelle, während der gemeinsame Leser die Kostenursachen, ihre Multiplikität, Fensterrevision und Quellenaliase prüft. N2 hält Prävention, sofortige (auch vollständig verrechnete) Gutschrift und vorgeschaltete Korp-Verteilung als unabhängige Folgen zusammen. Die Präventionswahl bleibt beim gebundenen Run und darf im ursprünglichen Fenster auch während der Kreditverteilung suspendiert sein; die spätere Wiederaufnahme ist keine neue Eröffnung. Die Verteilung ergänzt den Text, ohne die primäre Kostenquelle zu verdrängen.
+**Zahlungen nach dem Passieren von ICE (04a.12.6).** Beide Einzüge
+verwenden den gemeinsamen Run-Zahlungsbeleg. Die Entscheidung nennt die
+Kostenursachen und hält fest, ob der Runner die Fortkosten bezahlt, den
+Run beendet oder einen Stärkebonus für spätere ICE verhindert oder zulässt.
+Gleiche Kostenursachen behalten ihre Anzahl. Erst die Abbuchung belegt
+Betrag und Geldquellen. Ein offenes Finanzierungsfenster weist noch keine
+Zahlung aus. Ein verdecktes ICE bleibt auch im Angebot anonym.
+
+Wenn die Abwicklung des Runendes noch eine Präventionswahl erfordert,
+bleibt die Ablehnung sichtbar. Eine gleichzeitige Gutschrift hat ihre
+eigene Quelle und kann vollständig verrechnet werden. Bei einer offenen
+Verteilung entscheidet zuerst die Korp. Die ausgesetzte Prävention bleibt
+an ihr ursprüngliches Fenster gebunden. Die Chronik ergänzt die Frage
+zur Verteilung und behält die Kostenursache als Hauptkarte bei.
+[Gegenproben](Messung.md#zahlungen-nach-dem-passieren-von-ice).
 
 **Gemeinsame Run-Zahlungsauswertung.** Pro Darstellung hält
 `RunPaymentScope` das Prüfergebnis einschließlich möglicher Fehler

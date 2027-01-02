@@ -1187,3 +1187,44 @@ Zeilen und 1.196.883 Bytes. Die unabhängige Architekturprüfung vor der
 Fortsetzung der Zahlungsfälle bestätigt die gemeinsame Auswertung.
 Seit `ae5d873` sind über alle betroffenen Produktschichten 215 Zeilen
 und 8.693 Bytes hinzugekommen.
+
+### Zahlungen nach dem Passieren von ICE
+
+Bei `204a6ccfe9` verwenden die Fortkosten und der Verzicht auf einen
+späteren Stärkebonus dieselbe Zuordnung von Entscheidung und tatsächlicher
+Abbuchung. Der bisherige Ausgabezweig für Coyote mit 41 Zeilen entfällt.
+Die vier neuen Texte je Sprache benennen die fachlichen Ausgänge.
+Eine Kombination aus Ablehnung, Präventionswahl und einer unabhängigen
+Gutschrift benötigt keinen eigenen Text. Auch bei vollständiger Verrechnung
+oder vorgeschalteter Verteilung bleibt die Kostenursache erhalten.
+
+Die Gegenprobe vergleicht native Entscheidungen und ihre öffentlichen
+Ereignisse mit der Ausgabe in DE, EN und FR für beide Seiten und Zuschauer.
+Ein Angebot, eine Ablehnung und eine offene Finanzierung erzeugen keine
+bezahlte Folge. Bei gemischter Finanzierung erscheint der Preis einmal.
+Verdeckte ICE bleiben anonym. Unpassende Fenster und Quellenbindungen
+liefern keine erfundene Zuordnung. Die nativen Wiederholungen stimmen
+jeweils im Zustands-Hash überein.
+
+Die Nachprüfung der optionalen Titelübergabe betraf ausschließlich
+`event-detail.ts` und den Webfall für Bezahlung und Ablehnung. Nach der
+Zusammenführung mit `6be2216f4d` wurde wegen der geänderten öffentlichen
+Kartenverweise nur der Rasmin-Bridger-Fall erneut geprüft. Alle drei
+Prüfungen bestanden. Für die unveränderten Fälle gelten die vorhandenen
+Einzelnachweise.
+
+| Schicht gegenüber `84a51499a4` | Nettozeilen | Nettobytes |
+|---|---:|---:|
+| Modell | +81 | +7.438 |
+| Panel | 0 | 0 |
+| Übriges Web | 0 | +2 |
+| Engine | +89 | +5.935 |
+| Gemeinsame Typen | +12 | +560 |
+| Produkt gesamt | +182 | +13.935 |
+
+Die Tests wachsen separat um 436 Zeilen, die Kataloge um zwölf.
+Modell und Panel umfassen 28.577 plus 1.041 Zeilen und zusammen
+1.204.321 Bytes. Seit `ae5d873` wächst der Produktcode um 397 Zeilen
+und 22.628 Bytes. Davon entfallen 221 Zeilen und 16.160 Bytes auf die
+beiden Pakete seit der regelmäßigen Architekturprüfung bei `076e7b3116`.
+Nach dem nächsten Produktpaket ist der Gesamttrend erneut zu prüfen.
