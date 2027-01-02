@@ -1,6 +1,5 @@
 import {
   isValidCreditGainReceipt, CHRONICLE_START_SLOTS,
-  readStackInspectionReceipt, readRevealedStackInstallReceipt, type PublicChroniclePart,
   chronicleReceiptPresentationRole, COMPLETION_DRAW_PREFIXES, readCompletionDrawReceipt, readPublicChroniclePart,
   isValidDrawInstallReceipt,
   isValidDrawReplacementReceipt,
@@ -12,7 +11,7 @@ import {
   type PublicGameEvent,
 } from "@netgrid/shared";
 import { discardPriceHqFacts, discardPriceHqTitles, isCompletedDiscardPriceHqReview } from "./chronicle-discard-price-hq";
-import { chronicleResultListPresentation, hasStackInspectionPrimary, hasStackInspectionClaim, stackInspectionRenderable } from "./result-list";
+import { chronicleResultListPresentation, hasStackInspectionClaim, stackInspectionDiagnosticValid } from "./result-list";
 import type { ChoiceEvent } from "./resolved-choices";
 import { turnStartTagRollReceipts, turnStartTagRollRejectedClaims, turnStartTagRollConflictAt, turnStartTagRollReceivedPresentation } from "./chronicle-turn-start-order";
 import type { PublicCardPresentationsById } from "../../cards/public-card-presentation";
@@ -20,62 +19,12 @@ import type { CardLanguage } from "../../settings/settings-model";
 
 type WindowKind = Extract<ChronicleReceipt["kind"], "drawInstall" | "drawReplacementOpened" | "drawReplacementResolved" | "withdrawalOpened" | "withdrawalResolved" | "creditGainOpened" | "creditGainResolved">;
 
-/** Existing primary presentation must actually describe the claimed facts.
- * Automatic effects without that primary stay ordinary, independently visible effects. */
-function inspectionPrimaryMatches(event: PublicGameEvent, part: PublicChroniclePart) {
-  const facts = readStackInspectionReceipt(event, part);
-  const p = event.publicPayload;
-  if (!facts || p.actor !== part.owner || p.sourceDefinitionId !== part.sourceDefinitionId ||
-      p.revealedSearchInstall === true || p.drawInstallFromSearch === true) return false;
-  if (facts.phase === "ordered")
-    return p.hiddenZoneAction === "stack_inspection_remainder" &&
-      p.stackRemainderCount === facts.remainderCount && p.stackRemainderPending === false &&
-      p.shufflePerformed === false;
-  if (p.hiddenZoneAction !== "p3_37_look_top_stack_take_matching" ||
-      p.privateLookCount !== facts.lookedCount) return false;
-  if (facts.phase === "opened") return p.takenCardCount === undefined;
-  if (facts.phase === "empty") return p.takenCardCount === 0;
-  const ids = facts.foundDefinitionIds;
-  return p.takenCardCount === ids.length && p.paidCredits === facts.paidCredits &&
-    (ids.length ? p.publicRevealKind === "reveal" && p.publicRevealDefinitionIds === ids.join(",")
-      : p.publicRevealDefinitionIds === undefined && p.publicRevealKind === undefined) &&
-    p.shufflePerformed === (facts.remainder === "shuffled") &&
-    (facts.remainder === "shuffled"
-      ? p.stackRemainderCount === undefined && p.stackRemainderPending === undefined
-      : p.stackRemainderCount === facts.remainderCount && p.stackRemainderPending === (facts.remainder === "ordering"));
-}
-
-/** The already-grouped Shared projection owns the sequence. Its presentation
- * only assigns the validated local primary ownership. A missing or ambiguous
- * receipt cannot claim the event's old primary text or effect slot. */
-export function chroniclePrimaryPresentation(accepted: ReturnType<typeof projectChronicleSequences>) {
-  const matches = new Map<MatchEventId, PublicChroniclePart[]>();
-  for (const sequence of accepted.sequences) {
-    for (const step of sequence.steps) {
-      const current = accepted.history.eventAt(step.event);
-      if (!current || !(step.part.receipt.kind === "stackInspection"
-        ? inspectionPrimaryMatches(current,step.part)
-        : step.part.receipt.kind === "revealedStackInstall" && readRevealedStackInstallReceipt(current,step.part))) continue;
-      const list = matches.get(current.eventId) ?? [];
-      list.push(step.part);
-      matches.set(current.eventId, list);
-    }
-  }
-  const exact = (eventId: MatchEventId) => {
-    const list = matches.get(eventId);
-    return list?.length === 1 ? list[0] : undefined;
-  };
-  return {
-    matchesPrimary(event: PublicGameEvent, part: PublicChroniclePart) { return exact(event.eventId) === part; },
-  };
-}
-
 /** Receipt slots are local to one event in the accepted delivery. */
 export function chronicleSequencePresentation(events: readonly PublicGameEvent[], cards?: PublicCardPresentationsById, language?: CardLanguage) {
   const projection = projectChronicleSequences(events);
   const { sequences, diagnostics, byEventId, rejectedGroups } = projection;
   const rollConflicts = turnStartTagRollRejectedClaims(rejectedGroups);
-  const resultLists = chronicleResultListPresentation(events, sequences, cards, language, chroniclePrimaryPresentation(projection).matchesPrimary);
+  const resultLists = chronicleResultListPresentation(events, projection, cards, language);
   const hqRenderable = (event: PublicGameEvent) => {
     const facts = discardPriceHqFacts(event);
     // Structural callers deliberately have no catalog. Panel callers supply
@@ -120,7 +69,6 @@ export function chronicleSequencePresentation(events: readonly PublicGameEvent[]
     const hasSearch = local.has("revealedSearchInstall");
     const hasHq = ["discardPriceHqSource", "discardPriceHqPaidDefinitionId", "discardPriceHqValue", "discardPriceHqCount", "discardPriceHqStage"].some(key => p[key] !== undefined) ||
       (Array.isArray(p.chronicleParts) && p.chronicleParts.some(part => part?.receipt?.kind === "discardPriceHq"));
-    const hasInspectionPrimary = hasStackInspectionPrimary(event);
     const hasInspection = hasStackInspectionClaim(event);
     if (!hasHq && !hasInspection && !local.size && !gain && !withdrawal && !p.chronicleParts && !p.crashEverettChoiceOpened && p.crashEverettDisposition === undefined && !hasRoll) continue;
     const order = byEventId.get(eventId)?.map(step => step.part.receipt.kind) ?? [];
@@ -133,13 +81,7 @@ export function chronicleSequencePresentation(events: readonly PublicGameEvent[]
     };
     if (hasInspection) {
       if (!claims.includes("stackInspection")) diagnose("invalid_part");
-      else {
-        const valid = (Array.isArray(p.chronicleParts) ? p.chronicleParts : [])
-          .map(readPublicChroniclePart).filter(part => part?.receipt.kind === "stackInspection" && readStackInspectionReceipt(event, part));
-        if (!valid.length || valid.some(part=>part && !stackInspectionRenderable(event,part,cards,language)) ||
-            (hasInspectionPrimary && valid.filter(part => part && inspectionPrimaryMatches(event, part)).length !== 1))
-          diagnose("invalid_receipt");
-      }
+      else if (!stackInspectionDiagnosticValid(event,cards,language)) diagnose("invalid_receipt");
     }
     for (const [kind, part] of local) {
       if (!claims.includes(kind)) diagnose("invalid_part");

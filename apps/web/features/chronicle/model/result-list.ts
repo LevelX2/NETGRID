@@ -1,5 +1,5 @@
 import {
-  isCardDefinitionId, readPublicChroniclePart, readRevealedSearchInstallReceipt, readRevealedStackInstallReceipt, readStackInspectionReceipt, readChosenExposureReceipt, readScopeExposureReaction, readAgendaPurgeReceipt, readAgendaPurgePayment, readDirectStackInstallReturns, readDirectStackInstallPayment, readDirectStackInstallReceipt, readTemporaryProgramInstallReceipt, readTemporaryProgramInstallLocal, readTemporaryProgramInstallIndependentFacts, publicEventIdentity, samePublicEvent,
+  isCardDefinitionId, readPublicChroniclePart, readRevealedSearchInstallReceipt, readRevealedStackInstallReceipt, readStackInspectionReceipt, readChosenExposureReceipt, readScopeExposureReaction, readAgendaPurgeReceipt, readAgendaPurgePayment, readDirectStackInstallReturns, readDirectStackInstallPayment, readDirectStackInstallReceipt, readTemporaryProgramInstallReceipt, readTemporaryProgramInstallLocal, readTemporaryProgramInstallIndependentFacts, publicEventIdentity, samePublicEvent, type projectChronicleSequences,
   type TemporaryProgramInstallReceipt, type TemporaryProgramReturnResult, type CorpArchivesRecoveryReceipt,
   readCorpArchivesRecoveryReceipt, readCorpArchivesRecoveryIndependentFacts,
   readRunnerGripReturnReceipt, readRunnerGripReturnIndependentFacts,
@@ -7,7 +7,6 @@ import {
   hasDirectHeapInstallPrimary, readDirectStackInstallIndependentFacts, stripDirectStackInstallPrimary,
   type CardDefinitionId,
   type DirectStackInstallTarget,
-  type ChronicleSequence,
   type ChronicleStep,
   type MatchEventId,
   type PublicGameEvent,
@@ -236,13 +235,45 @@ export function revealedSearchInstallPresentation(event: ChoiceEvent, cards: Pub
   const installCredits = local?.facts.phase === "installed" && "installCredits" in local.facts ? local.facts.installCredits : undefined;
   return { title, installCredits, event: title || event.revealedSearchPrimaryHandled ? stripSearchInstallPrimary(event, local) : event };
 }
-export function stackInspectionRenderable(event: PublicGameEvent, part: PublicChroniclePart, cards?: PublicCardPresentationsById, language?: CardLanguage) {
-  const facts = readStackInspectionReceipt(event,part);
+/** Existing primary presentation must actually describe the claimed facts.
+ * Automatic effects without that primary stay ordinary, independently visible effects. */
+function inspectionPrimaryMatches(event: PublicGameEvent, part: PublicChroniclePart, facts: ReturnType<typeof readStackInspectionReceipt>) {
+  const p = event.publicPayload;
+  if (!facts || p.actor !== part.owner || p.sourceDefinitionId !== part.sourceDefinitionId ||
+      p.revealedSearchInstall === true || p.drawInstallFromSearch === true) return false;
+  if (facts.phase === "ordered")
+    return p.hiddenZoneAction === "stack_inspection_remainder" &&
+      p.stackRemainderCount === facts.remainderCount && p.stackRemainderPending === false &&
+      p.shufflePerformed === false;
+  if (p.hiddenZoneAction !== "p3_37_look_top_stack_take_matching" ||
+      p.privateLookCount !== facts.lookedCount) return false;
+  if (facts.phase === "opened") return p.takenCardCount === undefined;
+  if (facts.phase === "empty") return p.takenCardCount === 0;
+  const ids = facts.foundDefinitionIds;
+  return p.takenCardCount === ids.length && p.paidCredits === facts.paidCredits &&
+    (ids.length ? p.publicRevealKind === "reveal" && p.publicRevealDefinitionIds === ids.join(",")
+      : p.publicRevealDefinitionIds === undefined && p.publicRevealKind === undefined) &&
+    p.shufflePerformed === (facts.remainder === "shuffled") &&
+    (facts.remainder === "shuffled"
+      ? p.stackRemainderCount === undefined && p.stackRemainderPending === undefined
+      : p.stackRemainderCount === facts.remainderCount && p.stackRemainderPending === (facts.remainder === "ordering"));
+}
+
+function stackInspectionRenderable(part: PublicChroniclePart, facts: ReturnType<typeof readStackInspectionReceipt>, cards?: PublicCardPresentationsById, language?: CardLanguage) {
   return !!facts && (!cards || [part.sourceDefinitionId,
     ...(facts.phase === "selected" ? facts.foundDefinitionIds : [])].every(id => isCardDefinitionId(id) && !!publicCardTitle(id,cards,language)));
 }
-export function revealedStackInstallRenderable(event: PublicGameEvent, part: PublicChroniclePart, cards?: PublicCardPresentationsById, language?: CardLanguage) {
-  const facts = readRevealedStackInstallReceipt(event, part);
+/** Diagnose only the raw parts of this event, independently of its accepted steps. */
+export function stackInspectionDiagnosticValid(event: PublicGameEvent, cards?: PublicCardPresentationsById, language?: CardLanguage) {
+  const valid = (Array.isArray(event.publicPayload.chronicleParts) ? event.publicPayload.chronicleParts : [])
+    .map(readPublicChroniclePart).flatMap(part => {
+      const facts = part?.receipt.kind === "stackInspection" && readStackInspectionReceipt(event,part);
+      return part && facts ? [{part,facts}] : [];
+    });
+  return valid.length > 0 && valid.every(({part,facts}) => stackInspectionRenderable(part,facts,cards,language)) &&
+    (!hasStackInspectionPrimary(event) || valid.filter(({part,facts}) => inspectionPrimaryMatches(event,part,facts)).length === 1);
+}
+function revealedStackInstallRenderable(event: PublicGameEvent, facts: ReturnType<typeof readRevealedStackInstallReceipt>, cards?: PublicCardPresentationsById, language?: CardLanguage) {
   return !!facts && (event.publicPayload.actionType===undefined || event.publicPayload.actionType===event.type) && (!cards || [facts.sourceDefinitionId,
     ...("shownDefinitionIds" in facts ? facts.shownDefinitionIds : []),
     ...("selectedDefinitionId" in facts ? [facts.selectedDefinitionId] : []),
@@ -623,7 +654,7 @@ function localListClaims(event: PublicGameEvent, owners: readonly LocalPrimaryRe
     const raw = (Array.isArray(event.publicPayload.chronicleParts) ? event.publicPayload.chronicleParts : [])
       .filter(part => part?.receipt?.kind === "revealedStackInstall");
     const part = raw.length === 1 ? readPublicChroniclePart(raw[0]) : undefined;
-    record("revealedStackInstall", part && revealedStackInstallRenderable(event, part, cards, language) ? part : undefined);
+    record("revealedStackInstall", part && revealedStackInstallRenderable(event, readRevealedStackInstallReceipt(event,part), cards, language) ? part : undefined);
   }
   if (owners.length) {
     for (const kind of ["directStackInstall", "corpArchivesRecovery", "runnerGripReturn", "temporaryProgramInstall"] as const) {
@@ -636,11 +667,33 @@ function localListClaims(event: PublicGameEvent, owners: readonly LocalPrimaryRe
   if (hasRevealedSearchInstallClaim(event)) record("revealedSearchInstall", renderableSearchInstallPart(event, cards, language)?.part);
   return claims ?? noLocalClaims;
 }
-function supported(step: ChronicleStep, event: PublicGameEvent, local: ReturnType<typeof localListClaims>, cards?: PublicCardPresentationsById, language?: CardLanguage) {
+/** The support belongs to the exact accepted step and current list event.
+ * Only the identical, uniquely accepted history event may claim its primary. */
+function chroniclePrimaryPresentation(accepted: ReturnType<typeof projectChronicleSequences>, byId: ReadonlyMap<MatchEventId, PublicGameEvent>, cards?: PublicCardPresentationsById, language?: CardLanguage) {
+  const matches = new Map<PublicGameEvent, PublicChroniclePart | undefined>();
+  const support = new Map<ChronicleStep, boolean>();
+  for (const {steps} of accepted.sequences) for (const step of steps) {
+    const event = byId.get(step.event.eventId), part = step.part;
+    if (!event) continue;
+    const inspection = part.receipt.kind === "stackInspection";
+    if (!inspection && part.receipt.kind !== "revealedStackInstall") continue;
+    const facts = inspection ? readStackInspectionReceipt(event,part) : undefined;
+    const reveal = !inspection ? readRevealedStackInstallReceipt(event,part) : undefined;
+    support.set(step,inspection ? stackInspectionRenderable(part,facts,cards,language)
+      : revealedStackInstallRenderable(event,reveal,cards,language));
+    if (accepted.history.eventAt(step.event) !== event || !(inspection ? inspectionPrimaryMatches(event,part,facts) : reveal)) continue;
+    matches.set(event,matches.has(event) ? undefined : part);
+  }
+  return {
+    matchesPrimary(event: PublicGameEvent, part: PublicChroniclePart) {
+      return matches.get(event) === part;
+    }, support,
+  };
+}
+
+function supported(step: ChronicleStep, event: PublicGameEvent, local: ReturnType<typeof localListClaims>) {
   const receipt = step.part.receipt;
   if (localOwners.some(owner => owner.kind === receipt.kind)) return samePublicEvent(event, step.event) && !!local.get(receipt.kind);
-  if (receipt.kind === "stackInspection") return stackInspectionRenderable(event,step.part,cards,language);
-  if (receipt.kind === "revealedStackInstall") return revealedStackInstallRenderable(event,step.part,cards,language);
   if (receipt.kind === "agendaPurge" || receipt.kind === "revealedSearchInstall" || chosenExposureReceipt(step.part)) return !!local.get(receipt.kind);
   if (receipt.kind === "exposure" || receipt.kind === "freeMaintenance") return true;
   if (receipt.kind !== "effect") return false;
@@ -649,11 +702,11 @@ function supported(step: ChronicleStep, event: PublicGameEvent, local: ReturnTyp
     Number.isSafeInteger(effect.amount) && effect.amount >= 0;
 }
 export function chronicleResultListPresentation(
-  events: readonly PublicGameEvent[], sequences: readonly ChronicleSequence[],
+  events: readonly PublicGameEvent[], accepted: ReturnType<typeof projectChronicleSequences>,
   cards?: PublicCardPresentationsById, language?: CardLanguage,
-  matchesPrimary?: (event: PublicGameEvent, part: PublicChroniclePart) => boolean,
 ) {
   const byId = new Map(events.map(event => [event.eventId, event]));
+  const {matchesPrimary,support} = chroniclePrimaryPresentation(accepted,byId,cards,language);
   // Scoped to this exact public view and invocation; never reuse a different revision.
   const localByEvent = new Map(events.map(event => {
     const owners = localPrimaryResults(event);
@@ -668,7 +721,7 @@ export function chronicleResultListPresentation(
   const listsByAnchor = new Map<MatchEventId, ResultListPlan[]>();
   const claimsByEvent = new Map<MatchEventId, Claims>();
   const reactionByEvent = new Map<MatchEventId, PublicGameEvent>();
-  const presentations = sequences.flatMap(sequence =>
+  const presentations = accepted.sequences.flatMap(sequence =>
     sequence.condition === "continuous" ? [sequence] :
       sequence.steps.every(step=>step.part.receipt.kind==="runnerGripReturn" || step.part.receipt.kind==="corpArchivesRecovery" || step.part.receipt.kind==="temporaryProgramInstall" || step.part.receipt.kind==="directStackInstall" || step.part.receipt.kind==="agendaPurge" || step.part.receipt.kind==="stackInspection" || step.part.receipt.kind==="revealedStackInstall" || chosenExposureReceipt(step.part)) ?
         sequence.steps.filter(step=>!(step.part.receipt.kind==="exposure" && step.part.receipt.phase==="breachClosed")).map(step=>({steps:[step],condition:"continuous" as const,anchor:step.event})) : []);
@@ -680,7 +733,7 @@ export function chronicleResultListPresentation(
     if (!anchor) continue;
     const bound = sequence.steps.flatMap(step => {
       const event = byId.get(step.event.eventId);
-      return event && supported(step, event, localClaims(event), cards, language) ? [{ step, event }] : [];
+      return event && (support.get(step) ?? supported(step, event, localClaims(event))) ? [{ step, event }] : [];
     });
     // Do not partly adopt an unsupported sequence or consume unproven facts.
     if (bound.length !== sequence.steps.length) continue;
@@ -690,13 +743,13 @@ export function chronicleResultListPresentation(
       : anchor.publicPayload.cardDefinitionId;
     const ownsAction = first.part.step === 0 &&
       !(first.part.receipt.kind==="exposure" && first.part.receipt.phase.startsWith("breach")) &&
-      ((first.part.receipt.kind !== "stackInspection" && first.part.receipt.kind !== "revealedStackInstall") || matchesPrimary?.(anchor,first.part) === true) &&
+      ((first.part.receipt.kind !== "stackInspection" && first.part.receipt.kind !== "revealedStackInstall") || matchesPrimary(anchor,first.part)) &&
       first.part.owner === anchor.publicPayload.actor &&
       first.part.sourceDefinitionId === source &&
       (action === "play_event" || action === "play_operation" || action === "activated_card_ability" || (archivesRecovery&&action==="trigger_ability") ||
        (action === "score_agenda" && first.part.receipt.kind==="agendaPurge"));
     const ownsInstallation = first.part.step === 0 && first.part.receipt.kind === "stackInspection" &&
-      matchesPrimary?.(anchor,first.part) === true && action === "install_card" &&
+      matchesPrimary(anchor,first.part) && action === "install_card" &&
       anchor.publicPayload.actor === first.part.owner && anchor.publicPayload.cardDefinitionId === first.part.sourceDefinitionId;
     const plan: ResultListPlan = {
       ...(ownsInstallation && {ownsInstallation:true}),
@@ -718,12 +771,12 @@ export function chronicleResultListPresentation(
         claims.renderedSearchPrimary = true;
         claims.actionSourceDefinitionId = plan.sourceDefinitionId;
       }
-      if (receipt.kind === "revealedStackInstall" && matchesPrimary?.(event,step.part)) {
+      if (receipt.kind === "revealedStackInstall" && matchesPrimary(event,step.part)) {
         claims.revealedStackPrimary = step.part;
         claims.actionSourceDefinitionId = plan.sourceDefinitionId;
       }
       if (receipt.kind === "stackInspection") {
-        if (matchesPrimary?.(event,step.part)) claims.inspectionPrimary = step.part;
+        if (matchesPrimary(event,step.part)) claims.inspectionPrimary = step.part;
         if ("effectId" in receipt) claims.effectIds.add(receipt.effectId);
       }
       const local=localPrimaries(event).find(result=>result.owner.kind===receipt.kind);

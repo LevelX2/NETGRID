@@ -1038,3 +1038,62 @@ denselben Beleg bis zu dreimal. Bei Inspektion und Stackvorlage prüfen
 Primärzuordnung und Ergebnisliste denselben akzeptierten Schritt erneut.
 Die nächste Gegenprüfung trennt diese Aufrufe von der eigenständigen
 Prüfung der Gruppenbindung in Shared.
+
+
+### CHR-05a.5d – Stack-Belege einmal je Prüfung
+
+Die lokale Inspektionsdiagnose liest jedes gültig geformte Rohteil einmal.
+Aus dem streng geprüften Beleg folgen getrennt Titelzulassung und Vergleich
+mit der bisherigen Primärmeldung. Bei Inspektion und öffentlicher
+Stackvorlage bestimmt die Ergebnisliste auf dem exakten akzeptierten
+Shared-Schritt und dem aktuellen Ereignis die Titelzulassung und die
+mögliche Primärbindung aus einer Lesung. Primärbindung verlangt zusätzlich
+Identität mit `history.eventAt(step.event)` und eindeutigen Anspruch;
+bei einem abweichenden/mehrdeutigen Ereignis bleibt die Prüfung des
+konkreten Listenereignisses unabhängig, ohne Primärbindung. Eine lokal
+geprüfte Rohteil-Quittung ist kein akzeptierter Schritt. Die strenge
+Shared-Bindung und die eigenständige Gruppenformatierung lesen weiterhin
+ihren jeweiligen tatsächlichen Beleg. Kein leserübergreifender Cache,
+keine extern einspeisbaren Fakten und keine Sicht-/Sprachwiederverwendung.
+
+Die unveränderte Pico-Regel erlaubt bei den vier betrachteten Karten
+591, 668, 227, 668 genau eine Auswahl ohne Übernahmepreis. Nativ gewählt
+wird ausschließlich die zweite 668-Instanz; die erste bleibt beim privat
+geordneten Rest. Öffentliche Einzelansicht und Panel belegen genau einen
+Fund, null Credits und drei Karten unten ohne Mischung; beide Spieler
+und Beobachter in DE/EN/FR, Ausschnitt, kontrollierte Lücke, fehlender
+Titel und Replay-Endhash. Kein neuer Ausgabezweig oder Katalogtext.
+Die synthetische doppelte Ereignis-ID ohne zweiten Rohteilanspruch behält
+auf Basis und Kandidat denselben unabhängigen Listenbeleg und verliert
+die Primärbindung. Die bestehende Lieferprüfung bleibt unverändert.
+
+Instrumentiert wurde auf denselben nativen EN-Verläufen in allen drei
+Sichten. Die drei Phasen je Verlauf haben jeweils:
+
+| Lesungen je vollständiger Projektion | Basis | Nach Schritt 1 | Kandidat |
+| --- | ---: | ---: | ---: |
+| Pico: lokale Diagnose | 9 | 3 | 3 |
+| Pico: akzeptierte Primärbindung und Listenprüfung | 6 | 6 | 3 |
+| Pico: Shared | 3 | 3 | 3 |
+| Stackvorlage: eigenständiger lokaler Beleg | 3 | 3 | 3 |
+| Stackvorlage: akzeptierte Primärbindung und Listenprüfung | 6 | 6 | 3 |
+| Stackvorlage: Shared | 3 | 3 | 3 |
+
+Pico-Einzelansicht: 7→5→4 einschließlich einer unabhängigen
+Formatierungslesung. Vollständiges Pico-Panel: 24→18→15 einschließlich
+sechs Shared- und drei unabhängigen Formatierungslesungen. Temporäre
+Instrumentierung vollständig entfernt. Kein Laufzeitversprechen.
+
+| Vergleich | Modell (138 Dateien) | Panel | Summe | Bytes |
+| --- | ---: | ---: | ---: | ---: |
+| Rückbaubeginn `ae5d873` | 28.298 | 1.044 | 29.342 | 1.189.924 |
+| Letzte reguläre Prüfung `f8ee04e396` | 28.343 | 1.034 | 29.377 | 1.186.641 |
+| Paketbasis `a8d6234b7b` | 28.293 | 1.034 | 29.327 | 1.183.903 |
+| Dot-Kandidat | 28.288 | 1.034 | 29.322 | 1.184.033 |
+
+Zwei Produktdateien zusammen fünf Zeilen weniger, 130 Bytes mehr durch
+die explizite Schrittbindung. Der gemeinsame Primärindex speichert
+Eindeutigkeit ohne Listenallokation; die doppelte Leserentscheidung
+entfällt. Panel, Engine, Shared, Hilfen, Karten und Sprachkataloge
+unverändert. Zehn namentlich gebundene Webfälle; lokale Abnahme und
+reguläre Gesamtprüfung vor Familienwechsel bleiben offen.

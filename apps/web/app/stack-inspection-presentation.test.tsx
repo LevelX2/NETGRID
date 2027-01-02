@@ -1,3 +1,5 @@
+import { projectEngineEventToPublicEvent } from "../../server/src/event-projection";
+import { spectatorEvent } from "../../server/src/spectator-view";
 import { accessibleCreditText } from "../test-utils/markup";
 import { presentation } from "../test-utils/chronicle-run-start";
 import {
@@ -469,5 +471,79 @@ it("keeps unrelated or interrupted stack inspections separate", () => {
     expect(display.resultLists.claimsByEvent.get(next.eventId)?.inspectionPrimary).toBeUndefined();
     expect([...display.resultLists.listsByAnchor.values()].flat().flatMap(list=>list.steps.map(step=>step.event.eventId))).not.toContain(next.eventId);
     expect(display.diagnostics.some(d=>d.eventId===next.eventId && d.code==="binding_mismatch")).toBe(true);
+  }
+});
+
+it.each(["de", "en", "fr"] as const)("presents only the second physical Pico find in %s", locale => {
+  let {state, sourceId} = stackInspectionFixture("twin", [668, 668]);
+  const top = inspectedStack(state, [591, 668, 227, 668]);
+  const initial = state;
+  const before = state.eventLog.length;
+  state = apply(state, "runner", a => a.type === "install_card" && a.source === sourceId);
+  const offer = buildMatchPlayerOffer(getPlayerView(state, "runner"));
+  expect(offer.pendingChoice).toMatchObject({minSelections:0,maxSelections:1,cardSearchPresentation:{costPerTaken:0}});
+  const choice = state.pendingChoice!;
+  expect(choice.options.map(o => o.id)).toEqual(expect.arrayContaining([`card_${top[1]}`, `card_${top[3]}`]));
+  expect(top[1]).not.toBe(top[3]);
+  const credits = state.runner.credits;
+  state = applyChoices(state, "runner", [`card_${top[3]}`]);
+  expect(state.runner.credits).toBe(credits);
+  expect(state.runner.grip).toContain(top[3]);
+  expect(state.runner.grip).not.toContain(top[1]);
+  const remainder = [top[2]!, top[1]!, top[0]!];
+  const order = remainder.map(id => state.pendingChoice!.options.find(o => String(o.value) === id)!.id);
+  expect(state.pendingChoice!.options).toHaveLength(3);
+  state = applyChoices(state, "runner", order);
+  expect(state.runner.stack.slice(-3)).toEqual(remainder);
+  expect(state.pendingChoice).toBeUndefined();
+  const native = state.eventLog.slice(before);
+  const replay = replayEvents(initial,native);
+  expect(replay.ok).toBe(true);
+  expect(hashState(replay.state)).toBe(hashState(state));
+  for (const side of ["runner","corp","observer"] as const) {
+    const ui = presentation(listPublicCardViews(),locale,side);
+    const events = side === "observer" ? native.map(e=>spectatorEvent(projectEngineEventToPublicEvent(e))) : getPlayerView(state,side).publicEvents.slice(-native.length);
+    const replayPublic = side === "observer" ? replay.state.eventLog.slice(-native.length).map(e=>spectatorEvent(projectEngineEventToPublicEvent(e))) : getPlayerView(replay.state,side).publicEvents.slice(-native.length);
+    expect(replayPublic).toEqual(events);
+    const [opened,selected,ordered] = events;
+    const p = selected!.publicPayload;
+    expect(p).toMatchObject({takenCardCount:1, publicRevealDefinitionIds:"668",paidCredits:0,shufflePerformed:false,stackRemainderCount:3});
+    expect(ordered!.publicPayload).toMatchObject({stackRemainderCount:3,shufflePerformed:false});
+    for (const id of remainder) expect(JSON.stringify(events.map(e=>e.publicPayload))).not.toContain(JSON.stringify(id));
+    const card = ui.cardPresentationsById[668]!.title;
+    const found = ui.translate("details.stackInspectionAdded",{cards:card,count:1});
+    const payment = ui.translate("resultList.paid",{amount:0});
+    const bottom = ui.translate("details.stackInspectionBottomDone",{count:3});
+    expect(ui.show(opened!).resultLines?.map(r=>r.text)).toContain(ui.translate("resultList.inspectionLooked",{count:4}));
+    expect(ui.show(selected!).resultLines?.map(r=>r.text)).toEqual(expect.arrayContaining([found,payment]));
+    expect(ui.show(ordered!).resultLines?.map(r=>r.text)).toContain(bottom);
+    const exactOnce = (s:string, value:string) => expect(s.split(value)).toHaveLength(2);
+    for (const mode of ["simple","full"] as const) {
+      for (const history of [events,events.slice(1)]) {
+        const rendered = ui.render(history,mode);
+        exactOnce(rendered,found); exactOnce(rendered,payment); exactOnce(rendered,bottom);
+        expect(rendered).not.toContain(ui.translate("details.searchShuffled"));
+        for (const id of [591,227]) expect(rendered).not.toContain(ui.cardPresentationsById[id]!.title);
+        for (const id of top) expect(rendered).not.toContain(`card_${id}`);
+      }
+      // Controlled gap: the missing selection is not reconstructed from the remaining events.
+      const gap = ui.render([opened!,ordered!],mode);
+      exactOnce(gap,bottom);
+      expect(gap).not.toContain(found);
+    }
+    // Synthetic presentation catalog without the required found-card title; no rule change.
+    const missing = {...ui.cardPresentationsById,668:{title:"",displayTitle:""}};
+    const diagnosis = chronicleSequencePresentation(events,missing,locale);
+    expect(diagnosis.diagnostics.some(d=>d.eventId===selected!.eventId && d.code==="invalid_receipt")).toBe(true);
+    const single = formatChronicleEvent(selected!,side,{translate:ui.translate,cardPresentationsById:missing});
+    expect(single.diagnostic).toBe("stack-inspection-invalid");
+    expect(single.resultLines?.some(r=>r.text===found)).not.toBe(true);
+    const missingPanel = plain(renderToStaticMarkup(
+      <IntlProvider locale={locale} messages={messages[locale]} timeZone="UTC">
+        <ChroniclePanel events={events} side={side} cardDetailsById={{}} cardPresentationsById={missing}
+          cardLanguage={locale} displayMode="text-card" detailMode="simple" onFocusCard={()=>{}} />
+      </IntlProvider>,
+    ));
+    expect(missingPanel).not.toContain(found);
   }
 });
