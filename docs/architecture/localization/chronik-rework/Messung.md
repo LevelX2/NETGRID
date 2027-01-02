@@ -1039,61 +1039,60 @@ Primärzuordnung und Ergebnisliste denselben akzeptierten Schritt erneut.
 Die nächste Gegenprüfung trennt diese Aufrufe von der eigenständigen
 Prüfung der Gruppenbindung in Shared.
 
-
 ### CHR-05a.5d – Stack-Belege einmal je Prüfung
 
-Die lokale Inspektionsdiagnose liest jedes gültig geformte Rohteil einmal.
-Aus dem streng geprüften Beleg folgen getrennt Titelzulassung und Vergleich
-mit der bisherigen Primärmeldung. Bei Inspektion und öffentlicher
-Stackvorlage bestimmt die Ergebnisliste auf dem exakten akzeptierten
-Shared-Schritt und dem aktuellen Ereignis die Titelzulassung und die
-mögliche Primärbindung aus einer Lesung. Primärbindung verlangt zusätzlich
-Identität mit `history.eventAt(step.event)` und eindeutigen Anspruch;
-bei einem abweichenden/mehrdeutigen Ereignis bleibt die Prüfung des
-konkreten Listenereignisses unabhängig, ohne Primärbindung. Eine lokal
-geprüfte Rohteil-Quittung ist kein akzeptierter Schritt. Die strenge
-Shared-Bindung und die eigenständige Gruppenformatierung lesen weiterhin
-ihren jeweiligen tatsächlichen Beleg. Kein leserübergreifender Cache,
-keine extern einspeisbaren Fakten und keine Sicht-/Sprachwiederverwendung.
+Die lokale Inspektionsdiagnose prüft jedes Rohteil einmal. Sie verwendet
+dieselben Fakten für Titel und Primärzuordnung. Bei Inspektion und
+öffentlicher Stackvorlage teilen sich beide Entscheidungen die Prüfung
+des akzeptierten Schritts. Die Primärzuordnung verlangt zusätzlich das
+identische Ereignis aus `history.eventAt(step.event)` und einen eindeutigen
+Anspruch. Bei künstlich verdoppelter ID ohne zweiten Rohteilanspruch bleibt
+der eigenständig belegte Listenteil ohne Primärzuordnung sichtbar.
+Lokale Rohteile, Shared und Gruppenformatierung prüfen jeweils ihren eigenen
+Beleg. Die Auswertung gilt ausschließlich für die jeweilige Sicht, Revision,
+Sprache und den benutzten Katalog.
 
-Die unveränderte Pico-Regel erlaubt bei den vier betrachteten Karten
-591, 668, 227, 668 genau eine Auswahl ohne Übernahmepreis. Nativ gewählt
-wird ausschließlich die zweite 668-Instanz; die erste bleibt beim privat
-geordneten Rest. Öffentliche Einzelansicht und Panel belegen genau einen
-Fund, null Credits und drei Karten unten ohne Mischung; beide Spieler
-und Beobachter in DE/EN/FR, Ausschnitt, kontrollierte Lücke, fehlender
-Titel und Replay-Endhash. Kein neuer Ausgabezweig oder Katalogtext.
-Die synthetische doppelte Ereignis-ID ohne zweiten Rohteilanspruch behält
-auf Basis und Kandidat denselben unabhängigen Listenbeleg und verliert
-die Primärbindung. Die bestehende Lieferprüfung bleibt unverändert.
+Pico betrachtet 591, 668, 227 und 668. Nur die zweite 668 geht auf die
+Hand. Die erste bleibt unter den drei privat geordneten Restkarten.
+Die Chronik zeigt einen Fund und null Credits für die Übernahme. Es
+wird nicht gemischt. Der Ablauf benötigt weder einen eigenen Ausgabezweig
+noch eine Übersetzung. Zehn per Namen ausgewählte Fälle bestanden bei Dot
+und lokal. Die Gegenprobe umfasst beide Spielseiten und Beobachter in
+DE/EN/FR, Replay-Endhash, Ausschnitt, kontrollierte Lücke und fehlenden
+Titel.
 
-Instrumentiert wurde auf denselben nativen EN-Verläufen in allen drei
-Sichten. Die drei Phasen je Verlauf haben jeweils:
+Die temporäre Instrumentierung desselben EN-Verlaufs ergab je Sicht die
+folgenden Anzahlen von Belegauswertungen für die drei Phasen zusammen.
 
-| Lesungen je vollständiger Projektion | Basis | Nach Schritt 1 | Kandidat |
+| Projektion | Basis | Nach lokaler Bündelung | Abgenommen |
 | --- | ---: | ---: | ---: |
-| Pico: lokale Diagnose | 9 | 3 | 3 |
-| Pico: akzeptierte Primärbindung und Listenprüfung | 6 | 6 | 3 |
-| Pico: Shared | 3 | 3 | 3 |
-| Stackvorlage: eigenständiger lokaler Beleg | 3 | 3 | 3 |
-| Stackvorlage: akzeptierte Primärbindung und Listenprüfung | 6 | 6 | 3 |
-| Stackvorlage: Shared | 3 | 3 | 3 |
+| Pico, lokale Diagnose | 9 | 3 | 3 |
+| Pico, akzeptierter Schritt | 6 | 6 | 3 |
+| Pico, Shared | 3 | 3 | 3 |
+| Stackvorlage, lokaler Beleg | 3 | 3 | 3 |
+| Stackvorlage, akzeptierter Schritt | 6 | 6 | 3 |
+| Stackvorlage, Shared | 3 | 3 | 3 |
 
-Pico-Einzelansicht: 7→5→4 einschließlich einer unabhängigen
-Formatierungslesung. Vollständiges Pico-Panel: 24→18→15 einschließlich
-sechs Shared- und drei unabhängigen Formatierungslesungen. Temporäre
-Instrumentierung vollständig entfernt. Kein Laufzeitversprechen.
+In der Pico-Einzelansicht sank die Zahl von sieben über fünf auf vier,
+im Panel von 24 über 18 auf 15. Die unabhängigen Formatierungsschritte
+blieben erhalten. Diese Zählung erlaubt keine Aussage zur Laufzeit.
 
 | Vergleich | Modell (138 Dateien) | Panel | Summe | Bytes |
 | --- | ---: | ---: | ---: | ---: |
 | Rückbaubeginn `ae5d873` | 28.298 | 1.044 | 29.342 | 1.189.924 |
 | Letzte reguläre Prüfung `f8ee04e396` | 28.343 | 1.034 | 29.377 | 1.186.641 |
 | Paketbasis `a8d6234b7b` | 28.293 | 1.034 | 29.327 | 1.183.903 |
-| Dot-Kandidat | 28.288 | 1.034 | 29.322 | 1.184.033 |
+| Abgenommen `0691f8b93e` | 28.288 | 1.034 | 29.322 | 1.184.033 |
 
-Zwei Produktdateien zusammen fünf Zeilen weniger, 130 Bytes mehr durch
-die explizite Schrittbindung. Der gemeinsame Primärindex speichert
-Eindeutigkeit ohne Listenallokation; die doppelte Leserentscheidung
-entfällt. Panel, Engine, Shared, Hilfen, Karten und Sprachkataloge
-unverändert. Zehn namentlich gebundene Webfälle; lokale Abnahme und
-reguläre Gesamtprüfung vor Familienwechsel bleiben offen.
+Die zwei Produktdateien verlieren zusammen fünf Zeilen und wachsen durch
+die ausdrückliche Schrittbindung um 130 Bytes. Die Testdatei wächst um
+76 Zeilen. Panel, Engine, Shared, Hilfen, Karten und Sprachkataloge
+bleiben unverändert.
+
+Die unabhängige Architekturprüfung nach sechs Paketen bestätigt den
+Rückbau. Seit der letzten regulären Prüfung entfallen 55 Produktzeilen,
+seit dem Neustart 20. Das Modell bleibt 2.611 Zeilen größer als zu Beginn
+des Projekts. Bei der nächsten Änderung an der Archiv-Rücknahme oder
+temporären Programmen die gleiche Entfernung aller zugehörigen Aliase
+gemeinsam betrachten. Dort gilt eine andere Regel als für wertgleiche
+Anzeigekopien. Die übrigen Pilot- und Familienabnahmen bleiben offen.

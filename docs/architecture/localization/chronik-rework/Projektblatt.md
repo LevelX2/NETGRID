@@ -41,15 +41,24 @@ Journal bleibt vollständig; es wird nicht durch die sichtbare Chronik ersetzt.
 | Gesamtgoal | Das persistente Gesamtgoal wurde vom Nutzer gelöscht. Die weitere Umsetzung erfolgt über den ausdrücklich neu beauftragten Dot-Paketzyklus; kein paralleles lokales Umsetzungsgoal |
 | Gesonderter Paketzyklus | Wiederaufnahme über den bestehenden 30-Minuten-Zyklus. Genau eine P2-Einheit für Dot, lokale Gegenprüfung und Rückintegration durch Codex. [Kernziel und Reihenfolge](#vorrang-für-gemeinsame-ergebnisbausteine-und-rückbau) führen vor dem weiteren Familienausbau. |
 | Letzte vollständig abgenommene sichtbare Chronikfunktion | CHR-06b.16 A: atomare öffentliche Heap→Rig-Installation im bestehenden direkten Installationsbeleg. Tatsächliche Quell-RFG, Aktivierung, Installationszahlung einschließlich Null, Host- und Zielplatzierung stehen einmal im gemeinsamen Ergebnislistenpfad; unabhängige Folgen bleiben erhalten. Drei Produktreviews und Paketabschluss unabhängig bestanden. Nach den aktuellen main-Abgleichen dieselben 40 Native-/Shared- und 41 Webfälle erneut grün; strikte 17/12 Einstiege mit 2462/2739 Dateien ohne Diagnose. [Nachweise und Grenzen](Messung.md). |
-| Aktuelles Arbeitspaket | [CHR-05a.5c N1](https://chatgpt.com/space/page_4f1281308c1c8191b85f359682619f26) ist unabhängig abgenommen. Suchöffnung und Frageauflösung verwenden die bereits geprüften lokalen Fakten. Sechs Stellen teilen die Bereinigung wertgleicher Anzeigekopien. CHR-05a.5d führt die mehrfachen Prüfungen desselben Stack-Belegs zusammen; die native Pico-Gegenprobe ist bei Dot grün, die lokale Abnahme steht aus. |
-| Produktumfang | Das Modell umfasst im Dot-Kandidaten für CHR-05a.5d 28.288 Zeilen in 138 Dateien, das Panel 1.034 Zeilen. Zusammen sind das seit `ae5d873` 20 Zeilen und 5.891 Bytes weniger. Vor dem Familienwechsel stehen die lokale Abnahme und die reguläre unabhängige Gesamtprüfung aus. [Messung](Messung.md). |
+| Aktuelles Arbeitspaket | [CHR-05a.5d](https://chatgpt.com/space/page_66001bc1b268819189810dd8bd1a049c) ist unabhängig abgenommen. Die reguläre Architekturprüfung nach sechs Paketen bestätigt den gemeinsamen Rückbau. Als Nächstes prüft CHR-05c.2, welche Ergebnisse von Suche und anschließender Inspektion beim Verschieben des 80er-Fensters sichtbar bleiben. |
+| Produktumfang | Das Modell umfasst 28.288 Zeilen in 138 Dateien, das Panel 1.034 Zeilen. Zusammen sind das seit `ae5d873` 20 Zeilen und 5.891 Bytes weniger. Das Modell liegt noch 2.611 Zeilen über der ursprünglichen Basis. [Messung](Messung.md). |
 | Gesamtabdeckung | Offen; zusätzliche Familien, Pilot-Gesamtabnahmen, Bediennachweise, Modusrückbau und Abschlussaudit dürfen nicht aus Einzelpaketen abgeleitet werden |
 
 
-**Wie generisch ist die Chronik?** Die Gruppierung ist wiederverwendbar.
-Nach der Regelauflösung hängt die Ausgabe noch zu oft am gesamten Ablauf.
-Bei einer neuen Kombination bekannter Ergebnisse ist deshalb weiterhin
-mit Änderungen an mehreren zentralen Stellen zu rechnen.
+**Wie generisch ist die Chronik?** Die Gruppierung und mehrere sichtbare
+Ergebnisse sind wiederverwendbar. Drei Installationspfade teilen die
+Preisausgabe, Stack und Heap die Zielausgabe. Fünf Stellen greifen auf
+dieselbe Registrierung lokaler Ergebnisse zu. Sechs Stellen verwenden
+dieselbe Bereinigung wertgleicher Anzeigekopien. Suchbelege und
+Stack-Belege werden im jeweiligen Kontext gemeinsam ausgewertet.
+Die reguläre unabhängige Prüfung bestätigt diesen Rückbau. Neue
+Kombinationen bekannter Folgen müssen weiterhin ohne zusätzlichen
+Karten- oder Ablaufzweig auskommen. Die vollständige Abdeckung bleibt
+offen.
+
+**Ausgangsbefund vor dem Rückbau bei `ae5d873`.** Die folgenden Zahlen
+und Wiederholungen beschreiben den damaligen Stand.
 
 Die statische Gegenprüfung von `ae5d873` erfasst Quellkarten anhand der
 Effektarten in 1.014 CardSpec-Dateien und der zugehörigen Ausführungspfade.
