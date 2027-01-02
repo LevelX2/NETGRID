@@ -23,9 +23,11 @@ für die nächste Entscheidung bestehen. applyAction behält seine erneute
 Prüfung gegen die aktuellen nativen Angebote. Dazu entnimmt die Engine
 dem Aktionssatz eine getrennte Kopie des gewählten Angebots. Für den
 Vergleich des Kartenwissens liest sie aus der Corp-Sicht die bekannten
-Kartenidentitäten. Auf einem frisch simulierten Folgezustand erzeugt die
-Risikoprüfung einmal die reguläre Corp-Sicht und gibt das daraus bestimmte
-Kartenwissen an die Fortsetzungen dieses Zweigs weiter.
+Kartenidentitäten. In jedem Zweig bestimmt sie nach der Aktion das neue
+Kartenwissen und gibt es an die Fortsetzungen weiter. Üblicherweise
+verwendet sie dafür die vollständige Corp-Sicht. Beim
+[direkten Einbau](#direkter-einbaunachweis-für-maestro) genügt eine
+gesonderte Projektion der sichtbaren Identitäten.
 
 Die Identität wird durch einen vollständigen strukturellen Snapshot geprüft.
 Primitive Werte und geordnete Schlüssel werden festgehalten; mutable
@@ -114,6 +116,45 @@ engine_quote_contract_failed mit konkreter Removal Condition.
 Die Projektion ist ein Faktenvertrag für die vorhandenen Score-/Defense-
 Owner und den bestehenden TurnPlanner. Sie ist kein eigener Plan, besitzt
 keinen Executor und wählt weder Server noch Aktionen.
+
+## Direkter Einbaunachweis für Maestro
+
+Nur bei der [Prüfung einer erreichten Stellung](controller-contract.md#corporation-ki)
+fragt die Eingabekomposition von Maestro die Engine über
+[quoteCorpAgendaInstallReviews](../../../packages/engine/src/game/view/corp-agenda-install-risk-quote.ts)
+ab. Beide Angebotslisten bleiben vollständig. Für echte Entscheidungen,
+Oldboy und gespeicherte Eingaben gilt weiterhin der vollständige Vertrag
+`corp-agenda-install-risk-v1`.
+
+Der [interne Vertrag](../../../packages/shared/src/corp-agenda-install-risk.ts)
+`corp-agenda-install-review-v1` gilt für eine verdeckte Agenda aus HQ,
+einen regulären Klick und ein eindeutig bestimmtes bestehendes oder neues
+Fort. Unmittelbar nach der nativen Installation enthält `installation`
+die Version, die Agenda mit ihrer Wertungsauskunft, die verbliebenen
+HQ-Kennungen in Reihenfolge, Klicks und Credits. Die
+[Engine](../../../packages/engine/src/game/view/corp-agenda-install-review.ts)
+verwendet dieselbe Fortkartenprojektion und prüft das
+[Kartenwissen](../engine/hidden-information-architecture.md#interne-projektionen).
+Erst ein reguläres Zugende mit genau einem weiteren Schritt erlaubt diese
+Antwort. `runnerWindow` enthält die vollständige Corp-Sicht des erreichten
+Runner-Zugs. Die Entwicklungsauskunft bleibt an die ursprüngliche Aktion
+gebunden.
+
+Austausch, Sonderzahlung, gebundene Mittel, Schulden, Pflichtabwurf und
+offene Reaktionen behalten die vollständige Projektion oder die bisherige
+Grenze. Auch bei einer öffentlichen Wahl zwischen Behalten und Einbau
+bleiben die Quelle und beide Zweige sichtbar. Bei späteren Änderungen
+an den Verbrauchern ist vor einer neuen Verwendung des ersten Zeitpunkts
+zu prüfen, welche dieser Angaben der jeweilige Fall erfordert.
+
+Die [Eingabeprüfung](../../../packages/ai/src/input-dto/legal-action-payload.ts)
+akzeptiert die kurze Auskunft allein aus dem nativen Aufruf und filtert
+Fortkarte und Runner-Fenster wie in der vollständigen Sicht. Der
+[Leser](../../../packages/ai/src/corp/defense/agenda-install-risk-projection.ts)
+prüft Angebot, Profil, Versionen, Quelle, Ziel und verbleibende Hand und
+Mittel. Ein fremdes Angebot oder eine fehlende Pflichtangabe löst
+`engine_quote_contract_failed` aus. Die [Gegenproben](../../../packages/ai/src/corp/score/agenda-install-review.native.test.ts)
+vergleichen auch die Preise für Schutz und Halten in HQ.
 
 ## Schutz vor und nach dem Agendaeinbau
 

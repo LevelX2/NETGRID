@@ -18,13 +18,12 @@ import type {
   GameState,
   LegalAction,
   Side,
-  CorpAgendaInstallRiskProjection,
 } from "@netgrid/shared";
 import { readFileSync } from "node:fs";
 import { RealEngineFixtureBuilder as B } from "../../evaluation/real-engine-fixture-builder";
 import { removeFromAllZones } from "../../../../engine/src/game/state/zone-mutation";
 import { chooseAiAction } from "../../ai-runtime-public-entrypoints";
-import { buildAiDecisionInput } from "../../runtime/ai-decision-input";
+import { buildAiDecisionInput, buildCorpReview } from "../../runtime/ai-decision-input";
 import { maestroDecisionOptions } from "../../runtime/maestro";
 import { createMaestroQuote } from "../../runtime/maestro-forecast";
 import { simulationEngineRuntimeOptions } from "../../simulation/engine-selection";
@@ -346,6 +345,14 @@ test("the actual spare install can change access risk; no opponent branch is cho
   const offer = result.rows.find((r) => r.action.payload?.serverId === "r1");
   if (!offer || !offer.quote.complete) throw Error("fixture_risk_missing");
   const quote = offer.quote;
+  const review = buildCorpReview(s, {
+    ownDeckSnapshot: corp,
+    profileId: "corp-maestro-v0.1-hard",
+    difficulty: "hard",
+  }).input;
+  const same = review.legalActions.find((a) => a.actionId === offer.action.actionId)!;
+  // Both public options and their source must survive a private review.
+  expect(readCorpAgendaInstallRiskProjection(review, same)).toStrictEqual(quote);
   const window = quote.runnerWindow;
   if (window.complete) throw Error("fixture_risk_missing");
   const alternatives = window.publicReserveTrade?.alternatives;
@@ -391,9 +398,10 @@ test("a forged installation ref cannot alias an already installed same-definitio
   const s = make(true);
   const result = check(s, true);
   const offer = result.rows.find((r) => r.action.payload?.serverId === "r1")!;
-  const quote: CorpAgendaInstallRiskProjection = structuredClone(offer.quote);
+  const quote = structuredClone(offer.quote);
   if (
     !quote.complete ||
+    "installation" in quote ||
     quote.runnerWindow.complete ||
     !quote.runnerWindow.publicReserveTrade
   )

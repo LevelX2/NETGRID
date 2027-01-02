@@ -1,5 +1,7 @@
 import {
   CORP_ACTION_RISK_VERSION,
+  CORP_AGENDA_INSTALL_REVIEW_VERSION,
+  type CorpDirectAgendaInstall,
   type CorpActionRiskProjection,
   type CorpAgendaRiskContinuation,
   type CorpRunnerWindowRiskProjection,
@@ -10,7 +12,8 @@ import {
 import { engineCardByDefinitionId } from "@netgrid/cards/engine";
 import { actionClickCost, actionCreditCost } from "../../mechanics/action-cost";
 import { isConcealedRunnerResource } from "../../mechanics/concealed-runner-resource-state";
-import { getLegalActions } from "../legal-actions";
+import { currentCorpBoardContinuationActions, getLegalActions } from "../legal-actions";
+import { ordinaryAgendaTarget, projectOrdinaryInstallation } from "./corp-agenda-install-review";
 import {
   plannedDiscardRiskWindow,
   type ForecastDiscard,
@@ -64,11 +67,24 @@ export function projectCorpActionRisk(
   sourceKnowledge?: KnownCards,
   observers: ProjectionObservers = {},
 ): CorpActionRiskProjection | undefined {
+  const start = startProjection(state, action, purpose, sourceKnowledge);
+  if (!start || !("after" in start)) return start;
+  return projectRiskBoard(state, action, purpose, sourceKnowledge, observers, start);
+}
+
+type StartedProjection = {
+  binding: Pick<CorpActionRiskProjection, "schemaVersion" | "stateVersion" | "actionId">;
+  after: GameState;
+};
+
+function startProjection(
+  state: GameState,
+  action: LegalAction,
+  purpose: ProjectionPurpose,
+  sourceKnowledge?: KnownCards,
+): StartedProjection | Extract<CorpActionRiskProjection, { complete: false }> | undefined {
   if (action.side !== "corp" || action.timingPoint !== "corp_action.main")
     return undefined;
-  // A forecast is a private planner view. Enriching a legal action's risk
-  // payload here would also change the identity of unrelated plan candidates.
-  const includeAgendaContinuations = purpose === "agenda";
   const placement = purpose === "forecast" || purpose === "comparison";
   const binding = {
     schemaVersion: CORP_ACTION_RISK_VERSION,
@@ -144,6 +160,56 @@ export function projectCorpActionRisk(
       ...(runnerWindow ? { runnerWindow } : {}),
     };
   }
+  return { binding, after };
+}
+
+/** Only the agenda batch can request an installation instead of a board.
+ * An unresolved turn exit retains its full preceding view, e.g. for the
+ * source and both alternatives of a public reserve trade. */
+export function projectAgendaInstallReview(
+  state: GameState,
+  action: LegalAction,
+  known: KnownCards,
+  agendaIce?: AgendaInstallIce,
+): CorpActionRiskProjection | CorpDirectAgendaInstall | undefined {
+  const start = startProjection(state, action, "risk", known);
+  if (!start || !("after" in start)) return start;
+  const { after, binding } = start;
+  const target = ordinaryAgendaTarget(state, action, after);
+  const observers = agendaIce ? { agendaIce } : {};
+  if (!target) return projectRiskBoard(state, action, "risk", known, observers, start);
+  const actions = currentCorpBoardContinuationActions(after);
+  const facts = projectOrdinaryInstallation(after, action, target, actions, known);
+  if (!facts)
+    return { ...binding, complete: false, reason: "information_boundary" };
+  const window = closeRiskBoard(after, actions, facts.known, false, observers);
+  if (!window.complete || window.additionalActions !== 1)
+    return projectRiskBoard(state, action, "risk", known, observers, start, window);
+  return {
+    ...binding,
+    schemaVersion: CORP_AGENDA_INSTALL_REVIEW_VERSION,
+    complete: true,
+    agendaCardId: action.source,
+    targetServerId: String(action.payload?.serverId),
+    projectedServerId: target,
+    installation: facts.installation,
+    runnerWindow: { ...window, additionalActions: 1 },
+  };
+}
+
+function projectRiskBoard(
+  state: GameState,
+  action: LegalAction,
+  purpose: ProjectionPurpose,
+  sourceKnowledge: KnownCards | undefined,
+  observers: ProjectionObservers,
+  { binding, after }: StartedProjection,
+  reviewedWindow?: CorpRunnerWindowRiskProjection,
+): CorpActionRiskProjection {
+  // A forecast is a private planner view. Enriching a legal action's risk
+  // payload here would also change the identity of unrelated plan candidates.
+  const includeAgendaContinuations = purpose === "agenda";
+  const placement = purpose === "forecast" || purpose === "comparison";
   // This branch owns its new state. Its continuations use the actions and knowledge below.
   // A risk board cannot offer another installation. Forecast observers
   // and explicit agenda continuations still need every placement.
@@ -207,22 +273,8 @@ export function projectCorpActionRisk(
       placement,
     );
   } else {
-    const end = actions.find(
-      (item) => item.type === "end_turn" && item.source === "game_rule",
-    );
-    runnerWindow = windowAfterClosing(
-      end &&
-        projectCorpActionRisk(
-          after,
-          end,
-          placement ? "forecast" : "risk",
-          knownAfter,
-          {
-            ...(observers.closing ? { transition: observers.closing } : {}),
-            ...(observers.agendaIce ? { agendaIce: observers.agendaIce } : {}),
-          },
-        ),
-    );
+    runnerWindow = reviewedWindow ??
+      closeRiskBoard(after, actions, knownAfter, placement, observers);
   }
   const freeScoreOutcomes = includeAgendaContinuations
     ? projectFreeScoreOutcomes(action, after, actions, knownAfter)
@@ -259,6 +311,31 @@ export function projectCorpActionRisk(
       : {}),
     ...(freeScoreOutcomes ? { freeScoreOutcomes } : {}),
   };
+}
+
+function closeRiskBoard(
+  after: GameState,
+  actions: readonly LegalAction[],
+  knownAfter: KnownCards,
+  placement: boolean,
+  observers: ProjectionObservers,
+) {
+  const end = actions.find(
+    (item) => item.type === "end_turn" && item.source === "game_rule",
+  );
+  return windowAfterClosing(
+    end &&
+      projectCorpActionRisk(
+        after,
+        end,
+        placement ? "forecast" : "risk",
+        knownAfter,
+        {
+          ...(observers.closing ? { transition: observers.closing } : {}),
+          ...(observers.agendaIce ? { agendaIce: observers.agendaIce } : {}),
+        },
+      ),
+  );
 }
 
 function windowAfterClosing(

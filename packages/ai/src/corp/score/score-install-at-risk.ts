@@ -11,7 +11,7 @@ import { readCorpAgendaInstallRiskProjection } from "../defense/agenda-install-r
 // This never certifies protection or gives an unfinished line a price.
 function pendingDiscard(input: AiDecisionInput, action: LegalAction) {
   const projection = readCorpAgendaInstallRiskProjection(input, action);
-  if (!projection.complete || projection.runnerWindow.complete) return false;
+  if (!projection.complete || "installation" in projection || projection.runnerWindow.complete) return false;
   const hand = projection.projectedView.own;
   return (
     projection.runnerWindow.reason === "pending_resolution" &&

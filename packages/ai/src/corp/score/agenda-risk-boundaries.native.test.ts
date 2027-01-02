@@ -151,6 +151,7 @@ it("expires real Government Contract credits before assessing the Runner's rez-a
   const quote = readCorpAgendaInstallRiskProjection(input, install);
   expect(quote.complete).toBe(true);
   if (!quote.complete) throw new Error(quote.reason);
+  if ("installation" in quote) throw Error("Live installation must include the complete board");
   expect(quote.projectedView.own.credits).toBe(5);
   expect(quote.runnerWindow.complete).toBe(true);
   if (!quote.runnerWindow.complete) throw new Error(quote.runnerWindow.reason);

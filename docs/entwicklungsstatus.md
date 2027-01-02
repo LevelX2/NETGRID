@@ -37,7 +37,12 @@ sharing card and ICE calculations and avoiding an intermediate JSON
 conversion. This saved 7.8% with the earlier evaluation. With the new
 fort evaluation, times varied too much to establish a consistent gain.
 For each evaluation the optimizations preserved choices, strategy
-comparisons and replay results.
+comparisons and replay results. In 16 reconstructed decisions, the
+[direct agenda installation review](architecture/ai/projekt-meister.md#ergebnis-der-schlankeren-einbauvorschau)
+avoided 4,387 full board projections. Maestro retained the same offers,
+prices, decisions and replays, including the full information needed
+for the next Runner turn. Total selection time fell by 5.8% in one order
+and 9.6% in the other.
 Server response times and playing strength remain to be tested.
 Work on the vocabulary and quality criteria for card hints is on hold
 while Maestro's fort construction and scoring decisions are reviewed.

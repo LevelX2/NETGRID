@@ -10,6 +10,7 @@ import {
   type ForecastQuote,
 } from "../runtime/maestro-forecast";
 import { readPlanReview } from "../runtime/maestro-review";
+import { readCorpAgendaInstallFacts } from "../corp/defense/agenda-install-risk-projection";
 import { reviewPrefix } from "../runtime/maestro-review-prefix";
 import {
   hasCorpActionRiskProjection,
@@ -91,6 +92,28 @@ it("keeps all actions for matching and only prices requested risks on the certif
         ? hydrated.legalActions
         : hydrated.playerView.legalActions;
     for (const [i, a] of actions.entries()) {
+      // Restore only the intentionally omitted board after checking every
+      // retained installation fact against the native live representation.
+      if (a.payload?.corpAgendaInstallRiskProjectionJson) {
+        const { projection: short } = readCorpAgendaInstallFacts(review, a);
+        if ("installation" in short) {
+          const current = full.legalActions[i]!;
+          const { projection: live, installed } = readCorpAgendaInstallFacts(full, current);
+          if (!live.complete || !("projectedView" in live)) throw Error("missing_live_install");
+          const { projectedView, schemaVersion: _live, ...binding } = live;
+          const { installation, schemaVersion: _review, ...actual } = short;
+          expect(actual).toStrictEqual(binding);
+          expect(installation).toStrictEqual({
+            stateVersion: projectedView.stateVersion,
+            agenda: installed,
+            hqIds: projectedView.own.gripOrHq.map((card) => card.instanceId),
+            own: { credits: projectedView.own.credits, clicks: projectedView.own.clicks },
+          });
+          target[i]!.payload!.corpAgendaInstallRiskProjectionJson =
+            current.payload!.corpAgendaInstallRiskProjectionJson!;
+        }
+        continue;
+      }
       if (
         a.payload?.corpActionRiskProjectionJson !== undefined ||
         !hasCorpActionRiskProjection(review, a)

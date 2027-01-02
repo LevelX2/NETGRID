@@ -312,8 +312,10 @@ prüfen auch den Zugang zum vollständigen Menü im selben Rahmen.
 [gemeinsame Abfrage](../../../packages/engine/src/game/view/corp-agenda-install-risk-quote.ts)
 verwendet die bekannte Kartenmenge der Corp aus einer Ausgangsstellung.
 Für jeden Einbau prüft sie Zahlung, Austausch und das mögliche
-Zugende über die normale Ausführung. Erst nach dem jeweiligen Übergang
-vergleicht die Engine die
+Zugende über die normale Ausführung. Beim
+[direkten Einbaunachweis](../ai/corp-agenda-risk-projection.md#direkter-einbaunachweis-für-maestro)
+entfallen die ICE-Reihen der ersten Sicht. Für jede benötigte vollständige
+Sicht vergleicht die Engine erst nach dem jeweiligen Übergang die
 [Grundlage der ICE-Reihen](../../../packages/engine/src/game/view/agenda-install-ice.ts).
 Die beiden Hauptphasen haben getrennte Vergleichsstände. Verglichen wird
 der regelrelevante Zustand einschließlich der Karten, aller Mittel und der

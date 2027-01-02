@@ -237,6 +237,20 @@ nicht bei jedem simulierten Schritt erneut projiziert und geprüft.
 Das vollständige Ereignisprotokoll im Zustand bleibt für Replay und
 Folgeentscheidungen erhalten.
 
+Beim [direkten Agendaeinbau](../ai/corp-agenda-risk-projection.md#direkter-einbaunachweis-für-maestro)
+prüft die Engine die bekannten Karten nach dem Einbau auch ohne vollständige
+erste Brettansicht. [installationKnowledge](../../../packages/engine/src/game/view/corp-agenda-install-review.ts)
+erfasst für die Corp beide Identitäten und Punktebereiche, HQ, Archiv,
+die sichtbaren Installationen, die Runner-Ablage und die nach Sicht gefilterten
+Sonderzonen. Die Archivwurzel bildet in dieser Kartenmenge den Ablagestapel
+ab. Eine verdeckte Runner-Ressource bleibt unbekannt. Für gegnerische Karten
+gelten dieselben öffentlichen Referenzen wie in der Spielersicht. Neu
+bekannte Instanzen oder abweichende Kartendefinitionen beenden die Auskunft
+an der Informationsgrenze. Das Kartenwissen bleibt innerhalb der Engine.
+Bei Änderungen der Sichtregeln müssen die
+[Vergleiche mit der vollständigen Sicht](../../../packages/engine/src/game/view/corp-agenda-install-review.test.ts)
+für dieselben Zonen und verdeckte Zwillinge übereinstimmen.
+
 ## Korp-Vorschau vor einer verdeckten Reaktion
 
 Die [Risikoprojektion](../../../packages/engine/src/game/view/corp-action-risk-projection.ts)

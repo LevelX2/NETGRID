@@ -1,7 +1,7 @@
 import { readPaidFortIceStrengthOffer } from "../corp/defense/paid-fort-ice-strength";
 import { visibleInstalledRoot } from "./visible-server-cards";
 import type {
-  CorpAgendaInstallRiskProjection,
+  CorpAgendaInstallReview,
   CorpActionRiskProjection,
   CorpScoreDevelopmentQuote,
   LegalAction,
@@ -16,12 +16,12 @@ export function collectCorpAgendaInstallRiskQuotes(
     score: (action: LegalAction) => CorpScoreDevelopmentQuote | undefined;
     agendas: (
       actions: readonly LegalAction[],
-    ) => ReadonlyMap<LegalAction, CorpAgendaInstallRiskProjection>;
+    ) => ReadonlyMap<LegalAction, CorpAgendaInstallReview>;
   },
   reviewActions?: Map<string, LegalAction>,
 ): {
   actions: LegalAction[];
-  nativeInstalls?: ReadonlyMap<LegalAction, CorpAgendaInstallRiskProjection>;
+  nativeInstalls?: ReadonlyMap<LegalAction, CorpAgendaInstallReview>;
 } {
   const agendaRisk = view.own.gripOrHq.some((card) => card.type === "agenda") ||
     view.servers.some((server) => visibleInstalledRoot(server).some((card) => card.known && card.type === "agenda"));
@@ -40,7 +40,7 @@ export function collectCorpAgendaInstallRiskQuotes(
     ),
   );
   const installs = quotes.agendas(agendaActions);
-  const nativeInstalls = new Map<LegalAction, CorpAgendaInstallRiskProjection>();
+  const nativeInstalls = new Map<LegalAction, CorpAgendaInstallReview>();
   const actions = view.legalActions.map((action) => {
     if (view.side !== "corp" || action.timingPoint !== "corp_action.main" ||
        (!agendaRisk && action.type !== "end_turn"))

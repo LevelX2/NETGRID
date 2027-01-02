@@ -13,12 +13,14 @@ Die [sechs Anforderungen aus TRQ 20](#sechs-anforderungen-aus-trq-20)
 sind teilweise geprüft. Die Rückholung der Sirene bleibt offen.
 Die [Rechenzeit der Planprüfung](#rechenzeit-der-planprüfung) sank durch
 die Änderungen an Kartensichten, ICE und Agendaeinbau in neun nachgestellten
-Entscheidungen zunächst um 7,8 %. Mit der neuen Fortbewertung schwanken
-die Zeiten erheblich. Ein stabiler Zeitgewinn bleibt dort offen.
-Das [Konzept für schnellere Vorschauen](#konzept-für-schnellere-vorschauen)
-beruht auf 16 Einzelentscheidungen. Den größten vermeidbaren Aufwand
-vermuten wir in der Sicht unmittelbar nach dem Agendaeinbau. Die
-vorgeschlagenen Änderungen sind noch nicht umgesetzt.
+Entscheidungen zunächst um 7,8 %. Mit der neuen Fortbewertung ließ sich
+der Gewinn dieser früheren Änderungen nicht zuverlässig beziffern.
+Die [schlankere Einbauvorschau](#ergebnis-der-schlankeren-einbauvorschau)
+sparte in 16 nachgestellten Entscheidungen 4.387 vollständige
+Spielersichten. Die geprüften Entscheidungen, Bewertungen und Replays
+blieben gleich. Die Auswahl benötigte insgesamt 5,8 % weniger Zeit,
+in der umgekehrten Reihenfolge 9,6 %.
+Die beiden weiteren [Ansätze](#konzept-für-schnellere-vorschauen) sind offen.
 Die Arbeit an Syntax und Qualität der [KI-Hints](#was-kartenhinweise-deckanalyse-und-spielplanung-entscheiden)
 ist für die Prüfung von Fortbau und Wertung zurückgestellt.
 Darauf baut die [mehrzügige Siegplanung mit First Blood](#zusammenarbeit-mit-first-blood)
@@ -5496,9 +5498,10 @@ und Prüfwege liegen im Hauptcheckout unter
 
 ### Konzept für schnellere Vorschauen
 
-**Vorschlag vom 02.01.2027.** Zuerst die Auskunft unmittelbar nach
-dem Agendaeinbau verkleinern. Danach die weiterhin benötigten Karten
-und ICE-Reihen gezielter berechnen. Den Einbau selbst nur dann für
+**Stand vom 02.01.2027.** Die [erste Änderung](#ergebnis-der-schlankeren-einbauvorschau)
+betrifft ausschließlich den unmittelbaren Agendaeinbau in der internen
+Planprüfung. Die nächsten beiden Ansätze sind offen. Zunächst die weiterhin
+benötigten Karten und ICE-Reihen gezielter berechnen. Den Einbau selbst nur dann für
 die Wertungsprüfung mitverwenden, wenn beide Wege denselben Übergang
 brauchen und sich der Aufwand noch lohnt. Die Messung spricht gegen
 einen allgemeinen Speicher für ganze Stellungen.
@@ -5558,8 +5561,9 @@ keine erreichbaren Einsparungen.
 Die [Eingabeaufbereitung](../../../packages/ai/src/runtime/corp-agenda-risk-quote-input.ts)
 fragt heute für dieselbe Agenda sowohl das Risiko als auch den
 Wertungsweg ab. Die [gemeinsame Abfrage der Einbauorte](../../../packages/engine/src/game/view/corp-agenda-install-risk-quote.ts)
-soll beide Fragen innerhalb der [laufenden Planprüfung](controller-contract.md#corporation-ki)
-beantworten. Jede Antwort bleibt an die Entscheidung, den bestätigten
+liefert das Risiko innerhalb der [laufenden Planprüfung](controller-contract.md#corporation-ki).
+Ob sie künftig auch den ersten Schritt der Wertungsprüfung liefern
+soll, hängt vom dritten Ansatz ab. Jede Antwort bleibt an die Entscheidung, den bestätigten
 Zugweg, Seite, Zustandsversion, Aktion, Karteninstanz und Ziel gebunden.
 Die Engine hält den erreichten Zustand intern. Sie trennt die folgenden
 Auskünfte.
@@ -5584,31 +5588,24 @@ zusammen 180 Millionen der 421 Millionen JSON-Zeichen dieser Auskünfte
 kann als Lesen zählen. Vorgelagerte Prüfungen und andere Decks können
 diese Felder weiterhin brauchen.
 
-Den ersten Versuch auf reguläre, eindeutige Agendaeinbauten in Maestros
-interner Vorschau beschränken. Die Engine soll die benötigten Tatsachen
-direkt aus ihren bestehenden Ableitungen liefern. Ein nachträgliches
-Kürzen der fertigen Sicht spart deren Aufbau nicht. Das bisherige
-[Wissen über Karten und verdeckte Reaktionen](../engine/hidden-information-architecture.md#interne-projektionen)
-weiterhin prüfen, auch wenn ganze Karten nicht mehr ausgegeben werden.
-Dafür muss die [Brettprojektion](../../../packages/engine/src/game/view/corp-projection-support.ts)
-dieselben bekannten Karten und Sichtbarkeitswechsel unabhängig von
-der ausführlichen Darstellung bestimmen können. Schon eine mögliche
-verdeckte Reaktion begrenzt die Auskunft. Die Engine leitet weiterhin
-alle benötigten Kosten und Entwicklungsangebote aus den nativen Aktionen
-ab. Eine kürzere Antwort darf keine Vorbedingung ihrer Berechnung streichen.
-Maßgeblich sind alle Leser einschließlich
-[Schutzvergleich und Halten in HQ](../../../packages/ai/src/corp/score/score-agenda-window-comparison.ts).
-Für den ersten Versuch bleiben Austausch, Pflichtabwurf, Sonderzahlungen
-und Reaktionen beim bestehenden Verfahren. Der gewählte Umfang steht vor
-der Anfrage fest. Fehlende Pflichtangaben führen zu einer Diagnose.
-Der neue, engere Typ muss alle für diesen Fall nötigen Fakten
-vollständig beschreiben. Er durchläuft dieselbe
-[Sichtprüfung](../../../packages/ai/src/input-dto/legal-action-payload.ts).
-Die schmale Antwort gehört ausschließlich zur internen Prüfung einer
-Fortsetzung. Sie wird kein unvollständig ausgefülltes `PlayerView`.
-Im realen Zug bleiben das Aktionsmenü, gespeicherte Eingaben,
-Planungsfingerabdruck und Oldboy unverändert. Auch die Planprüfung
-behält beide vollständigen Angebotslisten.
+Umgesetzt ist der [direkte Einbaunachweis für Maestro](corp-agenda-risk-projection.md#direkter-einbaunachweis-für-maestro).
+Die [Engine](../../../packages/engine/src/game/view/corp-agenda-install-review.ts)
+führt den Einbau aus und bestimmt die bekannten Karten, ohne für diesen
+Zeitpunkt das gesamte Brett aufzubauen. Die Agenda im erreichten Fort
+behält ihre native Wertungsauskunft. Der Nachweis enthält auch die
+verbliebenen HQ-Kennungen, Klicks und Credits. Die
+[Sichtprüfung](../../../packages/ai/src/input-dto/legal-action-payload.ts)
+verwendet dieselbe Filterung wie bei der vollständigen Fortkarte.
+[Score und Defense](../../../packages/ai/src/corp/score/score-agenda-window-comparison.ts)
+erhalten für den nächsten Zugriff weiterhin die vollständige Corp-Sicht.
+
+Die kurze Form setzt einen einfachen Einbau und einen unmittelbar
+erreichbaren Runner-Zug voraus. Bei Austausch, Pflichtabwurf,
+Sonderzahlungen, Schulden und offenen Reaktionen gelten die bisherigen
+Auskünfte und Grenzen. Die Prüfung des [Kartenwissens](../engine/hidden-information-architecture.md#interne-projektionen)
+und die native Ausführung des Zugendes gelten für beide Wege.
+Beide Angebotslisten bleiben vollständig. Im echten Zug behalten Maestro
+und Oldboy ihre bisherigen Eingaben und Planungsfingerabdrücke.
 
 **2. Dann unveränderte Teile der verbleibenden Sichten nutzen.**
 Innerhalb der Spielersichten ergaben 879.500 Aufrufe für bekannte Karten
@@ -5664,7 +5661,7 @@ darf. Zugende und Weiterentwickeln benötigen isolierte Folgewege.
 Bei abweichender Semantik bleiben die Verfahren getrennt. Weder der
 Planer noch ein anderes Modul erhält eine gespeicherte Spielaktion.
 
-#### Nachweis für eine spätere Umsetzung
+#### Nachweis je Änderung
 
 Jeden Schritt einzeln gegen denselben Ausgangsstand messen. Zuerst
 Manhunt 138 mit vielen Einbauorten, TRQ 25/117 mit Austausch und
@@ -5672,8 +5669,8 @@ TRQ 18/33 ohne solche Einbauabfragen prüfen. Danach die 16 Stellungen
 in beiden Reihenfolgen vergleichen. Je Schritt getrennt die unnötigen
 Aufbauten, übertragenen Daten, zusätzliche Vergleiche und Kopien sowie
 CPU-Zeit und verstrichene Zeit erfassen. Nur bei reproduzierbarem
-Zeitgewinn weiter ausbauen. Im ersten Versuch sollen beim unmittelbaren
-Einbaunachweis die entbehrlichen ICE-Berechnungen entfallen. Zahl und
+Zeitgewinn weiter ausbauen. Beim unmittelbaren Einbau
+entfallen die entbehrlichen ICE-Berechnungen. Zahl und
 Inhalt der nötigen Auskünfte im Runner-Fenster müssen gleich bleiben.
 Die sieben zusätzlichen Fälle gesondert ausweisen, damit lange
 Agenda-Prüfungen einen Nachteil bei anderen Zügen nicht verdecken.
@@ -5725,6 +5722,78 @@ Folgeaktionen und verdeckten Reaktionen bestanden. Die privaten
 Messwerte und Prüfwege liegen im Hauptcheckout unter
 `docs/Berichte/Projekt-Meister/Ausfuehrung-f328b5c4b6/` in
 `Pruefwerte.json` und `Pruefwege.json`. Die Simulationsserie bleibt pausiert.
+
+#### Ergebnis der schlankeren Einbauvorschau
+
+**Vergleich mit `18038ee0f1`.** In allen 16 nachgestellten Entscheidungen
+blieben die Wahl, das zuständige Modul, der Plan und seine Bindungen,
+Schritt, Route, Zufallsverbrauch und Folgehash gleich. Die Replays
+bestanden. Die vollständigen strategischen Vergleiche mit 350 anfänglichen
+Angeboten stimmten überein. Für die 927 Prüfanfragen blieben beide
+Listen mit insgesamt 10.614 Angeboten je Liste, ihre Kosten und die
+Wertungsauskünfte gleich. Für dieselben 5.729 Angebote stand die
+Risikoauskunft auf Abruf bereit.
+Die direkt nach dem Einbau benötigten Fakten und die vollständigen
+Runner-Fenster wurden getrennt von den Aktionslisten verglichen.
+
+| Aufwand in den 16 Entscheidungen | Vorher | Mit direktem Nachweis |
+| --- | ---: | ---: |
+| Vollständige Spielersichten aller Aufrufer | 14.218 | 9.831 |
+| Vollständige erste Sichten für neu geprüfte Agendaeinbauten | 4.868 | 481 |
+| Nicht leere ICE-Reihen dieser ersten Sichten | 31.524 | 2.475 |
+| Nicht leere ICE-Reihen der zugehörigen Runner-Fenster | 31.524 | 31.524 |
+| Vergleiche der Zustände für die Übernahme von ICE-Reihen | 4.120 | 2.060 |
+| Kopierte ICE-Reihen in der gemeinsamen Einbauabfrage | 20.206 | 10.103 |
+| Umfang der 4.868 Einbauauskünfte in MB | 421,50 | 235,72 |
+
+Der Umfang bezeichnet die Länge der einzelnen JSON-Auskünfte in UTF-8
+vor einer möglichen Verpackung für den Transport. Die Einsparung von
+44,1 % gilt für diese Daten. Der verbleibende Aufwand verteilt sich
+ungleich. Bei Manhunt 138 entfielen 1.574 vollständige Sichten. Bei
+TRQ 25/117 entfielen 314, während 428 Einbauten mit Austausch weiterhin
+die Quelle und deren Verbleib nachweisen. Bei TRQ 18/33 gab es keine
+solchen Einbauten. Auf die sieben zusätzlichen Stellungen entfielen
+insgesamt nur 105 der 4.387 vermiedenen Brettaufbauten.
+
+Jede Zeitmessung lief in einem eigenen Prozess ohne die zusätzlichen
+Messpunkte im Suchlauf. Alle Zeiten in Sekunden zählen nur die Wahl der
+Aktion. Zuerst lief die Referenz, dann der neue Stand. Für die umgekehrte
+Reihenfolge der Stellungen lief der neue Stand zuerst.
+
+| Reihenfolge und Fälle | Zeit vorher | Zeit nachher | CPU vorher | CPU nachher |
+| --- | ---: | ---: | ---: | ---: |
+| Normal, bisherige neun | 62,94 | 59,48 | 61,88 | 58,66 |
+| Normal, sieben weitere | 10,92 | 10,07 | 10,80 | 9,95 |
+| Normal, alle 16 | 73,85 | 69,55 | 72,67 | 68,61 |
+| Umgekehrt, bisherige neun | 63,53 | 56,58 | 62,67 | 55,88 |
+| Umgekehrt, sieben weitere | 10,46 | 10,29 | 10,36 | 10,21 |
+| Umgekehrt, alle 16 | 74,00 | 66,87 | 73,03 | 66,08 |
+
+In der normalen Reihenfolge sank die Gesamtzeit um 5,8 %, in der
+umgekehrten um 9,6 %. Die CPU-Zeit sank um 5,6 % bzw. 9,5 %.
+Bei Manhunt 138 sank die Zeit
+von 18,41 auf 17,67 und von 18,01 auf 15,79 Sekunden. Bei TRQ 25/117
+sank sie von 9,18 auf 9,10 und von 9,34 auf 8,80 Sekunden. Die größten
+Einsparungen finden sich bei vielen regulären Einbauorten.
+
+Einzelwerte schwanken auch ohne solche Einbauten. TRQ 12/40 dauerte
+36 bzw. 11 Millisekunden länger. TRQ 18/33 war 214 bzw. 8 Millisekunden
+schneller. Der Abstand in der zweiten Gruppe lässt sich deshalb nicht
+allein dem Einbaunachweis zuschreiben. Der Gesamtgewinn in beiden
+Reihenfolgen und der Rückgang der tatsächlich ausgeführten Arbeit
+sprechen dafür, die eng begrenzte Änderung beizubehalten.
+
+Die [Engine-Gegenproben](../../../packages/engine/src/game/view/corp-agenda-install-review.test.ts)
+prüfen unter anderem die umgekehrte Angebotsreihenfolge, anderes Guthaben
+bei gleicher Version, die Quelle beim Austausch und verdeckte Zwillinge.
+Die [KI-Gegenproben](../../../packages/ai/src/corp/score/agenda-install-review.native.test.ts)
+prüfen die zwei Angebotslisten, die Preise, die Sichtgrenze und falsche
+Bindungen. Insgesamt bestanden 22 Engine- und 42 KI-Tests.
+Die privaten Prüfwege und Messwerte liegen im Hauptcheckout unter
+`docs/Berichte/Projekt-Meister/Einbauvorschau-18038ee0f1/`.
+Die Messung betrifft die Auswahl an den nachgestellten Brettern. Sie
+belegt weder eine allgemeine Antwortzeit im Spielbetrieb noch eine
+Änderung der Spielstärke. Die Simulationsserie bleibt pausiert.
 
 ### Nachprüfung der vier Übergaben
 

@@ -40,7 +40,7 @@ export function corpRootExit(
       : hasCorpActionRiskProjection(input, action)
         ? readCorpActionRiskProjection(input, action)
         : undefined;
-  if (!projection?.complete) return "recheck";
+  if (!projection?.complete || "installation" in projection) return "recheck";
   const view = projection.projectedView;
   const after = view.servers.find((s) => s.id === site.id);
   const remained = visibleInstalledRoot(after);

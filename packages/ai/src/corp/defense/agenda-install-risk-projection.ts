@@ -2,8 +2,9 @@ import { actionClickCost } from "../../runtime/action-cost";
 import { visibleInstalledRoot } from "../../runtime/visible-server-cards";
 import {
   CORP_AGENDA_INSTALL_RISK_VERSION,
+  CORP_AGENDA_INSTALL_REVIEW_VERSION,
   type AiDecisionInput,
-  type CorpAgendaInstallRiskProjection,
+  type CorpAgendaInstallReview,
   type LegalAction,
   type PlayerView,
 } from "@netgrid/shared";
@@ -22,6 +23,7 @@ import { visibleRunnerHeapBreakerPreparations } from "../../runtime/corp-public-
 import { corpFundedCentralProtectionReserve } from "./corp-server-protection-reserve";
 import { corpRunnerRiskWindowViews, corpRunnerWindowProjectionIsBound } from "./corp-action-risk-projection";
 
+import { boundAgendaReview } from "./agenda-review-binding";
 import { decisionDerivedValue } from "../../decision-derived-cache";
 
 const installRiskProjectionKey = Symbol("corp-agenda-install-risk-projections");
@@ -31,7 +33,7 @@ const installProtectionKey = Symbol("corp-agenda-install-protection");
 // are distinct Engine views, with their own card state and resources.
 function agendaAtTarget(
   view: Pick<PlayerView, "servers">,
-  quote: Extract<CorpAgendaInstallRiskProjection, { complete: true }>,
+  quote: Extract<CorpAgendaInstallReview, { complete: true }>,
 ) {
   return view.servers
     .find((server) => server.id === quote.projectedServerId)
@@ -41,7 +43,7 @@ function agendaAtTarget(
 export function readCorpAgendaInstallRiskProjection(
   input: AiDecisionInput,
   action: LegalAction,
-): CorpAgendaInstallRiskProjection {
+): CorpAgendaInstallReview {
   return readCorpAgendaInstallFacts(input, action).projection;
 }
 
@@ -83,15 +85,32 @@ function parseAgendaInstall(input: AiDecisionInput, action: LegalAction) {
     typeof raw !== "string"
   )
     return fail();
-  let value: CorpAgendaInstallRiskProjection;
+  let value: CorpAgendaInstallReview;
   try {
     value = JSON.parse(raw);
   } catch {
     return fail();
   }
+  if (value?.schemaVersion === CORP_AGENDA_INSTALL_REVIEW_VERSION) {
+    if (input.profileId !== "corp-maestro-v0.1-hard" || "planningStateIdentity" in input ||
+        (!input.legalActions.includes(action) && !input.playerView.legalActions.includes(action)) ||
+        !boundAgendaReview(value, action)) return fail();
+    const { agenda, hqIds, own } = value.installation;
+    const hand = input.playerView.own.gripOrHq;
+    if ((value.targetServerId === "new_remote") ===
+          input.playerView.servers.some((s) => s.id === value.projectedServerId) ||
+        own.clicks !== input.playerView.own.clicks - 1 ||
+        own.credits !== input.playerView.own.credits ||
+        !hand.some((c) => c.instanceId === action.source && c.definitionId === agenda.definitionId) ||
+        hand.length !== hqIds.length + 1 ||
+        !hand.filter((c) => c.instanceId !== action.source).every((c, i) => c.instanceId === hqIds[i]))
+      return fail();
+    return { projection: value, installed: agenda, immediate: value.installation };
+  }
   if (
     !value ||
     value.schemaVersion !== CORP_AGENDA_INSTALL_RISK_VERSION ||
+    "installation" in value ||
     value.actionId !== action.actionId ||
     value.stateVersion !== input.playerView.stateVersion ||
     value.agendaCardId !== action.source ||
@@ -99,7 +118,7 @@ function parseAgendaInstall(input: AiDecisionInput, action: LegalAction) {
     typeof value.complete !== "boolean"
   )
     return fail();
-  if (!value.complete) return { projection: value, installed: undefined };
+  if (!value.complete) return { projection: value, installed: undefined, immediate: undefined };
   if (
     value.projectedView?.side !== "corp" ||
     value.projectedView.stateVersion !== value.stateVersion + 1 ||
@@ -115,7 +134,7 @@ function parseAgendaInstall(input: AiDecisionInput, action: LegalAction) {
     return fail();
   const installed = agendaAtTarget(value.projectedView, value);
   if (!installed) return fail();
-  return { projection: value, installed };
+  return { projection: value, installed, immediate: value.projectedView };
 }
 
 /** Conditional interpretation for Score. Defense's executable support quotes
@@ -187,7 +206,7 @@ export function assessCorpAgendaInstallProtection(
   // Keep the source, the target and all public response branches bound
   // to the parsed Engine projection. Financing remains part of the key.
   const installations = decisionDerivedValue(input, installProtectionKey, () =>
-    new WeakMap<CorpAgendaInstallRiskProjection, Map<string, CorpFundedScoreProtectionAssessment>>(),
+    new WeakMap<CorpAgendaInstallReview, Map<string, CorpFundedScoreProtectionAssessment>>(),
   );
   let costs = installations.get(projection);
   if (!costs) {
@@ -230,7 +249,7 @@ function commonAgendaInstallProtection(
 function assessAgendaInstallInWindow(
   input: AiDecisionInput,
   action: LegalAction,
-  projection: Extract<CorpAgendaInstallRiskProjection, { complete: true }>,
+  projection: Extract<CorpAgendaInstallReview, { complete: true }>,
   view: Omit<PlayerView, "legalActions" | "publicEvents">,
   scoreReserve: CorpScoreReserve,
   maximumRunnerAccessSuccessProbability: { numerator: number; denominator: number },
@@ -283,6 +302,7 @@ function assessAgendaInstallInWindow(
         actionClickCost(action),
     ),
   };
+  const immediate = "installation" in projection ? projection.installation : projection.projectedView;
   const assess = (timedReserve: CorpScoreReserve) =>
     assessCorpAgendaProtectionWindow(
       input,
@@ -290,7 +310,7 @@ function assessAgendaInstallInWindow(
       projection.projectedServerId,
       timedReserve,
       maximumRunnerAccessSuccessProbability,
-      projection.projectedView.own.clicks,
+      immediate.own.clicks,
     );
   const current = assess(reserve);
   if (
@@ -299,8 +319,8 @@ function assessAgendaInstallInWindow(
     current.minimumAdditionalCreditsToSatisfy !== 1 ||
     remainingAdvances < 1 ||
     (view.own.corpCreditGainDebt ?? 0) > 0 ||
-    projection.projectedView.own.corpEndTurnCreditObligation ||
-    (projection.projectedView.own.installRezOnlyCredits ?? 0) > 0
+    ("projectedView" in projection && (projection.projectedView.own.corpEndTurnCreditObligation ||
+      (projection.projectedView.own.installRezOnlyCredits ?? 0) > 0))
   )
     return current;
 
@@ -322,7 +342,7 @@ function assessAgendaInstallInWindow(
     advancesBeforeRun > 1 ||
     advancesBeforeRun >= remainingAdvances ||
     advancesBeforeRun > horizon.maximumCurrentTurnAdvances ||
-    advancesBeforeRun > projection.projectedView.own.clicks
+    advancesBeforeRun > immediate.own.clicks
   )
     return current;
 

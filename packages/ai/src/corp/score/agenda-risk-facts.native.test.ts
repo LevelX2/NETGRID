@@ -76,6 +76,7 @@ describe("native agenda-install risk facts", () => {
     expect(projection).toBe(facts.projection);
     expect(projection.complete).toBe(true);
     if (!projection.complete) throw new Error(projection.reason);
+    if ("installation" in projection) throw Error("Live installation must include the complete board");
     expect(facts.installed).toMatchObject({ instanceId: action.source });
     expect(facts.installed).toBe(
       projection.projectedView.servers.find((s) => s.id === "r1")!

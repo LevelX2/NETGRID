@@ -4,6 +4,8 @@ import {
 } from "../actions/restricted-install-window";
 import { readPaidFortIceStrengthOffer } from "../corp/defense/paid-fort-ice-strength";
 import { isCardDefinitionId } from "@netgrid/shared";
+import { boundAgendaReview } from "../corp/defense/agenda-review-binding";
+import { sanitizeRootCard } from "./servers";
 import { validateEncounterStrengthPreparationQuote } from "../corp/defense/encounter-strength-preparation-quote";
 import { validateRunnerTrashCostReductionQuote } from "../actions/runner-trash-cost-reduction-facts";
 import {
@@ -13,6 +15,8 @@ import {
 import { validateIceCounterRepairQuote } from "../corp/defense/ice-counter-repair-quote";
 import {
   CORP_AGENDA_INSTALL_RISK_VERSION,
+  CORP_AGENDA_INSTALL_REVIEW_VERSION,
+  type CorpAgendaInstallReview,
   CORP_ACTION_RISK_VERSION,
   type CorpAgendaInstallRiskProjection,
   type CorpActionRiskProjection,
@@ -105,7 +109,7 @@ function sanitizePublicReserveTradeWindow(
 function agendaInstallRiskJson(
   action: LegalAction,
   sanitizeProjectedView: ProjectedViewSanitizer,
-  native?: CorpAgendaInstallRiskProjection,
+  native?: CorpAgendaInstallReview,
 ): string | undefined {
   const raw = action.payload?.corpAgendaInstallRiskProjectionJson;
   if (native === undefined && raw === undefined) return;
@@ -116,6 +120,34 @@ function agendaInstallRiskJson(
     (native !== undefined && raw !== undefined)
   )
     throw new Error("Invalid Corp agenda-install risk quote surface.");
+  // Only the native review path can introduce the smaller contract.
+  // Stored/legal payloads below continue to require two complete boards.
+  if (native?.schemaVersion === CORP_AGENDA_INSTALL_REVIEW_VERSION) {
+    if (!boundAgendaReview(native, action))
+      throw Error("Invalid Corp agenda review binding.");
+    const { stateVersion, agenda, hqIds, own } = native.installation;
+    const clean: CorpAgendaInstallReview = {
+      schemaVersion: native.schemaVersion,
+      actionId: action.actionId,
+      stateVersion: action.expiresAtStateVersion,
+      agendaCardId: action.source,
+      targetServerId: native.targetServerId,
+      projectedServerId: native.projectedServerId,
+      complete: true,
+      installation: {
+        stateVersion,
+        agenda: sanitizeRootCard(agenda, native.projectedServerId, "corp", stateVersion, 0),
+        hqIds,
+        own: { credits: own.credits, clicks: own.clicks },
+      },
+      runnerWindow: {
+        complete: true,
+        additionalActions: 1,
+        projectedView: sanitizeProjectedView(native.runnerWindow.projectedView),
+      },
+    };
+    return JSON.stringify(clean);
+  }
   let quote: CorpAgendaInstallRiskProjection;
   if (native !== undefined) quote = native;
   else if (typeof raw === "string") quote = JSON.parse(raw);
@@ -168,7 +200,7 @@ function agendaInstallRiskJson(
 export function sanitizeLegalActionPayload(
   action: LegalAction,
   sanitizeProjectedView: ProjectedViewSanitizer,
-  nativeInstall?: CorpAgendaInstallRiskProjection,
+  nativeInstall?: CorpAgendaInstallReview,
 ): NonNullable<LegalAction["payload"]> {
   const payload = action.payload as Record<string, unknown> | undefined;
   if (!payload && action.abilityRef && "sourceAbilityId" in action.abilityRef)

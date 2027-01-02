@@ -214,6 +214,10 @@ Die Engine prüft mit `matches`, ob eine Aktion zu einer konkreten
 Fortsetzung gehört. Diese Prüfung und der Versand der Aktion lösen
 keine Berechnung weiterer Risiken aus. Beim Agendaeinbau liefert der
 Aussteller die Prognose unmittelbar für die Suche nach Wertungsprojekten.
+Nur bei einer internen Stellung von Maestro darf er für den ersten
+Zeitpunkt den [direkten Einbaunachweis](corp-agenda-risk-projection.md#direkter-einbaunachweis-für-maestro)
+liefern. Er gehört zum Angebot desselben bestätigten Zugwegs. Die
+Auskünfte zum nächsten Runner-Zug und zur Wertung bleiben eigenständig.
 Bei allen übrigen Aktionen bezeichnet `pending` die verfügbaren
 Auskünfte. Erst eine ausdrückliche Anfrage `risk` veranlasst die Engine,
 das Zugriffsrisiko auf dem bestätigten Brett zu berechnen. Auch bei einer

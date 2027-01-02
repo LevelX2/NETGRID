@@ -271,8 +271,15 @@ export function corpRunnerWindowProjectionIsBound(
     )
       return false;
   } else if ("equivalentNonAgendaDiscards" in quote) return false;
-  if ("publicReserveTrade" in quote) return false;
+  return boundRunnerTurn(quote, baseVersion);
+}
+
+function boundRunnerTurn(
+  quote: Extract<import("@netgrid/shared").CorpRunnerWindowRiskProjection, { complete: true }>,
+  baseVersion: number,
+) {
   return (
+    !("publicReserveTrade" in quote) &&
     quote.complete === true &&
     (quote.additionalActions === 0 ||
       quote.additionalActions === 1 ||
@@ -282,6 +289,16 @@ export function corpRunnerWindowProjectionIsBound(
     quote.projectedView.timingPoint === "runner_action.main" &&
     quote.projectedView.stateVersion === baseVersion + quote.additionalActions
   );
+}
+
+/** A direct close needs no discard receipts or public trade source. */
+export function directRunnerWindowIsBound(
+  quote: import("@netgrid/shared").CorpRunnerWindowRiskProjection,
+  version: number,
+) {
+  return quote?.complete === true && quote.additionalActions === 1 &&
+    !("plannedDiscardCount" in quote) && !("equivalentNonAgendaDiscards" in quote) &&
+    boundRunnerTurn(quote, version);
 }
 
 /** A single ordinary window or every validated, publicly bound alternative.

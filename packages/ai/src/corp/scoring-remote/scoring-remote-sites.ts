@@ -1,7 +1,7 @@
 import {
   isRemoteServerId,
   type AiDecisionInput,
-  type CorpAgendaInstallRiskProjection,
+  type CorpAgendaInstallReview,
   type LegalAction,
   type PlayerView,
   type VisibleCorpAgendaRootPlacement,
@@ -54,13 +54,14 @@ export function remoteCapacity(view: Board, site: Site) {
 export function agendaReplacement(
   input: AiDecisionInput,
   action: LegalAction,
-  projection: CorpAgendaInstallRiskProjection,
+  projection: CorpAgendaInstallReview,
 ) {
   const development = action.corpScoreDevelopmentQuote;
   if (
     action.payload?.rootReplacement !== "asset_to_agenda" ||
     action.payload.rootDepartureDrawCount ||
     !projection.complete ||
+    "installation" in projection ||
     !projection.runnerWindow.complete ||
     projection.actionId !== action.actionId ||
     projection.stateVersion !== input.playerView.stateVersion ||

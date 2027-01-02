@@ -158,30 +158,7 @@ export function sanitizeServers(view: AiPlayerView): PlayerView["servers"] {
       }),
     ),
     root: server.root.map((card) =>
-      sanitizeVisibleCardWithOptions(card, {
-        allowRunnerAgendaStealCostQuote: view.side === "runner",
-        expectedRunnerStealServerId: server.id,
-        expectedRunnerStealStateVersion: view.stateVersion,
-        allowCorpScoreContinuationQuote:
-          server.id !== "archives" &&
-          view.side === "corp" &&
-          card.known &&
-          card.owner === "corp" &&
-          card.controller === "corp" &&
-          card.type === "agenda",
-        expectedCorpScoreServerId: server.id,
-        expectedCorpScoreStateVersion: view.stateVersion,
-        expectedCorpCreditGainDebt: view.own.corpCreditGainDebt ?? 0,
-        allowCorpCounterBankPreparationQuote:
-          server.id !== "archives" &&
-          view.side === "corp" &&
-          card.known &&
-          card.owner === "corp" &&
-          card.controller === "corp",
-        expectedCorpCounterBankLocation: "installed_root",
-        expectedCorpCounterBankServerId: server.id,
-        expectedCorpCounterBankStateVersion: view.stateVersion,
-      }),
+      sanitizeRootCard(card, server.id, view.side, view.stateVersion, view.own.corpCreditGainDebt ?? 0),
     ),
     ...(server.id === "archives" && server.archivesInstalledRoot !== undefined
       ? {
@@ -208,4 +185,37 @@ export function sanitizeServers(view: AiPlayerView): PlayerView["servers"] {
       ? { statuses: server.statuses.map((status) => ({ ...status })) }
       : {}),
   }));
+}
+
+export function sanitizeRootCard(
+  card: PlayerView["servers"][number]["root"][number],
+  serverId: PlayerView["servers"][number]["id"],
+  side: PlayerView["side"],
+  stateVersion: number,
+  creditGainDebt: number,
+) {
+  return sanitizeVisibleCardWithOptions(card, {
+    allowRunnerAgendaStealCostQuote: side === "runner",
+    expectedRunnerStealServerId: serverId,
+    expectedRunnerStealStateVersion: stateVersion,
+    allowCorpScoreContinuationQuote:
+      serverId !== "archives" &&
+      side === "corp" &&
+      card.known &&
+      card.owner === "corp" &&
+      card.controller === "corp" &&
+      card.type === "agenda",
+    expectedCorpScoreServerId: serverId,
+    expectedCorpScoreStateVersion: stateVersion,
+    expectedCorpCreditGainDebt: creditGainDebt,
+    allowCorpCounterBankPreparationQuote:
+      serverId !== "archives" &&
+      side === "corp" &&
+      card.known &&
+      card.owner === "corp" &&
+      card.controller === "corp",
+    expectedCorpCounterBankLocation: "installed_root",
+    expectedCorpCounterBankServerId: serverId,
+    expectedCorpCounterBankStateVersion: stateVersion,
+  });
 }

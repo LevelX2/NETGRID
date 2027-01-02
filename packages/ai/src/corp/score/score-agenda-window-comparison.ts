@@ -283,7 +283,7 @@ export function secondTurnInstallReserve(
       timing.nextCorpTurnFlexibleClicks
   )
     return;
-  const { installed, projection } = readCorpAgendaInstallFacts(input, action);
+  const { installed, projection, immediate } = readCorpAgendaInstallFacts(input, action);
   if (!installed || !projection.complete) return;
   const views = corpRunnerRiskWindowViews(projection.runnerWindow);
   if (!views.length) return;
@@ -296,7 +296,7 @@ export function secondTurnInstallReserve(
     prior.reason !== "not_completable_next_corp_turn" ||
     prior.agendaCardId !== action.source ||
     prior.serverId !== site ||
-    prior.expiresAtStateVersion !== projection.projectedView.stateVersion ||
+    prior.expiresAtStateVersion !== immediate.stateVersion ||
     !current?.complete ||
     current.stateVersion !== input.playerView.stateVersion ||
     current.actionId !== action.actionId ||
@@ -337,14 +337,14 @@ export function developmentAfterInstall(
     timing.maximumCurrentTurnAdvances < 1
   )
     return;
-  const { installed, projection } = readCorpAgendaInstallFacts(input, action);
+  const { installed, projection, immediate } = readCorpAgendaInstallFacts(input, action);
   if (!installed || !projection.complete) return;
   const line = conditionalDevelopment(
     input,
     action,
     projection.projectedServerId,
     installed.scoreContinuationQuote,
-    projection.projectedView.stateVersion,
+    immediate.stateVersion,
   );
   const advancesDue =
     timing.advancementRequirement - timing.nextCorpTurnFlexibleClicks;
@@ -560,7 +560,7 @@ export function compareCorpAgendaInstallWindow(
     knowledge: "unknown",
     reason,
   });
-  const { projection, installed: agenda } = readCorpAgendaInstallFacts(
+  const { projection, installed: agenda, immediate } = readCorpAgendaInstallFacts(
     input,
     action,
   );
@@ -583,7 +583,6 @@ export function compareCorpAgendaInstallWindow(
   const windows = corpRunnerRiskWindowViews(projection.runnerWindow);
   if (!windows.length)
     return stopped("runner_window", projection.runnerWindow.complete ? "runner_window_unknown" : projection.runnerWindow.reason);
-  const view = projection.projectedView;
   const continuation = agenda.scoreContinuationQuote;
   let reservedScoreCredits = 0;
   if (purpose === "second_turn_install") {
@@ -606,7 +605,7 @@ export function compareCorpAgendaInstallWindow(
   } else if (purpose === "score") {
     if (
       continuation?.complete !== true ||
-      continuation.expiresAtStateVersion !== view.stateVersion ||
+      continuation.expiresAtStateVersion !== immediate.stateVersion ||
       continuation.agendaCardId !== agenda.instanceId ||
       continuation.serverId !== projection.projectedServerId
     )

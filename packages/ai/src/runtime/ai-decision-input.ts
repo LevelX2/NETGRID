@@ -8,6 +8,7 @@ import {
   quoteAgendaPurgeArchivesProtection,
   quoteCorpRestrictedCreditRoute,
   quoteCorpAgendaInstallRisks,
+  quoteCorpAgendaInstallReviews,
   quoteCorpScoreDevelopment,
   quoteCorpVirusRemovals,
   quoteCorpActionRisk,
@@ -252,7 +253,10 @@ function buildAiDecisionInputInFrame(
     playerView,
     {
       action: (action) => actionRisk(state, action),
-      agendas: (actions) => quoteCorpAgendaInstallRisks(state, actions),
+      agendas: (actions) =>
+        reviewActions && options.profileId === "corp-maestro-v0.1-hard"
+          ? quoteCorpAgendaInstallReviews(state, actions)
+          : quoteCorpAgendaInstallRisks(state, actions),
       score: (action) => quoteCorpScoreDevelopment(state, action),
     },
     reviewActions,

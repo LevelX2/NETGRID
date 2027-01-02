@@ -37,7 +37,7 @@ import {
   type Cost,
   type EncounterActionTargets,
   type LegalAction,
-  type CorpAgendaInstallRiskProjection,
+  type CorpAgendaInstallReview,
   type TargetRequirement,
 } from "@netgrid/shared";
 import { validateRunnerMaintenanceHandRepairQuote } from "../actions/runner-maintenance-hand-repair-facts";
@@ -77,7 +77,7 @@ import { sanitizeCorpRootInstallOptionQuotes } from "./install-quotes";
 export function sanitizeAction(
   action: LegalAction,
   sanitizeProjectedView: ProjectedViewSanitizer,
-  nativeInstall?: CorpAgendaInstallRiskProjection,
+  nativeInstall?: CorpAgendaInstallReview,
 ): LegalAction {
   const scoreDevelopment = sanitizeCorpScoreDevelopmentQuote(action);
   const drawHorizon = currentCorpDrawHorizonQuote(action);

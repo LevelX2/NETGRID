@@ -4,7 +4,7 @@ import { deferredNormalAdvanceActions } from "../actions/normal-advance-actions"
 import {
   type VisibleTraceStartReactionQuote,
   type CorpPunishRouteQuoteSet,
-  type CorpAgendaInstallRiskProjection,
+  type CorpAgendaInstallReview,
   type LegalAction,
   type PlayerView,
   type AiPlayerView,
@@ -35,7 +35,7 @@ export function sanitizePlayerView(
   publicEvents: AiPublicEvent[],
   startReactionQuote?: VisibleTraceStartReactionQuote,
   startBoostQuote?: import("@netgrid/shared").VisibleTraceState["startBoostQuote"],
-  nativeInstalls?: ReadonlyMap<LegalAction, CorpAgendaInstallRiskProjection>,
+  nativeInstalls?: ReadonlyMap<LegalAction, CorpAgendaInstallReview>,
 ): AiPlayerView {
   validateRunStartCreditPools(view);
   const traceExitBidQuote = sanitizeRunnerTraceExitQuote(view);

@@ -65,6 +65,7 @@ it("keeps the larger agenda out of an equally exposed emergency install", () => 
     expect(quote.agendaCardId).toBe(action.source);
     expect(quote.targetServerId).toBe(action.payload?.serverId);
     if (!quote.complete || !quote.runnerWindow.complete) throw Error("Incomplete current risk projection");
+    if ("installation" in quote) throw Error("Live installation must include the complete board");
     const created = quote.projectedView.servers.filter((s) => !knownForts.has(s.id));
     expect(created).toHaveLength(1);
     const fort = created[0]!;

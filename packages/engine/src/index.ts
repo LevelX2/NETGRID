@@ -23,6 +23,7 @@ export { quoteRunnerInstalledAgendaScores } from "./game/view/runner-installed-a
 export {
   quoteCorpAgendaInstallRisk,
   quoteCorpAgendaInstallRisks,
+  quoteCorpAgendaInstallReviews,
 } from "./game/view/corp-agenda-install-risk-quote";
 export { quoteCorpScoreDevelopment } from "./game/view/corp-score-development-quote";
 export { quoteCorpVirusRemovals } from "./game/view/corp-virus-removal-quote";
