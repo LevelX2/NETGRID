@@ -378,19 +378,14 @@ kein abgeschlossener Schritt angegeben ist.
 | 04a.12.10 · Zugriffsersatz, 3 | `successful-run-counter-sabotage.ts` mit zwei Einzügen in alternativen Zweigen und `successful-run-hq-operation-review.ts`. Alle drei rufen die Zahlung ohne Aktionsobjekt auf. Das Ergebnis am Aufrufer übernehmen. Durch bloßes Weiterreichen der Aktion würde auch die Logik für Finanzierungsfenster angesprochen. | `chronicle-counter-sabotage.ts`, `chronicle-hq-operation-review.ts`, 08b und 12.3. Spite or Malice mit beiden bezahlten Varianten und Verschiebung. Raldo's Request mit leerer und bezahlter Auswahl. Verdeckten HQ-Inhalt schützen. |
 | 04a.12.11 · Schutz, 3 | `hidden-subroutine-prevention.ts`, `prevention-sources.ts` mit Zuschlag zur Schadensverhinderung ohne Aktionsobjekt sowie Zahlung zum Schutz einer installierten Karte. Den Zuschlag nicht nochmals zum Gesamtpreis addieren. | 07c, 12.2 und 12.7. Inside Information mit Aufdeckung und Kosten-Trash, Malicious AI mit 3 Credits Zuschlag und Grundpreis 0 oder 1 sowie Verzicht in `rip-malicious-ai.native.test.ts` und `rip-malicious-ai-chronicle.test.tsx`, Bodyguard mit Wartung. Quellen und Ziel trotz mehrerer beteiligter Karten unterscheiden. |
 
-**Gemeinsame Run-Zahlungsauswertung.** Die Darstellung erzeugt je
-Berechnung einen `RunPaymentScope`, der tatsächliche Ereignisobjekte
-einschließlich veränderter Projektionen voneinander trennt. Preis- und
-Quellprüfung samt Fehler werden aus demselben Leser übernommen;
-Übersetzungen, Kartenauflösung und Sicht bleiben beim jeweiligen
-Verbraucher. Der Panel-Kontext, Gruppierung, Haupteintrag, Effekte und
-Kartenverweise nutzen dieselbe Auswertung für ein unverändertes Objekt.
-Eigenständige Aufrufe prüfen selbst; keine globale Speicherung nach
-Ereignisnummer. Im kontrollierten Sammelfall mit zwei bezahlten
-Auflösungen und einem Verzicht fallen neun vollständige Beleglesevorgänge
-(Collector, Haupteintrag, Effekte, Kartenverweise) auf einen. Keine
-Laufzeitmessung. Zwei getrennte Einzüge aus Pool bzw. gemischten Quellen
-sind ohne weiteren Ausgabezweig nachgewiesen.
+**Gemeinsame Run-Zahlungsauswertung.** Pro Darstellung hält
+`RunPaymentScope` das Prüfergebnis einschließlich möglicher Fehler
+für jedes tatsächlich verwendete Ereignisobjekt fest. Ereignis,
+Effekte, Kartenverweise, Finanzierung und Zusatztext nutzen dasselbe
+Ergebnis. Eine andere Projektion oder Revision mit derselben Nummer
+erhält als neues Objekt eine eigene Prüfung. Eigenständige Aufrufe
+prüfen ebenfalls frisch. Die Darstellung speichert keine Kartennamen
+oder Übersetzungen im Zahlungsergebnis. [Gegenprobe](Messung.md#gemeinsame-prüfung-von-run-zahlungen).
 
 **04a.12.5 · Gebundene Subroutinenzahlung.** Bei der gewöhnlichen
 Abrechnung und der Moduswahl meldet `spendRunnerRunCredits` den

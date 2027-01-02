@@ -1151,7 +1151,39 @@ gegenüber `e7623a7ae6` insgesamt 196 zusätzliche Zeilen und 12.359 Bytes,
 seit `ae5d873` 176 zusätzliche Zeilen und 6.468 Bytes. Die vorherige
 Einsparung von 22 Zeilen im Rückbau ist damit aufgebraucht.
 
-Ereignis, Effekte, Kartenverweise, Finanzierung und Zusatztext können
-denselben Beleg erneut auswerten. Vor dem nächsten Zahlungszweck soll
-CHR-05a.7 diese Auswertung je Darstellung bündeln. Die Aufrufpfade
-belegen die Wiederholung. Eine Laufzeitmessung liegt nicht vor.
+Ereignis, Effekte, Kartenverweise, Finanzierung und Zusatztext werteten
+damals denselben Beleg mehrfach aus. CHR-05a.7 bündelt die Prüfung.
+
+### Gemeinsame Prüfung von Run-Zahlungen
+
+Bei `25a0075821` teilen sich fünf Verbraucher die Prüfung eines
+unveränderten Ereignisobjekts. Im kontrollierten Fall mit zwei bezahlten
+Subroutinen und einem Verzicht wurde erfasst, wie oft der Leser den
+Poolanteil des gemeinsamen Belegs auswertet.
+
+| Bis einschließlich | Zuvor kumuliert | Jetzt kumuliert |
+|---|---:|---:|
+| Erste Ermittlung der Kartenverweise | 1 | 1 |
+| Haupteintrag | 3 | 1 |
+| Effekte | 6 | 1 |
+| Kartenverweise der drei Einträge | 9 | 1 |
+
+Die Zählung verwendet die tatsächlichen Formatierer in einem kontrollierten
+Aufruf. Eine geänderte Projektion, eine neue Revision und ein unabhängiger
+Aufruf erforderten jeweils eine weitere Prüfung. Fehlerhafte Fassungen
+übernahmen keine Kartenverweise. Zwei getrennte Einzüge aus dem Pool und
+aus gemischten Quellen neben einem unabhängigen Verzicht erforderten
+keinen neuen Ausgabezweig. Drei gezielte Webfälle einschließlich einer
+Panelprobe bestanden bei Dot und lokal. Eine Laufzeit wurde nicht verglichen.
+
+Die gemeinsame Übergabe und die Bindung von Fehlern ergänzen 30 Zeilen
+im Modell, sieben im Panel und zwei in der Ermittlung der Kartenverweise.
+Der Produktcode wächst um 39 Zeilen und 2.225 Bytes. Die Testdatei
+wächst um 52 Zeilen. Andere Produktschichten, Hilfsdateien und Kataloge
+bleiben unverändert. Die Dokumentation wird getrennt gezählt.
+
+Modell und Panel umfassen 28.496 plus 1.041 Zeilen, zusammen 29.537
+Zeilen und 1.196.883 Bytes. Die unabhängige Architekturprüfung vor der
+Fortsetzung der Zahlungsfälle bestätigt die gemeinsame Auswertung.
+Seit `ae5d873` sind über alle betroffenen Produktschichten 215 Zeilen
+und 8.693 Bytes hinzugekommen.
