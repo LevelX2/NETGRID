@@ -49,6 +49,9 @@ const json = (check: Check) => (raw: string) => {
     return false;
   }
 };
+export const INSTALL_HIGHLIGHT_MIN_SECONDS = 1;
+export const INSTALL_HIGHLIGHT_MAX_SECONDS = 30;
+
 // The smallest size at which a card remains readable. Cards shrink to it on
 // their own when space runs out, so it is also the lowest selectable maximum.
 export const BOARD_SCALE_PERCENT_MIN = 65;
@@ -120,12 +123,16 @@ const validators = {
   gameplay: json((stored) => {
     // Profiles saved before the board had a single layout still name these
     // choices. The next ordinary profile write drops them.
-    const { resourceStripMode, fortColumns, handInfo, boardView, ...value } =
-      record(stored) ? stored : {};
+    const {
+      resourceStripMode, fortColumns, handInfo, boardView,
+      installHighlightEnabled, installHighlightSeconds, ...value
+    } = record(stored) ? stored : {};
     if (
       !optional(choice("auto", "on", "off"))(resourceStripMode) ||
       !optional(bool)(fortColumns) ||
       !optional(bool)(handInfo) ||
+      !optional(bool)(installHighlightEnabled) ||
+      !optional(step(INSTALL_HIGHLIGHT_MIN_SECONDS, INSTALL_HIGHLIGHT_MAX_SECONDS, 1))(installHighlightSeconds) ||
       // Missing in profiles saved before the wide board view.
       !optional(choice("tall", "wide"))(boardView)
     )

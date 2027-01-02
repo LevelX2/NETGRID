@@ -579,6 +579,8 @@
       "floatingActions": "Movable action window",
       "aiDebug": "Bot decisions during play",
       "aiDetails": "Bot analysis of cards and decks",
+      "highlightInstallations": "Highlight new installations",
+      "installHighlightDuration": "Highlight duration",
       "highlightExposed": "Highlight exposed cards",
       "highlightPlayableHandCards": "Highlight playable cards in hand",
       "optionHelp": {
@@ -588,6 +590,7 @@
         "autoEndTurn": "Your turn ends when this is the only action left.",
         "autoDiscard": "You choose the cards. They are discarded as soon as you select the required number.",
         "aiDetails": "Show card traits in the catalogue and the bot profile in the deck editor.",
+        "highlightInstallations": "A glow around newly installed cards in data forts and the rig gradually fades.",
         "highlightExposed": "Cards revealed briefly stay highlighted after exposure.",
         "aiDebug": "Open an extra panel showing how the bot plans its turn."
       },

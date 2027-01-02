@@ -1,4 +1,8 @@
-import { SELECTABLE_CARD_SETS } from "@netgrid/shared";
+import {
+  INSTALL_HIGHLIGHT_MIN_SECONDS,
+  INSTALL_HIGHLIGHT_MAX_SECONDS,
+  SELECTABLE_CARD_SETS,
+} from "@netgrid/shared";
 import { CardSetSymbol } from "../cards/CardSetSymbol";
 import { PackageControls } from "../local-images/PackageControls";
 import { AudioSettings } from "./AudioSettings";
@@ -86,6 +90,8 @@ export function OptionsPanel({
   followActionCard,
   exposedCardHighlightEnabled,
   playableHandHighlightEnabled,
+  installHighlightEnabled,
+  installHighlightSeconds,
   audioEnabled,
   audioVolume,
   audioMix,
@@ -125,6 +131,8 @@ export function OptionsPanel({
   onFollowActionCard,
   onExposedCardHighlightEnabled,
   onPlayableHandHighlightEnabled,
+  onInstallHighlightEnabled,
+  onInstallHighlightSeconds,
   onAudioEnabled,
   onAudioVolume,
   onCardTooltipHoverDelayMs,
@@ -157,6 +165,8 @@ export function OptionsPanel({
   followActionCard: boolean;
   exposedCardHighlightEnabled: boolean;
   playableHandHighlightEnabled: boolean;
+  installHighlightEnabled: boolean;
+  installHighlightSeconds: number;
   audioEnabled: boolean;
   audioVolume: number;
   audioMix: AudioMix;
@@ -196,6 +206,8 @@ export function OptionsPanel({
   onFollowActionCard(value: boolean): void;
   onExposedCardHighlightEnabled(value: boolean): void;
   onPlayableHandHighlightEnabled(value: boolean): void;
+  onInstallHighlightEnabled(value: boolean): void;
+  onInstallHighlightSeconds(value: number): void;
   onAudioEnabled(value: boolean): void;
   onAudioVolume(value: number): void;
   onCardTooltipHoverDelayMs(value: CardTooltipHoverDelayMs): void;
@@ -426,6 +438,32 @@ export function OptionsPanel({
                   onChange={onExposedCardHighlightEnabled}
                   help={g("optionHelp.highlightExposed")}
                 />
+                <Switch
+                  label={g("highlightInstallations")}
+                  data-testid="install-highlight-toggle"
+                  checked={installHighlightEnabled}
+                  onChange={onInstallHighlightEnabled}
+                  help={g("optionHelp.highlightInstallations")}
+                />
+                <div className="cueDurationSetting">
+                  <label htmlFor="install-highlight-duration">
+                    <span>{g("installHighlightDuration")}</span>
+                    <output htmlFor="install-highlight-duration">
+                      {t("cues.durationValue", { seconds: installHighlightSeconds })}
+                    </output>
+                  </label>
+                  <input
+                    id="install-highlight-duration"
+                    type="range"
+                    min={INSTALL_HIGHLIGHT_MIN_SECONDS}
+                    max={INSTALL_HIGHLIGHT_MAX_SECONDS}
+                    step={1}
+                    value={installHighlightSeconds}
+                    aria-valuetext={t("cues.durationValue", { seconds: installHighlightSeconds })}
+                    onChange={event => onInstallHighlightSeconds(event.target.valueAsNumber)}
+                    disabled={!installHighlightEnabled}
+                  />
+                </div>
               </section>
             </div>
             <div className="optionStack">

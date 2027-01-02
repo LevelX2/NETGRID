@@ -25,6 +25,11 @@ Open **Options** while playing. Under **Gameplay → Action alerts**, expand
 Under **Display**, you can change the hand position, card highlights and
 action panel. Your changes are saved automatically.
 
+A gold border marks new installations in forts and the Runner’s rig.
+It fades over 10 seconds by default. Under **Display**, you can turn
+**Highlight new installations** off or set the duration from 1 to 30 seconds.
+Face-down cards stay hidden.
+
 Press **Escape** to close the top window. Press it again on the options
 page to return to the board. On the result screen, Escape works like
 **View board**. Required game decisions still need your answer.

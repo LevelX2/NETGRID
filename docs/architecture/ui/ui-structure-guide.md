@@ -870,6 +870,23 @@ Zufallsprotokoll. Ein Perspektivwechsel erweitert den Zugriff nicht.
 Die Sperre für Downloads gilt für die Export-Endpunkte. Bereits zur
 Anzeige übertragene Daten können im Browser gespeichert werden.
 
+## Neue Installationen
+
+Unter Optionen → Darstellung → Kartenvorschau und Markierungen lässt sich
+„Neue Installationen hervorheben“ ein- und ausschalten. Der Regler legt die Dauer von 1 bis 30
+Sekunden fest. Die Voreinstellung ist aktiv und beträgt 10 Sekunden.
+Der goldene Rahmen verblasst an jeder neu installierten Karte im Root, in
+der ICE-Reihe und im Rig unabhängig von den übrigen Karten. Bei reduzierter
+Bewegung bleibt der Rahmen für diese Zeit statisch.
+
+`BoardField` vergleicht aufeinanderfolgende Spielersichten. Der erste Stand
+nach dem Beitritt bildet die Ausgangslage. Verdeckte Karten werden nur über
+die sichtbaren Plätze zugeordnet. Das Archiv unterscheidet den installierten
+Root vom Ablagestapel. Die Markierung beeinflusst weder Bedienung noch
+Bot-Tempo. Sie ist unabhängig von der Hervorhebung aufgedeckter Karten und
+den Aktionshinweisen. Die [Spielanleitung](../../wiki/Your-first-game.md#adjust-the-display-during-a-game)
+beschreibt die Einstellung.
+
 ## Spielbare Handkarten
 
 Unter Optionen → Darstellung steuert „Spielbare Handkarten hervorheben“ einen

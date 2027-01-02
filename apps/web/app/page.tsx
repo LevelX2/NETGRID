@@ -939,6 +939,10 @@ function GamePage({
     autoEndTurnEnabled,
     autoDiscardEnabled,
     playableHandHighlightEnabled,
+    installHighlightEnabled,
+    installHighlightSeconds,
+    setInstallHighlightEnabled,
+    setInstallHighlightSeconds,
     setAutoCorpMandatoryDrawEnabled,
     setAutoDiscardEnabled,
     setAutoEndTurnEnabled,
@@ -3599,6 +3603,8 @@ function GamePage({
     aiDecisionDebugOverlayEnabled,
     exposedCardHighlightEnabled,
     playableHandHighlightEnabled,
+    installHighlightEnabled,
+    installHighlightSeconds,
     audioEnabled,
     audioVolume: masterVolume,
     muteInBackground,
@@ -3632,6 +3638,8 @@ function GamePage({
     onAiDecisionDebugOverlayEnabled: setAiDecisionDebugOverlayEnabled,
     onExposedCardHighlightEnabled: setExposedCardHighlightEnabled,
     onPlayableHandHighlightEnabled: setPlayableHandHighlightEnabled,
+    onInstallHighlightEnabled: setInstallHighlightEnabled,
+    onInstallHighlightSeconds: setInstallHighlightSeconds,
     onAudioEnabled: updateAudioEnabled,
     onAudioVolume: setAudioVolume,
     audioMix,
@@ -4829,6 +4837,8 @@ function GamePage({
               }
             >
               <BoardField
+                key={payload.matchId}
+                installHighlightSeconds={installHighlightEnabled ? installHighlightSeconds : 0}
                 shared={zoneProps}
                 contextualActions={legalActionSplit.contextualActions}
                 cardDetailsById={catalogDetailsById}

@@ -579,6 +579,8 @@
       "floatingActions": "Fenêtre d’actions déplaçable",
       "aiDebug": "Décisions du bot en jeu",
       "aiDetails": "Analyse des cartes et decks pour les bots",
+      "highlightInstallations": "Signaler les nouvelles installations",
+      "installHighlightDuration": "Durée du surlignage",
       "highlightExposed": "Signaler les cartes exposées",
       "highlightPlayableHandCards": "Signaler les cartes jouables en main",
       "optionHelp": {
@@ -588,6 +590,7 @@
         "autoEndTurn": "Votre tour se termine dès que c’est la seule action possible.",
         "autoDiscard": "Vous choisissez les cartes. Elles sont défaussées dès que le nombre requis est atteint.",
         "aiDetails": "Affiche les caractéristiques des cartes dans le catalogue et le profil du bot dans l’éditeur de decks.",
+        "highlightInstallations": "Un cadre lumineux autour des cartes installées dans les forts de données et le rig s’estompe progressivement.",
         "highlightExposed": "Les cartes exposées brièvement restent marquées après leur révélation.",
         "aiDebug": "Ouvre un panneau qui montre comment le bot prépare son tour."
       },

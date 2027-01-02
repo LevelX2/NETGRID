@@ -22,6 +22,24 @@ const config = {
   serialize: JSON.stringify,
 };
 describe("profile preferences", () => {
+  it("stores installation duration independently of the switch and validates its limits", () => {
+    expect(parseGameplayPreferences("{}")).toMatchObject({
+      installHighlightEnabled: true, installHighlightSeconds: 10,
+    });
+    for (const seconds of [1, 10, 30, 0, 31, 1.5, "10"]) {
+      const gameplay = JSON.stringify({
+        ...DEFAULT_GAMEPLAY_PREFERENCES,
+        installHighlightEnabled: false,
+        installHighlightSeconds: seconds,
+      });
+      const valid = [1, 10, 30].includes(Number(seconds)) && typeof seconds === "number";
+      expect(isProfileOptions({ gameplay })).toBe(valid);
+      if (valid) expect(parseGameplayPreferences(gameplay)).toMatchObject({
+        installHighlightEnabled: false, installHighlightSeconds: seconds,
+      });
+      else expect(() => parseGameplayPreferences(gameplay)).toThrow("invalid_install_highlight_seconds");
+    }
+  });
   it("stores the three window hold levels and preserves the previous personal pause choice", () => {
     for (const windowHoldMode of ["off", "normal", "reinforced"] as const) {
       const raw = JSON.stringify({
