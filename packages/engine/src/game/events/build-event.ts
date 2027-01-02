@@ -149,6 +149,13 @@ export function buildEventWithHost(
     legalAction,
     host.publicContext.deps,
   );
+  const subroutinePayments = legalAction.runCreditPayments?.filter(payment => payment.purpose === "subroutine");
+  if (subroutinePayments?.length) {
+    const runId = previousState.run?.runId;
+    if (runId === undefined || subroutinePayments.some(payment => payment.runId !== runId))
+      throw Error("public_subroutine_payment_run_unbound");
+    actionContext.subroutinePaymentRunId = runId;
+  }
   const runEndOutcome = publicRunEndOutcome(state, actionContext);
   const visibilityClass = eventVisibilityForAction(legalAction, runEndOutcome?.runEndDamagePosition !== undefined);
   // A later public allocation may repeat the draw receipt without drawing.

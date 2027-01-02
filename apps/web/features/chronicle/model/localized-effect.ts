@@ -1,3 +1,4 @@
+import { subroutinePaymentFunding } from "./run-credit-payment";
 import { isTurnStartTagRollEffect, readTurnStartTagRollResult } from "./chronicle-turn-start-order";
 import { readOneShotTagAvoidance } from "./chronicle-tag-shield";
 import { assertFortVirusCounterEffectKind, delayedInstallCounterOutcomeTitle, fortVirusCounterOutcomeTitle, isFortVirusCounterEffect } from "./event-details/counters";
@@ -123,6 +124,11 @@ export function formatSemanticChronicleEffect(
     subroutineType === "trash_installed_program_unless_runner_pays";
   const runLockSubroutine = subroutineType === "set_runner_run_lock_actions";
   const paidCredits = numberValue(effect.paidCredits) ?? 0;
+  const funding = paidCredits > 0 &&
+    (payOrEndRun || subroutineType === "trash_installed_program_unless_runner_pays")
+    ? subroutinePaymentFunding(event, sourceDefinitionId, subroutineIndex,
+        id => publicCardTitle(id, cardPresentationsById), translate)
+    : "";
   if (payOrEndRun && !paidCredits && !positiveIntegerValue(effect.amount))
     throw Error("chronicle_unpaid_subroutine_cost_missing");
   if (kind === "tag_prevention") {
@@ -583,7 +589,7 @@ export function formatSemanticChronicleEffect(
         card: targetTitle ?? "",
         subject,
         amount: paidCredits,
-      }),
+      }) + funding,
       chips: [sourceTitle, subroutineLabel],
       ...(displayedDefinitionId
         ? { cardDefinitionId: displayedDefinitionId }
@@ -671,7 +677,7 @@ export function formatSemanticChronicleEffect(
         card: targetTitle ?? "",
         damageType,
         number: subroutineNumber ?? 1,
-      }) +
+      }) + funding +
       (endRunWithDelayedTrash
         ? ` ${translate("effect.sourceTrashScheduledAtTurnEnd", { source: sourceTitle })}`
         : ""),
@@ -689,9 +695,7 @@ export function formatSemanticChronicleEffect(
         : payOrEndRun
           ? [
               sourceTitle, subroutine(),
-              paidCredits > 0
-                ? translate("effect.creditsPaidChip", { amount: paidCredits })
-                : translate("effect.notPaidChip"),
+              ...(paidCredits > 0 ? [] : [translate("effect.notPaidChip")]),
             ]
           : [translate("effect.automatic")]),
       ...(kind === "gain_credits" && visibility === "public"

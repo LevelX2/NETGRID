@@ -127,11 +127,18 @@ it("Iris' full selected fee uses the existing real payment-support window once",
   state=choose(state,"pay");
   expect(state.runnerCostPenaltySupportWindow?.amountDue).toBe(4);
   expect(state.runner.credits).toBe(2);
+  expect(state.eventLog.at(-1)!.publicPayload.runCreditPayments).toBeUndefined();
   state=apply(state,offer(state,"runner","activated_card_ability",action=>action.source===fixture.installed["210"]));
   expect(state.runner.credits).toBe(4);expect(state.runner.heap).toContain(fixture.installed["210"]);
+  expect(state.eventLog.at(-1)!.publicPayload.runCreditPayments).toBeUndefined();
   state=choose(state,"pay");
   expect(state.runner.credits).toBe(0);expect(state.run).toBeDefined();expect(state.pendingChoice).toBeUndefined();expect(state.runnerCostPenaltySupportWindow).toBeUndefined();
   const replay=replayEvents(before,state.eventLog.slice(before.eventLog.length));expect(replay.ok).toBe(true);expect(hashState(replay.state)).toBe(hashState(state));
+  const receipt={purpose:"subroutine",runId:before.run!.runId,sourceDefinitionId:659,subroutineIndexes:[0],amount:4,
+    poolCredits:4,temporaryCredits:0,badPublicityCredits:0,hiddenHostedCredits:0,reserves:[]};
+  expect(state.eventLog.at(-1)!.publicPayload).toMatchObject({subroutinePaymentRunId:before.run!.runId,runCreditPayments:[receipt]});
+  expect(replay.state.eventLog.at(-1)!.publicPayload.runCreditPayments).toEqual([receipt]);
+  expect(state.eventLog.slice(before.eventLog.length).flatMap(e=>e.publicPayload.runCreditPayments??[])).toEqual([receipt]);
 });
 it.each([0, 1, 3, 4, 5])(
   "Iris permits the maintenance mode at %s credits and offers only a fully funded payment",
@@ -164,6 +171,9 @@ it("the Runner can refuse an affordable Iris payment and keeps all credits", () 
   const after = choose(choose(openModes(state), "maintenance"), "end_run");
   expect(after.run).toBeUndefined();
   expect(after.runner.credits).toBe(state.runner.credits);
+  expect(after.eventLog.at(-1)!.publicPayload.runCreditPayments).toBeUndefined();
+  expect(after.eventLog.at(-1)!.publicPayload.subroutinePaymentRunId).toBeUndefined();
+  const replay=replayEvents(state,after.eventLog.slice(state.eventLog.length));expect(replay.ok).toBe(true);expect(hashState(replay.state)).toBe(hashState(after));
 });
 it("mode choices revalidate side, version, missing selection and source-state drift before any cost", () => {
   const { state: before, source } = encounter(658);

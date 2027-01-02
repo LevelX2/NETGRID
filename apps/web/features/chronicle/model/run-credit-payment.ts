@@ -8,10 +8,13 @@ import {
   type CardDefinitionId,
   type PublicGameEvent,
   type PublicRunCreditPayment,
+  type PublicResolvedGameEffect,
+  type RunId,
 } from "@netgrid/shared";
 import { cardDefinitionIdsFromCsv } from "../../cards/card-definition-id";
 import {
   runnerReservePaymentText,
+  runnerReservePaymentSources,
   type RunnerReservePayment,
 } from "./credit-payment";
 import type { ChronicleTranslate } from "./types";
@@ -30,6 +33,7 @@ export function hasRunPaymentContext(event: PublicGameEvent) {
   const p = event.publicPayload;
   return (
     p.runCreditPayments !== undefined ||
+    hasSubroutinePaymentContext(event) ||
     p.jackOutAvoidedProgramTrashDefinitionIds !== undefined ||
     ((p.actionType ?? event.type) === "jack_out" &&
       (p.jackOutAdditionalCost !== undefined ||
@@ -50,11 +54,147 @@ function amount(value: unknown, min = 0) {
 type RunPayment = RunnerReservePayment &
   (
     | { purpose: "startTax"; causeDefinitionIds: CardDefinitionId[] }
-    | Pick<
-        Extract<PublicRunCreditPayment, { runId: unknown }>,
-        "purpose" | "runId"
-      >
+    | { purpose: "jackOut" | "encounterTax"; runId: RunId }
+    | { purpose: "subroutine"; runId: RunId; sourceDefinitionId: CardDefinitionId; subroutineIndexes: number[] }
   );
+
+type SubroutinePayment = Extract<RunPayment, { purpose: "subroutine" }>;
+
+function isPaidSubroutine(effect: PublicResolvedGameEffect | undefined) {
+  return effect?.kind === "resolve_subroutine" &&
+    (effect.subroutineType === "end_the_run_unless_runner_pays" ||
+      effect.subroutineType === "trash_installed_program_unless_runner_pays") &&
+    effect.paidCredits !== undefined && effect.paidCredits !== 0;
+}
+
+// Modal resolution is rendered through firstNumber (including amounts).
+// Detect both locations; only the native top-level price is authoritative.
+function hasModalPaymentPrice(p: PublicGameEvent["publicPayload"]) {
+  return p.payOrEndRunSubroutinePayment !== undefined ||
+    p.amounts?.payOrEndRunSubroutinePayment !== undefined;
+}
+
+function hasSubroutinePaymentContext(event: PublicGameEvent) {
+  const p = event.publicPayload;
+  return p.subroutinePaymentRunId !== undefined ||
+    (Array.isArray(p.runCreditPayments) && p.runCreditPayments.some(r => r?.purpose === "subroutine")) ||
+    hasModalPaymentPrice(p) ||
+    (Array.isArray(p.resolvedEffects) && p.resolvedEffects.some(isPaidSubroutine));
+}
+
+/** The price comes from actual public resolution facts, not offered fees or balances. */
+function validateSubroutinePayments(event: PublicGameEvent, payments: SubroutinePayment[]) {
+  if (!hasSubroutinePaymentContext(event)) return;
+  const p = event.publicPayload, action = p.actionType ?? event.type;
+  const paid = new Map<string, number>();
+  const resolutionCounts = new Map<string, number>();
+  const effectCounts = new Map<number, number>();
+  const paidEffects: PublicResolvedGameEffect[] = [];
+  const count = <K,>(counts: Map<K, number>, key: K) =>
+    counts.set(key, (counts.get(key) ?? 0) + 1);
+  // One index of all resolutions and effect IDs. Only keys actually bound
+  // to a payment decision are checked; unrelated effects are not rejected.
+  for (const effect of Array.isArray(p.resolvedEffects) ? p.resolvedEffects : []) {
+    if (!effect) continue;
+    count(effectCounts, effect.effectId);
+    if (effect.kind === "resolve_subroutine" && isCardDefinitionId(effect.sourceDefinitionId) &&
+        typeof effect.subroutineIndex === "number" && Number.isSafeInteger(effect.subroutineIndex) &&
+        effect.subroutineIndex >= 0)
+      count(resolutionCounts, `${effect.sourceDefinitionId}:${effect.subroutineIndex}`);
+    if (isPaidSubroutine(effect)) paidEffects.push(effect);
+  }
+  const register = (source: unknown, index: unknown, price: unknown, expectedEffectCount: number) => {
+    if (!isCardDefinitionId(source)) throw Error("chronicle_subroutine_payment_unbound");
+    const key = `${source}:${amount(index)}`;
+    if ((resolutionCounts.get(key) ?? 0) !== expectedEffectCount || paid.has(key))
+      throw Error("chronicle_subroutine_payment_duplicate");
+    const due = amount(price, expectedEffectCount === 1 ? 1 : 0);
+    if (due) paid.set(key, due);
+  };
+  for (const effect of paidEffects) {
+    if (action !== "continue_run" || event.type !== "continue_run" || p.actor !== "runner" ||
+        effect.visibility !== "public" || effect.side !== "runner" ||
+        !isPublicResolvedGameEffectId(effect.effectId) || effectCounts.get(effect.effectId) !== 1 ||
+        (effect.amount !== undefined && effect.amount !== effect.paidCredits) ||
+        effect.endedRun === true || (effect.cardsTrashed ?? 0) > 0)
+      throw Error("chronicle_subroutine_payment_unbound");
+    register(effect.sourceDefinitionId, effect.subroutineIndex, effect.paidCredits, 1);
+  }
+  if (hasModalPaymentPrice(p)) {
+    // public-run-context emits a terminal result separately from the mode
+    // opening/selection. public-payload-schema mirrors only source and paid.
+    // Other nested phase/price/index/result aliases are not native fields.
+    if (p.subroutineModeChoiceOpened !== undefined || p.targets?.subroutineModeChoiceOpened !== undefined ||
+        p.subroutineModeSelected !== undefined || p.targets?.subroutineModeSelected !== undefined ||
+        p.subroutinePaymentRequired !== undefined || p.amounts?.subroutinePaymentRequired !== undefined ||
+        p.enteredMaintenance !== undefined || p.targets?.enteredMaintenance !== undefined ||
+        p.runnerCostPenaltySupportWindowOpened === true || p.targets?.runnerCostPenaltySupportWindowOpened !== undefined ||
+        p.amounts?.payOrEndRunSubroutinePayment !== undefined ||
+        p.amounts?.subroutineIndex !== undefined || p.targets?.endedRun !== undefined)
+      throw Error("chronicle_subroutine_payment_unbound");
+    const price = amount(p.payOrEndRunSubroutinePayment);
+    if (action !== "resolve_choice" || event.type !== "resolve_choice" || p.actor !== "runner" ||
+        !isCardDefinitionId(p.sourceDefinitionId) || !Number.isSafeInteger(p.subroutineIndex) || Number(p.subroutineIndex) < 0 ||
+        price !== p.paidCredits || p.endedRun !== (price === 0) ||
+        (p.targets?.sourceDefinitionId !== undefined && p.targets.sourceDefinitionId !== p.sourceDefinitionId) ||
+        (p.amounts?.paidCredits !== undefined && p.amounts.paidCredits !== price))
+      throw Error("chronicle_subroutine_payment_unbound");
+    // The modal terminal receipt is itself the resolution. A distinct
+    // resolved effect for that same source/index would be a second decision.
+    register(p.sourceDefinitionId, p.subroutineIndex, price, 0);
+  }
+  if (!paid.size) {
+    if (payments.length || p.subroutinePaymentRunId !== undefined)
+      throw Error("chronicle_subroutine_payment_unbound");
+    return;
+  }
+  if (!payments.length) throw Error("chronicle_subroutine_payment_missing");
+  if (p.runnerCostPenaltySupportWindowOpened === true || !isRunId(p.subroutinePaymentRunId))
+    throw Error("chronicle_subroutine_payment_unbound");
+  for (const payment of payments) {
+    if (payment.runId !== p.subroutinePaymentRunId)
+      throw Error("chronicle_subroutine_payment_run_unbound");
+    let due = 0;
+    for (const index of payment.subroutineIndexes) {
+      const key = `${payment.sourceDefinitionId}:${index}`;
+      const price = paid.get(key);
+      if (price === undefined) throw Error("chronicle_subroutine_payment_unbound");
+      due += price;
+      paid.delete(key);
+    }
+    if (due !== payment.total) throw Error("chronicle_subroutine_payment_sum_invalid");
+  }
+  if (paid.size) throw Error("chronicle_subroutine_payment_missing");
+}
+
+/** Neutral diagnostic for a malformed payment, before exposing receipt card names. */
+export function subroutinePaymentProblem(event: PublicGameEvent): boolean {
+  if (!hasSubroutinePaymentContext(event)) return false;
+  try { runCreditPayments(event); return false; }
+  catch { return true; }
+}
+
+/** One funding description per settled debit. Grouped funding is labelled with
+ * every covered subroutine and never allocated to one individual outcome. */
+export function subroutinePaymentFunding(
+  event: PublicGameEvent,
+  source: CardDefinitionId | undefined,
+  index: number | undefined,
+  name: (id: CardDefinitionId) => string | undefined,
+  t: ChronicleTranslate,
+): string {
+  const payment = runCreditPayments(event).find((p): p is SubroutinePayment =>
+    p.purpose === "subroutine" && p.sourceDefinitionId === source &&
+    index !== undefined && p.subroutineIndexes.includes(index));
+  if (!payment || index !== payment.subroutineIndexes.at(-1)) return "";
+  if (payment.subroutineIndexes.length === 1)
+    return payment.total === payment.poolCredits ? "" :
+      ` (${runnerReservePaymentSources(payment, name, t).join(", ")})`;
+  const sourceTitle = name(payment.sourceDefinitionId);
+  if (!sourceTitle) throw Error("chronicle_subroutine_payment_source_missing");
+  const covered = payment.subroutineIndexes.map(i=>t("effect.numberedSubroutineChip", { number:i+1 })).join(", ");
+  return ` · ${sourceTitle} (${covered}): ${runnerReservePaymentText(payment, name, t)}`;
+}
 
 function readPayment(
   event: PublicGameEvent,
@@ -64,7 +204,7 @@ function readPayment(
     !receipt ||
     (receipt.purpose !== "startTax" &&
       receipt.purpose !== "jackOut" &&
-      receipt.purpose !== "encounterTax") ||
+      receipt.purpose !== "encounterTax" && receipt.purpose !== "subroutine") ||
     !Array.isArray(receipt.reserves)
   )
     throw Error("chronicle_run_payment_invalid");
@@ -128,6 +268,15 @@ function readPayment(
   const { runId } = receipt;
   if (!isRunId(runId) || "causeDefinitionIds" in receipt)
     throw Error("chronicle_run_payment_invalid");
+  if (receipt.purpose === "subroutine") {
+    const indexes = receipt.subroutineIndexes;
+    if (!isCardDefinitionId(receipt.sourceDefinitionId) || !Array.isArray(indexes) || !indexes.length ||
+        indexes.some((index,i) => amount(index) !== index || i > 0 && index <= indexes[i-1]!) ||
+        Object.keys(receipt).some(key=>!["purpose","runId","sourceDefinitionId","subroutineIndexes","amount","poolCredits","hiddenHostedCredits","temporaryCredits","badPublicityCredits","reserves"].includes(key)) ||
+        receipt.reserves.some(row=>Object.keys(row).some(key=>!["sourceDefinitionId","amount","remaining","counterType"].includes(key))))
+      throw Error("chronicle_subroutine_payment_unbound");
+    return { ...debit, purpose: receipt.purpose, runId, sourceDefinitionId: receipt.sourceDefinitionId, subroutineIndexes: indexes };
+  }
   return { ...debit, purpose: receipt.purpose, runId };
 }
 
@@ -139,6 +288,7 @@ export function runCreditPayments(event: PublicGameEvent): RunPayment[] {
   if (raw !== undefined && (!Array.isArray(raw) || !raw.length))
     throw Error("chronicle_run_payment_invalid");
   const payments = raw?.map((r) => readPayment(event, r)) ?? [];
+  validateSubroutinePayments(event, payments.filter((r): r is SubroutinePayment => r.purpose === "subroutine"));
   const entries = payments.filter((r) => r.purpose === "encounterTax");
   if (
     entries.length &&
@@ -368,8 +518,9 @@ export function runCreditPaymentText(
   t: ChronicleTranslate,
 ) {
   // Encounter entry has its own Runner item, even on a Corp rez event.
+  // Subroutines render the debit at their bound resolution, not again here.
   return runCreditPayments(event)
-    .filter((p) => p.purpose !== "encounterTax")
+    .filter((p) => p.purpose !== "encounterTax" && p.purpose !== "subroutine")
     .map((payment) => {
       if (payment.purpose !== "startTax")
         return runnerReservePaymentText(payment, name, t);
