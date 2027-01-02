@@ -2805,6 +2805,15 @@ Karten. Der allgemeine Leser selbst erfasst jede Karte im Rig.
 
 `restrictedHostedCreditSourceIds` und `restrictedHostedCreditSourceMatchesUse` prüfen, welche installierten Quellen für die jeweilige Zahlung infrage kommen.
 
+Für Breaker-Zahlungen verwendet `runnerRunRecurringCreditSourceIds` zuerst
+Reserven für den laufenden Run, dann wiederkehrende und zuletzt dauerhaft
+verbrauchte Bits. Innerhalb derselben Gruppe haben an den Breaker selbst
+oder dessen Host gebundene Bits Vorrang. Danach folgen Killer, nicht laute
+Breaker, beliebige Breaker und schließlich Quellen mit weiteren Zwecken
+wie Link. Bei gleichem Rang entscheidet die Instanz-ID. So bezahlt beim
+*Irren Schläger* zuerst der *Corolla-Beschleunigerchip*, während *Ganz, ganz
+leise* für einen späteren Decoder verfügbar bleibt.
+
 | Verwendung | Karten |
 | --- | --- |
 | Breaker im Run | *Omnitech "Spinal Tap" Cybermodem* · *Cortical Cybermodem* · *Eurocorpse (TM) Spin Chip* · *Arasaka Portable Prototype* · *Artemis 2020* · *Parraline 5750* · *Raven Microcyb Eagle* · *Aster B-3* · *Patience* · *Snowball in Beta* · *Looking Glass* · *One Hand Clapping* |

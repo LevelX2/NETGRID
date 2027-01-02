@@ -154,6 +154,33 @@ describe("run duration payment", () => {
       expect(JSON.stringify(action.payload)).not.toContain("vewy");
     },
   );
+  it("keeps flexible reserves for a later Decoder regardless of card IDs", () => {
+    const state = makeState();
+    state.run!.badPublicityCredits = 0;
+    state.run!.runnerRunTemporaryCredits!.remaining = 0;
+    state.runner.credits = 0;
+    const rig = { side: "runner", zone: "rig" } as const;
+    state.cardInstances.killer = instance("killer", 252, rig);
+    state.runner.rig.programs.push("killer");
+    // The lexical order is deliberately the opposite of the desired priority.
+    for (const [id, definition] of [["a-link", 52], ["b-breaker", 192], ["z-chip", 336]] as const) {
+      state.cardInstances[id] = instance(id, definition, rig, { counters: { bit: 1 } });
+      state.runner.rig.hardware.push(id);
+    }
+    const host = runDurationPaymentHost(state);
+    const pay = (breaker: string, amount: number) => {
+      const action = { type: "break_subroutine", payload: {} } as LegalAction;
+      spendRunnerRunCredits(host, amount, breaker, action);
+      return action.payload;
+    };
+    expect(pay("killer", 1)?.breakerCreditSourceDefinitionIds).toBe("336");
+    expect(availableRunnerRunCredits(host, "breaker")).toBe(4);
+    expect(pay("breaker", 4)).toMatchObject({
+      breakerCreditSourceDefinitionIds: "283,192,52",
+      breakerCreditSourceAmounts: "2,1,1",
+    });
+  });
+
   it("spends run credits in the existing order: bad publicity, run-only, hosted, then pool", () => {
     const state = makeState();
     const host = runDurationPaymentHost(state);
