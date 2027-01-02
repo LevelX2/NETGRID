@@ -2,10 +2,67 @@ import { mkdtemp, rm } from "node:fs/promises";
 import { DatabaseSync } from "node:sqlite";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
-import { describe, expect, it } from "vitest";
+import { describe, expect, it, vi } from "vitest";
 import { SqliteMatchStorage } from "./storage-sqlite";
 
 describe("installed-product cleanup initialization", () => {
+  it("deletes due games without a measurement target but rolls back a failed match deletion", async () => {
+    const root = await mkdtemp(join(tmpdir(), "netgrid-cleanup-target-"));
+    const dbPath = join(root, "netgrid.sqlite");
+    const storage = new SqliteMatchStorage({
+      dbPath,
+      backupDir: join(root, "backups"),
+      initialCleanupPolicy: { enabled: true, olderThanDays: 5 },
+    });
+    const db = new DatabaseSync(dbPath);
+    const log = vi.spyOn(console, "error").mockImplementation(() => {});
+    try {
+      const now = new Date("2026-12-16T00:00:00Z");
+      const insert = db.prepare(
+        "INSERT INTO matches(match_id,status,mode,match_version,baseline_json,settings_json,record_json,created_at,updated_at) VALUES(?,'finished','human_vs_human',1,'{}','{}',?,?,?)",
+      );
+      const old = "2026-12-10T00:00:00Z";
+      insert.run("first", '{"match":{}}', old, old);
+      insert.run("second", '{"match":{}}', old, "2026-12-11T00:00:00Z");
+      insert.run(
+        "protected",
+        '{"match":{"retentionProtection":{"protected":true}}}',
+        old,
+        old,
+      );
+      db.prepare(
+        "INSERT INTO performance_origins VALUES('first',?,'vps','play','{}')",
+      ).run("a".repeat(40));
+      db.exec(`CREATE TRIGGER reject_delete BEFORE DELETE ON matches
+        WHEN OLD.match_id='second' BEGIN SELECT RAISE(ABORT,'match_delete_failed'); END`);
+      const failed = await storage.runMaintenanceCleanupPolicy(now);
+      expect(failed.policy.lastRun).toMatchObject({
+        matchedCount: 2,
+        deletedCount: 0,
+        errorCode: expect.stringContaining("match_delete_failed"),
+      });
+      expect(storage.performanceInventory()).toHaveLength(3);
+      db.exec("DROP TRIGGER reject_delete");
+      log.mockClear();
+      const retried = await storage.runMaintenanceCleanupPolicy(now);
+      expect(retried.applyResult?.deletedMatchIds).toEqual(["first", "second"]);
+      expect(log).toHaveBeenCalledWith(
+        JSON.stringify({
+          component: "deck-performance",
+          reason: "performance_target_unavailable",
+        }),
+      );
+      expect(storage.performanceInventory().map((row) => row.id)).toEqual([
+        "protected",
+      ]);
+    } finally {
+      log.mockRestore();
+      db.close();
+      storage.close();
+      await rm(root, { recursive: true, force: true });
+    }
+  });
+
   it("filters before limiting and retries compaction after the last live match ends", async () => {
     const root = await mkdtemp(join(tmpdir(), "netgrid-cleanup-retry-"));
     const dbPath = join(root, "netgrid.sqlite");

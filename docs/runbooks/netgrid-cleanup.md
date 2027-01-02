@@ -17,12 +17,20 @@ Automatisch sind nur `cancelled`, `abandoned`, `forfeited` und `finished`
 zulässig. Die zugehörigen Replays, Spieljournale und Snapshots entfallen.
 Persönliche Statistiken bleiben erhalten.
 
-Für mit aktiver Deckmessung gestartete Partien prüft der Server unmittelbar
-vor der Löschung, ob die Messung vollständig und widerspruchsfrei in der
-lokalen Registry oder der separaten VPS-Messdatei steht. Er holt sie bei
-Bedarf nach. Scheitert der Abgleich, bleibt der Löschvorgang aus. Leere,
-abgebrochene Lobbys sind ausgenommen. Alte Partien ohne Herkunftsvermerk
-werden von dieser automatischen Prüfung nicht erfasst.
+Bewusst gespeicherte Partien bleiben während ihrer vereinbarten Frist
+(standardmäßig 100 Tage) aktiv und sind vom automatischen Cleanup ausgenommen.
+Für geschützte Replays gilt weiterhin der Ausschluss, solange
+`includeProtected` ausgeschaltet ist.
+
+Bei Partien mit Deckmessung versucht der Server vor der Löschung, die Messung
+in der lokalen Registry oder der VPS-Messdatei abzugleichen und bei Bedarf
+nachzuholen. Leere, abgebrochene Lobbys und Partien ohne Herkunftsvermerk
+sind ausgenommen. Scheitert die Messung, etwa weil sich seit Spielende
+die Kartenregeln und damit die Prüfsumme geändert haben, protokolliert der
+Server den Fehler unter `deck-performance` und löscht auch diese Partie.
+Eine fehlende Messung kann danach aus der Spiel-Datenbank nicht mehr
+nachgeholt werden. Die übrigen Messungen laufen weiter. Ein Fehler beim
+Löschen selbst setzt die gesamte Löschtransaktion zurück.
 
 Die optionale automatische Komprimierung prüft auch ohne neue Löschungen
 erneut, ob alle Partien beendet sind. SQLite führt `VACUUM` ab 1 MiB

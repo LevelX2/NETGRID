@@ -500,7 +500,7 @@ test("a private server spools only anonymized facts, resumes after a disconnecte
   }
 });
 
-test("job checks exact parties, backfills from read-only snapshots, blocks missing or inconsistent branches and cleanup", async () => {
+test("job checks exact parties and rejects inconsistent recovery without blocking automatic cleanup", async () => {
   const { source, target, record, id } = await play("local", "job");
   const central = file("central");
   const { db } = openEvidenceRegistry(central);
@@ -562,8 +562,7 @@ test("job checks exact parties, backfills from read-only snapshots, blocks missi
   } finally {
     db.close();
   }
-  const now = new Date(Date.now() + 86400000);
-  const filters = { statuses: ["forfeited" as const], olderThanMinutes: 5 };
+  const now = new Date(Date.now() + 6 * 86400000);
   const opened = new SqliteMatchStorage({
     dbPath: source,
     backupDir: join(dir, "backups"),
@@ -590,8 +589,11 @@ test("job checks exact parties, backfills from read-only snapshots, blocks missi
     } finally {
       measurements.close();
     }
-    const preview = await opened.maintenanceCleanupPreview(filters, now);
-    assert.equal(preview.matchCount, 1);
+    await opened.setMaintenanceCleanupPolicy({
+      enabled: true,
+      statuses: ["forfeited"],
+      olderThanDays: 5,
+    });
     const raw = new DatabaseSync(source);
     try {
       // Simulate a source from another catalogue release. The recorded
@@ -632,17 +634,11 @@ test("job checks exact parties, backfills from read-only snapshots, blocks missi
       () => recoverPerformance(source, central),
       /performance_snapshot_mismatch/,
     );
-    await assert.rejects(
-      opened.maintenanceCleanupApply(
-        { filters, previewId: preview.previewId },
-        now,
-      ),
-      /performance_snapshot_mismatch/,
-    );
-    assert.deepEqual(
-      opened.performanceInventory().map((row) => row.id),
-      [id],
-    );
+    const cleanup = await opened.runMaintenanceCleanupPolicy(now);
+    assert.deepEqual(cleanup.applyResult?.deletedMatchIds, [id]);
+    assert.equal(cleanup.policy.lastRun?.deletedCount, 1);
+    assert.equal(cleanup.policy.lastRun?.errorCode, undefined);
+    assert.deepEqual(opened.performanceInventory(), []);
   } finally {
     opened.close();
   }

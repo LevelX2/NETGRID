@@ -25,7 +25,7 @@ const day = 86_400_000;
 const t0 = Date.parse("2026-12-27T18:00:00Z");
 
 describe("S4 actual shared storage / match lifecycle integration", () => {
-  it("persists a consciously saved authenticated Constructed Solo for exactly its promised 100 days independently of disabled cleanup, then finalizes and frees it once", async () => {
+  it("keeps a consciously saved Constructed Solo for its promised 100 days through five-day cleanup, then finalizes and frees it once", async () => {
     const temp = mkdtempSync(join(tmpdir(), "netgrid-s4-encounter-match-"));
     const accountPath = join(temp, "accounts.sqlite");
     const matchPath = join(temp, "matches.sqlite");
@@ -247,6 +247,18 @@ describe("S4 actual shared storage / match lifecycle integration", () => {
       days = 3;
       env = open();
       await env.integration.sweep();
+      const originalPolicy = await env.storage.maintenanceCleanupPolicy();
+      expect(originalPolicy.enabled).toBe(false);
+      await env.storage.setMaintenanceCleanupPolicy({
+        enabled: true,
+        statuses: originalPolicy.statuses,
+        olderThanDays: 5,
+      });
+      expect(
+        (await env.storage.runMaintenanceCleanupPolicy(new Date(time)))
+          .skippedReason,
+      ).toBe("no_matches");
+      await env.storage.setMaintenanceCleanupPolicy(originalPolicy);
       const retained = (await env.storage.load(actor.matchId))!;
       expect(retained.match.status).toBe("active");
       expect(retained.match.matchInterruption).toEqual(
