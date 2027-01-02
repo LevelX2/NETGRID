@@ -378,37 +378,23 @@ kein abgeschlossener Schritt angegeben ist.
 | 04a.12.10 · Zugriffsersatz, 3 | `successful-run-counter-sabotage.ts` mit zwei Einzügen in alternativen Zweigen und `successful-run-hq-operation-review.ts`. Alle drei rufen die Zahlung ohne Aktionsobjekt auf. Das Ergebnis am Aufrufer übernehmen. Durch bloßes Weiterreichen der Aktion würde auch die Logik für Finanzierungsfenster angesprochen. | `chronicle-counter-sabotage.ts`, `chronicle-hq-operation-review.ts`, 08b und 12.3. Spite or Malice mit beiden bezahlten Varianten und Verschiebung. Raldo's Request mit leerer und bezahlter Auswahl. Verdeckten HQ-Inhalt schützen. |
 | 04a.12.11 · Schutz, 3 | `hidden-subroutine-prevention.ts`, `prevention-sources.ts` mit Zuschlag zur Schadensverhinderung ohne Aktionsobjekt sowie Zahlung zum Schutz einer installierten Karte. Den Zuschlag nicht nochmals zum Gesamtpreis addieren. | 07c, 12.2 und 12.7. Inside Information mit Aufdeckung und Kosten-Trash, Malicious AI mit 3 Credits Zuschlag und Grundpreis 0 oder 1 sowie Verzicht in `rip-malicious-ai.native.test.ts` und `rip-malicious-ai-chronicle.test.tsx`, Bodyguard mit Wartung. Quellen und Ziel trotz mehrerer beteiligter Karten unterscheiden. |
 
-**04a.12.5 · Gebundene Subroutinenzahlung.** Die gewöhnliche
-Pay-or-End-/Pay-or-Trash-Abrechnung und die tatsächlich ausgeführte
-Moduswahl verwenden `spendRunnerRunCredits` mit demselben Belegzweck
-`subroutine`. Quelle, bezahlte Subroutinenindizes und vorheriger aktiver
-Run sind gebunden; erst der tatsächliche Einzug erzeugt den Beleg. Pool,
-temporäre Run-Credits, Bad-Publicity-Credits, öffentliche Reserven und
-gemeinsamer verdeckter Anteil verwenden die bestehende Aufteilung;
-aus Angeboten, Verzicht oder gebrochenen Subroutinen wird nichts
-gebucht. Die Quellenliste wird bei der tatsächlichen Entscheidung
-einmal dargestellt (Pool allein wie zuvor). Bei einem gemeinsamen
-Einzug bleibt die Finanzierung der gesamten gebundenen Gruppe
-zugeordnet, nicht auf einzelne Subroutinen verteilt. Fehlende,
-mehrfache oder widersprüchliche Belege liefern den neutralen Fehler
-`subroutine-payment-invalid`. Ein bezahlter Quellen-/Indexschlüssel
-muss unter allen Subroutinenauflösungen eindeutig sein, auch neben
-Ablehnungen. Einmalig erfasste Quellen-/Indexpaare und Effekt-IDs
-binden gewöhnliche Zahlungen an genau einen Effekt. Der Modusabschluss
-(auch Verzicht) ist selbst die Auflösung und erlaubt keinen weiteren
-Effekt am selben Paar. Unabhängige Indizes bleiben erhalten. Die
-Modusphase endet getrennt von Angebot, Auswahl und
-Finanzierungsfenster. Nur der native Preis auf oberster Ebene gilt;
-gespiegelte Quelle und gezahlte Credits dürfen nicht widersprechen.
-Nicht erzeugte verschachtelte Preis-, Index-, Phasen- oder
-Abschlussangaben werden nicht als Beleg anerkannt. Zahlung und
-Verzicht nennen Quelle und lokalisierte Nummer bereits im Titel;
-kein zusätzlicher Nummernchip. Vier gezielte Web- und zwei native
-Iris-Fälle bestanden; gemeinsame Mehrfachabrechnung kontrolliert
-synthetisch, da der aktuelle native Continue am ersten Zahlungsentscheid
-anhält. N1 wiederholt ausschließlich die beiden betroffenen Webfälle und
-prüft deren Test und beide geänderten Leser gezielt mit strikten Webtypen.
-Keine Regeländerung, keine neue Übersetzung. Lokale Abnahme offen.
+**04a.12.5 · Gebundene Subroutinenzahlung.** Bei der gewöhnlichen
+Abrechnung und der Moduswahl meldet `spendRunnerRunCredits` den
+tatsächlichen Einzug mit dem Zweck `subroutine`. Quelle, bezahlte
+Indizes und vorheriger Run binden den Beleg. Die Chronik nennt die
+Finanzierung einmal bei der Entscheidung. Bei einem gemeinsamen Einzug
+gehört sie zur gesamten Gruppe. Verdeckte Quellen erscheinen nur als
+Summe. Angebot, Unterstützung, Verzicht und gebrochene Subroutinen
+erzeugen keinen Einzug.
+
+Pro Quelle und Index gehört zur gewöhnlichen Zahlung genau ein
+aufgelöster Effekt. Der Modusabschluss selbst ist die Auflösung,
+auch bei Verzicht. Im Titel stehen Quelle und Nummer. Der gemeinsame
+Leser erkennt fehlende, doppelte und widersprüchliche Belege einschließlich
+abweichender Preis- oder Phasenangaben. Die Diagnose
+`subroutine-payment-invalid` enthält keine Kartenverweise.
+Die native Fortsetzung hält bei der ersten Zahlungsentscheidung an.
+Die Mehrfachabrechnung ist daher eine kontrollierte Gegenprobe.
 
 **Gegenprobe zum Start.** Aus der Stellung für Newsgroup Taunting (544)
 mit einem Poolcredit und Run auf R&D wurden drei Varianten mit
