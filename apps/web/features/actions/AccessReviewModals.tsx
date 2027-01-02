@@ -101,6 +101,7 @@ export type AccessReveal = {
     | "archives_reveal"
     | "gypsy_rd_reveal"
     | "hq_agenda_reveal"
+    | "opponent_reveal"
     | "security_purge_reveal";
   actorSide: Side;
   viewerSide: Side;
@@ -108,7 +109,7 @@ export type AccessReveal = {
   accessOrigin?: AccessOrigin | null;
   archivesRevealCount?: number;
   description?: {
-    kind: "hq_agendas" | "rd_cards" | "gypsy_rd";
+    kind: "shown_cards" | "hq_agendas" | "rd_cards" | "gypsy_rd";
     source: EventWindowSourceCard;
     count: number;
   };
@@ -212,6 +213,7 @@ export function AccessRevealModal({
   };
   const isArchivesReveal = reveal.kind === "archives_reveal";
   const isGypsyReveal = reveal.kind === "gypsy_rd_reveal";
+  const isOpponentReveal = reveal.kind === "opponent_reveal";
   const isHqAgendaReveal = reveal.kind === "hq_agenda_reveal";
   const isSecurityPurgeReveal = reveal.kind === "security_purge_reveal";
   const overview = accessOverview(reveal, locale, t);
@@ -243,30 +245,28 @@ export function AccessRevealModal({
       )
     : undefined;
   const rdRevealLabel = t("review.rdReveal");
-  const title = isGypsyReveal
-    ? sourceTitle
-    : isArchivesReveal
-      ? t("archivesRevealed")
-      : isHqAgendaReveal
-        ? t("hqAgendasRevealed")
-        : isSecurityPurgeReveal
-          ? sourceTitle
-          : t("accessTo", {
-              server: overview.title,
-            });
+  const title =
+    isGypsyReveal || isOpponentReveal || isSecurityPurgeReveal
+      ? sourceTitle
+      : isArchivesReveal
+        ? t("archivesRevealed")
+        : isHqAgendaReveal
+          ? t("hqAgendasRevealed")
+          : t("accessTo", { server: overview.title });
   const progress = reveal.accessProgress;
   const progressGroup =
     progress?.currentAccessGroup === "installed_upgrades"
       ? "installed_upgrades"
       : progress?.serverCardOrigin;
-  const eyebrow = isGypsyReveal
-    ? rdRevealLabel
-    : isArchivesReveal
-      ? t("archives")
-      : isHqAgendaReveal
-        ? t("review.hqReveal")
-        : isSecurityPurgeReveal
-          ? rdRevealLabel
+  const visibleRevealedCards = reveal.revealedCards ?? [];
+  const eyebrow = isOpponentReveal
+    ? t("cardsShown", { count: visibleRevealedCards.length })
+    : isGypsyReveal || isSecurityPurgeReveal
+      ? rdRevealLabel
+      : isArchivesReveal
+        ? t("archives")
+        : isHqAgendaReveal
+          ? t("review.hqReveal")
           : progress && progressGroup
             ? t(`progress.current.${progressGroup}`, {
                 current:
@@ -279,13 +279,14 @@ export function AccessRevealModal({
                     : progress.serverCardsTotal,
               })
             : t("access");
-  const visibleRevealedCards = reveal.revealedCards ?? [];
   const review = reveal.kind !== "access" && !damageImpact;
-  const revealedCardsTestId = isGypsyReveal
-    ? "gypsy-rd-reveal-cards"
-    : isSecurityPurgeReveal
-      ? "security-purge-reveal-cards"
-      : "archives-reveal-cards";
+  const revealedCardsTestId = isOpponentReveal
+    ? "opponent-reveal-cards"
+    : isGypsyReveal
+      ? "gypsy-rd-reveal-cards"
+      : isSecurityPurgeReveal
+        ? "security-purge-reveal-cards"
+        : "archives-reveal-cards";
   const outcome = reveal.outcome;
   if (outcome && (!reveal.card?.known || !reveal.card.definitionId))
     throw new Error("access_outcome_visible_card_missing");

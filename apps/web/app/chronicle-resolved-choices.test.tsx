@@ -1,3 +1,4 @@
+import { nextOpponentReveal } from "../features/actions/access-review-derivation";
 import { expectDirectDecision, expectIndependentPlacement } from "../test-utils/chronicle-direct";
 import { accessibleCreditText, markupText, markupElementTexts } from "../test-utils/markup";
 import { listPublicCardViews } from "@netgrid/cards/server";
@@ -257,6 +258,15 @@ it.each([
   (source, target) => {
     const { beforeInspection, open, done } = search(source, target);
     const inspection=[363,381,387].includes(source);
+    const review = (state: GameState, side: "corp" | "runner") =>
+      nextOpponentReveal(getPlayerView(state, side).publicEvents, [], {}, side);
+    expect(review(open, "corp")).toBeNull();
+    expect(review(done, "runner")).toBeNull();
+    if ([299, 301, 311].includes(source)) expect(review(done, "corp")).toBeNull();
+    else expect(review(done, "corp")).toMatchObject({
+      description: { source: { definitionId: source } },
+      revealedCards: [{ definitionId: target }],
+    });
     if(inspection) {nativeInspectionMatrix(beforeInspection,open,source,target);nativeInspectionMatrix(beforeInspection,done,source,target);}
     for (const lang of languages) {
       const { titles } = panel(

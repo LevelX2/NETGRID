@@ -550,10 +550,12 @@ Die eigene Hand verwendet in beiden Ansichten dieselben Menüs und Auswahlen.
 Die am Brettende reservierte Höhe folgt der tatsächlichen Höhe der festen
 Hand, damit die untersten Karten vollständig darüber gescrollt und angeklickt
 werden können. Die Desktop-Hand zeigt einen flachen Fächer mit bis zu
-sechs Grad Neigung vor dem sichtbaren Spielfeld. Die Handkartenzahl steht
-mittig unter dem Bogen und übernimmt die Hervorhebung der Hand bei einem
-Spielhinweis. Die Karten behalten ihre Stapelreihenfolge, sodass jede
-sichtbare Kartenkante mit der Maus erreichbar bleibt. Der Aktionsknopf sitzt
+sechs Grad Neigung. Seine Mitte folgt der gemessenen Mitte von `.boardPanel`.
+Das gilt auch beim An- und Abdocken der Aktionen, beim Einblenden von
+Sonderzonen und beim Ändern der Chronikbreite. Die Handkartenzahl bleibt
+mittig in der durchgehenden Spielerleiste und übernimmt die Hervorhebung
+der Hand bei einem Spielhinweis. Die Karten behalten ihre Stapelreihenfolge,
+sodass jede sichtbare Kartenkante mit der Maus erreichbar bleibt. Der Aktionsknopf sitzt
 mittig über der oberen Kante seiner Karte und folgt deren Neigung.
 Das Menü öffnet direkt darüber.
 Die Auswahlknöpfe bleiben im sichtbaren Kartenstreifen. Bei vielen Karten
@@ -661,7 +663,7 @@ steuert die Sichtbarkeit bereits in der Serverantwort.
 
 Jede Ansicht zeigt die gegnerische Leiste unter der Kopfzeile und die
 eigene am unteren Fensterrand, auch bei KI gegen KI. Eine fixierte Hand liegt direkt darüber. Die Handkartenzahl
-steht einmal mittig unter dem Fächer. Die Leisten können unabhängig von
+steht einmal in der Mitte der eigenen Leiste. Die Leisten können unabhängig von
 der Handposition umbrechen. Sie übernehmen den Status beider Seiten,
 Credits, Agendapunkte und den Zugriff auf gewertete oder gestohlene Agenden.
 In beiden Leisten haben Credits einen goldgelben Hintergrund und
@@ -681,10 +683,10 @@ Die Leiste der Seite am Zug hat
 einen hellgrünen Hintergrund und eine kräftige grüne Kante zum Spielfeld.
 Bei einer Reaktion der Gegenseite bleibt die Farbe
 bis zum tatsächlichen Zugwechsel auf derselben Seite. Am Desktop
-sitzt der Schalter zum Schwebenlassen und Andocken ganz links in der eigenen
-Spielerleiste. Symbol und Tooltip zeigen die nächste Aktion. Auf dem Telefon
-entfällt der Moduswechsel. Die [Fensterhalttaste](#persönliche-fensterhalttaste)
-folgt der Zuganzeige.
+sitzt der Schalter zum Schwebenlassen und Andocken rechts neben der
+[Fensterhalttaste](#persönliche-fensterhalttaste) im Kopf des Aktionsfensters.
+Beide folgen der Zuganzeige auch im Run. Symbol und Tooltip zeigen den
+nächsten Modus. Auf dem Telefon entfällt der Moduswechsel.
 
 Die kompakte Zug- und Entscheidungsanzeige steht im aktuellen Aktionsfenster,
 beim geführten Run in dessen Überschrift und auf dem Telefon stets in der
@@ -770,14 +772,18 @@ Das schwebende Aktionsfenster ist wie die angedockte Desktop-Spalte
 300 CSS-Pixel breit. Unter 316 CSS-Pixeln Fensterbreite bleiben auf beiden
 Seiten je 8 CSS-Pixel frei.
 
-Das schwebende Aktionsfenster behält seine linke untere Ecke bei, auch
-wenn die Zahl der Aktionen wechselt. Beim ersten Anzeigen bestimmt die
-bisherige Platzierung diese Ecke. Nur Verschieben speichert die prozentualen
+Im aktiven Spiel erscheint der Run im selben schwebenden Aktionsfenster.
+Weitere Aktionen stehen bei Bedarf darunter. Die Titelleiste verschiebt
+das gesamte Fenster. Breite und linke untere Ecke bleiben beim Wechsel
+in den Run und zurück sowie bei einer Änderung der Aktionszahl erhalten.
+Beim ersten Anzeigen bestimmt die bisherige Platzierung diese Ecke. Nur Verschieben speichert die prozentualen
 Abstände zum linken und unteren Rand. Das Fenster wächst zunächst nach oben.
 Erreicht es den oberen Randabstand von 8 CSS-Pixeln, weicht die Unterkante
 nur um die fehlende Höhe nach unten aus. Beim Schrumpfen kehrt sie an die
 gewählte Position zurück. Erst wenn die gesamte Fensterhöhe bis auf je
 8 CSS-Pixel Rand belegt ist, scrollt der Inhalt intern.
+Die [Spielanleitung](../../wiki/Your-first-game.md#phones-tablets-and-desktops)
+beschreibt die Bedienung.
 
 Ab 1181 Pixeln Breite nutzt das Spielfeld auch die linke Spalte samt
 Zwischenraum, sobald Aktionsdock und Seitenleiste leer sind. Bei schwebendem
@@ -863,6 +869,23 @@ die Zuschauerprojektion ohne verdeckte Karten, private Ereignisse oder
 Zufallsprotokoll. Ein Perspektivwechsel erweitert den Zugriff nicht.
 Die Sperre für Downloads gilt für die Export-Endpunkte. Bereits zur
 Anzeige übertragene Daten können im Browser gespeichert werden.
+
+## Neue Installationen
+
+Unter Optionen → Darstellung → Kartenvorschau und Markierungen lässt sich
+„Neue Installationen hervorheben“ ein- und ausschalten. Der Regler legt die Dauer von 1 bis 30
+Sekunden fest. Die Voreinstellung ist aktiv und beträgt 10 Sekunden.
+Der goldene Rahmen verblasst an jeder neu installierten Karte im Root, in
+der ICE-Reihe und im Rig unabhängig von den übrigen Karten. Bei reduzierter
+Bewegung bleibt der Rahmen für diese Zeit statisch.
+
+`BoardField` vergleicht aufeinanderfolgende Spielersichten. Der erste Stand
+nach dem Beitritt bildet die Ausgangslage. Verdeckte Karten werden nur über
+die sichtbaren Plätze zugeordnet. Das Archiv unterscheidet den installierten
+Root vom Ablagestapel. Die Markierung beeinflusst weder Bedienung noch
+Bot-Tempo. Sie ist unabhängig von der Hervorhebung aufgedeckter Karten und
+den Aktionshinweisen. Die [Spielanleitung](../../wiki/Your-first-game.md#adjust-the-display-during-a-game)
+beschreibt die Einstellung.
 
 ## Spielbare Handkarten
 
@@ -2067,6 +2090,28 @@ Zugriff erhält kein zweites konkurrierendes Fenster für sein Stehl-Ergebnis.
 Bestätigungspflichtige Stufen halten lokales KI-Pacing an. Bereits eintreffende
 Serverereignisse werden geordnet gepuffert; der Serverzustand bleibt autoritativ.
 
+Wenn eine Seite der anderen Karten vorzeigt, öffnet `nextOpponentReveal`
+für die Gegenseite ein gemeinsames Fenster pro Ergebnis. „Ansehen beenden“
+bestätigt alle Karten darin, einschließlich mehrfacher Exemplare. Weitere
+offene Ergebnisse folgen in Ereignisreihenfolge. Der nächste automatische
+Bot-Schritt wartet auf die Bestätigung. Sie gilt lokal pro Partie, Seite und
+Ereignisrevision und bleibt auch nach langen Zugriffsfolgen erhalten.
+
+Bei *Personalabbau* und *Konzernverhandlungszentrum* öffnet erst das
+[bestätigte Ergebnis der HQ-Auswahl](../engine/public-event-payload-architecture.md#auswahlbeginn-und-effektergebnis)
+die Ansicht „HQ-Agenden vorgezeigt“. Bei *Personalabbau* sind die Wertung,
+die Credits und das Mischen in F&E zu diesem Zeitpunkt bereits erfolgt.
+
+Für Archiv-Rücknahmen, hinterlegte Operationen, Stack-Suchen, die Auswahl
+aus den obersten Stack-Karten und vorgezeigte Hardware aus der Hand liest
+`opponentCardReveal` ausschließlich die freigegebenen Ergebnisse der
+Spielersicht. Bei *Pakt mit Viacox* liefert der für die Korp sichtbare
+Würfeleffekt die vorgezeigte Handkarte. Bei *Ersatz laut Stückliste* gehört
+das Fenster zum Vorzeigen des gewählten Upgrades. Ein späterer Abschluss
+der Installation öffnet es kein zweites Mal. Private Suchen, leere Auswahlen
+und abgelehnte Angebote öffnen kein Fenster. Eigene Sichtungsentscheidungen
+wie bei *Wundertüte* behalten ihren vorhandenen Dialog.
+
 Auf schmalen Bildschirmen bleibt der Schließen-Knopf neben der Überschrift.
 Kartenbreite, Ereignissymbol und Abstände sind kompakter; die Kartenbreite
 berücksichtigt die dynamische Viewporthöhe. Der Dialog wahrt die Safe Areas,
@@ -2644,8 +2689,8 @@ Suchfeldbedienung im Firefox.
 
 ## Persönliche Fensterhalttaste
 
-Rechts im gemeinsamen Zugkopf sitzt genau eine Taste, mittig neben beiden
-Textzeilen. Sie bleibt auch im Run und in der geschlossenen Telefonleiste
+Die Fensterhalttaste sitzt mittig neben den beiden Textzeilen im Zugkopf.
+Sie bleibt auch im Run und in der geschlossenen Telefonleiste
 erreichbar. Sie löst beim Drücken kein Verschieben des Runfensters aus.
 Das Pausensymbol steht für „Aus“, Ⅰ für „Normal“ und Ⅱ für „Verstärkt“.
 Die Farbe der Taste gehört zur eigenen Seite. Lange Texte dürfen umbrechen.

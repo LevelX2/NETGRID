@@ -4,6 +4,7 @@ import {
   actionPresentationText,
   normalizeActionPresentationLocale,
 } from "../../i18n/action-presentation";
+import { InstallHighlights } from "./InstallHighlights";
 import { boardIceLayout } from "./ice-redistribution";
 
 import {
@@ -16,6 +17,7 @@ import { FortPile } from "./FortPile";
 import { iceOverlapRatio } from "./ice-overlap";
 import { useBoardLayout, useWideBoard } from "./BoardLayout";
 import {
+  useContext,
   useLayoutEffect,
   useRef,
   type CSSProperties,
@@ -70,9 +72,14 @@ type DiscardOption = {
 };
 
 // The last preview card is the only one fully visible. Keep the dialog in view order.
-function fortPreviewCards(cards: VisibleCard[]) {
+function fortPreviewCards(cards: VisibleCard[], starts: ReadonlyMap<string, number>) {
   const limit = cards.length > 4 ? 3 : 4;
+  const newest = cards.reduce<VisibleCard | undefined>((latest, card) => {
+    const start = starts.get(card.instanceId);
+    return start !== undefined && (!latest || start > starts.get(latest.instanceId)!) ? card : latest;
+  }, undefined);
   const front =
+    newest ??
     cards.find((card) => card.known && card.type === "agenda") ??
     cards.find((card) => advancementCounterDisplay(card) !== null);
   if (!front) return cards.slice(0, limit);
@@ -143,6 +150,7 @@ export function ActiveServerGrid({
   const t = useTranslations("Board.servers");
   const cardPresentationsById = useCatalogCardPresentations();
   const locale = normalizeActionPresentationLocale(useLocale());
+  const { starts } = useContext(InstallHighlights);
   const cardActionLabel = useBoardCardActionLabel(view);
   const spareParts = attachedSpareParts(view);
   const fitServers = useFittedRows("board");
@@ -489,7 +497,7 @@ export function ActiveServerGrid({
                           ? choice?.choiceId
                           : undefined
                       }
-                      preview={fortPreviewCards(installed).map((card) => (
+                      preview={fortPreviewCards(installed, starts).map((card) => (
                         <CardView
                           key={card.instanceId}
                           card={enrichCard(card)}

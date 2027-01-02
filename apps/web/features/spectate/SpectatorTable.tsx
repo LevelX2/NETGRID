@@ -87,7 +87,8 @@ export function SpectatorTable({
   statePanel?: ReactNode;
   perspective: Side;
   settings: ReplayBoardSettings;
-  gameplay: Pick<ReturnType<typeof useGameplayPreferences>, "handPlacement">;
+  gameplay: Pick<ReturnType<typeof useGameplayPreferences>,
+    "handPlacement" | "installHighlightEnabled" | "installHighlightSeconds">;
   inlineRun: boolean;
   rail: MatchWindows;
   chronicleWidth: ReturnType<typeof useChronicleWidthPreference>["width"];
@@ -346,6 +347,7 @@ export function SpectatorTable({
         }
       >
         <BoardField
+          installHighlightSeconds={gameplay.installHighlightEnabled ? gameplay.installHighlightSeconds : 0}
           shared={zoneProps}
           contextualActions={NO_ACTIONS}
           cardDetailsById={cardDetailsById}

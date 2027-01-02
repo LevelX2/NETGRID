@@ -4,6 +4,7 @@ import type { ComponentProps } from "react";
 import { Sparkles } from "lucide-react";
 import { useTranslations } from "use-intl/react";
 import { RunnerOpponentZonesStrip, RunnerRigStrip } from "./RunnerBoardStrips";
+import { InstallHighlights, useInstallHighlights } from "./InstallHighlights";
 import { CyberDeck } from "./CyberDeck";
 import { ActiveServerGrid } from "./ActiveServerGrid";
 import { ActiveRunnerZoneBoard } from "./ActiveRunnerZoneBoard";
@@ -33,6 +34,7 @@ type Shared = Pick<
 > &
   Pick<Runner, "zoneCardsStyle">;
 export function BoardField({
+  installHighlightSeconds,
   shared,
   servers,
   runner,
@@ -40,6 +42,7 @@ export function BoardField({
   cardDetailsById,
   contextualActions,
 }: {
+  installHighlightSeconds: number;
   shared: Shared;
   servers: Omit<Server, keyof Shared>;
   runner: Omit<Runner, keyof Shared>;
@@ -48,6 +51,7 @@ export function BoardField({
   contextualActions: ComponentProps<typeof RunnerRigStrip>["contextualActions"];
 }) {
   const gameT = useTranslations("Board.page");
+  const highlights = useInstallHighlights(shared.view, installHighlightSeconds);
   const rigProps = {
     view: shared.view,
     cardDetailsById,
@@ -73,7 +77,7 @@ export function BoardField({
     </>
   );
   return (
-    <>
+    <InstallHighlights.Provider value={highlights}>
       {shared.view.side === "corp" ? (
         <section
           className="opponentRunnerBoardStrip"
@@ -101,6 +105,6 @@ export function BoardField({
       <section className="section panel boardSection zoneBoardSection">
         <ActiveRunnerZoneBoard {...shared} {...runner} />
       </section>
-    </>
+    </InstallHighlights.Provider>
   );
 }

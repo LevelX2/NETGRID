@@ -298,6 +298,7 @@ describe("presentation acknowledgements after game recovery", () => {
       changed,
     );
     expect(resumed).toEqual({
+      dismissedCardRevealIds: [],
       dismissedAccessEventIds: [],
       dismissedExposeReviewEventId: null,
       dismissedSuccessfulRunOutcomeEventId: null,
@@ -351,6 +352,19 @@ describe("presentation acknowledgements after game recovery", () => {
     expect(saved).not.toMatch(
       /Setup|cardDefinitionId|publicPayload|sessionToken|reconnectToken/,
     );
+  });
+
+  it("keeps confirmed reveals through long runs but respects side and undo", () => {
+    const storage = memoryStorage();
+    const store = open(storage);
+    const shown = event(1, "resolve_choice", { publicRevealDefinitionIds: "426,66" });
+    store.dismissCardReveal(shown);
+    for (let id = 2; id < 40; id++) store.dismissAccess(event(id, "access_card"));
+    const resumed = open(storage).getSnapshot();
+    expect(presentationDismissalsForEvents(resumed, [shown]).dismissedCardRevealIds).toEqual([1]);
+    expect(presentationDismissalsForEvents(resumed, [{ ...shown, historyRevision: 1 }]).dismissedCardRevealIds).toEqual([]);
+    expect(open(storage, "interrupted-match", "corp").getSnapshot().cardReveals).toBeUndefined();
+    expect(JSON.stringify(resumed)).not.toContain("426");
   });
 
   it("bounds and deduplicates confirmations without merging separate copies of the same card", () => {

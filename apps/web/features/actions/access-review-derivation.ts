@@ -1,3 +1,4 @@
+import { opponentCardReveal } from "./opponent-card-reveal";
 import type { AccessNotice } from "./access-review-text";
 import { accessPaymentDecision, pendingAccessPayment } from "../chronicle/model/access-payment";
 import { optionPresentation } from "../../lib/presented-player-view";
@@ -520,21 +521,41 @@ export function retainedArchivesRevealEvent(
   return null;
 }
 
-export function retainedHqAgendaRevealEvent(
+/** The oldest unconfirmed result wins, even after a batch of later actions. */
+export function nextOpponentReveal(
   events: PublicGameEvent[],
-  dismissedEventIds: AccessPresentationId[],
-): PublicGameEvent | null {
-  for (let index = events.length - 1; index >= 0; index -= 1) {
-    const event = events[index];
-    if (!event) continue;
-    if (isCorpHqAgendaRevealCandidateEvent(event)) {
-      if (
-        dismissedEventIds.includes(event.eventId) ||
-        !isCorpHqAgendaRevealEvent(event)
-      )
-        return null;
-      return event;
-    }
+  dismissedEventIds: readonly AccessPresentationId[],
+  detailsById: Record<string, CatalogCardDetail>,
+  viewerSide: Side,
+): AccessReveal | null {
+  const dismissed = new Set(dismissedEventIds);
+  for (const event of events) {
+    if (dismissed.has(event.eventId)) continue;
+    if (viewerSide === "runner" && isCorpHqAgendaRevealEvent(event))
+      return hqAgendaRevealFromLatestEvent(event, detailsById, viewerSide);
+    const result = opponentCardReveal(event, viewerSide);
+    if (!result) continue;
+    const { sourceDefinitionId, definitionIds } = result;
+    return {
+      eventId: event.eventId,
+      kind: "opponent_reveal",
+      actorSide: viewerSide === "runner" ? "corp" : "runner",
+      viewerSide,
+      serverLabel: "",
+      description: {
+        kind: "shown_cards",
+        source: { definitionId: sourceDefinitionId, title: detailsById[sourceDefinitionId]?.title ?? "" },
+        count: definitionIds.length,
+      },
+      revealedCards: definitionIds.map(id => {
+        const detail = detailsById[id];
+        return detail
+          ? visibleCardFromCatalogDetail(detail)
+          : visibleCardFromPublicEvent(event, id, "");
+      }),
+      actions: [],
+      dismissLabel: "finishViewing",
+    };
   }
   return null;
 }
@@ -728,6 +749,7 @@ function isCorpHqAgendaRevealCandidateEvent(event: PublicGameEvent): boolean {
   const payload = event.publicPayload;
   if (payload.actionType !== "resolve_choice") return false;
   if (
+    payload.hiddenZoneAction !== "scored_agenda_hq_agenda_shuffle_credits" &&
     payload.hiddenZoneAction !== "corp_hq_agenda_reveal" &&
     payload.hiddenZoneAction !==
       "v1917_corporate_negotiating_center_hq_agenda_reveal"

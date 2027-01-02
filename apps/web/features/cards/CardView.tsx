@@ -1,3 +1,4 @@
+import { InstallGlow } from "../game-board/InstallHighlights";
 import { CardSetSymbol, useCardSetSymbolInfo, useCardSetRarityLabel } from "./CardSetSymbol";
 import {
   Check,
@@ -1161,6 +1162,7 @@ export function CardView({
         data-inactive-zone={inactiveZone}
         data-reserve-card={sparePartLabel ? true : undefined}
       >
+        <InstallGlow id={card.instanceId} />
         {cardBackSide ? (
           <span
             className={`cardBackImage ${cardBackSide}CardBackImage`}

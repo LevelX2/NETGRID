@@ -5,7 +5,12 @@ import {
   type IceOverlap,
 } from "../game-board/ice-overlap";
 import { normalizeBoardView, type BoardView } from "../game-board/board-view";
-import { isWindowHoldMode, type WindowHoldMode } from "@netgrid/shared";
+import {
+  INSTALL_HIGHLIGHT_MIN_SECONDS,
+  INSTALL_HIGHLIGHT_MAX_SECONDS,
+  isWindowHoldMode,
+  type WindowHoldMode,
+} from "@netgrid/shared";
 import { DEFAULT_ACTION_PANEL_MODE } from "../../lib/player-defaults";
 import {
   useCanViewAiDiagnostics,
@@ -46,6 +51,8 @@ export const DEFAULT_GAMEPLAY_PREFERENCES = {
   actionPanelMode: DEFAULT_ACTION_PANEL_MODE as ActionPanelMode,
   exposedCardHighlightEnabled: true,
   playableHandHighlightEnabled: true,
+  installHighlightEnabled: true,
+  installHighlightSeconds: 10,
 };
 
 export function parseGameplayPreferences(raw: string) {
@@ -59,8 +66,16 @@ export function parseGameplayPreferences(raw: string) {
     "cyberspaceBackgroundEnabled",
     "exposedCardHighlightEnabled",
     "playableHandHighlightEnabled",
+    "installHighlightEnabled",
   ] as const) {
     if (typeof parsed[key] === "boolean") preferences[key] = parsed[key];
+  }
+  const duration = parsed.installHighlightSeconds;
+  if (duration !== undefined) {
+    if (typeof duration !== "number" || !Number.isInteger(duration) ||
+        duration < INSTALL_HIGHLIGHT_MIN_SECONDS || duration > INSTALL_HIGHLIGHT_MAX_SECONDS)
+      throw new TypeError("invalid_install_highlight_seconds");
+    preferences.installHighlightSeconds = duration;
   }
   if (isWindowHoldMode(parsed.windowHoldMode))
     preferences.windowHoldMode = parsed.windowHoldMode;
@@ -143,6 +158,8 @@ export function useGameplayPreferences() {
     setAiDecisionDebugOverlayEnabled: debug.setValue,
     setExposedCardHighlightEnabled: setters.exposedCardHighlightEnabled,
     setPlayableHandHighlightEnabled: setters.playableHandHighlightEnabled,
+    setInstallHighlightEnabled: setters.installHighlightEnabled,
+    setInstallHighlightSeconds: setters.installHighlightSeconds,
     priorityWindowHoldEnabled: preferences.value.windowHoldMode !== "off",
     setWindowHoldMode: setters.windowHoldMode,
     actionPanelOverlayPosition: actionPanelPosition.value,

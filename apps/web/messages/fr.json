@@ -579,6 +579,8 @@
       "floatingActions": "Fenêtre d’actions déplaçable",
       "aiDebug": "Décisions du bot en jeu",
       "aiDetails": "Analyse des cartes et decks pour les bots",
+      "highlightInstallations": "Signaler les nouvelles installations",
+      "installHighlightDuration": "Durée du surlignage",
       "highlightExposed": "Signaler les cartes exposées",
       "highlightPlayableHandCards": "Signaler les cartes jouables en main",
       "optionHelp": {
@@ -588,6 +590,7 @@
         "autoEndTurn": "Votre tour se termine dès que c’est la seule action possible.",
         "autoDiscard": "Vous choisissez les cartes. Elles sont défaussées dès que le nombre requis est atteint.",
         "aiDetails": "Affiche les caractéristiques des cartes dans le catalogue et le profil du bot dans l’éditeur de decks.",
+        "highlightInstallations": "Un cadre lumineux autour des cartes installées dans les forts de données et le rig s’estompe progressivement.",
         "highlightExposed": "Les cartes exposées brièvement restent marquées après leur révélation.",
         "aiDebug": "Ouvre un panneau qui montre comment le bot prépare son tour."
       },
@@ -2954,6 +2957,7 @@
         "credits": "des crédits"
       },
       "sourceDescription": {
+        "shown_cards": "{actor, select, runner {Le Runner} other {La Corpo}} vous a révélé {count, plural, one {une carte} other {# cartes}}.",
         "hq_agendas": "{actor, select, you {Vous avez révélé} runner {Le Runner a révélé} other {La Corpo a révélé}} {count, plural, one {un projet} other {# projets}} du QG avec {source}.",
         "rd_cards": "{actor, select, you {Vous avez révélé} runner {Le Runner a révélé} other {La Corpo a révélé}} {count, plural, one {la première carte de R&D} other {les # premières cartes de R&D}} avec {source}.",
         "gypsy_rd": "{actor, select, you {Vous révélez} runner {Le Runner révèle} other {La Corpo révèle}} R&D {count, plural, =0 {carte par carte} other {davantage}} avec {source}."
@@ -2967,6 +2971,7 @@
       },
       "archivesRevealed": "Cartes des Archives révélées",
       "confirmAgenda": "Confirmer le projet",
+      "cardsShown": "{count, plural, one {Carte révélée} other {Cartes révélées}}",
       "hqAgendasRevealed": "Projets du QG révélés",
       "accessTo": "Accès à {server}",
       "archives": "Archives",

@@ -579,6 +579,8 @@
       "floatingActions": "Movable action window",
       "aiDebug": "Bot decisions during play",
       "aiDetails": "Bot analysis of cards and decks",
+      "highlightInstallations": "Highlight new installations",
+      "installHighlightDuration": "Highlight duration",
       "highlightExposed": "Highlight exposed cards",
       "highlightPlayableHandCards": "Highlight playable cards in hand",
       "optionHelp": {
@@ -588,6 +590,7 @@
         "autoEndTurn": "Your turn ends when this is the only action left.",
         "autoDiscard": "You choose the cards. They are discarded as soon as you select the required number.",
         "aiDetails": "Show card traits in the catalogue and the bot profile in the deck editor.",
+        "highlightInstallations": "A glow around newly installed cards in data forts and the rig gradually fades.",
         "highlightExposed": "Cards revealed briefly stay highlighted after exposure.",
         "aiDebug": "Open an extra panel showing how the bot plans its turn."
       },
@@ -2954,6 +2957,7 @@
         "credits": "credits"
       },
       "sourceDescription": {
+        "shown_cards": "{actor, select, runner {The Runner} other {The Corp}} revealed {count, plural, one {one card} other {# cards}} to you.",
         "hq_agendas": "{actor, select, you {You revealed} runner {The Runner revealed} other {The Corp revealed}} {count, plural, one {one agenda} other {# agendas}} from HQ using {source}.",
         "rd_cards": "{actor, select, you {You revealed} runner {The Runner revealed} other {The Corp revealed}} {count, plural, one {the top R&D card} other {the top # R&D cards}} using {source}.",
         "gypsy_rd": "{actor, select, you {You reveal} runner {The Runner reveals} other {The Corp reveals}} {count, plural, =0 {R&D one card at a time} other {more of R&D}} using {source}."
@@ -2967,6 +2971,7 @@
       },
       "archivesRevealed": "Archives cards revealed",
       "confirmAgenda": "Confirm agenda",
+      "cardsShown": "{count, plural, one {Card revealed} other {Cards revealed}}",
       "hqAgendasRevealed": "HQ agendas revealed",
       "accessTo": "Accessing {server}",
       "archives": "Archives",

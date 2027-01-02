@@ -14,7 +14,7 @@ import {
   exposeReviewFromLatestEvent,
   gypsyScheduleAnalyzerRevealFromPendingChoice,
   hqAgendaRevealFromLatestEvent,
-  retainedHqAgendaRevealEvent,
+  nextOpponentReveal,
   retainedSecurityPurgeRevealEvent,
   securityPurgeRevealFromLatestEvent,
 } from "../features/actions/access-review-derivation";
@@ -788,11 +788,13 @@ describe("Corporate Negotiating Center reveal review", () => {
     expect(JSON.stringify(review)).not.toContain("cardInstances");
   });
 
-  it("retains the latest HQ agenda reveal until it is explicitly dismissed", () => {
+  it("retains the HQ agenda reveal until it is explicitly dismissed", () => {
     const reveal = event(113, {
       actionType: "resolve_choice",
       actor: "corp",
       hiddenZoneAction: "corp_hq_agenda_reveal",
+      sourceDefinitionId: 526,
+      sourceTitle: "Corporate Negotiating Center",
       publicRevealKind: "reveal",
       publicRevealDefinitionIds: "588",
       publicRevealTitles: "Simple Agenda",
@@ -806,10 +808,10 @@ describe("Corporate Negotiating Center reveal review", () => {
     };
 
     expect(
-      retainedHqAgendaRevealEvent([reveal, laterAction], [])?.eventId,
+      nextOpponentReveal([reveal, laterAction], [], {}, "runner")?.eventId,
     ).toBe(113);
     expect(
-      retainedHqAgendaRevealEvent([reveal, laterAction], [113]),
+      nextOpponentReveal([reveal, laterAction], [113], {}, "runner"),
     ).toBeNull();
   });
 
@@ -818,6 +820,8 @@ describe("Corporate Negotiating Center reveal review", () => {
       actionType: "resolve_choice",
       actor: "corp",
       hiddenZoneAction: "corp_hq_agenda_reveal",
+      sourceDefinitionId: 526,
+      sourceTitle: "Corporate Negotiating Center",
       publicRevealKind: "reveal",
       publicRevealDefinitionIds: "588",
       publicRevealTitles: "Simple Agenda",
@@ -834,10 +838,11 @@ describe("Corporate Negotiating Center reveal review", () => {
     });
 
     expect(hqAgendaRevealFromLatestEvent(noReveal, {}, "runner")).toBeNull();
-    expect(retainedHqAgendaRevealEvent([noReveal], [])).toBeNull();
+    expect(nextOpponentReveal([noReveal], [], {}, "runner")).toBeNull();
     expect(
-      retainedHqAgendaRevealEvent([previousReveal, noReveal], []),
-    ).toBeNull();
+      nextOpponentReveal([previousReveal, noReveal], [], {}, "runner")?.eventId,
+    ).toBe(previousReveal.eventId);
+    expect(nextOpponentReveal([previousReveal, noReveal], [114], {}, "runner")).toBeNull();
   });
 });
 

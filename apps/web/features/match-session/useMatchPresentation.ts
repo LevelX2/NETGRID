@@ -43,9 +43,8 @@ import {
   exposeReviewFromLatestEvent,
   exposedBoardIceForReview,
   gypsyScheduleAnalyzerRevealFromPendingChoice,
-  hqAgendaRevealFromLatestEvent,
+  nextOpponentReveal,
   retainedArchivesRevealEvent,
-  retainedHqAgendaRevealEvent,
   retainedSecurityPurgeRevealEvent,
   securityPurgeRevealFromLatestEvent,
 } from "../actions/access-review-derivation";
@@ -88,6 +87,8 @@ export function useMatchPresentation({
     useState<PublicGameEvent[]>([]);
   const {
     dismissedAccessEventIds,
+    dismissedCardRevealIds,
+    dismissCardReveal,
     dismissedExposeReviewEventId,
     dismissedSuccessfulRunOutcomeEventId,
     dismissAccessEvent,
@@ -189,19 +190,19 @@ export function useMatchPresentation({
     latestAccessRevealEvent &&
     samePublicEvent(latestAccessRevealEvent, accessRevealEvent),
   );
-  const hqAgendaRevealEvent = payload
-    ? retainedHqAgendaRevealEvent(
-        payload.playerView.publicEvents,
-        dismissedAccessEventIds,
-      )
-    : null;
-  const hqAgendaReveal = payload
-    ? hqAgendaRevealFromLatestEvent(
-        hqAgendaRevealEvent ?? undefined,
-        catalogDetailsById,
-        payload.side,
-      )
-    : null;
+  const viewerSide = payload?.side;
+  const opponentReveal = useMemo(
+    () => activeMatchIsGame && !matchEnded && matchPublicEvents && viewerSide
+      ? nextOpponentReveal(
+          matchPublicEvents,
+          [...dismissedCardRevealIds, ...dismissedAccessEventIds],
+          catalogDetailsById,
+          viewerSide,
+        )
+      : null,
+    [activeMatchIsGame, matchEnded, matchPublicEvents, viewerSide,
+      dismissedCardRevealIds, dismissedAccessEventIds, catalogDetailsById],
+  );
   const archivesRevealEvent = payload
     ? retainedArchivesRevealEvent(
         payload.playerView.publicEvents,
@@ -271,7 +272,7 @@ export function useMatchPresentation({
     matchEnded && (runnerWonByAgendaPoints || concludingAgendaReveal?.status?.kind === "damage")
       ? concludingAgendaReveal
       : (gypsyReveal ??
-        hqAgendaReveal ??
+        opponentReveal ??
         archivesReveal ??
         securityPurgeReveal ??
         currentAccessReveal ??
@@ -304,6 +305,10 @@ export function useMatchPresentation({
   );
   const dismissAccessPresentation = useCallback(
     (identity: AccessPresentationIdentity) => {
+      if ("historyRevision" in identity && identity.eventId === opponentReveal?.eventId) {
+        dismissCardReveal(identity);
+        return;
+      }
       dismissAccessEvent(identity);
       if ("historyRevision" in identity) {
         setPendingAccessPresentationEvents((events) =>
@@ -312,7 +317,7 @@ export function useMatchPresentation({
         setDamageImpactQueue((queue) => dismissDamageImpact(queue, identity));
       }
     },
-    [dismissAccessEvent],
+    [dismissAccessEvent, dismissCardReveal, opponentReveal?.eventId],
   );
   const { accessDamageImpact, standaloneDamageImpact } = damagePresentation(
     currentDamageImpact,
@@ -363,6 +368,8 @@ export function useMatchPresentation({
       : null;
   const interactionPresentationBlocked =
     outermostIceReviewOpen ||
+    (showAccessReveal && (accessReveal?.kind === "hq_agenda_reveal" ||
+      accessReveal?.kind === "opponent_reveal")) ||
     interactionPresentationBlocksAi({
       damageOpen: Boolean(currentDamageImpact),
       accessOutcomeOpen: accessOutcomeAwaitingConfirmation,

@@ -273,6 +273,7 @@ async function showActionPanels(page: Page) {
           const [position, setPosition] = useState({kind:"default"});
           const save = next => setPosition(parseOverlayPositionPreference(serializeOverlayPositionPreference(next)));
           const [rows, setRows] = useState(2);
+          const [bot, setBot] = useState(false);
           // A preference reload can provide the same coordinates in a new object.
           const anchor = useFloatingActionAnchor({...position});
           const [handWidth, setHandWidth] = useState(0);
@@ -289,10 +290,13 @@ async function showActionPanels(page: Page) {
                 tooltipLabel={"Lege 1 Verschleißmarker auf dieses ICE. ".repeat(6) + "Wähle die Auflösung dieser Subroutine."} />
             )}
           </div></section>;
-          const header = <TurnDecisionHeader audience="human" view={{
+          const header = <TurnDecisionHeader audience="human" modeControl={controls} view={{
             side:"runner", phase:"runner_action_phase", activeSide:"runner",
             turnSerial:1, own:{clicks:4}, legalActions:[{type:"gain_credit",side:"runner"}]
           }} />;
+          const run = !rows && <RunTimelineOverlay inline modeControl={controls} turnStatusAudience="human"
+            botControl={bot && <button>Bot fortsetzen</button>}
+            view={{...view,legalActions:[],activeSide:"runner"}} legalActions={[]} runActions={[]} cardDetailsById={{}} />;
           return <IntlProvider locale="de" messages={messages} timeZone="UTC">
             <WindowHoldControls mode={hold} setMode={setHold}>
             <main className={sticky ? "app activeMatch" : "app activeMatch topbarStickyDisabled"}>
@@ -305,6 +309,7 @@ async function showActionPanels(page: Page) {
                   <button onClick={()=>setCollapsed(!collapsed)}>Chronik</button>
                   <button onClick={()=>setZones(!zones)}>Sonderzonen</button>
                   <button onClick={()=>setRows(0)}>Run</button>
+                  <button onClick={()=>setBot(!bot)}>Bot</button>
                   <button onClick={()=>setHandWidth(handWidth === 1100 ? 350 : 1100)}>Handbreite</button>
                   <button onClick={()=>setNotice(!notice)}>Hinweis</button>
                   <button onClick={()=>setSticky(!sticky)}>Kopfzeile</button>
@@ -314,15 +319,17 @@ async function showActionPanels(page: Page) {
               <GameScreen chronicleWidth={collapsed ? "off" : "wide"} rightRailCollapsed={collapsed}
                 inlineRun={mode==="docked"}
                 specialZones={zones && <div className="specialZoneStrip">Zone</div>}
-                runWindow={!rows && <RunTimelineOverlay inline turnStatusAudience="human" view={{...view,legalActions:[],activeSide:"runner"}} legalActions={[]} runActions={[]} cardDetailsById={{}} />}
+                runWindow={run}
                 actionStatus={rows && mode==="docked" ? header : null}
                 actions={rows && mode==="docked" ? actions : null}
-                desktopHand={<DesktopHand side="corp" count={1} limit={5} statusOnly={!handWidth} status={controls}>
+                desktopHand={<DesktopHand side="corp" count={1} limit={5} statusOnly={!handWidth} status={<span>Spieler</span>}>
                   <div style={{height:155,width:handWidth}} />
                 </DesktopHand>}>
                 <div style={{height:1700}} />
               </GameScreen>
-              {mode==="floating" && rows>0 && <FloatingActionPanelOverlay {...anchor} onPosition={save} onDock={()=>setMode("docked")}>{header}{actions}</FloatingActionPanelOverlay>}
+              {mode==="floating" && <FloatingActionPanelOverlay {...anchor} onPosition={save}>
+                {rows ? <>{header}{actions}</> : run}
+              </FloatingActionPanelOverlay>}
             </main>
             </WindowHoldControls>
           </IntlProvider>;
@@ -393,12 +400,82 @@ test("docked actions keep keyboard focus between the sticky status and player ba
   }
 });
 
+test("the hand follows the playing field and the floating run shares the action window", async ({
+  page,
+}) => {
+  await showActionPanels(page);
+  const button = (name: string) => page.getByRole("button", { name, exact: true });
+  const toggle = page.locator(".priorityHoldToggle + .actionPanelModeToggle");
+  const checkControls = async () => {
+    await expect(page.locator(".actionPanelModeToggle")).toHaveCount(1);
+    await expect(toggle).toBeInViewport({ ratio: 1 });
+    const hold = (await page.locator(".priorityHoldToggle").boundingBox())!;
+    const mode = (await toggle.boundingBox())!;
+    expect(mode.x).toBeGreaterThan(hold.x + hold.width);
+    expect(mode.y + mode.height / 2).toBeCloseTo(hold.y + hold.height / 2, 0);
+  };
+  const checkCenter = async () => {
+    await expect.poll(() => page.evaluate(() => {
+      const field = document.querySelector(".boardPanel")!.getBoundingClientRect();
+      const hand = document.querySelector(".desktopHandCards")!.getBoundingClientRect();
+      return Math.abs((hand.left + hand.right - field.left - field.right) / 2);
+    })).toBeLessThan(1);
+  };
+  await button("Handbreite").click();
+  await checkCenter();
+  await checkControls();
+  await toggle.click();
+  await checkCenter();
+  await checkControls();
+  await button("Chronik").click();
+  await checkCenter();
+  await button("Sonderzonen").click();
+  await checkCenter();
+  await button("Chronik").click();
+  await checkCenter();
+  await page.setViewportSize({ width: 2016, height: 1100 });
+  await button("Handbreite").click();
+  await checkCenter();
+  const panel = page.getByTestId("floating-legal-actions");
+  const handle = (await panel.locator(".actionPanelFloatingDragHandle").boundingBox())!;
+  const grabOffset = handle.x + 20 - (await panel.boundingBox())!.x;
+  await page.mouse.move(handle.x + 20, handle.y + 16);
+  await page.mouse.down();
+  await page.mouse.move(86, 700, { steps: 4 });
+  await page.mouse.up();
+  const corner = () => panel.evaluate((el) => {
+    const { left, bottom, width } = el.getBoundingClientRect();
+    return [left, bottom, width].map(Math.round);
+  });
+  const initial = await corner();
+  expect(initial[0]).toBe(Math.round(86 - grabOffset));
+  await button("Run").click();
+  const run = panel.getByTestId("run-timeline");
+  await expect(run).toBeVisible();
+  expect(await corner()).toEqual(initial);
+  await checkControls();
+  const before = (await run.boundingBox())!;
+  await button("Bot").click();
+  await expect(button("Bot fortsetzen")).toBeVisible();
+  expect((await run.boundingBox())!.y).toBeLessThan(before.y);
+  expect(await corner()).toEqual(initial);
+  await toggle.click();
+  await expect(page.locator(".actionDock .runTimeline")).toBeVisible();
+  await checkControls();
+  await toggle.click();
+  await expect(run).toBeVisible();
+  expect(await corner()).toEqual(initial);
+  await button("Weniger").click();
+  await expect(run).toHaveCount(0);
+  expect(await corner()).toEqual(initial);
+});
+
 test("floating actions keep the bottom left corner across content and viewport changes", async ({
   page,
 }) => {
   await showActionPanels(page);
   await expect(page.locator(".actionDock")).toHaveCSS("width", "300px");
-  await page.locator(".playerWindowControls > .actionPanelModeToggle").click();
+  await page.locator(".turnDecisionHeader > .actionPanelModeToggle").click();
   const panel = page.getByTestId("floating-legal-actions");
   await expect(panel).toHaveCSS("width", "300px");
   const label = panel.locator(".actionButtonLabel").filter({ hasText: "Verschleißmarker" });
@@ -478,8 +555,8 @@ test("floating actions keep the bottom left corner across content and viewport c
       ).toBe(true);
       // The expanded panel can cover the fixture controls.
       await button("Run").press("Enter");
-      await expect(panel).toHaveCount(0);
-      await button("Lang").click();
+      await expect(panel.getByTestId("run-timeline")).toBeVisible();
+      await button("Lang").press("Enter");
       await checkFullHeight();
       await page.setViewportSize({ width: 580, height: 390 });
       await expect(panel).toHaveCSS("width", "300px");
@@ -501,7 +578,7 @@ test("docked actions and runs grow upward, scroll locally and keep their tooltip
 }) => {
   await showActionPanels(page);
   const dock = page.locator(".actionDock");
-  const toggle = page.locator(".playerWindowControls > .actionPanelModeToggle");
+  const toggle = page.locator(".turnDecisionHeader > .actionPanelModeToggle");
   const button = (name: string) =>
     page.getByRole("button", { name, exact: true });
   const bottom = () => dock.evaluate((el) => el.getBoundingClientRect().bottom);
@@ -511,22 +588,19 @@ test("docked actions and runs grow upward, scroll locally and keep their tooltip
     );
     expect(end).toBeGreaterThan(400);
     for (const y of [0, 15, 400, end, 15, 0]) {
-      const position = await dock.evaluate(
-        async (el, { y, edge }) => {
-          window.scrollTo(0, y);
-          await new Promise(requestAnimationFrame);
+      await page.evaluate((top) => window.scrollTo(0, top), y);
+      await expect.poll(() =>
+        dock.evaluate((el, edge) => {
           const { top } = document.querySelector(edge)!.getBoundingClientRect();
           const gap = top - el.getBoundingClientRect().bottom;
           return { y: window.scrollY, gap: Math.round(gap) };
-        },
-        { y, edge },
-      );
-      expect(position).toEqual({ y, gap: 10 });
+        }, edge),
+      ).toEqual({ y, gap: 10 });
     }
   };
   await expect(
     page.locator(".handValues .actionPanelModeToggle"),
-  ).toBeVisible();
+  ).toHaveCount(0);
   await expect(toggle).toHaveText("");
   await expect(toggle).toHaveAccessibleName("Aktionsfenster schweben lassen");
   await toggle.hover();
@@ -809,8 +883,8 @@ test("portrait phone uses its own hand and decision bar without changing desktop
       await expect(page.locator(".playerBar .turnActionHeader")).toHaveCount(1);
       await expect(page.locator(".sidePanel .turnActionTools")).toHaveCount(0);
       await expect(
-        lower.locator(".playerWindowControls > .actionPanelModeToggle"),
-      ).toBeVisible();
+        lower.locator(".actionPanelModeToggle"),
+      ).toHaveCount(0);
       await expect(
         page.locator(".priorityHoldToggle[aria-pressed]"),
       ).toHaveCount(1);
@@ -819,10 +893,9 @@ test("portrait phone uses its own hand and decision bar without changing desktop
           ".actionDock .turnDecisionHeader .priorityHoldToggle[aria-pressed]",
         ),
       ).toBeVisible();
-      const modeButton = lower.locator(".actionPanelModeToggle");
-      expect(
-        (await modeButton.boundingBox())!.x - (await lower.boundingBox())!.x,
-      ).toBeLessThan(20);
+      await expect(
+        page.locator(".actionDock .priorityHoldToggle + .actionPanelModeToggle"),
+      ).toBeVisible();
       await expect(upper.getByTestId("match-clock")).toHaveCount(0);
       const center = await upper.evaluate((bar) => {
         const items = Array.from(

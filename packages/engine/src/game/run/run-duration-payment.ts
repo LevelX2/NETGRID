@@ -219,6 +219,25 @@ export function breakerRequiresStealthCredits(
   );
 }
 
+type BreakerReserve = ReturnType<typeof restrictedHostedCreditSourceForDefinition>;
+
+function refreshPriority(source: BreakerReserve): number {
+  if (source?.refresh?.timing === "run_start") return 2;
+  // Legacy recurring credits have no restricted source profile.
+  return !source || source.refresh ? 1 : 0;
+}
+
+// Preserve wider uses for later ICE or traces within the same refresh tier.
+function breakerSpecificity(source: BreakerReserve): number {
+  if (!source) return 0;
+  if (source.usableFor.length > 1) return -1;
+  if (source.requireSelfBreakerForIcebreakerUse) return 4;
+  if (source.requireHostedBreakerForIcebreakerUse) return 3;
+  if (source.usableFor.includes("using_killer_during_run")) return 2;
+  if (source.usableFor.includes("using_icebreaker_during_run_non_noisy")) return 1;
+  return 0;
+}
+
 export function runnerRunRecurringCreditSourceIds(
   host: RunDurationPaymentHost,
   breakerId?: CardInstanceId,
@@ -269,18 +288,11 @@ export function runnerRunRecurringCreditSourceIds(
             ))),
     )
     .sort((left, right) => {
-      const priority = (cardId: CardInstanceId) => {
-        const source = restrictedHostedCreditSourceForDefinition(
-          definitionFor(state, cardId),
-        );
-        if (source?.refresh?.timing === "run_start") return 2;
-        return Number(
-          hostedPaymentCounterTypeForSource(state, cardId) ===
-            "recurring_credit" || Boolean(source?.refresh),
-        );
-      };
+      const a = restrictedHostedCreditSourceForDefinition(definitionFor(state, left));
+      const b = restrictedHostedCreditSourceForDefinition(definitionFor(state, right));
       return (
-        priority(right) - priority(left) ||
+        refreshPriority(b) - refreshPriority(a) ||
+        breakerSpecificity(b) - breakerSpecificity(a) ||
         (left < right ? -1 : left > right ? 1 : 0)
       );
     });

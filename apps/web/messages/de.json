@@ -579,6 +579,8 @@
       "floatingActions": "Verschiebbares Aktionsfenster",
       "aiDebug": "Bot-Entscheidungen im Spiel",
       "aiDetails": "Bot-Analyse von Karten und Decks",
+      "highlightInstallations": "Neue Installationen hervorheben",
+      "installHighlightDuration": "Dauer der Markierung",
       "highlightExposed": "Aufgedeckte Karten hervorheben",
       "highlightPlayableHandCards": "Spielbare Handkarten hervorheben",
       "optionHelp": {
@@ -588,6 +590,7 @@
         "autoEndTurn": "Dein Zug endet, wenn Dir nur noch diese Aktion bleibt.",
         "autoDiscard": "Du wählst die Karten. Sobald die Anzahl stimmt, wird der Abwurf bestätigt.",
         "aiDetails": "Zeigt Kartenmerkmale im Katalog und das Bot-Profil im Deck-Editor.",
+        "highlightInstallations": "Ein Leuchtrahmen um neu installierte Karten in Datenforts und im Rig verblasst mit der Zeit.",
         "highlightExposed": "Die Markierung bleibt auch nach dem Run oder Zug kurz sichtbar.",
         "aiDebug": "Öffnet ein zusätzliches Fenster für die Zugplanung des Bots."
       },
@@ -2955,6 +2958,7 @@
       },
       "archivesRevealed": "Archivkarten aufgedeckt",
       "sourceDescription": {
+        "shown_cards": "{actor, select, runner {Der Runner hat} other {Die Korp hat}} dir {count, plural, one {eine Karte} other {# Karten}} vorgezeigt.",
         "hq_agendas": "{actor, select, you {Du hast} runner {Der Runner hat} other {Die Korp hat}} {count, plural, one {eine Agenda} other {# Agenden}} aus HQ durch {source} vorgezeigt.",
         "rd_cards": "{actor, select, you {Du hast} runner {Der Runner hat} other {Die Korp hat}} {count, plural, one {die oberste F&E-Karte} other {die obersten # F&E-Karten}} durch {source} aufgedeckt.",
         "gypsy_rd": "{actor, select, you {Du deckst} runner {Der Runner deckt} other {Die Korp deckt}} F&E mit {source} {count, plural, =0 {Karte für Karte} other {weiter}} auf."
@@ -2967,6 +2971,7 @@
         "stolen": "{actor, select, you {Du hast} runner {Der Runner hat} other {Die Korp hat}} die Agenda {card} erbeutet."
       },
       "confirmAgenda": "Agenda bestätigen",
+      "cardsShown": "{count, plural, one {Karte vorgezeigt} other {Karten vorgezeigt}}",
       "hqAgendasRevealed": "HQ-Agenden vorgezeigt",
       "accessTo": "Zugriff auf {server}",
       "archives": "Archiv",

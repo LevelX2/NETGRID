@@ -16,6 +16,7 @@ type EventDismissal = PublicEventIdentity;
 
 type PresentationDismissals = {
   access: AccessPresentationIdentity[];
+  cardReveals?: EventDismissal[];
   expose: EventDismissal | null;
   successfulRun: EventDismissal | null;
 };
@@ -90,6 +91,21 @@ export class MatchPresentationDismissals {
     });
   }
 
+  // A long run can evict ordinary accesses from the 30-entry queue.
+  // Reveals stay confirmed for their exact event throughout the match.
+  dismissCardReveal(identity: PublicEventIdentity): void {
+    const dismissal = publicEventIdentity(identity);
+    if (!isEventDismissal(dismissal))
+      throw new Error("match_presentation_dismissal_reveal_identity_invalid");
+    this.save({
+      ...this.state,
+      cardReveals: [
+        ...(this.state.cardReveals ?? []).filter(item => item.eventId !== dismissal.eventId),
+        dismissal,
+      ],
+    });
+  }
+
   dismissExpose(eventId: MatchEventId, events: PublicGameEvent[]): void {
     this.save({ ...this.state, expose: eventDismissal(eventId, events) });
   }
@@ -130,6 +146,9 @@ export function presentationDismissalsForEvents(
   const isCurrent = (identity: AccessPresentationIdentity) =>
     presentationIdentityIsCurrent(identity, events);
   return {
+    dismissedCardRevealIds: (state.cardReveals ?? [])
+      .filter(isCurrent)
+      .map((item) => item.eventId),
     dismissedAccessEventIds: state.access
       .filter(isCurrent)
       .map((item) => item.eventId),
@@ -200,6 +219,8 @@ function isPresentationDismissals(
     Array.isArray(value.access) &&
     value.access.length <= 30 &&
     value.access.every(isAccessDismissal) &&
+    (!("cardReveals" in value) ||
+      (Array.isArray(value.cardReveals) && value.cardReveals.every(isEventDismissal))) &&
     "expose" in value &&
     (value.expose === null || isEventDismissal(value.expose)) &&
     "successfulRun" in value &&

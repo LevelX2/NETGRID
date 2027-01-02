@@ -6,6 +6,7 @@
 .runnerGripHeapLayout > .runnerGripZone {
   order: 1;
 }
+.actionPanelFloatingBody > .runTimelineOverlay,
 .actionDock > .runTimelineOverlay,
 .phoneDecision > .runTimelineOverlay {
   position: static;
@@ -14,6 +15,7 @@
   max-width: 100%;
   pointer-events: auto;
 }
+.actionPanelFloatingBody .runTimeline.overlay,
 .sidePanel .runTimeline.overlay,
 .phoneDecision .runTimeline.overlay {
   max-height: none;
@@ -21,6 +23,7 @@
   box-shadow: none;
   overflow: visible;
 }
+.actionPanelFloatingBody .runTimelineDragHandle,
 .sidePanel .runTimelineDragHandle,
 .phoneDecision .runTimelineDragHandle {
   cursor: default;
@@ -35,7 +38,9 @@
 .desktopHandPanel[data-details] > .desktopHandCards {
   justify-self: center;
   width: fit-content;
-  max-width: calc(100% - 24px);
+  position: relative;
+  left: var(--hand-offset);
+  max-width: var(--hand-width-limit);
 }
 .handCountOnly {
   display: contents;
@@ -317,30 +322,6 @@
   background: var(--section-bg);
   border: 1px solid var(--line);
   border-radius: 6px;
-}
-.playerWindowControls {
-  display: inline-flex;
-  flex: none;
-  gap: 5px;
-}
-.handValues:has(> .playerWindowControls) {
-  position: relative;
-  padding-inline-start: 52px;
-  min-height: 40px;
-}
-.handValues > .playerWindowControls {
-  position: absolute;
-  inset-inline-start: 14px;
-  top: 50%;
-  transform: translateY(-50%);
-}
-@media (min-width: 1181px) {
-  .handValues:has(> .playerWindowControls):has(.desktopHandCount) {
-    padding-inline-end: 52px;
-  }
-}
-.sideStatusPanel .playerWindowControls {
-  --turn-action-header-accent: var(--side-status-accent);
 }
 @media (max-width: 960px) {
   .playerBar {

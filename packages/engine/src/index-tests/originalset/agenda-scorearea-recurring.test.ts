@@ -1993,6 +1993,49 @@ describe("Originalset Spotcheck 2026-05-15 Agenda/Run/Recurring Nachtest", () =>
     const replay=replayEvents(initial,state.eventLog.slice(initial.eventLog.length));expect(replay.ok).toBe(true);if(replay.ok)expect(hashState(replay.state)).toBe(hashState(state));
   });
 
+  it.each(["pump_breaker", "break_subroutine"] as const)(
+    "spends Corolla before Vewy Vewy Quiet for Loony Goon on %s and replays the debit",
+    (type) => {
+      const sentry = type === "pump_breaker" ? 601 : 435;
+      const state = toRunnerTurn(createGameAfterSetup({
+        seed: "killer-before-stealth",
+        baseline: CURRENT_RULES_BASELINE,
+        runnerDeck: {
+          ...MECHANIC_SMOKE_DECKS.globalModifiers.runner,
+          cards: [
+            ...[283, 336, 252].map(id => ({ id, quantity: 1 })),
+            ...MECHANIC_SMOKE_DECKS.globalModifiers.runner.cards,
+          ],
+        },
+        corpDeck: {
+          ...MECHANIC_SMOKE_DECKS.globalModifiers.corp,
+          cards: [{ id: sentry, quantity: 1 }, ...MECHANIC_SMOKE_DECKS.globalModifiers.corp.cards],
+        },
+      }));
+      state.corp.credits = 10;
+      state.runner.credits = 0;
+      const quiet = installRunnerProgramForTest(state, 283);
+      const chip = installRunnerHardwareForTest(state, 336);
+      const killer = installRunnerProgramForTest(state, 252);
+      setCardCounterForTest(state, quiet, "bit", 2);
+      setCardCounterForTest(state, chip, "bit", 1);
+      putCorpIceOnServer(state, "rd", sentry);
+      const encounter = encounterIce(state, "rd", sentry);
+      const paid = apply(encounter, "runner", a => a.type === type && a.source === killer);
+      expect(cardCounterAmount(paid, chip, "bit")).toBe(0);
+      expect(cardCounterAmount(paid, quiet, "bit")).toBe(2);
+      for (const side of ["runner", "corp"] as const)
+        expect(getPlayerView(paid, side).publicEvents.at(-1)!.publicPayload).toMatchObject({
+          breakerCreditSourceDefinitionIds: "336",
+          breakerCreditSourceAmounts: "1",
+          breakerPoolCreditsPaid: 0,
+        });
+      const replay = replayEvents(state, paid.eventLog.slice(state.eventLog.length));
+      expect(replay.ok).toBe(true);
+      expect(hashState(replay.state)).toBe(hashState(paid));
+    },
+  );
+
   it("loads Corolla Speed Chip with one restricted Killer recurring credit and refreshes it", () => {
     let state = toRunnerTurn(
       createGameAfterSetup({

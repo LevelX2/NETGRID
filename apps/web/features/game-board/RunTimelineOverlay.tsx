@@ -98,6 +98,7 @@ export function RunTimelineOverlay({
   portal = true,
   turnStatusAudience,
   botControl,
+  modeControl,
   view,
   legalActions,
   runActions,
@@ -113,6 +114,7 @@ export function RunTimelineOverlay({
   portal?: boolean;
   turnStatusAudience?: TurnDecisionAudience | undefined;
   botControl?: ReactNode;
+  modeControl?: ReactNode;
   view: PlayerView;
   legalActions: LegalAction[];
   runActions: LegalAction[];
@@ -301,6 +303,7 @@ export function RunTimelineOverlay({
           {!turnStatusAudience && <Route size={18} />}
           {!inline && <Move size={15} aria-hidden="true" />}
           <RunTimelineHeading
+            modeControl={modeControl}
             view={view}
             turnStatusAudience={turnStatusAudience}
             serverLabel={localizedServerDisplayLabel(

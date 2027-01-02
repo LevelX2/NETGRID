@@ -1,6 +1,6 @@
 "use client";
 
-import { Move, PanelTopClose, Zap } from "lucide-react";
+import { Move, Zap } from "lucide-react";
 import { useLayoutEffect, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 import type {
@@ -49,7 +49,7 @@ function samePosition(a: OverlayPositionPreference, b: OverlayPositionPreference
   return a.anchor === b.anchor && a.xPercent === b.xPercent && a.yPercent === b.yPercent;
 }
 
-// Keep the first visible corner across temporary panel unmounts (e.g. runs).
+// Keep the first visible corner across temporary panel unmounts.
 // Only an explicit drag changes the stored preference.
 export function useFloatingActionAnchor(source: OverlayPositionPreference) {
   const [initial, setInitial] = useState<{
@@ -67,13 +67,11 @@ export function FloatingActionPanelOverlay({
   position,
   onInitialPosition,
   onPosition,
-  onDock,
   children,
 }: {
   position: OverlayPositionPreference;
   onInitialPosition(position: OverlayPositionPreference): void;
   onPosition(position: OverlayPositionPreference): void;
-  onDock(): void;
   children: ReactNode;
 }) {
   const t = useTranslations("Actions.controls");
@@ -165,16 +163,6 @@ export function FloatingActionPanelOverlay({
           </div>
           <div className="actionPanelFloatingControls">
             <Move size={14} aria-hidden="true" />
-            <button
-              className="button iconOnly"
-              type="button"
-              onPointerDown={(event) => event.stopPropagation()}
-              onClick={onDock}
-              aria-label={t("dock")}
-              title={t("dock")}
-            >
-              <PanelTopClose size={14} />
-            </button>
           </div>
         </div>
         <div
