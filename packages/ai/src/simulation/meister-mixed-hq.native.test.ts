@@ -341,7 +341,7 @@ it.each(["early", "late"] as const)(
 );
 
 it.each([false, true])(
-  "preserves both income clicks against a generic HQ search (reverse %s)",
+  "funds the same defense with an extra credit against a generic HQ search (reverse %s)",
   (reverse) => {
     const start = mixedHand("early");
     start.corp.credits = 6;
@@ -360,26 +360,32 @@ it.each([false, true])(
       measuredSearch: "hq",
       iceSearch: {
         index: c.reference,
-        terms: { free: 0 },
-        estimate: { preservesReserve: false, affordable: 0 },
+        estimate: { preservesReserve: true, affordable: 0, chance: 0 },
       },
-      tieBreak: { method: "funded_search_anchor", selected: c.selected },
     });
-    expect(s.legal.find((a) => a.id === s.choice)).toMatchObject({
-      type: "install_card",
-      target: "r1",
-    });
+    // The private turn forecast can now resolve the mandatory discard.
+    // Taking all three credits preserves the same rez and one more credit.
+    expect(s.legal.find((a) => a.id === s.choice)?.type).toBe("gain_credit");
     const result = c.options[c.selected]!.outlook!;
     expect(result.steps.map((step) => step.type)).toEqual([
-      "install_card",
+      "gain_credit",
       "gain_credit",
       "gain_credit",
     ]);
     expect(result.after.attack?.rez).toBe(8);
+    const rows = c.competition!.rows!;
+    const winner = rows.find((r) => r.index === c.selected)!;
+    const remote = rows.filter((r) => {
+      const action = s.legal.find((a) => a.id === c.bindings[r.index]!.action);
+      return action?.target === "r1" && r.demand?.free === 0;
+    });
+    expect(remote.length).toBeGreaterThan(0);
+    expect(winner.demand?.free).toBe(1);
+    expect(winner.total - Math.max(...remote.map((r) => r.total))).toBe(1);
     let end = state;
     for (let i = 0; i < 2; i++)
       end = play(end, read(end, "corp", "gain_credit"));
-    expect(end.corp.credits).toBe(8);
+    expect(end.corp.credits).toBe(9);
     verifyReplay(start, end);
   },
 );

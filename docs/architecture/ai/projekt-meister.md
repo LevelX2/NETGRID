@@ -6209,9 +6209,13 @@ Replay und StateHash stimmen für die nachgestellten Schritte.
 Die [unabhängigen Teststellungen](../../../packages/ai/src/simulation/meister-score-after-income.native.test.ts)
 prüfen den Preis des erreichten Endes, die gebundene Karte, den Ort,
 beide Angebotsreihenfolgen, die freie Ausführung und Oldboys bisherige
-Auswahl. Mit den angrenzenden Prüfungen bestanden 116 gezielte Tests.
-Die Typprüfung der fünf betroffenen Dateien und ihrer Abhängigkeiten
-sowie `check:ai` bestanden ebenfalls.
+Auswahl. Beim Vergleich aller Einbauorte kann Maestro auch zuerst
+einbauen und dann den fehlenden Credit nehmen. Bei der späteren Hand
+konkurriert der sichere Punkt mit der allgemeinen Suche nach ICE für
+F&E. Der [Vergleich](corp-plan-contracts.md#freie-pläne-gemeinsam-bewerten)
+erhält bei gleichwertigen Abschlüssen den Einstieg mit Grundgeld.
+Die Gegenproben mit weniger Klicks, höherem Markerbedarf und Pfändung
+belegen die Grenzen dieser Folge.
 
 **Kontrolle an [neun Stellungen mit drei Klicks](#vergleich-nach-zehn-einzelabnahmen)
 aus Manhunt.** Bei 88, 94, 100, 107, 113, 119 und 126 galt weiterhin
@@ -7044,13 +7048,18 @@ KI-Eingaben enthalten keine interaktive Vorschau des ganzen Zuges.
 Die Einzelprüfungen bilden daher keinen neuen gemeinsamen Spielverlauf.
 
 Die [eigenständige Kontrollstellung](../../../packages/ai/src/simulation/meister-capacity.native.test.ts)
-prüft den ganzen H-Planer ab acht und neun Credits. Er baut den
-Konzernputsch jeweils bis zum letzten Klick hinter der Feuerwall ein.
-Passt der Runner zweimal, entwickelt H erst dreimal und dann zweimal
-und wertet. In der Gegenprobe mit zehn Credits und direktem Angriff
-auf das Fort aktiviert H die Feuerwall für fünf Credits. Fehlt am letzten
-Klick die gemeinsame Reserve oder würde der Diebstahl das Spiel sofort
-entscheiden, unterbleibt der Einbau.
+trennt den Modulvorschlag von der freien Wahl. Ab acht und neun Credits
+führt der Modulvorschlag zum Einbau des Konzernputsches hinter der
+Feuerwall. Passt der Runner zweimal, bezahlt Maestro danach in freier
+Wahl fünf Entwicklungen und wertet. Bei direktem Angriff nach dem
+vorgegebenen Einbau aktiviert Maestro die Feuerwall für fünf Credits.
+
+Bei zehn Credits am letzten Klick vergleicht Maestro zusätzlich das
+Halten in HQ einschließlich des Pflichtabwurfs. Mit sichtbarem Brecher
+sind im Fort zwei Punkte zugänglich, beim Halten keine. Maestro nimmt
+Grundgeld. Das gilt auch bei umgekehrter Angebotsreihenfolge. Fehlt
+die gemeinsame Reserve oder würde der Diebstahl das Spiel sofort
+entscheiden, unterbleibt der Einbau ebenfalls.
 Die [Fortwahl und die Aktivierung](corp-plan-contracts.md#offene-forts-und-späte-aktivierung)
 bleiben getrennte Entscheidungen. Ob diese Entscheidungen die
 Gewinnquote verbessern, bleibt offen.

@@ -338,16 +338,45 @@ it.each([
     const basic = cover.endings!.find(
       (e) => e.path.slice(1).join() === "gain_credit,gain_credit",
     )!;
+    if (extra === 582) {
+      const ids = cover.endings!.map((e) => e.path.join(","));
+      expect(ids).toContain("install_card,play_operation,gain_credit");
+      expect(ids).toContain("install_card,gain_credit,play_operation");
+      expect(cover.total).toBe(operation.total);
+      expect(move(c.selected)).toMatchObject({
+        type: "play_operation",
+        definition: 493,
+      });
+      const built = play(
+        opening,
+        getLegalActions(opening, "corp").find(
+          (a) => a.actionId === move(cover.index).id,
+        )!,
+      );
+      const { summary } = diagnose(built, "Maestro");
+      const choice = summary.probe.search!.strategicChoice!;
+      const priced = validateCompetitionPriceReceipt(choice).rows!;
+      const cash = priced.find(
+        (r) =>
+          choice.options[r.index]!.outlook!.steps[0]!.type === "gain_credit",
+      )!;
+      const baseline = cash.endings!.find(
+        (e) => e.path.join() === "gain_credit,gain_credit",
+      )!;
+      const paid = cash.endings!.find(
+        (e) => e.path.join() === "gain_credit,play_operation",
+      )!;
+      expect(baseline.demand).toMatchObject({ target: 5, free: 4, price: 3 });
+      expect(baseline.total - paid.total).toBeCloseTo(-1.05);
+      verifyReplay(opening, step.state);
+      return;
+    }
     expect(basic.demand).toMatchObject({ target: 5, free: 4, price: 3 });
     expect(cover.total).toBe(Math.max(basic.total, operation.total));
-    expect(move(c.selected)).toMatchObject(
-      extra === 405
-        ? { type: "install_card", definition: 450, target: "hq" }
-        : { type: "play_operation", definition: 493 },
-    );
-    expect(basic.total - operation.total).toBeCloseTo(
-      extra === 405 ? 0.25 : -1.05,
-    );
+    expect(move(c.selected)).toMatchObject({
+      type: "install_card", definition: 450, target: "hq",
+    });
+    expect(basic.total - operation.total).toBeCloseTo(0.25);
     verifyReplay(opening, step.state);
   },
 );
@@ -504,13 +533,53 @@ it.each([
     const { summary } = diagnose(opening, "Maestro");
     const c = summary.probe.search!.strategicChoice!;
     const obs = summary.observation!;
-    const ice = opening.corp.hq.find((id) => opening.cardInstances[id]!.definitionId === 450)!;
+    const ice = opening.corp.hq.find(
+      (id) => opening.cardInstances[id]!.definitionId === 450,
+    )!;
     const offers = getLegalActions(opening, "corp");
-    const iceOffer = offers.find((a) => a.type === "install_card" && a.source === ice &&
-      a.payload?.serverId === (remote ? "r1" : "new_remote"))!;
+    const iceOffer = offers.find(
+      (a) =>
+        a.type === "install_card" &&
+        a.source === ice &&
+        a.payload?.serverId === (remote ? "r1" : "new_remote"),
+    )!;
     const isBuiltIceTrial = (p: (typeof obs.previews)[number]) =>
       !!p.fortComparison && c.bindings[p.option]?.action === iceOffer.actionId;
     const trials = obs.previews.filter(isBuiltIceTrial);
+    if (!remote) {
+      // The new fort now has a directly measured exposed installation.
+      // It is distinct from a contested project in an existing fort.
+      expect(trials).toHaveLength(0);
+      const measured = obs.previews.filter(
+        (p) =>
+          c.bindings[p.option]?.action === iceOffer.actionId &&
+          p.stop === "turn_complete" &&
+          p.followUps[0]?.server === "r1",
+      );
+      expect(measured).toHaveLength(1);
+      const built = play(opening, iceOffer);
+      const agenda = opening.corp.hq.find(
+        (id) => opening.cardInstances[id]!.definitionId === 424,
+      )!;
+      expect(
+        measured[0]!.followUps.map(({ source, server }) => ({
+          source,
+          server,
+        })),
+      ).toEqual([{ source: agenda, server: "r1" }]);
+      const install = getLegalActions(built, "corp").find(
+        (a) =>
+          a.type === "install_card" &&
+          a.source === agenda &&
+          a.payload?.serverId === "r1",
+      )!;
+      const placed = play(built, install);
+      expect(placed.corp.servers.find((s) => s.id === "r1")!.root).toContain(
+        agenda,
+      );
+      verifyReplay(opening, placed);
+      return;
+    }
     expect(trials).toHaveLength(1);
     const path = trials[0]!;
     const b = c.bindings[path.option]!;
@@ -523,7 +592,9 @@ it.each([
     const agenda = opening.corp.hq.find(
       (id) => opening.cardInstances[id]!.definitionId === 424,
     )!;
-    expect(path.followUps.map(({ source, server }) => ({ source, server }))).toEqual([{ source: agenda, server: site.id }]);
+    expect(
+      path.followUps.map(({ source, server }) => ({ source, server })),
+    ).toEqual([{ source: agenda, server: site.id }]);
     expect(path).toMatchObject({ stop: reason, value: null, preferred: false });
     expect(path.fortComparison!.schedule).toMatchObject({
       kind: "second",
