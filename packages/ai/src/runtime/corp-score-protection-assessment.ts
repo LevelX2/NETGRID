@@ -187,6 +187,8 @@ export type CorpScoreProtectionIceInput = Readonly<{
 }>;
 
 export type CorpScoreProtectionAssessmentInput = Readonly<{
+  /** Agenda exposure only. Never certifies an actual breach or a trace bid. */
+  traceAccessUpperBound?: true;
   serverIce: readonly CorpScoreProtectionIceInput[];
   serverRoot?: readonly VisibleCard[];
   runnerRig: readonly VisibleCard[];
@@ -703,6 +705,7 @@ export function assessCorpScoreProtection(
     const readResult = readSupportedIce(
       card,
       activeIce.length === 1 ? input.corpEncounterCredits : undefined,
+      input.traceAccessUpperBound,
     );
     if (readResult.knowledge === "unknown") {
       return unknownAssessment(
@@ -1081,8 +1084,15 @@ function chargeAccess(
   initial: MutableRunnerRunPathCreditBudget,
   runOnly: number,
 ): CorpAccessPayment {
+  // Matching attacks in sibling combinations share a pool snapshot.
+  // Never reuse the same cash quote after any breaker pool has changed.
+  const paid = new WeakMap<typeof initial, Map<number, typeof initial>>();
   return (cash, previous) => {
-    const budget = cloneRunnerRunPathCreditBudget(previous ?? initial);
+    const source = previous ?? initial;
+    const entries = paid.get(source);
+    const known = entries?.get(cash);
+    if (known) return known;
+    const budget = cloneRunnerRunPathCreditBudget(source);
     budget.credits = cash + runOnly;
     budget.traceEligibleCredits = cash;
     for (const payment of payments) {
@@ -1091,6 +1101,8 @@ function chargeAccess(
         spendBreakerCreditsAndApplySideEffects(budget, payment);
       } else if (!payEncounterCharge(budget, payment)) return;
     }
+    if (entries) entries.set(cash, budget);
+    else paid.set(source, new Map([[cash, budget]]));
     return budget;
   };
 }
@@ -1098,6 +1110,7 @@ function chargeAccess(
 function readSupportedIce(
   card: CorpScoreProtectionIceInput,
   corpEncounterCredits?: number,
+  traceAccessUpperBound?: true,
 ): IceReadResult {
   if (!card.known || !card.definitionId || !validIdentifier(card.instanceId)) {
     return { knowledge: "unknown", reason: "unknown_rezzed_ice" };
@@ -1262,6 +1275,13 @@ function readSupportedIce(
       (subroutine) =>
         subroutine !== paidStop &&
         !isAccessStop(subroutine) &&
+        // A successful trace ends this run and only restricts future runs.
+        // For the Runner's upper bound allow the failed trace with no bid.
+        // Other effects and any actual encounter still require exact quotes.
+        !(traceAccessUpperBound && subroutine.type === "initiate_trace" &&
+          subroutine.traceSuccessEffect?.type === "end_run_and_run_lock" &&
+          nonNegativeSafeInteger(subroutine.traceLimit) &&
+          positiveSafeInteger(subroutine.traceSuccessEffect.amount)) &&
         !supportedSubroutine(subroutine),
     ) ||
     // Empty maintained/dynamic Engine packets contain no current ETR.

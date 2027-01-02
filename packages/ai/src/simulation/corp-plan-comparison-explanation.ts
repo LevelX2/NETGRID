@@ -496,6 +496,7 @@ export function validateCompetitionPriceReceipt(c: Receipt) {
             (row.scoreTrade && (row.schedule?.kind !== (row.scoreTrade.kind === "same_date" ? "next" : "second") ||
               row.scoreTrade.correction > 0 ||
               !Object.entries(row.scoreTrade).every(([key, n]) => key === "kind" || Number.isFinite(n)))) ||
+            row.components.pressure !== row.pressure?.value ||
             row.components.fort !== fortContribution(row.fort) ||
             row.components.readiness !== row.readiness?.value ||
             row.components.handTempo !== row.handTempo?.value ||

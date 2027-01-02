@@ -145,6 +145,26 @@ export function linearExposurePrice(pointsNeededByRunner: number) {
   return pointsNeededByRunner <= 2 ? 22 : ordinaryPointRisk;
 }
 
+// Price one protected scoring opportunity, in the same units as exposure.
+// A transfer from HQ ties up the installation click and requires the card
+// to survive the intervening access. No value for an unproved deadline.
+export function protectedTransferValue(
+  points: number,
+  runnerNeeds: number,
+  hqAccess: number,
+  laterAccess: number,
+  effort: number,
+) {
+  const avoided = linearExposurePrice(runnerNeeds) * points *
+    (1 - hqAccess) * (1 - laterAccess);
+  // Two Corp turns until scoring. Never pay more for waiting than the
+  // same protected project already installed with a turn left to score.
+  const next = ordinary("next", points);
+  const clicks = linearResources(0, effort, 0).clicks;
+  return Math.max(0, Math.min(next.timing + next.potential,
+    avoided / 2) - clicks);
+}
+
 export function linearPositionValue(
   b: LinearBoard,
   target: number,
@@ -399,6 +419,7 @@ export function priceHeldAgenda(
     balance: number;
     gainDebt?: number;
     operations?: readonly ScoreOperation[];
+    runnerNeeds?: number;
   },
   discount: number,
   budget: "reserved" | "future_clicks",
@@ -481,20 +502,26 @@ export function priceHeldAgenda(
     };
   const bonus = ordinary(window, points);
   const installCost = linearResources(0, install, 0).clicks;
+  const protectedValue = site?.status === "protected" &&
+    window === "second" && facts.runnerNeeds !== undefined
+    ? protectedTransferValue(points, facts.runnerNeeds, access, 0, required)
+    : 0;
   const priced = priceDevelopment(
     window,
     { ...bonus, timing: bonus.timing - installCost },
     access,
     discount,
   );
+  const improvement = Math.max(0, protectedValue - priced.development.credited);
   return {
     timing: priced.timing,
-    potential: priced.potential,
+    potential: priced.potential + improvement,
     hold: {
       ...receipt,
       base: bonus.timing + bonus.potential,
       installCost,
-      credited: priced.development.credited,
+      ...(protectedValue ? { protectedValue } : {}),
+      credited: priced.development.credited + improvement,
     },
   };
 }

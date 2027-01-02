@@ -1,5 +1,36 @@
 import { expect, it } from "vitest";
-import { fortTiming, missingReserve, priceFort } from "./corp-fort-value";
+import { fortTiming, missingReserve, priceFort, fortChange, fortUseValue } from "./corp-fort-value";
+import { protectedTransferValue } from "./corp-linear-comparison";
+import { recordRunPair, runEconomy } from "../corp/defense/agenda-run-economy";
+import { sustainedPressure } from "./corp-run-economy-review";
+
+it("prices only one funded transfer and retires it when the site is consumed", () => {
+  const full = protectedTransferValue(3, 5, 0, 0, 5);
+  expect(full).toBe(39 / 2 - 15);
+  expect(protectedTransferValue(3, 5, 1, 0, 5)).toBe(0);
+  expect(protectedTransferValue(3, 5, 0, 1, 5)).toBe(0);
+  expect(protectedTransferValue(3, 5, 0, 0.1, 5)).toBeLessThan(full);
+  const slot = fortUseValue(1, 10, 5, true, full);
+  expect(slot.value).toBe(full);
+  expect(fortChange(slot, slot, 0).total).toBe(0);
+});
+
+it.each(["hq", "rd", "r1"])("prices two payments at %s only once against the unchanged credit route", target => {
+  const before = runEconomy(5, 4);
+  const after = runEconomy(5, 4);
+  for (const [record, cost] of [[before, 0], [after, 1]] as const) {
+    record.result.repeated = [];
+    recordRunPair(record.result.repeated, target, 5, cost);
+  }
+  expect(sustainedPressure(before.result, after.result, 0)).toMatchObject({
+    pair: { target, first: 1, second: 1 }, value: 2,
+  });
+  expect(sustainedPressure(before.result, after.result, 1)).toBeUndefined();
+  expect(sustainedPressure(after.result, after.result, 0)).toBeUndefined();
+  after.result.uncertain = true;
+  expect(sustainedPressure(before.result, after.result, 0)).toBeUndefined();
+});
+
 
 it("charges only the joint event of another target and no matching replacement", () => {
   // Four cards. A, A, ICE and an operation have twelve ordered pairs.

@@ -25,7 +25,8 @@ import { createCorpStrategyRecorder } from "./corp-strategy-recorder";
 import { preparePlanCompetition } from "./corp-plan-competition";
 import { requireCorpDomain } from "./corp-ice-competition";
 import { rankCorpPlans } from "./corp-plan-ranking";
-import { play, verifyReplay } from "./corp-fort.test-support";
+import { diagnose } from "./meister-money-clicks.test-support";
+import { play, read, verifyReplay } from "./corp-fort.test-support";
 
 function position(
   credits: number,
@@ -186,6 +187,30 @@ function observe(
 
 // The setup ends with a real score. The simulation decides afresh
 // with an empty root, the original ICE and a different agenda in HQ.
+it("converts a protected fort after the opening and finishes the funded agenda", () => {
+  const { s, snapshot } = position(12, [405], true, 1, true, { broken: false });
+  let state = s;
+  const agenda = s.corp.hq.find(id => s.cardInstances[id]!.definitionId === 405)!;
+  const steps = [];
+  for (let i = 0; i < 12 && !state.corp.scoreArea.includes(agenda); i++) {
+    if (!state.corp.clicks && !getLegalActions(state, "corp").some(a => a.type === "score_agenda")) {
+      state = play(state, read(state, "corp", "end_turn"));
+      state = play(state, read(state, "runner", "end_turn"));
+      state = play(state, read(state, "corp", "mandatory_draw"));
+    }
+    const result = diagnose(state, "Maestro", snapshot, true, i > 0);
+    const chosen = result.summary.legal.find(a => a.id === result.summary.choice)!;
+    steps.push([chosen.type, chosen.mode, chosen.target]);
+    state = result.state;
+  }
+  expect(steps.slice(0, 2)).toEqual([
+    ["install_card", "ice", "new_remote"],
+    ["install_card", "root", "r1"],
+  ]);
+  expect(state.corp.scoreArea).toContain(agenda);
+  verifyReplay(s, state);
+});
+
 function afterFirst(
   credits: number,
   clicks: number,

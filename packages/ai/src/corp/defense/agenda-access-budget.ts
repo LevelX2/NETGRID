@@ -183,6 +183,7 @@ export function boundAgendaAccess(
     }
     maximum = Math.max(maximum, points);
     exposure = Math.max(exposure, conditional);
+    if (!slots) return true;
     for (let i = index; i < attacks.length; i++) {
       const {
         route,

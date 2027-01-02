@@ -5,19 +5,30 @@ type DecisionDerivedCacheEntry = {
   values: Map<unknown, unknown>;
 };
 
-let activeGeneration: object | undefined;
+let activeGeneration: Map<unknown, unknown> | undefined;
+
+// For immutable projections with a complete value key. Nested forecasts
+// share the enclosing decision, never the next click or another match.
+export function decisionScopeValue<T>(key: unknown, create: () => T) {
+  if (!activeGeneration) return;
+  if (!activeGeneration.has(key)) activeGeneration.set(key, create());
+  return activeGeneration.get(key) as T;
+}
 let activeDepth = 0;
 const cacheByInput = new WeakMap<AiDecisionInput, DecisionDerivedCacheEntry>();
 
 export function withDecisionDerivedCache<T>(callback: () => T): T {
   const ownsGeneration = activeGeneration === undefined;
-  if (ownsGeneration) activeGeneration = {};
+  const generation = activeGeneration ??= new Map();
   activeDepth += 1;
   try {
     return callback();
   } finally {
     activeDepth -= 1;
-    if (ownsGeneration || activeDepth === 0) activeGeneration = undefined;
+    if (ownsGeneration || activeDepth === 0) {
+      generation.clear();
+      activeGeneration = undefined;
+    }
   }
 }
 

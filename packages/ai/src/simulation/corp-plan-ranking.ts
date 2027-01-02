@@ -30,7 +30,8 @@ export type EconomicOpportunity = {
 };
 export type Price = {
   index: number;
-  components: Components & { fort?: number; handTempo?: number; scoreCost?: number; readiness?: number };
+  pressure?: ReturnType<typeof import("./corp-run-economy-review").sustainedPressure>;
+  components: Components & { pressure?: number; fort?: number; handTempo?: number; scoreCost?: number; readiness?: number };
   readiness?: ReturnType<typeof import("./corp-fort-opportunity").trialFortUse>;
   scoreTrade?: {
     kind: "extra_layer" | "same_date";
