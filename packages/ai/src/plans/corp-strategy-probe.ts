@@ -158,6 +158,9 @@ export function observeCentralAllocation(value: CorpCentralDefenseAllocation) {
     const f = value.evidence[id];
     return {
       threat: f.threat,
+      ...(f.guaranteedTerminalAccess !== undefined
+        ? { guaranteedTerminalAccess: f.guaranteedTerminalAccess }
+        : {}),
       ice: f.installedIceCount,
       access: f.accessibleCardCount,
       multiaccess: f.isMultiaccess,

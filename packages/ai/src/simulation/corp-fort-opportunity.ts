@@ -40,6 +40,7 @@ import {
   fortTiming,
   preparedAgendaDeadlines,
   missingReserve,
+  missingSecondAgendaReserve,
   fortUseValue,
   fortChange,
   type FortUse,
@@ -483,14 +484,30 @@ function quoteFort(
             : "second_agenda";
     // A card already in this fort is no longer an alternative in hand.
     // No new scarcity charge or replacement quote is needed to keep it.
+    const needsReserve = slot.added && demand !== "covered";
+    // With only a second-agenda demand and no held ICE, the event is exactly
+    // two agenda draws. Neither can be a replacement ICE, so a projected
+    // replacement-stock count is immaterial. Do not claim to know that count.
+    const secondAgendaWithoutHeldIce =
+      needsReserve &&
+      demand === "second_agenda" &&
+      !v.own.gripOrHq.some((card) => card.type === "ice");
     const reserves =
-      slot.added && demand !== "covered"
+      needsReserve && !secondAgendaWithoutHeldIce
         ? spareIce(current, inventory, option.use ? funds : end.free)
         : undefined;
     if (reserves === null) return openFort("replacement_unknown");
-    const missing = reserves
-      ? missingReserve(demand, cards, agendas, reserves.inDeck, reserves.inHand)
-      : 0;
+    const missing = secondAgendaWithoutHeldIce
+      ? missingSecondAgendaReserve(cards, agendas)
+      : reserves
+        ? missingReserve(
+            demand,
+            cards,
+            agendas,
+            reserves.inDeck,
+            reserves.inHand,
+          )
+        : 0;
     if (missing === null) return openFort("reserve_horizon");
     return {
       ...slot,
