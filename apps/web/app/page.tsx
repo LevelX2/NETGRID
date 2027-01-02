@@ -1945,11 +1945,6 @@ function GamePage({
         : null,
     [preparedAiDecisionDebug],
   );
-  const floatingPanelHasHiddenContextActions = Boolean(
-    !activeView?.run &&
-    legalActionSplit.contextualActions.length > 0 &&
-    selectedActionContext?.kind !== "card",
-  );
   const cardActionsFor = (card: VisibleCard): LegalAction[] => {
     if (!card.known) return [];
     return legalActionSplit.contextualActions.filter((action) =>
@@ -4190,7 +4185,6 @@ function GamePage({
     ) : null;
   const statusFor = (side: Side) => (
     <>
-      {side === activeView.side && windowControls}
       {side === activeView.side ? playerPanel : opponentPanel}
       <div className="barDetails">
         {!matchEnded &&
@@ -4280,13 +4274,18 @@ function GamePage({
   const botControl = isAiVsAiMatch ? null : pacingControls;
   const turnStatus = (
     <>
-      <TurnDecisionHeader view={activeView} audience={statusAudience} />
+      <TurnDecisionHeader
+        view={activeView}
+        audience={statusAudience}
+        modeControl={windowControls}
+      />
       {botControl}
     </>
   );
   const runWindow = showRunWindow ? (
     <RunTimelineOverlay
-      inline={inlineRun}
+      inline
+      modeControl={windowControls}
       turnStatusAudience={statusHost === "run" ? statusAudience : undefined}
       botControl={statusHost === "run" ? botControl : null}
       view={activeView}
@@ -4305,7 +4304,6 @@ function GamePage({
   ) : null;
   const boardActions =
     runWindow &&
-    inlineRun &&
     !floatingPanelNeededDuringRun &&
     !iceCounterRepairSelection.active ? null : (
       <LegalActionsPanel
@@ -4319,17 +4317,18 @@ function GamePage({
         }}
         view={activeView}
         primaryActions={
-          runWindow && inlineRun
+          runWindow
             ? floatingPanelPrimaryActions
             : legalActionSplit.primaryActions
         }
         contextualActions={
-          runWindow && inlineRun
+          runWindow
             ? floatingPanelContextualActions
             : selectedPanelContextActions
         }
         selectedContext={selectedPanelContext}
         hasHiddenContextActions={
+          (!showFloatingActionPanel || !activeView.run) &&
           legalActionSplit.contextualActions.length > 0 &&
           selectedActionContext?.kind !== "card"
         }
@@ -4666,46 +4665,14 @@ function GamePage({
               }}
             />
           ) : null}
-          {!inlineRun && runWindow}
-          {showFloatingActionPanel && activeView ? (
+          {!inlineRun && (showFloatingActionPanel || runWindow) ? (
             <FloatingActionPanelOverlay
               {...floatingAnchor}
               onPosition={setActionPanelOverlayPosition}
-              onDock={() => setActionPanelMode("docked")}
             >
               {statusHost === "floating" && turnStatus}
-              <LegalActionsPanel
-                botControlVisible={botControl !== null}
-                key={offerKey}
-                cardPreview={{
-                  cardDetailsById: catalogDetailsById,
-                  cardDetailRequests: catalogDetailRequests,
-                  displayMode: cardDisplayMode,
-                  onFocusCard: focusCard,
-                }}
-                view={activeView}
-                primaryActions={floatingPanelPrimaryActions}
-                contextualActions={floatingPanelContextualActions}
-                selectedContext={selectedPanelContext}
-                hasHiddenContextActions={floatingPanelHasHiddenContextActions}
-                cardContextActive={selectedActionContext?.kind === "card"}
-                hiddenContextHint={hiddenContextHint}
-                disabled={actionInputDisabled}
-                highlighted={hasDecisionCue}
-                selectedDiscardOptionIds={selectedDiscardOptionIds}
-                selectedFieldCardChoiceOptionIds={
-                  selectedFieldCardChoiceOptionIds
-                }
-                onAction={submitAction}
-                onChoiceOption={submitChoiceOption}
-                onChoiceOptions={submitChoiceOptions}
-                onDiscardChoiceToggle={toggleDiscardOption}
-                onFieldCardChoiceClear={clearFieldCardChoiceSelection}
-                onFieldCardChoiceToggle={toggleFieldCardChoiceCardOptions}
-                enrichCard={enrichCard}
-                connection={connection}
-                onClearContext={() => setSelectedActionContext(null)}
-              />
+              {runWindow}
+              {showFloatingActionPanel && boardActions}
             </FloatingActionPanelOverlay>
           ) : null}
           {showAiDecisionDebugOverlay ? (

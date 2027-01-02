@@ -39,6 +39,8 @@ Open the host’s game link in your browser. For a game hosted on a PC at home, 
 
 **Tablet and phone touch controls.** Swipe to scroll. To rearrange your hand, hold a card still until it lifts, drag it to the gap you want and release. As the Runner, you can also rearrange installed cards within each group of programs, hardware or resources. Try landscape mode for more room across the board.
 
+**Action window.** On desktop, use the button just to the right of **Window hold** to switch between **Float action window** and **Dock action window**. Drag the floating window by its title bar. During a run, the same window grows upward from its lower left corner as space allows. If you keep your hand at the bottom, the cards stay centered on the available board.
+
 **Desktop and second monitor.** On a wide screen, drag the dividers to resize the side panel and its sections. To keep the board on one screen and follow the action on another, open **Window layout** and choose **Open Game log in a window**. Drag the new window to your second monitor. You can do the same with **Card preview** and, against another player, **Chat**. Use **Dock Game log** to bring just the log back or **Reset layout** to restore the default arrangement.
 
 ## Read the board
@@ -80,7 +82,7 @@ On turn 12 below, the Corp has just rezzed _Fang_ at HQ. The Runner has four cre
 
 ## Window hold and hidden responses
 
-The button on the right of the turn and phase display cycles through
+The **Window hold** button beside the turn and phase display cycles through
 **Off → Normal → Reinforced → Off**. It shows a pause icon when off,
 **Ⅰ** for Normal and **Ⅱ** for Reinforced. It follows the turn display
 into the run window and stays visible in the bottom bar on a phone.

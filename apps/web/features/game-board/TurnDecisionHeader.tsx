@@ -10,11 +10,13 @@ import { useConfirmedDecisionOwnerSide } from "./MatchClockCluster";
 export type TurnDecisionAudience = "human" | "botOpponent" | "observer";
 
 export function TurnDecisionHeader({
+  modeControl,
   view,
   audience,
   fortControl,
   live = true,
 }: {
+  modeControl?: ReactNode;
   view: PlayerView;
   audience: TurnDecisionAudience;
   fortControl?: ReactNode;
@@ -81,6 +83,7 @@ export function TurnDecisionHeader({
         </div>
       </div>
       {status.phase !== "finished" && <PriorityWindowHoldToggle />}
+      {modeControl}
     </div>
   );
 }

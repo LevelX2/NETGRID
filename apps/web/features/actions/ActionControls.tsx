@@ -50,12 +50,10 @@ export function PlayerWindowControls({
 }) {
   if (phoneBoard) return null;
   return (
-    <span className="playerWindowControls">
-      <ActionPanelModeToggle
-        floating={mode === "floating"}
-        onToggle={() => onMode(mode === "floating" ? "docked" : "floating")}
-      />
-    </span>
+    <ActionPanelModeToggle
+      floating={mode === "floating"}
+      onToggle={() => onMode(mode === "floating" ? "docked" : "floating")}
+    />
   );
 }
 

@@ -1,3 +1,4 @@
+import type { ReactNode } from "react";
 import {
   TurnDecisionHeader,
   type TurnDecisionAudience,
@@ -12,6 +13,7 @@ import { ZoneIdentityIcon, serverZoneIdentityIconKind } from "./ZoneFrame";
 
 /** Two single-line rows; the phase remains visible when the server is long. */
 export function RunTimelineHeading({
+  modeControl,
   view,
   turnStatusAudience,
   serverLabel,
@@ -20,6 +22,7 @@ export function RunTimelineHeading({
   statusLabel,
   cardPresentationsById,
 }: {
+  modeControl?: ReactNode;
   view: PlayerView;
   turnStatusAudience?: TurnDecisionAudience | undefined;
   serverLabel: string;
@@ -73,6 +76,7 @@ export function RunTimelineHeading({
           <TurnDecisionHeader
             view={view}
             audience={turnStatusAudience}
+            modeControl={modeControl}
             fortControl={fortControl}
             live={false}
           />

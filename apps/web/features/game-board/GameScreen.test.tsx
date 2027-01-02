@@ -50,7 +50,7 @@ it("groups the inline run and actions in the dock without a tools row", () => {
   expect(html).not.toContain("turnActionTools");
 });
 it.each(["docked", "floating"] as const)(
-  "shows only the next mode as an icon in the player bar in %s mode",
+  "shows only the next mode as an icon in the action status in %s mode",
   (mode) => {
     const controls = (phoneBoard: boolean) => (
       <PlayerWindowControls
@@ -60,7 +60,7 @@ it.each(["docked", "floating"] as const)(
       />
     );
     const label = de.Actions.controls[mode === "floating" ? "dock" : "float"];
-    const html = render({ desktopHand: controls(false) });
+    const html = render({ actionStatus: controls(false) });
     expect(html).not.toContain("priorityHoldToggle");
     const buttonLabels = markupAttributes(html, "button", "aria-label");
     expect(buttonLabels.filter(value => value === label)).toHaveLength(1);

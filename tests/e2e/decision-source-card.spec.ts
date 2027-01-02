@@ -107,7 +107,7 @@ const client = build({
       const anchor = useFloatingActionAnchor(savedPosition);
       return d.floating ? (
       <FloatingActionPanelOverlay {...anchor}
-        onPosition={noop} onDock={noop}>
+        onPosition={noop}>
         {children}
       </FloatingActionPanelOverlay>
     ) : d.inspect ? children : <div className="actionDock">{children}</div>;

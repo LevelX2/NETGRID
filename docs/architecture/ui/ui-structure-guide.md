@@ -550,10 +550,12 @@ Die eigene Hand verwendet in beiden Ansichten dieselben Menüs und Auswahlen.
 Die am Brettende reservierte Höhe folgt der tatsächlichen Höhe der festen
 Hand, damit die untersten Karten vollständig darüber gescrollt und angeklickt
 werden können. Die Desktop-Hand zeigt einen flachen Fächer mit bis zu
-sechs Grad Neigung vor dem sichtbaren Spielfeld. Die Handkartenzahl steht
-mittig unter dem Bogen und übernimmt die Hervorhebung der Hand bei einem
-Spielhinweis. Die Karten behalten ihre Stapelreihenfolge, sodass jede
-sichtbare Kartenkante mit der Maus erreichbar bleibt. Der Aktionsknopf sitzt
+sechs Grad Neigung. Seine Mitte folgt der gemessenen Mitte von `.boardPanel`.
+Das gilt auch beim An- und Abdocken der Aktionen, beim Einblenden von
+Sonderzonen und beim Ändern der Chronikbreite. Die Handkartenzahl bleibt
+mittig in der durchgehenden Spielerleiste und übernimmt die Hervorhebung
+der Hand bei einem Spielhinweis. Die Karten behalten ihre Stapelreihenfolge,
+sodass jede sichtbare Kartenkante mit der Maus erreichbar bleibt. Der Aktionsknopf sitzt
 mittig über der oberen Kante seiner Karte und folgt deren Neigung.
 Das Menü öffnet direkt darüber.
 Die Auswahlknöpfe bleiben im sichtbaren Kartenstreifen. Bei vielen Karten
@@ -661,7 +663,7 @@ steuert die Sichtbarkeit bereits in der Serverantwort.
 
 Jede Ansicht zeigt die gegnerische Leiste unter der Kopfzeile und die
 eigene am unteren Fensterrand, auch bei KI gegen KI. Eine fixierte Hand liegt direkt darüber. Die Handkartenzahl
-steht einmal mittig unter dem Fächer. Die Leisten können unabhängig von
+steht einmal in der Mitte der eigenen Leiste. Die Leisten können unabhängig von
 der Handposition umbrechen. Sie übernehmen den Status beider Seiten,
 Credits, Agendapunkte und den Zugriff auf gewertete oder gestohlene Agenden.
 In beiden Leisten haben Credits einen goldgelben Hintergrund und
@@ -681,10 +683,10 @@ Die Leiste der Seite am Zug hat
 einen hellgrünen Hintergrund und eine kräftige grüne Kante zum Spielfeld.
 Bei einer Reaktion der Gegenseite bleibt die Farbe
 bis zum tatsächlichen Zugwechsel auf derselben Seite. Am Desktop
-sitzt der Schalter zum Schwebenlassen und Andocken ganz links in der eigenen
-Spielerleiste. Symbol und Tooltip zeigen die nächste Aktion. Auf dem Telefon
-entfällt der Moduswechsel. Die [Fensterhalttaste](#persönliche-fensterhalttaste)
-folgt der Zuganzeige.
+sitzt der Schalter zum Schwebenlassen und Andocken rechts neben der
+[Fensterhalttaste](#persönliche-fensterhalttaste) im Kopf des Aktionsfensters.
+Beide folgen der Zuganzeige auch im Run. Symbol und Tooltip zeigen den
+nächsten Modus. Auf dem Telefon entfällt der Moduswechsel.
 
 Die kompakte Zug- und Entscheidungsanzeige steht im aktuellen Aktionsfenster,
 beim geführten Run in dessen Überschrift und auf dem Telefon stets in der
@@ -770,14 +772,18 @@ Das schwebende Aktionsfenster ist wie die angedockte Desktop-Spalte
 300 CSS-Pixel breit. Unter 316 CSS-Pixeln Fensterbreite bleiben auf beiden
 Seiten je 8 CSS-Pixel frei.
 
-Das schwebende Aktionsfenster behält seine linke untere Ecke bei, auch
-wenn die Zahl der Aktionen wechselt. Beim ersten Anzeigen bestimmt die
-bisherige Platzierung diese Ecke. Nur Verschieben speichert die prozentualen
+Im aktiven Spiel erscheint der Run im selben schwebenden Aktionsfenster.
+Weitere Aktionen stehen bei Bedarf darunter. Die Titelleiste verschiebt
+das gesamte Fenster. Breite und linke untere Ecke bleiben beim Wechsel
+in den Run und zurück sowie bei einer Änderung der Aktionszahl erhalten.
+Beim ersten Anzeigen bestimmt die bisherige Platzierung diese Ecke. Nur Verschieben speichert die prozentualen
 Abstände zum linken und unteren Rand. Das Fenster wächst zunächst nach oben.
 Erreicht es den oberen Randabstand von 8 CSS-Pixeln, weicht die Unterkante
 nur um die fehlende Höhe nach unten aus. Beim Schrumpfen kehrt sie an die
 gewählte Position zurück. Erst wenn die gesamte Fensterhöhe bis auf je
 8 CSS-Pixel Rand belegt ist, scrollt der Inhalt intern.
+Die [Spielanleitung](../../wiki/Your-first-game.md#phones-tablets-and-desktops)
+beschreibt die Bedienung.
 
 Ab 1181 Pixeln Breite nutzt das Spielfeld auch die linke Spalte samt
 Zwischenraum, sobald Aktionsdock und Seitenleiste leer sind. Bei schwebendem
@@ -2644,8 +2650,8 @@ Suchfeldbedienung im Firefox.
 
 ## Persönliche Fensterhalttaste
 
-Rechts im gemeinsamen Zugkopf sitzt genau eine Taste, mittig neben beiden
-Textzeilen. Sie bleibt auch im Run und in der geschlossenen Telefonleiste
+Die Fensterhalttaste sitzt mittig neben den beiden Textzeilen im Zugkopf.
+Sie bleibt auch im Run und in der geschlossenen Telefonleiste
 erreichbar. Sie löst beim Drücken kein Verschieben des Runfensters aus.
 Das Pausensymbol steht für „Aus“, Ⅰ für „Normal“ und Ⅱ für „Verstärkt“.
 Die Farbe der Taste gehört zur eigenen Seite. Lange Texte dürfen umbrechen.

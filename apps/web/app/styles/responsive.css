@@ -66,14 +66,6 @@
     grid-column: 1 / -1;
   }
 
-  .sidePanelInfo > .sideStatusPanel:has(.playerWindowControls) {
-    order: 1;
-  }
-
-  .sidePanelInfo > .sideStatusPanel h2:has(.playerWindowControls) {
-    white-space: normal;
-  }
-
   :is(.sidePanel, .sidePanelInfo) > .specialZoneStrip {
     order: 2;
     grid-column: 1 / -1;

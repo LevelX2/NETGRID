@@ -69,7 +69,13 @@ export function DesktopHand({
     const bar = panel.querySelector<HTMLElement>(".playerBar");
     const cards = panel.querySelector<HTMLElement>(".desktopHandCards");
     const rail = main.querySelector<HTMLElement>(".sidePanel");
+    const board = main.querySelector<HTMLElement>(".boardPanel");
     const measure = () => {
+      if (cards && board) {
+        const rect = board.getBoundingClientRect();
+        const offset = (rect.left + rect.right - document.documentElement.clientWidth) / 2;
+        panel.style.setProperty("--hand-offset", offset + "px");
+      }
       const height = Math.ceil(panel.getBoundingClientRect().height);
       setHeight(height);
       const overlapsRail =
@@ -91,6 +97,7 @@ export function DesktopHand({
     if (bar) observer.observe(bar);
     if (cards) observer.observe(cards);
     if (rail) observer.observe(rail);
+    if (cards && board) observer.observe(board);
     observer.observe(main);
     return () => {
       observer.disconnect();
